@@ -68,6 +68,34 @@ function createMemoryHost(
 
 Creates an in-memory `ModuleHost` backed by a dictionary or `Map` of URI paths to `.gram` source strings. Supports standard POSIX relative paths (`./`, `../`) and project-root `@/...` paths. Used by the browser Playground and unit tests.
 
+### `validateSpecifier`
+
+```typescript
+function validateSpecifier(specifier: string): SpecifierValidation
+```
+
+The rules every host obeys before resolving anything: a relative path (`./`, `../`) or a project path (`@/`, `@alias/`) ending in `.gram`, with `/` as the only separator. Returns `{ ok: true }`, or `{ ok: false, code, reason? }` with the `MODULE_SPECIFIER_INVALID` or `MODULE_SCHEME_UNSUPPORTED` code `loadModuleGraph` reports. A tool that reads a specifier on its own (the editor's completion of `@use … as {…}`) checks it with this function first, so it never reads a module the graph would refuse.
+
+### `resolveProjectPath`
+
+<Since v="1.6.0" />
+
+```typescript
+import { resolveProjectPath } from '@gram-lang/modules/node';
+
+function resolveProjectPath(
+  specifier: string,
+  fromPath: string,
+  projectRoot: string,
+  paths?: Record<string, string>,
+  path?: PlatformPath, // node:path by default
+): string
+```
+
+The path arithmetic of a filesystem `ModuleHost`, shared by the CLI and the language server: `./` and `../` against the directory of `fromPath`, `@/` against `projectRoot`, `@alias/` against its entry in `paths` (the `paths:` map of `.gram/config.yaml`). It throws when the result lies outside `projectRoot` or the alias is not declared, which `loadModuleGraph` turns into a `MODULE_SPECIFIER_INVALID` diagnostic. It reads nothing from disk; pass `path.win32` or `path.posix` to get another system's rules.
+
+It lives in its own entry point, `@gram-lang/modules/node`, because it imports `node:path`: the main entry stays free of Node built-ins, for the browser playground.
+
 ## `composeRecipe`
 
 ```typescript
