@@ -224,6 +224,17 @@ describe("provideImportExportCompletions", () => {
 		).toEqual([]);
 	});
 
+	it("offers nothing for a specifier the module graph refuses", () => {
+		// The file exists under that very name: only the validation stops it.
+		const withBackslash = createMemoryHost({
+			"/sub\\base.gram": "## Pâte ->&pate\n\n[Mix] @flour{200g}.\n",
+		});
+		const slot = { specifier: "./sub\\base.gram", kind: "default" } as const;
+		expect(provideImportExportCompletions(slot, uri, withBackslash)).toEqual(
+			[],
+		);
+	});
+
 	it("offers nothing for a module that cannot be read, or without a host", () => {
 		const slot = {
 			specifier: "./missing.gram",
