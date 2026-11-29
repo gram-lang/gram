@@ -57,6 +57,8 @@ function lineStart(text: string, offset: number): number {
  *   `@lemon zest{1} < @lemon{2}`): `<` glued to the parent (`<@lemon`);
  * - `&` before a raw ingredient (`REFERENCE_TO_INGREDIENT`, `&flour`):
  *   `@&flour`;
+ * - an alias written after a blank (`ALIAS_AFTER_BLANK`, `@salt: fine{2 g}`):
+ *   the alias glued to the colon (`@salt:fine{2 g}`);
  * - Cooklang's `%` between a number and its unit (`INVALID_DURATION`,
  *   `~{15%min}`; `INVALID_UNIT`, `{200%g}`): a space.
  */
@@ -149,6 +151,20 @@ function quantityFix(
 		if (open === -1 || close === -1) return null;
 		if (ctx.text.slice(open, start).includes("}")) return null;
 		return fix(`Replace with {${suggestion}}`, open + 1, close, suggestion);
+	}
+
+	if (w.code === "ALIAS_AFTER_BLANK") {
+		// The range runs from the sigil to the closing brace: the colon is
+		// the first one there, the blanks around it are what closed the name.
+		const gap = /[ \t]*:[ \t]+/.exec(text);
+		if (gap?.index === undefined) return null;
+		const at = start + gap.index;
+		return fix(
+			`Glue the alias to the colon: ${suggestion}`,
+			at,
+			at + gap[0].length,
+			":",
+		);
 	}
 
 	if (w.code === "SPACED_COMPOSITE") {

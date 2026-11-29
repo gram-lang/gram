@@ -294,6 +294,10 @@ Shorten a long name for step readability:
 \`@apple cider vinegar:vinegar{1 tbsp}\`
 → Shopping list: "apple cider vinegar" / Step display: "vinegar"
 
+Glue the display name to the colon, with no space after it:
+- ❌ \`@salt: fleur de sel{1 g}\` (read as \`@salt\` then text: the quantity is lost)
+- ✅ \`@salt:fleur de sel{1 g}\`
+
 IMPORTANT: any later reference to this ingredient must use the REAL name, not the alias:
 \`@&apple cider vinegar{1 tsp}\` — NOT \`@&vinegar{1 tsp}\`.
 

@@ -1,0 +1,158 @@
+{
+  "type": "Recipe",
+  "meta": {},
+  "imports": [],
+  "children": [
+    {
+      "type": "Section",
+      "title": "Prep",
+      "retroPlanning": null,
+      "intermediateDecl": null,
+      "children": [
+        {
+          "type": "Step",
+          "action": null,
+          "children": [
+            {
+              "type": "Text",
+              "value": "Add ",
+              "loc": {
+                "start": 9,
+                "end": 13
+              }
+            },
+            {
+              "type": "Ingredient",
+              "name": "salt",
+              "modifiers": [],
+              "quantity": null,
+              "alias": null,
+              "preparation": null,
+              "composite": null,
+              "loc": {
+                "start": 13,
+                "end": 18
+              }
+            },
+            {
+              "type": "Text",
+              "value": ": fine{2 g} and ",
+              "loc": {
+                "start": 18,
+                "end": 34
+              }
+            },
+            {
+              "type": "Ingredient",
+              "name": "dry",
+              "modifiers": [],
+              "quantity": null,
+              "alias": null,
+              "preparation": null,
+              "composite": null,
+              "loc": {
+                "start": 34,
+                "end": 38
+              }
+            },
+            {
+              "type": "Text",
+              "value": "white wine: wine{10 ml}.",
+              "loc": {
+                "start": 39,
+                "end": 63
+              }
+            }
+          ],
+          "loc": {
+            "start": 9,
+            "end": 65
+          }
+        },
+        {
+          "type": "Step",
+          "action": null,
+          "children": [
+            {
+              "type": "Text",
+              "value": "Heat ",
+              "loc": {
+                "start": 65,
+                "end": 70
+              }
+            },
+            {
+              "type": "Cookware",
+              "name": "big",
+              "modifiers": [],
+              "alias": null,
+              "quantity": {
+                "type": "Quantity",
+                "fixed": false,
+                "loc": {
+                  "start": 70,
+                  "end": 74
+                }
+              },
+              "preparation": null,
+              "loc": {
+                "start": 70,
+                "end": 74
+              }
+            },
+            {
+              "type": "Text",
+              "value": "pan: hot{}, then add ",
+              "loc": {
+                "start": 75,
+                "end": 96
+              }
+            },
+            {
+              "type": "Ingredient",
+              "name": "pepper",
+              "modifiers": [],
+              "quantity": {
+                "type": "Quantity",
+                "value": {
+                  "type": "single",
+                  "value": 1,
+                  "text": "1"
+                },
+                "unit": "g",
+                "fixed": false,
+                "loc": {
+                  "start": 110,
+                  "end": 113
+                }
+              },
+              "alias": "black",
+              "preparation": null,
+              "composite": null,
+              "loc": {
+                "start": 96,
+                "end": 114
+              }
+            },
+            {
+              "type": "Text",
+              "value": ".",
+              "loc": {
+                "start": 114,
+                "end": 115
+              }
+            }
+          ],
+          "loc": {
+            "start": 65,
+            "end": 116
+          }
+        }
+      ],
+      "loc": {
+        "start": 0,
+        "end": 116
+      }
+    }
+  ]
+}

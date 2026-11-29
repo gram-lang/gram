@@ -301,7 +301,7 @@
 					<key>name</key>
 					<string>meta.ingredient.gram</string>
 					<key>begin</key>
-					<string>(@)([-?&amp;*=]*)((?:(?!=\{)[^\{\[@#~^&amp;:&lt;])+?)(?:(:)([\w\s]+))?(\{)</string>
+					<string>(@)([-?&amp;*=]*)((?:(?!=\{)[^\{\[@#~^&amp;:&lt;])+?)(?:(:)([\w][\w\s]*))?(\{)</string>
 					<key>beginCaptures</key>
 					<dict>
 						<key>1</key>
@@ -407,7 +407,7 @@
 					<key>name</key>
 					<string>meta.cookware.gram</string>
 					<key>begin</key>
-					<string>(#)([-?&amp;*=]*)((?:(?!=\{)[^\{\[@#~^&amp;:&lt;])+?)(?:(:)([\w\s]+))?(\{)</string>
+					<string>(#)([-?&amp;*=]*)((?:(?!=\{)[^\{\[@#~^&amp;:&lt;])+?)(?:(:)([\w][\w\s]*))?(\{)</string>
 					<key>beginCaptures</key>
 					<dict>
 						<key>1</key>

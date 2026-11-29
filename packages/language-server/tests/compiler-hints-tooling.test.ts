@@ -62,6 +62,19 @@ describe("REFERENCE_TO_INGREDIENT Quick Fix", () => {
 	});
 });
 
+describe("ALIAS_AFTER_BLANK Quick Fix", () => {
+	it("glues the alias to the colon, as the preferred fix", () => {
+		const { diag, title, text } = fix(
+			recipe("Add @fleur de sel: sel{1 g}."),
+			"ALIAS_AFTER_BLANK",
+		);
+		expect(diag.severity).toBe(DiagnosticSeverity.Warning);
+		expect(title).toBe("Glue the alias to the colon: @fleur de sel:sel{1 g}");
+		expect(text).toBe(recipe("Add @fleur de sel:sel{1 g}."));
+		expect(diagsOf(text, "ALIAS_AFTER_BLANK")).toEqual([]);
+	});
+});
+
 describe("INVALID_DURATION Quick Fix (Cooklang's '%')", () => {
 	it("writes the duration with a space", () => {
 		const { title, text } = fix(

@@ -145,7 +145,7 @@ You can rename an `@ingredient` for display purposes using a colon `:` immediate
 
 **Format**: `@Real Name:Display Name{Quantity}`
 
-The display name starts right after the colon, with no space. A colon followed by a space is ordinary punctuation: `Heat the @butter: then add the onions.` keeps `: then add the onions.` as text <Since v="1.6.0" />.
+The display name starts right after the colon, with no space. A colon followed by a space is ordinary punctuation: `Heat the @butter: then add the onions.` keeps `: then add the onions.` as text <Since v="1.6.0" />, and Gram warns when a quantity follows (`@salt: fine{2 g}`, [`ALIAS_AFTER_BLANK`](/docs/reference/api/warnings#alias_after_blank)): the editor glues the display name back in one click, `gram check --fix` too.
 
 <CodeTabs>
 ```gram title="Code"
