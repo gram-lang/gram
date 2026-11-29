@@ -89,6 +89,12 @@ gram upgrade
 
 #### `gram check [pattern]`
 Validates your `.gram` files for syntax errors, structural integrity, and undefined ingredients.
+```bash
+gram check                  # Every .gram file of the project
+gram check recipes/         # Every .gram file in a folder, subfolders included
+gram check brioche.gram     # A single file
+```
+- A folder stands for every `.gram` file inside it, like `"recipes/**/*.gram"`; the same goes for `format`, `build`, `shop` and `db sync`.
 - Runs the Ohm.js parser to catch syntax errors.
 - Runs the Kitchen compiler to catch structural errors (e.g. cyclic dependencies).
 - Connects to your `ingredients.yaml` database to flag undocumented ingredients.
