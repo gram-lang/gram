@@ -297,6 +297,23 @@ describe("formatGram", () => {
 			expect(content).toContain("title: Test\n");
 		});
 
+		it("leaves exactly one blank line after the frontmatter", () => {
+			const expected = "---\ntitle: Test\n---\n\n## S\n\nStep.\n";
+			for (const blanks of [2, 3, 4]) {
+				const input = `---\ntitle: Test\n---${"\n".repeat(blanks + 1)}## S\n\nStep.\n`;
+				const { content, changes } = formatGram(input);
+				expect(content).toBe(expected);
+				expect(changes.consecutiveBlankLines).toBeGreaterThan(0);
+			}
+			const { content, changes } = formatGram(expected);
+			expect(content).toBe(expected);
+			expect(hasChanges(changes)).toBe(false);
+			// No blank line at all is left as written: adding one is not this rule's job.
+			expect(formatGram("---\ntitle: Test\n---\n## S\n").content).toBe(
+				"---\ntitle: Test\n---\n## S\n",
+			);
+		});
+
 		it("is idempotent on a file with frontmatter", () => {
 			const messy =
 				"---\ntitle: Crepes\nauthor: Jean@Example.com\n---\n##   Prep  \nAdd @Flour {500.0g}.  \n";
