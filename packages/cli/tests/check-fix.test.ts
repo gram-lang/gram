@@ -1,5 +1,6 @@
 import { afterAll, describe, expect, it } from "bun:test";
 import {
+	chmod,
 	mkdir,
 	mkdtemp,
 	readFile,
@@ -201,6 +202,49 @@ describe("gram check --fix", () => {
 		expect(code).toBe(0);
 		expect(await read(dir, "d.gram")).toBe(DURATION_FIXED);
 	});
+
+	// Root writes a read-only file anyway, and Windows has no mode 444.
+	const readOnlyHolds =
+		process.platform !== "win32" && process.getuid?.() !== 0;
+
+	it.skipIf(!readOnlyHolds)(
+		"keeps the diagnostics of a read-only file, says it could not write, and fails",
+		async () => {
+			const dir = await project({ "ro.gram": DURATION });
+			await chmod(join(dir, "ro.gram"), 0o444);
+			try {
+				const text = gram(dir, "check", "ro.gram", "--fix", "--skip-db");
+				expect(text.code).toBe(1);
+				expect(text.err).toContain(
+					"Could not write the fixes to ro.gram: permission denied",
+				);
+				expect(text.out).toContain("INVALID_DURATION");
+				expect(text.out).toContain("0 fixes applied, 1 remaining.");
+
+				const json = gram(
+					dir,
+					"check",
+					"ro.gram",
+					"--fix",
+					"--skip-db",
+					"--format",
+					"json",
+				);
+				expect(json.code).toBe(1);
+				expect(json.err).toContain(
+					"Could not write the fixes to ro.gram: permission denied",
+				);
+				const report = JSON.parse(json.out);
+				expect(report.files[0].fixed).toBe(0);
+				expect(report.diagnostics.map((d: { code: string }) => d.code)).toEqual(
+					["INVALID_DURATION"],
+				);
+				expect(await read(dir, "ro.gram")).toBe(DURATION);
+			} finally {
+				await chmod(join(dir, "ro.gram"), 0o644);
+			}
+		},
+	);
 
 	it("exits 0 under --strict once everything is fixed, 1 when a warning is left", async () => {
 		const fixed = await project({ "d.gram": DURATION });

@@ -10,7 +10,7 @@ import {
 	renderCheckResult,
 	reportRejectedIngredients,
 } from "../ui/diagnostics";
-import { checkReport, emptyCheckReport } from "../ui/check-report";
+import { checkReport, emptyCheckReport, reportPath } from "../ui/check-report";
 import { ExitCode, GramCLIError, exitOnError } from "../errors";
 
 const CHECK_FORMATS = ["text", "json"] as const;
@@ -111,8 +111,11 @@ export default defineCommand({
 			if (args.fix) log.info(fixSummary(result));
 		}
 		reportUnusedStock("gram check", "checked", stock, [result]);
+		// On stderr in text as in JSON: the report on stdout stays parsable.
+		for (const { file, message } of result.writeErrors ?? [])
+			report(`Could not write the fixes to ${reportPath(file)}: ${message}`);
 
-		if (result.hasErrors) {
+		if (result.hasErrors || result.writeErrors) {
 			process.exit(ExitCode.Error);
 		}
 	},
