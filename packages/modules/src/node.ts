@@ -60,13 +60,77 @@ export function resolveProjectPath(
 	paths?: Record<string, string>,
 	path: PlatformPath = nodePath,
 ): string {
-	const atMatch = AT_SPECIFIER_RE.exec(specifier);
+	return resolveUnderProject(
+		specifier,
+		AT_SPECIFIER_RE,
+		fromPath,
+		projectRoot,
+		paths,
+		path,
+	);
+}
+
+// The directory part of a specifier being typed: `@/`, `@alias/` and what
+// follows, possibly nothing.
+const AT_DIRECTORY_RE = /^@([^/]*)\/(.*)$/;
+
+/**
+ * The folder a partial `@use` specifier names (`./`, `../bases/`, `@/`,
+ * `@alias/sub/`), with the arithmetic and the confinement of
+ * `resolveProjectPath`: what the editor lists when it completes a path, so
+ * it never offers a folder an import could not reach. Throws, as
+ * `resolveProjectPath` does, on an undeclared alias or a folder outside the
+ * project; and on what `validateSpecifier` would refuse once the path is
+ * complete: a backslash, a null byte, or a start other than `./`, `../`
+ * and `@…/`.
+ */
+export function resolveProjectDir(
+	dirSpecifier: string,
+	fromPath: string,
+	projectRoot: string,
+	paths?: Record<string, string>,
+	path: PlatformPath = nodePath,
+): string {
+	if (dirSpecifier.includes("\\") || dirSpecifier.includes("\0")) {
+		throw new Error(
+			`"${dirSpecifier}" holds a backslash or a null byte: @use paths take forward slashes only.`,
+		);
+	}
+	if (
+		!AT_DIRECTORY_RE.test(dirSpecifier) &&
+		!dirSpecifier.startsWith("./") &&
+		!dirSpecifier.startsWith("../")
+	) {
+		throw new Error(
+			`"${dirSpecifier}" is neither relative ("./", "../") nor a project path ("@/", "@alias/").`,
+		);
+	}
+	return resolveUnderProject(
+		dirSpecifier,
+		AT_DIRECTORY_RE,
+		fromPath,
+		projectRoot,
+		paths,
+		path,
+	);
+}
+
+/** The arithmetic `resolveProjectPath` and `resolveProjectDir` share. */
+function resolveUnderProject(
+	specifier: string,
+	atRe: RegExp,
+	fromPath: string,
+	projectRoot: string,
+	paths: Record<string, string> | undefined,
+	path: PlatformPath,
+): string {
+	const atMatch = atRe.exec(specifier);
 	if (atMatch) {
-		const [, alias, rest] = atMatch;
+		const [, alias, rest = ""] = atMatch;
 		if (alias === "") {
 			return confine(
 				path,
-				path.resolve(projectRoot, rest!),
+				path.resolve(projectRoot, rest),
 				projectRoot,
 				specifier,
 			);
@@ -79,7 +143,7 @@ export function resolveProjectPath(
 		}
 		return confine(
 			path,
-			path.resolve(projectRoot, aliasDir, rest!),
+			path.resolve(projectRoot, aliasDir, rest),
 			projectRoot,
 			specifier,
 		);

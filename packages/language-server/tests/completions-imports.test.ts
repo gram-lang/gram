@@ -122,6 +122,34 @@ describe("provideImportPathCompletions", () => {
 		expect(() => provideImportPathCompletions("@nope/", uri)).not.toThrow();
 		expect(provideImportPathCompletions("@nope/", uri)).toEqual([]);
 	});
+
+	it("lists nothing outside the project, as no import could reach it", async () => {
+		const outer = await mkdtemp(join(tmpdir(), "gram-lspcomplete-outer-"));
+		dirs.push(outer);
+		await writeFile(join(outer, "secret.gram"), "## Secret\n");
+		await mkdir(join(outer, "proj", ".gram"), { recursive: true });
+		await mkdir(join(outer, "proj", "deep"), { recursive: true });
+		await writeFile(join(outer, "proj", "base.gram"), "## Base\n");
+		await writeFile(
+			join(outer, "proj", ".gram", "config.yaml"),
+			"paths:\n  out: ../\n",
+		);
+		const uri = pathToFileURL(join(outer, "proj", "deep", "r.gram")).toString();
+
+		// Up to the root, the folders are listed.
+		expect(
+			provideImportPathCompletions("../", uri).map((i) => i.label),
+		).toContain("base.gram");
+		for (const partial of ["../../", "../../../", "@/../", "@out/"])
+			expect(provideImportPathCompletions(partial, uri)).toEqual([]);
+	});
+
+	it("lists nothing for a path with a backslash or a null byte", async () => {
+		const dir = await project({ "sub/base.gram": "## Base\n" });
+		const uri = pathToFileURL(join(dir, "top.gram")).toString();
+		expect(provideImportPathCompletions("./sub\\", uri)).toEqual([]);
+		expect(provideImportPathCompletions("./sub\0/", uri)).toEqual([]);
+	});
 });
 
 describe("matchUseBindingPrefix", () => {
