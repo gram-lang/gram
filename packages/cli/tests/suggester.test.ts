@@ -102,6 +102,26 @@ describe("suggestRecipes", () => {
 		expect(result).toHaveLength(0);
 	});
 
+	it("reads the steps written before any section header", async () => {
+		const a = await tmp(
+			"---\ntitle: Crepes\n---\n\nMix @flour{200 g}.\n\n## Cook\n\nAdd @eggs{2}.\n",
+		);
+		const result = await suggestRecipes(
+			[a],
+			baseOpts({ withTerms: ["flour", "eggs"] }),
+		);
+		expect(result[0]?.matched).toEqual(["flour", "eggs"]);
+	});
+
+	it("excludes a recipe whose --without ingredient sits outside any section", async () => {
+		const a = await tmp("Mix @flour{200 g} and @nuts{50 g}.\n");
+		const result = await suggestRecipes(
+			[a],
+			baseOpts({ withTerms: ["flour"], withoutTerms: ["nuts"] }),
+		);
+		expect(result).toHaveLength(0);
+	});
+
 	it("returns matched ingredients found inside an alternative option", async () => {
 		const a = await tmp("## Prep\n[Mix] Add @butter{50g}|@oil{50ml}.\n");
 		const result = await suggestRecipes([a], baseOpts({ withTerms: ["oil"] }));
