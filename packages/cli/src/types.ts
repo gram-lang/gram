@@ -56,6 +56,12 @@ export interface CheckResult {
 	 * path (0 for a file left as it was); absent without `--fix`.
 	 */
 	fixed?: Map<string, number>;
+	/**
+	 * With `--fix`, the files whose fixes could not be written (read-only,
+	 * removed meanwhile…), by absolute path, with why: they are reported
+	 * with the diagnostics they had before any fix, and none counted fixed.
+	 */
+	writeErrors?: { file: string; message: string }[];
 	/** The `--stock` entries some `@use` of the checked files matched. */
 	usedStock: Set<string>;
 }

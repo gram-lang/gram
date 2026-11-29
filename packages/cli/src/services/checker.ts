@@ -94,14 +94,21 @@ async function lintFile(
  * `@use` dependency) and lints the fixed text again, in memory, until a
  * pass applies nothing or `maxPasses` passes were made. A code turned
  * `off` or named by a `// gram-ignore` has no diagnostic, so no fix. The
- * file is written once, at the end, and only when its text changed.
+ * file is written once, at the end, and only when its text changed. When
+ * it cannot be written, nothing was fixed: the diagnostics are those of the
+ * file as it stands, and `writeError` says why.
  */
 async function fixFile(
 	file: string,
 	opts: CheckOptions,
 	lintConfigOf: LintConfigOf,
 	linted: Awaited<ReturnType<typeof lintFile>>,
-): Promise<{ linted: Awaited<ReturnType<typeof lintFile>>; fixed: number }> {
+): Promise<{
+	linted: Awaited<ReturnType<typeof lintFile>>;
+	fixed: number;
+	writeError?: string;
+}> {
+	const before = linted;
 	const original = linted.prepared.text;
 	const maxPasses = opts.maxFixPasses ?? FIX_MAX_PASSES;
 	let fixed = 0;
@@ -116,9 +123,23 @@ async function fixFile(
 		fixed += applied.length;
 		linted = await lintFile(file, opts, lintConfigOf, text);
 	}
-	if (linted.prepared.text !== original)
-		await writeFile(linted.prepared.uri, linted.prepared.text, "utf-8");
+	if (linted.prepared.text !== original) {
+		try {
+			await writeFile(linted.prepared.uri, linted.prepared.text, "utf-8");
+		} catch (err) {
+			return { linted: before, fixed: 0, writeError: writeErrorOf(err) };
+		}
+	}
 	return { linted, fixed };
+}
+
+/** Why a file could not be written, in a few words. */
+function writeErrorOf(err: unknown): string {
+	const code = (err as NodeJS.ErrnoException).code;
+	if (code === "EACCES" || code === "EPERM") return "permission denied";
+	if (code === "EROFS") return "read-only file system";
+	if (code === "ENOENT") return "the file or its folder no longer exists";
+	return getErrorMessage(err);
 }
 
 /**
@@ -133,13 +154,20 @@ async function checkFile(
 	diagnostics: CheckDiagnostic[];
 	usedStock: Set<string>;
 	fixed: number;
+	writeError?: string;
 }> {
 	let linted: Awaited<ReturnType<typeof lintFile>>;
 	let fixed = 0;
+	let writeError: string | undefined;
 	try {
 		linted = await lintFile(file, opts, lintConfigOf);
 		if (opts.fix)
-			({ linted, fixed } = await fixFile(file, opts, lintConfigOf, linted));
+			({ linted, fixed, writeError } = await fixFile(
+				file,
+				opts,
+				lintConfigOf,
+				linted,
+			));
 	} catch (err) {
 		const severity = diagnosticInfoOf("COMPILE_ERROR").severity;
 		return {
@@ -192,7 +220,12 @@ async function checkFile(
 				: {}),
 		}),
 	);
-	return { diagnostics, usedStock: prepared.usedStock, fixed };
+	return {
+		diagnostics,
+		usedStock: prepared.usedStock,
+		fixed,
+		...(writeError !== undefined ? { writeError } : {}),
+	};
 }
 
 export async function checkFiles(
@@ -222,6 +255,11 @@ export async function checkFiles(
 	for (const { usedStock: used } of perFile)
 		for (const u of used) usedStock.add(u);
 	const diagnostics = perFile.flatMap((r) => r.diagnostics);
+	const writeErrors = perFile.flatMap((r, i) =>
+		r.writeError !== undefined
+			? [{ file: resolve(files[i]!), message: r.writeError }]
+			: [],
+	);
 
 	return {
 		files,
@@ -233,6 +271,7 @@ export async function checkFiles(
 					fixed: new Map(
 						files.map((file, i) => [resolve(file), perFile[i]!.fixed]),
 					),
+					...(writeErrors.length > 0 ? { writeErrors } : {}),
 				}
 			: {}),
 		usedStock,

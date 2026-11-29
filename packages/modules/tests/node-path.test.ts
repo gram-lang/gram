@@ -1,6 +1,6 @@
 import { describe, expect, it } from "bun:test";
 import { posix, win32 } from "node:path";
-import { resolveProjectPath } from "../src/node";
+import { resolveProjectDir, resolveProjectPath } from "../src/node";
 
 // The path arithmetic of every filesystem ModuleHost (CLI, language server),
 // tested once here for both systems: `path.posix` and `path.win32` stand in
@@ -122,5 +122,61 @@ describe("@gram-lang/modules/node stays a separate entry", () => {
 			);
 		// The main entry (and ./lint) must load in the browser playground.
 		expect(files).toEqual(["node.ts"]);
+	});
+});
+
+// The folder a partial specifier names, for path completion: the same
+// arithmetic and confinement, so the editor never lists a folder an import
+// could not reach.
+describe("resolveProjectDir", () => {
+	const root = "/project";
+	const entry = "/project/deep/recipe.gram";
+	const dir = (partial: string, paths?: Record<string, string>) =>
+		resolveProjectDir(partial, entry, root, paths, posix);
+
+	it("resolves relative, root and alias folders", () => {
+		expect(dir("./")).toBe("/project/deep");
+		expect(dir("../")).toBe("/project");
+		expect(dir("./sub/")).toBe("/project/deep/sub");
+		expect(dir("@/")).toBe("/project");
+		expect(dir("@/bases/")).toBe("/project/bases");
+		expect(dir("@b/", { b: "./bases" })).toBe("/project/bases");
+	});
+
+	it("refuses a folder outside the project", () => {
+		expect(() => dir("../../")).toThrow("outside the project root");
+		expect(() => dir("../../../")).toThrow("outside the project root");
+		expect(() => dir("@/../")).toThrow("outside the project root");
+		expect(() => dir("@out/", { out: "../elsewhere" })).toThrow(
+			"outside the project root",
+		);
+	});
+
+	it("refuses an undeclared alias, a backslash, a null byte or another start", () => {
+		expect(() => dir("@nope/")).toThrow('"@nope/" is not declared');
+		expect(() => dir(".\\sub\\")).toThrow("backslash");
+		expect(() => dir("./a\0/")).toThrow("null byte");
+		expect(() => dir("sub/")).toThrow("neither relative");
+	});
+
+	it("follows Windows semantics with path.win32", () => {
+		expect(
+			resolveProjectDir(
+				"../",
+				"C:\\project\\deep\\r.gram",
+				"C:\\project",
+				undefined,
+				win32,
+			),
+		).toBe("C:\\project");
+		expect(() =>
+			resolveProjectDir(
+				"../../",
+				"C:\\project\\deep\\r.gram",
+				"C:\\project",
+				undefined,
+				win32,
+			),
+		).toThrow("outside the project root");
 	});
 });

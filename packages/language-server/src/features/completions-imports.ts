@@ -1,6 +1,6 @@
 import { readdirSync, type Dirent } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { dirname, resolve } from "node:path";
+import { dirname } from "node:path";
 import { type CompletionItem, CompletionItemKind } from "vscode-languageserver";
 import { getAST } from "@gram-lang/parser";
 import {
@@ -8,6 +8,7 @@ import {
 	type ModuleHost,
 	validateSpecifier,
 } from "@gram-lang/modules";
+import { resolveProjectDir } from "@gram-lang/modules/node";
 import { findProjectRootSync } from "../utils/project-root";
 import { readProjectConfigSync } from "../utils/project-config";
 
@@ -62,13 +63,26 @@ export function provideImportPathCompletions(
 	uri: string,
 ): CompletionItem[] {
 	if (!uri.startsWith("file:")) return [];
-	const fromDir = dirname(fileURLToPath(uri));
-	const projectRoot = findProjectRootSync(fromDir);
+	// `validateSpecifier` refuses them wherever they stand in the path.
+	if (partial.includes("\\") || partial.includes("\0")) return [];
+	const fromPath = fileURLToPath(uri);
+	const projectRoot = findProjectRootSync(dirname(fromPath));
 	const { paths } = readProjectConfigSync(projectRoot);
+	// The folder typed so far, as an import would resolve it: nothing for a
+	// folder outside the project, an undeclared alias, a backslash or a null
+	// byte, which no import could reach.
+	const listDir = (dirPart: string): CompletionItem[] => {
+		let dir: string;
+		try {
+			dir = resolveProjectDir(dirPart, fromPath, projectRoot, paths);
+		} catch {
+			return [];
+		}
+		return listGramEntries(dir);
+	};
 
 	if (partial.startsWith("./") || partial.startsWith("../")) {
-		const dirPart = partial.slice(0, partial.lastIndexOf("/") + 1);
-		return listGramEntries(resolve(fromDir, dirPart));
+		return listDir(partial.slice(0, partial.lastIndexOf("/") + 1));
 	}
 
 	if (partial.startsWith("@")) {
@@ -86,12 +100,7 @@ export function provideImportPathCompletions(
 			}
 			return items;
 		}
-		const alias = partial.slice(1, slashIdx);
-		const rest = partial.slice(slashIdx + 1);
-		const dirPart = rest.slice(0, rest.lastIndexOf("/") + 1);
-		const base = alias === "" ? "." : paths?.[alias];
-		if (base === undefined) return [];
-		return listGramEntries(resolve(projectRoot, base, dirPart));
+		return listDir(partial.slice(0, partial.lastIndexOf("/") + 1));
 	}
 
 	const items: CompletionItem[] = [
