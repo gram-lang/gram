@@ -110,6 +110,20 @@ describe("lintDocument — what every diagnostic carries", () => {
 		expect(apply(text, fix!)).toContain("~pasta{15 min}");
 	});
 
+	it("offers no '@' fix for a reference glued to an element sigil", () => {
+		// `^@&flour` is read as text `^@` then `&flour`: the fix would not help.
+		const glued = lintSource(`${TITLE}Mix @flour{1}, ^&flour.\n`).find(
+			(x) => x.code === "REFERENCE_TO_INGREDIENT",
+		)!;
+		expect(glued.fixes ?? []).toEqual([]);
+		const plain = lintSource(`${TITLE}Mix @flour{1}, then &flour.\n`).find(
+			(x) => x.code === "REFERENCE_TO_INGREDIENT",
+		)!;
+		expect(
+			apply(`${TITLE}Mix @flour{1}, then &flour.\n`, plain.fixes![0]!),
+		).toContain("then @&flour.");
+	});
+
 	it("reports a COMPILE_ERROR at the top of the file", () => {
 		const text = `${TITLE}Mix.\n`;
 		const d = lintDocument({

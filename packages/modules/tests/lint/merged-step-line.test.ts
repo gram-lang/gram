@@ -70,6 +70,16 @@ describe("MERGED_STEP_LINE", () => {
 		expect(fixOnce(text)).toBe("Mix @a{1}.\r\n\r\n[Bake] it.\r\n");
 	});
 
+	it("does not flag a line that could not open a block with the rest of its step", () => {
+		// `##` alone parses, but its next line `[e]` becomes its first step,
+		// and a bare action is a parse error: the blank line would break it.
+		expect(merged(".\n##\n[e]")).toEqual([]);
+		// With an action that opens a step, both lines are still flagged.
+		expect(
+			merged(`${TITLE}Mix.\n## Bake\n[Bake] it.\n`).map((d) => d.data?.reason),
+		).toEqual(["header", "action"]);
+	});
+
 	it("does not flag a plain line break inside a step (the official example)", () => {
 		expect(merged(`${TITLE}A step,\nthe same step.\n`)).toEqual([]);
 		expect(

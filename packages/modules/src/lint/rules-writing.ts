@@ -86,15 +86,17 @@ export function lostIngredients(
 /** `startAction` of the grammar: `[Action]` opening a line. */
 const ACTION_LINE = /^[ \t]*\[[^\]\n]+\]/;
 /**
- * Whether `line` can open a block on its own. When it cannot, the blank line
- * would turn text the parser reads into a syntax error: a bare `[Action]`
- * (nothing after the bracket, or a lone `\r` right after it, which ends a
- * line for the parser too), a `## Title ~{5 min}.` with text after its
- * anchor. Only run on a line the rule already picked.
+ * Whether `block` (the line the rule picked and the rest of its step, which
+ * the blank line turns into a block of its own) still parses. When it does
+ * not, the blank line would turn text the parser reads into a syntax error:
+ * a bare `[Action]` (nothing after the bracket, or a lone `\r` right after
+ * it, which ends a line for the parser too), a `## Title ~{5 min}.` with
+ * text after its anchor, a bare `##` whose next line is such an `[Action]`
+ * (the line under a header is read as its first step).
  */
-function opensBlock(line: string): boolean {
+function opensBlock(block: string): boolean {
 	try {
-		getAST(line);
+		getAST(block);
 		return true;
 	} catch {
 		return false;
@@ -110,9 +112,9 @@ const HEADER_LINE = /^[ \t]*##(?:[ \t]|\r?$)/;
  * (a section, which vanishes), or any line after one that ends with
  * `->&name` (the step's output: what follows is another step). A plain line
  * break inside a step stays legitimate (`A step,\nthe same step.`). The fix,
- * preferred, inserts the blank line. A line that cannot open a block on its
- * own (`opensBlock`) is left alone, whatever the line above: the blank line
- * would only turn it into a parse error.
+ * preferred, inserts the blank line. A line that cannot open a block with
+ * the rest of its step (`opensBlock`) is left alone, whatever the line
+ * above: the blank line would only turn it into a parse error.
  */
 export function mergedStepLines(ctx: RuleContext): RuleDiagnostic[] {
 	const { text } = ctx;
@@ -151,7 +153,7 @@ export function mergedStepLines(ctx: RuleContext): RuleDiagnostic[] {
 			if (HEADER_LINE.test(line)) reason = "header";
 			else if (ACTION_LINE.test(line)) reason = "action";
 			else if (decl) reason = "intermediate";
-			if (!reason || !opensBlock(line)) continue;
+			if (!reason || !opensBlock(text.slice(start, loc.end))) continue;
 			const message =
 				reason === "header"
 					? "This '##' line is read as text of the step above, not as a section: leave a blank line before it."

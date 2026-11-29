@@ -114,8 +114,11 @@ function quantityFix(
 	}
 
 	if (w.code === "REFERENCE_TO_INGREDIENT") {
-		// The range starts at the `&`: an `@` before it makes `@&name`.
+		// The range starts at the `&`: an `@` before it makes `@&name`. Not
+		// when an element sigil is glued before it (`^&flour`): the parser
+		// reads `^@` as text, so no ingredient would come of it.
 		if (!text.startsWith("&")) return null;
+		if (start > 0 && "@#~^&".includes(ctx.text[start - 1]!)) return null;
 		return fix(`Write ${suggestion} (a raw ingredient)`, start, start, "@");
 	}
 
