@@ -216,7 +216,7 @@ gram view brioche.gram --serve --view run-sheet   # Ouvre directement le plan de
 gram view brioche.gram --serve --scale 2 --port 8080 --no-open
 ```
 
-- La page propose un onglet par vue affichable à l'écran (la recette et son plan de marche), et un bouton qui imprime la vue affichée, exactement comme `gram print`.
+- La page propose un onglet par vue affichable à l'écran (la recette et son plan de marche), un sélecteur de thème (celui du système, clair ou sombre, que le navigateur retient) et un bouton qui imprime la vue affichée, exactement comme `gram print`.
 - Elle se met à jour sur place, sans perdre le défilement, dès que la recette, l'un de ses imports `@use`, la configuration ou la base d'ingrédients est enregistré, y compris par les éditeurs qui passent par un fichier temporaire (Neovim, Helix, Zed). Une mise à jour décoche en revanche les étapes cochées.
 - En cas d'erreur de syntaxe, la dernière page valide reste lisible, atténuée sous un bandeau, jusqu'à ce que le fichier redevienne valide.
 - Tous les drapeaux de `gram view` s'appliquent à la page (`--scale`, `--stock`, `--bakers-math`, les [réglages](#les-réglages-en-ligne-de-commande)…) ; `--mise-en-place`, `--rests` et `--clock` agissent sur l'onglet du plan de marche, présenté en jours avant le service (`J-1`, `Jour J`), selon vos réglages `timezone` et `availability`.

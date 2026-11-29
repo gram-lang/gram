@@ -43,6 +43,14 @@ export interface PreviewStrings {
 	/** The name of each view, by its id (`renderer.outputs`). */
 	views: Record<string, string>;
 	print: string;
+	/** The theme switch: its group label, and each choice. */
+	theme: {
+		label: string;
+		auto: string;
+		autoTitle: string;
+		light: string;
+		dark: string;
+	};
 	outputEmpty: string;
 	disconnected: string;
 }
@@ -142,6 +150,21 @@ body {
 #bar button {
 	border-color: var(--color-border);
 }
+#bar .theme {
+	display: flex;
+	padding: 1px;
+	border: 1px solid var(--color-border);
+	border-radius: 7px;
+}
+#bar .theme button {
+	padding: 2px 8px;
+	border-color: transparent;
+}
+#bar .theme button[aria-pressed="true"] {
+	color: var(--color-text-strong);
+	background: var(--color-bg-muted);
+	border-color: var(--color-border);
+}
 #status {
 	color: var(--color-text-muted);
 }
@@ -199,8 +222,9 @@ body.paused #content {
 `;
 
 /**
- * The page's own script: the theme of the machine, the live updates, the tabs
- * and the print button. The views' interactivity (tooltips, highlighted
+ * The page's own script: the theme (the machine's, or the one picked in the
+ * bar, remembered by the browser), the live updates, the tabs and the print
+ * button. The views' interactivity (tooltips, highlighted
  * intermediates, checked steps) is `/client.js`, loaded before it, whose
  * listeners are delegated on `document` and so survive every update.
  */
@@ -216,12 +240,34 @@ export const PREVIEW_JS = `(function () {
 	var source = null;
 
 	var dark = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+	var THEME_KEY = "gram-preview-theme";
+	var choice = "auto";
+	try {
+		var saved = localStorage.getItem(THEME_KEY);
+		if (saved === "light" || saved === "dark") choice = saved;
+	} catch (e) {}
+	var themeButtons = document.querySelectorAll("[data-theme-choice]");
 	function theme() {
-		if (dark && dark.matches) root.setAttribute("data-theme", "dark");
+		var isDark = choice === "dark" || (choice === "auto" && dark && dark.matches);
+		if (isDark) root.setAttribute("data-theme", "dark");
 		else root.removeAttribute("data-theme");
+		for (var k = 0; k < themeButtons.length; k++) {
+			var pressed = themeButtons[k].getAttribute("data-theme-choice") === choice;
+			themeButtons[k].setAttribute("aria-pressed", pressed ? "true" : "false");
+		}
 	}
 	theme();
 	if (dark && dark.addEventListener) dark.addEventListener("change", theme);
+	for (var m = 0; m < themeButtons.length; m++) {
+		themeButtons[m].addEventListener("click", function () {
+			choice = this.getAttribute("data-theme-choice");
+			try {
+				if (choice === "auto") localStorage.removeItem(THEME_KEY);
+				else localStorage.setItem(THEME_KEY, choice);
+			} catch (e) {}
+			theme();
+		});
+	}
 
 	function pause(error) {
 		body.classList.toggle("paused", Boolean(error));
@@ -523,6 +569,18 @@ export async function startPreviewServer(
 					? ""
 					: `<p class="gram-empty">${escapeHtml(strings.outputEmpty)}</p>`
 				: payload.html;
+		// The script presses the right button, from the browser's saved choice.
+		const choices = [
+			["auto", strings.theme.auto, strings.theme.autoTitle],
+			["light", strings.theme.light, null],
+			["dark", strings.theme.dark, null],
+		] as const;
+		const themeSwitch = `<div class="theme" role="group" aria-label="${escapeHtml(strings.theme.label)}">${choices
+			.map(
+				([choice, label, title]) =>
+					`<button type="button" data-theme-choice="${choice}" aria-pressed="${choice === "auto"}"${title ? ` title="${escapeHtml(title)}"` : ""}>${escapeHtml(label)}</button>`,
+			)
+			.join("")}</div>`;
 		const data = escapeHtml(
 			JSON.stringify({
 				outputEmpty: strings.outputEmpty,
@@ -540,7 +598,7 @@ export async function startPreviewServer(
 </head>
 <body data-view="${escapeHtml(name)}" data-strings="${data}"${error ? ' class="paused"' : ""}>
 <div id="top">
-<nav id="bar"><div class="tabs">${tabs}</div><span id="status" role="status" hidden></span><button id="print" type="button">${escapeHtml(strings.print)}</button></nav>
+<nav id="bar"><div class="tabs">${tabs}</div><span id="status" role="status" hidden></span>${themeSwitch}<button id="print" type="button">${escapeHtml(strings.print)}</button></nav>
 <div id="banner" role="alert"${error ? "" : " hidden"}><span class="title">${escapeHtml(error?.title ?? "")}</span><span class="message"${error ? ` title="${escapeHtml(`${error.description}\n\n${error.message}`)}"` : ""}>${escapeHtml(error?.message ?? "")}</span></div>
 </div>
 <main id="content" class="gram-preview show-macros">${content}</main>
