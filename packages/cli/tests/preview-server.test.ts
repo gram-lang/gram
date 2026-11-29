@@ -214,7 +214,7 @@ describe("preview server", () => {
 			expect(bar).toContain(
 				`data-theme-choice="${choice}" aria-pressed="${choice === "auto"}"`,
 			);
-			expect(bar).toContain(`>${t.theme[choice]}</button>`);
+			expect(bar).toContain(`aria-label="${t.theme[choice]}"`);
 		}
 
 		const css = await fetch(`${handle.url}/gram.css`);
