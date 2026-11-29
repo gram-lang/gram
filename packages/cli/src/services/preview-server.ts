@@ -129,7 +129,7 @@ body {
 #bar a,
 #bar button {
 	font: inherit;
-	padding: 3px 10px;
+	padding: 5px 10px;
 	border-radius: 3px;
 	border: 1px solid transparent;
 	color: var(--color-text-muted);
