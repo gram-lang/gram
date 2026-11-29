@@ -753,10 +753,20 @@ export function formatGram(source: string): {
 		// promotion rule is gone; nothing needs promoting since 1 blank line is
 		// now the target everywhere. A verbatim text starts and ends on no line
 		// break, so no run of them spans two segments.
-		return out.replace(/\n{3,}/g, () => {
+		out = out.replace(/\n{3,}/g, () => {
 			changes.consecutiveBlankLines++;
 			return "\n\n";
 		});
+		// The frontmatter keeps the line break of its closing `---`, so the body
+		// that follows it starts on the blank lines alone: two line breaks there
+		// are already two blank lines. Brought down to one, as everywhere else.
+		if (i === 1 && segments[0]?.text) {
+			out = out.replace(/^\n{2,}/, () => {
+				changes.consecutiveBlankLines++;
+				return "\n";
+			});
+		}
+		return out;
 	});
 	let content = normalized.join("");
 
