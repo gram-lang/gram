@@ -1,21 +1,13 @@
 # @gram-lang/kitchen
 
 [![npm](https://img.shields.io/npm/v/@gram-lang/kitchen?color=cb3837&style=flat-square)](https://www.npmjs.com/package/@gram-lang/kitchen)
-[![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](https://www.gnu.org/licenses/gpl-3.0)
+[![License: GPL v3](https://img.shields.io/badge/License-GPL_v3-blue?style=flat-square)](https://www.gnu.org/licenses/gpl-3.0)
 
-*Part of the [Gram monorepo](https://git.gram-lang.org/gram-lang/gram).*
+*Part of the [Gram monorepo](https://git.gram-lang.org/gram-lang/gram) · [Documentation](https://gram-lang.org/docs/)*
 
-The compiler for the Gram recipe language. It takes a typed Recipe AST (produced by `@gram-lang/parser` or composed by `@gram-lang/modules`) and compiles it into a structured, minified recipe JSON (aggregating shopping lists, processing sections, resolving compound quantities and same-family unit ratios, splitting the mise en place by section, and laying out the task graph and default schedule). The scheduling itself is done by [`@gram-lang/scheduler`](../scheduler/README.md), which kitchen feeds with a neutral list of tasks.
+The compiler for the [Gram](https://gram-lang.org) recipe DSL. Takes a typed Recipe AST (produced by `@gram-lang/parser` or composed by `@gram-lang/modules`) and compiles it into structured recipe JSON: aggregating shopping lists, processing sections, resolving compound quantities and same-family unit ratios, splitting mise en place by section, and laying out the task graph and default schedule. Scheduling itself is handled by [`@gram-lang/scheduler`](https://www.npmjs.com/package/@gram-lang/scheduler), which kitchen feeds with a neutral list of tasks.
 
----
-
-## 📚 General Documentation
-
-For full syntax specifications, grammar details, cheatsheets, and best practices, please refer to the **[Gram Documentation](https://gram-lang.org/docs/)**.
-
----
-
-## 🛠️ Installation
+## Installation
 
 ```bash
 npm install @gram-lang/kitchen
@@ -23,9 +15,7 @@ npm install @gram-lang/kitchen
 bun add @gram-lang/kitchen
 ```
 
----
-
-## ⚡ Usage
+## Usage
 
 ```javascript
 import { getAST } from '@gram-lang/parser';
@@ -50,30 +40,26 @@ console.log(result.miseEnPlace);         // How long each section's own preparat
 // layout(result.tasks, { miseEnPlace: 'upfront', rests: 'longest' });
 ```
 
----
+## Structure
 
-## 🏗️ Structure
+- `src/core.ts`: main compiler entry point (`compile`).
+- `src/processor.ts`: processes step-by-step block content, local scopes, and timers.
+- `src/section.ts`: compiles individual recipe sections.
+- `src/shopping.ts`: deduplicates and aggregates ingredients into a master shopping list.
+- `src/terms.ts`, `src/compound.ts`: normalizes and evaluates compound quantities (`1 cup + 2 tbsp`).
+- `src/ratio.ts`: resolves unit ratios (`resolveRatios`) and scales proportional timers.
+- `src/mise-en-place.ts`, `src/metrics.ts`: splits preparation (ingredients, cookware, intermediates) by section and computes preparation time.
+- `src/task-graph.ts`, `src/step-timing.ts`: builds the task graph (steps, timers, preparations) and dependencies handed to the scheduler.
+- `src/schedule-mode.ts`, `src/recompute.ts`: `scheduleFor()`, `scheduleTimes()`, and `recomputeSchedule()` after scaling or ratio resolution.
+- `src/schedule-warnings.ts`, `src/overlap-warnings.ts`: turns scheduler diagnostics (`DAY_OVERFLOW`, track contention) and passive cookware overlaps (`PASSIVE_OVERLAP_SAME_COOKWARE`) into compiler warnings.
+- `src/legacy-timings.ts`: deprecated `steps[].timings` and `metrics` time fields, kept until 2.0.0.
+- `src/graph.ts`: traverses relative quantities and runs cycle detection (DFS).
+- `src/registry.ts`: tracks declared ingredients, cookware, and references across the recipe.
+- `src/scale/`: applies scale factors to quantities throughout the compiled recipe.
+- `src/warnings.ts`: collects non-fatal compilation warnings.
+- `src/schemas.ts`: Zod schemas for compiler options.
+- `src/utils.ts`: helpers for slugification, minification, and time unit conversions.
 
-*   `src/core.ts`: The main compiler entry point (`compile`).
-*   `src/processor.ts`: Processes step-by-step block content, local scopes, and timers.
-*   `src/section.ts`: Compiles individual recipe sections.
-*   `src/shopping.ts`: Deduplicates and aggregates ingredients into a master shopping list.
-*   `src/terms.ts`, `src/compound.ts`: Normalizes and evaluates compound quantities (`1 cup + 2 tbsp`).
-*   `src/ratio.ts`: Resolves unit ratios (`resolveRatios`) and scales proportional timers.
-*   `src/mise-en-place.ts`, `src/metrics.ts`: Split the preparation (ingredients, cookware, intermediates) by section, and compute the preparation time.
-*   `src/task-graph.ts`, `src/step-timing.ts`: Builds the list of tasks (steps, timers, preparations) and what each one waits for, handed to the scheduler.
-*   `src/schedule-mode.ts`, `src/recompute.ts`: `scheduleFor()`, `scheduleTimes()`, and `recomputeSchedule()` after scaling or ratio resolution.
-*   `src/schedule-warnings.ts`, `src/overlap-warnings.ts`: Turn what the scheduler reports (`DAY_OVERFLOW`, track contention...) and passive overlaps on the same cookware (`PASSIVE_OVERLAP_SAME_COOKWARE`) into compiler warnings.
-*   `src/legacy-timings.ts`: The deprecated `steps[].timings` and `metrics` time fields, kept until 2.0.0.
-*   `src/graph.ts`: Traverses relative quantities and runs cycle detection (DFS).
-*   `src/registry.ts`: Tracks declared ingredients, cookware, and references across the recipe.
-*   `src/scale/`: Applies scale factors to quantities throughout the compiled recipe.
-*   `src/warnings.ts`: Collects non-fatal compilation warnings.
-*   `src/schemas.ts`: Zod schemas for compiler options.
-*   `src/utils.ts`: Includes helpers for string slugification, minification, and time unit conversions.
+## License
 
----
-
-## 📄 License
-
-This project is licensed under the GPL-3.0 License.
+Licensed under the [GPL-3.0](https://www.gnu.org/licenses/gpl-3.0) license.

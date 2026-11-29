@@ -1,21 +1,13 @@
 # @gram-lang/renderer
 
 [![npm](https://img.shields.io/npm/v/@gram-lang/renderer?color=cb3837&style=flat-square)](https://www.npmjs.com/package/@gram-lang/renderer)
-[![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](https://www.gnu.org/licenses/gpl-3.0)
+[![License: GPL v3](https://img.shields.io/badge/License-GPL_v3-blue?style=flat-square)](https://www.gnu.org/licenses/gpl-3.0)
 
-*Part of the [Gram monorepo](https://git.gram-lang.org/gram-lang/gram).*
+*Part of the [Gram monorepo](https://git.gram-lang.org/gram-lang/gram) · [Documentation](https://gram-lang.org/docs/)*
 
-The renderer of the Gram recipe language. It turns a compiled (or analyzed) recipe into **views**, the recipe and its run sheet, each written in every format it offers: semantic HTML, Markdown, plain text and a print layout — including compound quantities, unit ratios, temperature notes, and target states (`={...}`). The views follow a list of settings (comments, mise en place, rests, quantities in the steps, nutrition basis...) that the CLI, the editor and the playground read from the same place. The engine computes, the views only show.
+The display layer for the [Gram](https://gram-lang.org) recipe DSL. Turns a compiled or analyzed recipe into **views** (the recipe and its run sheet) in semantic HTML, Markdown, plain text, and print layout, including compound quantities, unit ratios, temperature notes, and target states (`={...}`). Views share a single registry of settings (`VIEW_SETTINGS`, `RECIPE_SETTINGS`) read by the CLI, editor, and playground. The engine computes; the views only show.
 
----
-
-## 📚 General Documentation
-
-For full syntax specifications, grammar details, cheatsheets, and best practices, please refer to the **[Gram Documentation](https://gram-lang.org/docs/)**.
-
----
-
-## 🛠️ Installation
+## Installation
 
 ```bash
 npm install @gram-lang/renderer
@@ -23,9 +15,7 @@ npm install @gram-lang/renderer
 bun add @gram-lang/renderer
 ```
 
----
-
-## ⚡ Usage
+## Usage
 
 ```typescript
 import { getAST } from '@gram-lang/parser';
@@ -46,8 +36,8 @@ const { result: recipe } = analyze(compile(getAST(source)), ingredientDatabase);
 // 1. The recipe in each of its formats
 const html = toHTML(recipe, { lang: 'en' });       // semantic HTML, styled by gram.css
 const markdown = toMarkdown(recipe);
-const text = toText(recipe, { lang: 'en' });       // plain text, for a terminal or a file
-const printHtml = toPrintHTML(recipe);             // self-contained, one page per day
+const text = toText(recipe, { lang: 'en' });       // plain text, for a terminal or file
+const printHtml = toPrintHTML(recipe);             // self-contained print layout
 
 // 2. Customized HTML (inversion of control)
 const custom = toHTML(recipe, {
@@ -55,52 +45,45 @@ const custom = toHTML(recipe, {
   classes: { recipeTitle: 'custom-title' }
 });
 
-// 3. Views: the same pipeline for every view, worked out once
-//    `prepareViews()` computes the timeline, the run sheet and the serving time
-//    search only when a view asks for them.
+// 3. Views: one pipeline entry point, computed once on demand
 const input = prepareViews(
   recipe,
-  { miseEnPlace: 'perSection', rests: 'shortest', comments: 'show' },   // the view settings
+  { miseEnPlace: 'perSection', rests: 'shortest', comments: 'show' },
   {
     lang: 'en',
-    serveAt: '2026-10-17T20:00',                                        // optional: put the plan on the calendar
+    serveAt: '2026-10-17T20:00',
     kitchen: { timeZone: 'Europe/Paris', availability: { daily: [{ start: '08:00', end: '22:00' }] } }
   }
 );
 
 for (const view of views) {
-  // `views` lists each view with its formats; `render()` returns null when the recipe has nothing for it
-  console.log(view.id, view.formats);                     // 'recipe' [...], 'runSheet' [...]
+  console.log(view.id, view.formats);              // 'recipe' [...], 'runSheet' [...]
 }
-const runSheetHtml = render('runSheet', input, 'html');   // HTML fragment, no script
+const runSheetHtml = render('runSheet', input, 'html');
 const runSheetText = render('runSheet', input, 'text');
 ```
 
-The settings are described once in `VIEW_SETTINGS` and `RECIPE_SETTINGS` (values, defaults, descriptions), read with `parseViewSettings()` and `parseRecipeSettings()`. `inspectors` and `outputs` list the looks at the pipeline (composed AST, compiled JSON, JSON tree) next to the views, for an interface that offers both.
+Settings are described once in `VIEW_SETTINGS` and `RECIPE_SETTINGS` and parsed with `parseViewSettings()` and `parseRecipeSettings()`. `inspectors` and `outputs` expose pipeline inspectors (composed AST, compiled JSON, JSON tree) alongside the views.
 
-See [`CONTRIBUTING.md`](./CONTRIBUTING.md) to add a view or a setting.
+See [`CONTRIBUTING.md`](https://git.gram-lang.org/gram-lang/gram/src/branch/main/packages/renderer/CONTRIBUTING.md) to add a view or a setting.
 
----
+## Structure
 
-## 🏗️ Structure
+- `src/index.ts`: public API entry point.
+- `src/prepare-views.ts`: `prepareViews()`, computing the timeline, run sheet, and serving-time search once on demand.
+- `src/contract.ts`: `ViewDefinition`, inspector contracts, and formats.
+- `src/views/registry.ts`, `src/outputs.ts`: view registry (`views`, `render()`) and full output list (views and inspectors).
+- `src/views/recipe/`: recipe view (HTML, Markdown, plain text, print, `screen.css`, `print.css`).
+- `src/views/run-sheet/`: run sheet view (`runSheetTo*`, `describeRunSheet`).
+- `src/inspectors/`: AST S-expression and interactive JSON tree (`renderSExpr`, `renderJsonTree`).
+- `src/settings.ts`: view and recipe setting descriptors shared across surfaces.
+- `src/shared/`: shared formatting, nutrition, icons, tooltips, `tokens.css`, `base.css`, and base print styles.
+- `src/describe-error.ts`: `describeError()`, shared error summaries.
+- `src/types.ts`: TypeScript interfaces (`RendererOptions`, `RendererIcons`, `RendererClasses`).
+- `src/gantt/`: deprecated Gantt chart (removed in 2.0.0); use the run sheet instead.
+- `gram.css` (`@gram-lang/renderer/gram.css`): combined screen stylesheet, each view scoped via CSS `@scope`.
+- `gantt.css`: stylesheet of the deprecated Gantt chart.
 
-*   `src/index.ts`: The main entry point exporting public APIs.
-*   `src/prepare-views.ts`: `prepareViews()`, the one entry point of the views: the timeline, the run sheet and the serving time search, worked out once and only when a view reads them.
-*   `src/contract.ts`: What a view (`ViewDefinition`) and an inspector are, and the formats.
-*   `src/views/registry.ts`, `src/outputs.ts`: The list of views (`views`, `render()`) and of every output (views and inspectors).
-*   `src/views/recipe/`: The recipe view: HTML, Markdown, plain text and print, its `screen.css` and `print.css`.
-*   `src/views/run-sheet/`: The run sheet view (`runSheetTo*`, `describeRunSheet`): the days, the visits to the kitchen, what to take out and what to do, and the serving time search in words.
-*   `src/inspectors/`: The AST as an S-expression and the JSON tree (`renderSExpr`, `renderJsonTree`).
-*   `src/settings.ts`: The descriptors of the view and recipe settings, shared by every surface.
-*   `src/shared/`: What several views use (formatting of a step, nutrition, icons, tooltips, `tokens.css`, `base.css` and the base print stylesheet).
-*   `src/describe-error.ts`: `describeError()`, the same error report for every interface.
-*   `src/types.ts`: TypeScript interfaces for `RendererOptions`, `RendererIcons`, and `RendererClasses`.
-*   `src/gantt/`: The deprecated Gantt chart (removed in 2.0.0), no longer drawn by any Gram surface: use the run sheet.
-*   `gram.css` (`@gram-lang/renderer/gram.css`, built into `dist/`): The stylesheet of every view on screen, each view scoped to its own root element (`.gram-recipe`, `.gram-run-sheet`) with the CSS `@scope` rule.
-*   `gantt.css`: Stylesheet of the deprecated Gantt chart.
+## License
 
----
-
-## 📄 License
-
-This project is licensed under the GPL-3.0 License.
+Licensed under the [GPL-3.0](https://www.gnu.org/licenses/gpl-3.0) license.
