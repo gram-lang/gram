@@ -17,7 +17,7 @@
     <a href="https://gram-lang.org">Website</a> • <a href="https://gram-lang.org/play">Playground</a> • <a href="https://gram-lang.org/docs/">Documentation</a>
   </p>
   <br/>
-  <img src="screenshot.png" alt="Gram Playground Screenshot" style="border-radius: 8px;" />
+  <img src="demo.gif" alt="Gram demo: mass standardization, @use imports, and backward ALAP scheduling" style="border-radius: 8px;" />
 </div>
 <br/>
 
