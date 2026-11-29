@@ -4,7 +4,7 @@
 	"format": 0,
 	"i18n": 0,
 	"kitchen": 0,
-	"language-server": 1,
+	"language-server": 0,
 	"modules": 0,
 	"parser": 0,
 	"renderer": 25,
