@@ -6,7 +6,7 @@
 set -eu
 
 REPO="https://github.com/gram-lang/tree-sitter-gram"
-REV="854cfed0205a5b893aea8b8e27a238cfe7d9d716" # v0.1.0
+REV="f5555570fb7234305d3bbc0b8eeee14338a0db2b" # v0.1.1
 NVIM="${XDG_CONFIG_HOME:-$HOME/.config}/nvim"
 
 src="$(mktemp -d)"
