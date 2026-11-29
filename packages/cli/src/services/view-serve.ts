@@ -140,6 +140,7 @@ export function previewStrings(lang?: string): PreviewStrings {
 		lang: lang ?? "en",
 		views: t.outputs,
 		print: t.print,
+		theme: t.theme,
 		outputEmpty: t.outputEmpty,
 		disconnected: t.disconnected,
 	};

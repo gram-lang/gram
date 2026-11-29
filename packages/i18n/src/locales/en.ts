@@ -16,6 +16,14 @@ export const en = {
 		outputEmpty: "Nothing to show for this recipe.",
 		/** A button that prints the view shown (the live preview of `gram view --serve`). */
 		print: "Print",
+		/** The color theme switch of the live preview: follow the system, or force light or dark. */
+		theme: {
+			label: "Theme",
+			auto: "Auto",
+			autoTitle: "Follow the system theme",
+			light: "Light",
+			dark: "Dark",
+		},
 		/** The live preview lost its server; it reconnects on its own. */
 		disconnected: "Disconnected, waiting for the server…",
 		/** The serving time controls of a view laid out in time (the editor's panel). */

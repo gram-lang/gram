@@ -43,6 +43,14 @@ export interface PreviewStrings {
 	/** The name of each view, by its id (`renderer.outputs`). */
 	views: Record<string, string>;
 	print: string;
+	/** The theme switch: its group label, and each choice. */
+	theme: {
+		label: string;
+		auto: string;
+		autoTitle: string;
+		light: string;
+		dark: string;
+	};
 	outputEmpty: string;
 	disconnected: string;
 }
@@ -121,8 +129,8 @@ body {
 #bar a,
 #bar button {
 	font: inherit;
-	padding: 3px 10px;
-	border-radius: 6px;
+	padding: 5px 10px;
+	border-radius: 3px;
 	border: 1px solid transparent;
 	color: var(--color-text-muted);
 	background: none;
@@ -140,6 +148,28 @@ body {
 	border-color: var(--color-border);
 }
 #bar button {
+	border-color: var(--color-border);
+}
+#bar .theme {
+	display: flex;
+	padding: 1px;
+	border: 1px solid var(--color-border);
+	border-radius: 3px;
+}
+#bar .theme button {
+	display: flex;
+	align-items: center;
+	padding: 3px 6px;
+	border-radius: 2px;
+	border-color: transparent;
+}
+#bar .theme svg {
+	width: 16px;
+	height: 16px;
+}
+#bar .theme button[aria-pressed="true"] {
+	color: var(--color-text-strong);
+	background: var(--color-bg-muted);
 	border-color: var(--color-border);
 }
 #status {
@@ -199,8 +229,9 @@ body.paused #content {
 `;
 
 /**
- * The page's own script: the theme of the machine, the live updates, the tabs
- * and the print button. The views' interactivity (tooltips, highlighted
+ * The page's own script: the theme (the machine's, or the one picked in the
+ * bar, remembered by the browser), the live updates, the tabs and the print
+ * button. The views' interactivity (tooltips, highlighted
  * intermediates, checked steps) is `/client.js`, loaded before it, whose
  * listeners are delegated on `document` and so survive every update.
  */
@@ -216,12 +247,34 @@ export const PREVIEW_JS = `(function () {
 	var source = null;
 
 	var dark = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+	var THEME_KEY = "gram-preview-theme";
+	var choice = "auto";
+	try {
+		var saved = localStorage.getItem(THEME_KEY);
+		if (saved === "light" || saved === "dark") choice = saved;
+	} catch (e) {}
+	var themeButtons = document.querySelectorAll("[data-theme-choice]");
 	function theme() {
-		if (dark && dark.matches) root.setAttribute("data-theme", "dark");
+		var isDark = choice === "dark" || (choice === "auto" && dark && dark.matches);
+		if (isDark) root.setAttribute("data-theme", "dark");
 		else root.removeAttribute("data-theme");
+		for (var k = 0; k < themeButtons.length; k++) {
+			var pressed = themeButtons[k].getAttribute("data-theme-choice") === choice;
+			themeButtons[k].setAttribute("aria-pressed", pressed ? "true" : "false");
+		}
 	}
 	theme();
 	if (dark && dark.addEventListener) dark.addEventListener("change", theme);
+	for (var m = 0; m < themeButtons.length; m++) {
+		themeButtons[m].addEventListener("click", function () {
+			choice = this.getAttribute("data-theme-choice");
+			try {
+				if (choice === "auto") localStorage.removeItem(THEME_KEY);
+				else localStorage.setItem(THEME_KEY, choice);
+			} catch (e) {}
+			theme();
+		});
+	}
 
 	function pause(error) {
 		body.classList.toggle("paused", Boolean(error));
@@ -295,6 +348,27 @@ export const PREVIEW_JS = `(function () {
 	connect();
 })();
 `;
+
+/**
+ * The theme switch's icons: Phosphor Icons 2.1.1, regular weight
+ * (circle-half, sun, moon; MIT, https://phosphoricons.com), inlined so the
+ * page needs no font, no request and no dependency.
+ */
+const THEME_ICONS = {
+	auto: icon(
+		"M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm8,16.37a86.4,86.4,0,0,1,16,3V212.67a86.4,86.4,0,0,1-16,3Zm32,9.26a87.81,87.81,0,0,1,16,10.54V195.83a87.81,87.81,0,0,1-16,10.54ZM40,128a88.11,88.11,0,0,1,80-87.63V215.63A88.11,88.11,0,0,1,40,128Zm160,50.54V77.46a87.82,87.82,0,0,1,0,101.08Z",
+	),
+	light: icon(
+		"M120,40V16a8,8,0,0,1,16,0V40a8,8,0,0,1-16,0Zm72,88a64,64,0,1,1-64-64A64.07,64.07,0,0,1,192,128Zm-16,0a48,48,0,1,0-48,48A48.05,48.05,0,0,0,176,128ZM58.34,69.66A8,8,0,0,0,69.66,58.34l-16-16A8,8,0,0,0,42.34,53.66Zm0,116.68-16,16a8,8,0,0,0,11.32,11.32l16-16a8,8,0,0,0-11.32-11.32ZM192,72a8,8,0,0,0,5.66-2.34l16-16a8,8,0,0,0-11.32-11.32l-16,16A8,8,0,0,0,192,72Zm5.66,114.34a8,8,0,0,0-11.32,11.32l16,16a8,8,0,0,0,11.32-11.32ZM48,128a8,8,0,0,0-8-8H16a8,8,0,0,0,0,16H40A8,8,0,0,0,48,128Zm80,80a8,8,0,0,0-8,8v24a8,8,0,0,0,16,0V216A8,8,0,0,0,128,208Zm112-88H216a8,8,0,0,0,0,16h24a8,8,0,0,0,0-16Z",
+	),
+	dark: icon(
+		"M233.54,142.23a8,8,0,0,0-8-2,88.08,88.08,0,0,1-109.8-109.8,8,8,0,0,0-10-10,104.84,104.84,0,0,0-52.91,37A104,104,0,0,0,136,224a103.09,103.09,0,0,0,62.52-20.88,104.84,104.84,0,0,0,37-52.91A8,8,0,0,0,233.54,142.23ZM188.9,190.34A88,88,0,0,1,65.66,67.11a89,89,0,0,1,31.4-26A106,106,0,0,0,96,56,104.11,104.11,0,0,0,200,160a106,106,0,0,0,14.92-1.06A89,89,0,0,1,188.9,190.34Z",
+	),
+} as const;
+
+function icon(path: string): string {
+	return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="${path}"/></svg>`;
+}
 
 function escapeHtml(text: string): string {
 	return text
@@ -523,6 +597,19 @@ export async function startPreviewServer(
 					? ""
 					: `<p class="gram-empty">${escapeHtml(strings.outputEmpty)}</p>`
 				: payload.html;
+		// Icons only, their words as the name and the tooltip. The script presses
+		// the right button, from the browser's saved choice.
+		const choices = [
+			["auto", strings.theme.auto, strings.theme.autoTitle],
+			["light", strings.theme.light, strings.theme.light],
+			["dark", strings.theme.dark, strings.theme.dark],
+		] as const;
+		const themeSwitch = `<div class="theme" role="group" aria-label="${escapeHtml(strings.theme.label)}">${choices
+			.map(
+				([choice, label, title]) =>
+					`<button type="button" data-theme-choice="${choice}" aria-pressed="${choice === "auto"}" aria-label="${escapeHtml(label)}" title="${escapeHtml(title)}">${THEME_ICONS[choice]}</button>`,
+			)
+			.join("")}</div>`;
 		const data = escapeHtml(
 			JSON.stringify({
 				outputEmpty: strings.outputEmpty,
@@ -540,7 +627,7 @@ export async function startPreviewServer(
 </head>
 <body data-view="${escapeHtml(name)}" data-strings="${data}"${error ? ' class="paused"' : ""}>
 <div id="top">
-<nav id="bar"><div class="tabs">${tabs}</div><span id="status" role="status" hidden></span><button id="print" type="button">${escapeHtml(strings.print)}</button></nav>
+<nav id="bar"><div class="tabs">${tabs}</div><span id="status" role="status" hidden></span>${themeSwitch}<button id="print" type="button">${escapeHtml(strings.print)}</button></nav>
 <div id="banner" role="alert"${error ? "" : " hidden"}><span class="title">${escapeHtml(error?.title ?? "")}</span><span class="message"${error ? ` title="${escapeHtml(`${error.description}\n\n${error.message}`)}"` : ""}>${escapeHtml(error?.message ?? "")}</span></div>
 </div>
 <main id="content" class="gram-preview show-macros">${content}</main>

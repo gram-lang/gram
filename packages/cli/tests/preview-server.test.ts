@@ -49,6 +49,7 @@ const STRINGS = {
 	lang: "en",
 	views: t.outputs,
 	print: t.print,
+	theme: t.theme,
 	outputEmpty: t.outputEmpty,
 	disconnected: t.disconnected,
 };
@@ -199,6 +200,22 @@ describe("preview server", () => {
 		}
 		expect(html).toContain('data-view-tab="run-sheet"');
 		expect(html).toContain("flour");
+		// The theme switch sits before the print button, "auto" pressed until the
+		// script reads the browser's saved choice.
+		const bar = html.slice(
+			html.indexOf('<nav id="bar">'),
+			html.indexOf("</nav>"),
+		);
+		expect(bar.indexOf('class="theme"')).toBeLessThan(
+			bar.indexOf('id="print"'),
+		);
+		expect(bar).toContain(`aria-label="${t.theme.label}"`);
+		for (const choice of ["auto", "light", "dark"] as const) {
+			expect(bar).toContain(
+				`data-theme-choice="${choice}" aria-pressed="${choice === "auto"}"`,
+			);
+			expect(bar).toContain(`aria-label="${t.theme[choice]}"`);
+		}
 
 		const css = await fetch(`${handle.url}/gram.css`);
 		expect(css.headers.get("content-type")).toContain("text/css");

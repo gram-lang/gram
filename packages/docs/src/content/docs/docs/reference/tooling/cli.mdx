@@ -216,7 +216,7 @@ gram view brioche.gram --serve --view run-sheet   # Opens on the run sheet
 gram view brioche.gram --serve --scale 2 --port 8080 --no-open
 ```
 
-- The page has a tab for each view with a screen layout (the recipe and its run sheet), and a button that prints the view shown, exactly as `gram print` would.
+- The page has a tab for each view with a screen layout (the recipe and its run sheet), a switch between the system theme, light and dark (remembered by the browser), and a button that prints the view shown, exactly as `gram print` would.
 - It updates in place, keeping your scroll position, whenever the recipe, one of its `@use` imports, the config or the ingredient database is saved, including by editors that save through a temporary file (Neovim, Helix, Zed). Checked steps are unchecked by an update.
 - A syntax error keeps the last valid page on screen, dimmed under a banner, until the file is valid again.
 - Every flag of `gram view` applies to the page (`--scale`, `--stock`, `--bakers-math`, the [settings flags](#settings-flags)…); `--mise-en-place`, `--rests` and `--clock` shape the run sheet tab, which is laid out in days before the service (`D-1`, `Day D`), with your `timezone` and `availability` settings.

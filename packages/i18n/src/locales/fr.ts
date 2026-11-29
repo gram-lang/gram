@@ -15,6 +15,13 @@ export const fr: GramLocale = {
 		showError: "Voir l'erreur",
 		outputEmpty: "Rien à afficher pour cette recette.",
 		print: "Imprimer",
+		theme: {
+			label: "Thème",
+			auto: "Auto",
+			autoTitle: "Suivre le thème du système",
+			light: "Clair",
+			dark: "Sombre",
+		},
 		disconnected: "Déconnecté, en attente du serveur…",
 		serving: {
 			label: "Service le",
