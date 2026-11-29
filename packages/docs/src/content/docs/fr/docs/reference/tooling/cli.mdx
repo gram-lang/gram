@@ -89,6 +89,12 @@ gram upgrade
 
 #### `gram check [motif]`
 Valide vos fichiers `.gram` afin de vérifier la syntaxe, l'intégrité structurelle et la conformité des ingrédients.
+```bash
+gram check                  # Tous les fichiers .gram du projet
+gram check recettes/        # Tous ceux d'un dossier, sous-dossiers compris
+gram check brioche.gram     # Un seul fichier
+```
+- Un dossier vaut pour tous les fichiers `.gram` qu'il contient, comme `"recettes/**/*.gram"` ; c'est aussi vrai pour `format`, `build`, `shop` et `db sync`.
 - Exécute l'analyseur syntaxique Ohm.js pour intercepter les erreurs de syntaxe.
 - Exécute le compilateur Kitchen pour détecter les erreurs structurelles (ex. dépendances circulaires).
 - Interroge votre base `ingredients.yaml` pour signaler les ingrédients non documentés.
