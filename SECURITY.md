@@ -46,6 +46,6 @@ Gram compiles recipe files that sit on your own disk. It does not run a hosted s
 
 ### Out of scope
 
-- **Symbolic links** you create yourself inside a project: `@use` confinement checks the path as written, not where a symlink points. A link in your own project is your own choice.
+- **Symbolic links** inside a project, including those of a cloned repository, are followed: `@use` confinement checks the path as written, not where a link points. Look at the links of a repository you did not write before you open it, as you would at its scripts.
 - **The content of AI-imported recipes**: `gram import` asks a language model to turn a web page or a video into a `.gram` file. The result can be wrong, incomplete or misleading (quantities, temperatures, allergens); read it before you cook from it. This is a quality issue, not a vulnerability.
 - Problems that need an attacker who can already write to your project files or run commands on your machine.
