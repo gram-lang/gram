@@ -751,7 +751,7 @@ You can rename an `@ingredient` for display purposes using a colon `:` immediate
 
 **Format**: `@Real Name:Display Name{Quantity}`
 
-The display name starts right after the colon, with no space. A colon followed by a space is ordinary punctuation: `Heat the @butter: then add the onions.` keeps `: then add the onions.` as text *(since v1.6.0)*.
+The display name starts right after the colon, with no space. A colon followed by a space is ordinary punctuation: `Heat the @butter: then add the onions.` keeps `: then add the onions.` as text *(since v1.6.0)*, and Gram warns when a quantity follows (`@salt: fine{2 g}`, [`ALIAS_AFTER_BLANK`](/docs/reference/api/warnings#alias_after_blank)): the editor glues the display name back in one click, `gram check --fix` too.
 
 <CodeTabs>
 ```gram title="Code"
@@ -970,7 +970,7 @@ You can rename an equipment item for display while keeping a clean canonical slu
 [Use] The #cast iron skillet:skillet{}.
 ```
 
-The display name is glued to the colon: in `Heat the #pan: then add oil.`, the colon followed by a space is punctuation and the rest of the line stays text *(since v1.6.0)*.
+The display name is glued to the colon: in `Heat the #pan: then add oil.`, the colon followed by a space is punctuation and the rest of the line stays text *(since v1.6.0)*, and Gram warns when braces follow (`#pan: big{}`, [`ALIAS_AFTER_BLANK`](/docs/reference/api/warnings#alias_after_blank)).
   **Alternatives**
 
 You can declare acceptable equipment substitutions using the pipe `|` operator:
@@ -2742,7 +2742,7 @@ interface Warning {
 
 `compile()` returns them on `CompilationResult.warnings`; `analyze()` carries those through and may push additional ones onto the same array on `AnalyzedCompilationResult.warnings`. Never a bare string — `.message` is always present.
 
-*(since v1.5.0)* Certain codes also attach structured `data` so tools and language-server quick fixes can act without parsing `.message`. Only `INVALID_QUANTITY` (`{ reason, suggestion? }`), `OZ_AFTER_VOLUME` (`{ suggestion }`), `SPACED_COMPOSITE` (`{ suggestion }`, since 1.5.2), `DEPRECATED_FRONTMATTER_KEY` (`{ key, suggestion, specifier? }`, since 1.6.0), `REFERENCE_TO_INGREDIENT` (`{ suggestion }`, since 1.6.0), a timer's `INVALID_DURATION` (`{ suggestion }` when Gram can tell, since 1.6.0) and ingredient `INVALID_UNIT` (`{ reason, suggestion? }`) populate `data`.
+*(since v1.5.0)* Certain codes also attach structured `data` so tools and language-server quick fixes can act without parsing `.message`. Only `INVALID_QUANTITY` (`{ reason, suggestion? }`), `OZ_AFTER_VOLUME` (`{ suggestion }`), `SPACED_COMPOSITE` (`{ suggestion }`, since 1.5.2), `DEPRECATED_FRONTMATTER_KEY` (`{ key, suggestion, specifier? }`, since 1.6.0), `REFERENCE_TO_INGREDIENT` (`{ suggestion }`, since 1.6.0), `ALIAS_AFTER_BLANK` (`{ name, alias, suggestion }`, since 1.6.0), a timer's `INVALID_DURATION` (`{ suggestion }` when Gram can tell, since 1.6.0) and ingredient `INVALID_UNIT` (`{ reason, suggestion? }`) populate `data`.
 
 ## Severity & `--strict`
 
@@ -2792,6 +2792,7 @@ const warningInfo: Record<WarningCode, WarningCodeInfo>;
 | [`SPACED_COMPOSITE`](#spaced_composite) | warning | `"{item}" and "{parent}" are read as two separate ingredients: a composite takes "<" with no space around it. Write {suggestion} right after "{item}" if "{item}" comes from "{parent}"; as written, both are counted in the shopping list.` |
 | [`DEPRECATED_FRONTMATTER_KEY`](#deprecated_frontmatter_key) | warning | `Frontmatter key "{key}" of module "{specifier}" is deprecated and will be removed in 2.0.0: write "{suggestion}" in that module instead.` |
 | [`REFERENCE_TO_INGREDIENT`](#reference_to_ingredient) | warning | `"&{name}" refers to an intermediate, but "{name}" is a raw ingredient: write {suggestion} to mention it again.` |
+| [`ALIAS_AFTER_BLANK`](#alias_after_blank) | warning | `"{written}" is read as "{item}" then text: an alias is glued to the colon. Write {suggestion} if "{alias}" is the name to show; as written, {quantity} is not read.` |
 | [`MODULE_NOT_FOUND`](#module_not_found) | error | `Module "{specifier}" could not be found or resolved.` |
 | [`MODULE_PARSE_ERROR`](#module_parse_error) | error | `Syntax error in imported module "{specifier}": {parseMessage}` |
 | [`MODULE_CYCLE`](#module_cycle) | error | `Circular module import detected: {chain}.` |
@@ -2889,6 +2890,11 @@ Informational notice when `oz` follows a volume in a sum (`@water{1 cup + 2 oz}`
 *(since v1.5.2)*
 
 Spaces around the composite operator (`@lemon zest{1} < @lemon{2}`, or a space on one side only). With them, the line reads as two separate ingredients with a `<` in the prose between them: the lemon is bought on top of the zest's own entry, two lemons too many on the shopping list. The recipe still compiles as written. **Fix**: glue `<` to both ingredients (`@lemon zest{1}<@lemon{2}`); `data.suggestion` holds the operator glued to the parent (`<@lemon`), which the language server's quick fix writes in place of the gap, and `gram format` makes the same repair.
+
+### `ALIAS_AFTER_BLANK`
+*(since v1.6.0)*
+
+A blank after the colon of an alias (`@salt: fine{2 g}`, `@dry white wine: wine{10 ml}`, `#big pan: hot{}`). Since 1.6.0 the display name is glued to the colon: the blank closes the name, so the line reads as the bare ingredient `salt` (or `dry`) followed by text, and the quantity in braces is lost to the shopping list and the nutrition. Up to 1.5, the same line was read as an alias. The recipe still compiles as written. **Fix**: glue the display name to the colon (`@salt:fine{2 g}`); `data` holds the whole name (`name`), the display name (`alias`) and the corrected spelling (`suggestion`). The language server's quick fix removes the blanks around the colon, and `gram check --fix` applies it. A colon followed by prose with no braces (`Heat the #pan: then add oil.`) raises nothing.
 
 ### `DURATION_OUT_OF_RANGE`
 

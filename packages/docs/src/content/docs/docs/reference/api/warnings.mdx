@@ -25,7 +25,7 @@ interface Warning {
 
 `compile()` returns them on `CompilationResult.warnings`; `analyze()` carries those through and may push additional ones onto the same array on `AnalyzedCompilationResult.warnings`. Never a bare string — `.message` is always present.
 
-<Since v="1.5.0" /> Certain codes also attach structured `data` so tools and language-server quick fixes can act without parsing `.message`. Only `INVALID_QUANTITY` (`{ reason, suggestion? }`), `OZ_AFTER_VOLUME` (`{ suggestion }`), `SPACED_COMPOSITE` (`{ suggestion }`, since 1.5.2), `DEPRECATED_FRONTMATTER_KEY` (`{ key, suggestion, specifier? }`, since 1.6.0), `REFERENCE_TO_INGREDIENT` (`{ suggestion }`, since 1.6.0), a timer's `INVALID_DURATION` (`{ suggestion }` when Gram can tell, since 1.6.0) and ingredient `INVALID_UNIT` (`{ reason, suggestion? }`) populate `data`.
+<Since v="1.5.0" /> Certain codes also attach structured `data` so tools and language-server quick fixes can act without parsing `.message`. Only `INVALID_QUANTITY` (`{ reason, suggestion? }`), `OZ_AFTER_VOLUME` (`{ suggestion }`), `SPACED_COMPOSITE` (`{ suggestion }`, since 1.5.2), `DEPRECATED_FRONTMATTER_KEY` (`{ key, suggestion, specifier? }`, since 1.6.0), `REFERENCE_TO_INGREDIENT` (`{ suggestion }`, since 1.6.0), `ALIAS_AFTER_BLANK` (`{ name, alias, suggestion }`, since 1.6.0), a timer's `INVALID_DURATION` (`{ suggestion }` when Gram can tell, since 1.6.0) and ingredient `INVALID_UNIT` (`{ reason, suggestion? }`) populate `data`.
 
 ## Severity & `--strict`
 
@@ -115,6 +115,11 @@ Informational notice when `oz` follows a volume in a sum (`@water{1 cup + 2 oz}`
 <Since v="1.5.2" />
 
 Spaces around the composite operator (`@lemon zest{1} < @lemon{2}`, or a space on one side only). With them, the line reads as two separate ingredients with a `<` in the prose between them: the lemon is bought on top of the zest's own entry, two lemons too many on the shopping list. The recipe still compiles as written. **Fix**: glue `<` to both ingredients (`@lemon zest{1}<@lemon{2}`); `data.suggestion` holds the operator glued to the parent (`<@lemon`), which the language server's quick fix writes in place of the gap, and `gram format` makes the same repair.
+
+### `ALIAS_AFTER_BLANK`
+<Since v="1.6.0" />
+
+A blank after the colon of an alias (`@salt: fine{2 g}`, `@dry white wine: wine{10 ml}`, `#big pan: hot{}`). Since 1.6.0 the display name is glued to the colon: the blank closes the name, so the line reads as the bare ingredient `salt` (or `dry`) followed by text, and the quantity in braces is lost to the shopping list and the nutrition. Up to 1.5, the same line was read as an alias. The recipe still compiles as written. **Fix**: glue the display name to the colon (`@salt:fine{2 g}`); `data` holds the whole name (`name`), the display name (`alias`) and the corrected spelling (`suggestion`). The language server's quick fix removes the blanks around the colon, and `gram check --fix` applies it. A colon followed by prose with no braces (`Heat the #pan: then add oil.`) raises nothing.
 
 ### `DURATION_OUT_OF_RANGE`
 
