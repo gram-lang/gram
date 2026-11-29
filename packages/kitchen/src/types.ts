@@ -119,6 +119,7 @@ export interface Registry {
 export interface Context {
 	warnings: Warning[];
 	intermediateDecl: string | null;
+	/** The registry ids (slugs) of the raw ingredients written so far. */
 	seenNames: Set<string>;
 	definedIntermediates: Set<string>;
 	usedIntermediates: Set<string>;

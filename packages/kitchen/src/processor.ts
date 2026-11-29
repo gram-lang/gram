@@ -761,8 +761,10 @@ function processIngredient(
 		usage.modifiers = usage.modifiers.filter((m) => m !== "=");
 		if (usage.modifiers.length === 0) delete usage.modifiers;
 	}
+	// By registry id, not as written: `@&flour` mentions `@Flour` again, as
+	// the shopping list and `gram format` (which lowercases ids) read them.
 	if (item.modifiers?.includes("&")) {
-		if (!ctx.seenNames.has(item.name)) {
+		if (!ctx.seenNames.has(id)) {
 			pushWarning(ctx, WarningCode.UNDEFINED_REFERENCE, {
 				prefix: "@&",
 				name: item.name,
@@ -773,7 +775,7 @@ function processIngredient(
 		if (ctx.definedIntermediates.has(item.name))
 			ctx.usedIntermediates.add(item.name);
 	} else {
-		ctx.seenNames.add(item.name);
+		ctx.seenNames.add(id);
 	}
 
 	const hasQuantityValue = !!(
