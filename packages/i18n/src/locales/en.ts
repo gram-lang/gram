@@ -585,6 +585,7 @@ export const en = {
 				"Density overrides (g/mL) for this recipe's ingredients, as name:value pairs.",
 			language:
 				"The language the recipe is written in, as a BCP 47 tag (en, fr, fr-CA…): the editor reads its units and writes its preview in it.",
+			// @remove-in: 2.0.0 [frontmatter-servings-yield]
 			servings: "Deprecated: write `portions`.",
 			yield: "Deprecated: write `makes`.",
 			yields: "Deprecated: write `makes`.",

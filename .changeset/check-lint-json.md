@@ -1,6 +1,7 @@
 ---
 "@gram-lang/cli": minor
 "@gram-lang/modules": minor
+"@gram-lang/analyzer": minor
 ---
 
 **CLI**: `gram check` now reports exactly what the editor shows, and can write a versioned JSON report for CI and AI agents:
@@ -9,3 +10,4 @@
   - `--strict` still makes every warning and info an error, but never a `hint`; since the new checks count, a strict CI run may now fail on them: lower a code to `hint` or turn it off in `lint.rules`, or use `--skip-db` to keep the database out.
   - New `--format json` option: a `{ version: 1, files, diagnostics }` report on stdout with each diagnostic's code, severity, message, `line`/`col` from 1 (UTF-16 columns), documentation link, related places and fixes; the schema is documented and only changes version on an incompatible change.
   - `@gram-lang/modules/lint` (experimental) now gives `UNKNOWN_INGREDIENT` the ingredient's `name` in its `data`, leaves out the analyzer's duplicate `MISSING_INGREDIENT` for an ingredient the file already flags, and exports `buildLineIndex()` and `offsetToPosition()`.
+  - `@gram-lang/analyzer` exports `isKnownIngredient()`, the single "unknown ingredient" verdict shared by the editor, `gram check` and nutrition, and `findClosestIngredients()`, the spelling suggestions by edit distance behind "did you mean".

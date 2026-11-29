@@ -32,6 +32,11 @@ export const SELF_TEST_CASES: SelfTestCase[] = [
 		good: "## Prep\n\nHeat the #pan(20cm) on high.\n",
 	},
 	{
+		label: "temperature-inside-cookware-braces",
+		bad: "## Prep\n\nPreheat the #oven{180°C}.\n",
+		good: "## Prep\n\nPreheat the ^oven{180°C}.\n",
+	},
+	{
 		label: "free-text-where-number-required",
 		bad: "## Prep\n\nSeason with @salt{to taste}.\n",
 		good: "## Prep\n\nSeason with @salt{}.\n",
@@ -40,6 +45,16 @@ export const SELF_TEST_CASES: SelfTestCase[] = [
 		label: "two-quantities-without-operator",
 		bad: "## Prep\n\nAdd @flour{1 cup 5 tbsp} to the bowl.\n",
 		good: "## Prep\n\nAdd @flour{1 cup + 5 tbsp} to the bowl.\n",
+	},
+	{
+		label: "cooklang-separator-ingredient",
+		bad: "## Prep\n\nAdd @flour{200%g} to the bowl.\n",
+		good: "## Prep\n\nAdd @flour{200 g} to the bowl.\n",
+	},
+	{
+		label: "cooklang-separator-timer",
+		bad: "## Prep\n\nSimmer for ~{15%minutes}.\n",
+		good: "## Prep\n\nSimmer for ~{15 minutes}.\n",
 	},
 	{
 		label: "ampersand-on-first-occurrence",
@@ -119,7 +134,7 @@ export const SELF_TEST_CASES: SelfTestCase[] = [
 // The 6 prose mistakes added in 1.5 (temperature note, target state, a ratio
 // or a proportional time worked out by hand) are ones no check can flag, so
 // they are counted here rather than transcribed above.
-const EXPECTED_BAD_GLYPH_COUNT = 33;
+const EXPECTED_BAD_GLYPH_COUNT = 36;
 
 export function extractSelfTestSnippets(): {
 	bad: Snippet[];

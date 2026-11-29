@@ -537,6 +537,7 @@ export const fr: GramLocale = {
 				"Des densités (g/mL) propres aux ingrédients de cette recette, en paires nom:valeur.",
 			language:
 				"La langue dans laquelle la recette est écrite, en balise BCP 47 (en, fr, fr-CA…) : l'éditeur y lit ses unités et y écrit son aperçu.",
+			// @remove-in: 2.0.0 [frontmatter-servings-yield]
 			servings: "Dépréciée : écrivez `portions`.",
 			yield: "Dépréciée : écrivez `makes`.",
 			yields: "Dépréciée : écrivez `makes`.",
