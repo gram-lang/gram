@@ -173,6 +173,12 @@ describe("preview server", () => {
 		return stream;
 	}
 
+	/** The first `update` of a view's stream: its current render. */
+	async function firstUpdate(view: string): Promise<SseEvent["data"]> {
+		const stream = events(view);
+		return (await stream.until((e) => e.event === "update")).data;
+	}
+
 	afterEach(async () => {
 		for (const s of streams.splice(0)) await s.close();
 		await handle?.close();
@@ -251,17 +257,12 @@ describe("preview server", () => {
 
 	it("renders each view, its print layout, and refuses an unknown one", async () => {
 		const { handle } = await start();
-		const recipe = await (
-			await fetch(`${handle.url}/render?view=recipe`)
-		).json();
-		expect(recipe.view).toBe("recipe");
+		const recipe = await firstUpdate("recipe");
 		expect(recipe.title).toBe("Tarte aux pommes");
 		expect(recipe.html).toContain("gram-recipe");
 		expect(recipe.error).toBeNull();
 
-		const sheet = await (
-			await fetch(`${handle.url}/render?view=run-sheet`)
-		).json();
+		const sheet = await firstUpdate("run-sheet");
 		expect(sheet.html).toContain("gram-run-sheet");
 
 		const print = await fetch(`${handle.url}/print?view=recipe`);
@@ -270,8 +271,44 @@ describe("preview server", () => {
 		);
 		expect((await print.text()).toLowerCase()).toContain("<html");
 
-		expect((await fetch(`${handle.url}/render?view=nope`)).status).toBe(400);
+		expect((await fetch(`${handle.url}/events?view=nope`)).status).toBe(400);
 		expect((await fetch(`${handle.url}/?view=nope`)).status).toBe(400);
+		// The page's own updates come from /events: there is no other render route.
+		expect((await fetch(`${handle.url}/render?view=recipe`)).status).toBe(404);
+	});
+
+	it("shows the print button only on a view that has a print layout", async () => {
+		const recipeView = HTML_VIEWS.find((v) => v.id === "recipe")!;
+		// A stand-in view with no print layout: none of today's views lacks one.
+		const screenOnly = {
+			...HTML_VIEWS.find((v) => v.id === "runSheet")!,
+			formats: ["html"],
+		} as ViewDefinition;
+		dir = await mkdtemp(join(tmpdir(), "gram-preview-"));
+		const file = join(dir, "tarte.gram");
+		await writeFile(file, RECIPE, "utf-8");
+		handle = await startPreviewServer({
+			views: [recipeView, screenOnly],
+			initialView: "recipe",
+			port: 0,
+			render: renderOf(file),
+			strings: STRINGS,
+			debounceMs: 50,
+		});
+
+		const onRecipe = await (await fetch(`${handle.url}/?view=recipe`)).text();
+		expect(onRecipe).toContain(
+			'data-view-tab="recipe" aria-current="page" data-print="true"',
+		);
+		expect(onRecipe).toMatch(/data-view-tab="run-sheet"(?![^>]*data-print)/);
+		expect(onRecipe).toContain('<button id="print" type="button">');
+
+		const onSheet = await (await fetch(`${handle.url}/?view=run-sheet`)).text();
+		expect(onSheet).toContain('<button id="print" type="button" hidden>');
+		// The guard stays: no print layout, no print page.
+		expect((await fetch(`${handle.url}/print?view=run-sheet`)).status).toBe(
+			400,
+		);
 	});
 
 	it("pushes an update when the file is saved, directly or by a rename", async () => {

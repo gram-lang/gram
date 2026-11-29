@@ -176,7 +176,8 @@ body {
 	color: var(--color-text-muted);
 }
 #status[hidden],
-#banner[hidden] {
+#banner[hidden],
+#print[hidden] {
 	display: none;
 }
 #banner {
@@ -314,6 +315,8 @@ export const PREVIEW_JS = `(function () {
 		};
 	}
 
+	// Shown only on a view that has a print layout (\`data-print\` on its tab).
+	var printButton = document.getElementById("print");
 	var tabs = document.querySelectorAll("[data-view-tab]");
 	for (var i = 0; i < tabs.length; i++) {
 		tabs[i].addEventListener("click", function (event) {
@@ -326,12 +329,13 @@ export const PREVIEW_JS = `(function () {
 				if (tabs[j] === this) tabs[j].setAttribute("aria-current", "page");
 				else tabs[j].removeAttribute("aria-current");
 			}
+			printButton.hidden = this.getAttribute("data-print") !== "true";
 			history.replaceState(null, "", "?view=" + encodeURIComponent(view));
 			connect();
 		});
 	}
 
-	document.getElementById("print").addEventListener("click", function () {
+	printButton.addEventListener("click", function () {
 		var old = document.querySelector(".print-frame");
 		if (old) old.remove();
 		var frame = document.createElement("iframe");
@@ -587,7 +591,10 @@ export async function startPreviewServer(
 			.map(([tab, view]) => {
 				const label = strings.views[view.id] ?? tab;
 				const current = tab === name ? ' aria-current="page"' : "";
-				return `<a href="/?view=${encodeURIComponent(tab)}" data-view-tab="${escapeHtml(tab)}"${current}>${escapeHtml(label)}</a>`;
+				const printable = view.formats.includes("print")
+					? ' data-print="true"'
+					: "";
+				return `<a href="/?view=${encodeURIComponent(tab)}" data-view-tab="${escapeHtml(tab)}"${current}${printable}>${escapeHtml(label)}</a>`;
 			})
 			.join("");
 		const error = payload.error;
@@ -627,7 +634,7 @@ export async function startPreviewServer(
 </head>
 <body data-view="${escapeHtml(name)}" data-strings="${data}"${error ? ' class="paused"' : ""}>
 <div id="top">
-<nav id="bar"><div class="tabs">${tabs}</div><span id="status" role="status" hidden></span>${themeSwitch}<button id="print" type="button">${escapeHtml(strings.print)}</button></nav>
+<nav id="bar"><div class="tabs">${tabs}</div><span id="status" role="status" hidden></span>${themeSwitch}<button id="print" type="button"${byName.get(name)!.formats.includes("print") ? "" : " hidden"}>${escapeHtml(strings.print)}</button></nav>
 <div id="banner" role="alert"${error ? "" : " hidden"}><span class="title">${escapeHtml(error?.title ?? "")}</span><span class="message"${error ? ` title="${escapeHtml(`${error.description}\n\n${error.message}`)}"` : ""}>${escapeHtml(error?.message ?? "")}</span></div>
 </div>
 <main id="content" class="gram-preview show-macros">${content}</main>
@@ -692,17 +699,6 @@ export async function startPreviewServer(
 			case "/preview.js":
 				serveText(res, "text/javascript", PREVIEW_JS);
 				return;
-			case "/render": {
-				const name = viewOf(url, res);
-				if (!name) return;
-				const result = await renderTracked(byName.get(name)!, "html");
-				serveText(
-					res,
-					"application/json",
-					JSON.stringify(toPayload(name, result)),
-				);
-				return;
-			}
 			case "/print": {
 				const name = viewOf(url, res);
 				if (!name) return;
