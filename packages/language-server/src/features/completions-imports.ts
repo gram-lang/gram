@@ -3,7 +3,11 @@ import { fileURLToPath } from "node:url";
 import { dirname, resolve } from "node:path";
 import { type CompletionItem, CompletionItemKind } from "vscode-languageserver";
 import { getAST } from "@gram-lang/parser";
-import { computeExports, type ModuleHost } from "@gram-lang/modules";
+import {
+	computeExports,
+	type ModuleHost,
+	validateSpecifier,
+} from "@gram-lang/modules";
 import { findProjectRootSync } from "../utils/project-root";
 import { readProjectConfigSync } from "../utils/project-config";
 
@@ -151,7 +155,9 @@ export function provideImportExportCompletions(
 	uri: string,
 	host: ModuleHost | undefined,
 ): CompletionItem[] {
-	if (!host) return [];
+	// Never read a module the graph would refuse (a backslash in the path, ...):
+	// the host only confines, `validateSpecifier` says what is acceptable.
+	if (!host || !validateSpecifier(slot.specifier).ok) return [];
 	let exported: ReturnType<typeof computeExports>;
 	try {
 		const source = host.read(host.resolve(slot.specifier, uri));

@@ -71,6 +71,34 @@ function createMemoryHost(
 
 Instancie un `ModuleHost` virtuel en mémoire à partir d'un simple objet ou d'une `Map` associant des chemins de fichiers à leur contenu `.gram`. Gère nativement les chemins relatifs POSIX standards (`./`, `../`) et la racine projet `@/...`. Indispensable pour exécuter Gram dans le navigateur ou dans vos suites de tests.
 
+### `validateSpecifier`
+
+```typescript
+function validateSpecifier(specifier: string): SpecifierValidation
+```
+
+Les règles que tout hôte applique avant de résoudre quoi que ce soit : un chemin relatif (`./`, `../`) ou un chemin projet (`@/`, `@alias/`) qui finit par `.gram`, avec `/` pour seul séparateur. Renvoie `{ ok: true }`, ou `{ ok: false, code, reason? }` avec le code que `loadModuleGraph` signale (`MODULE_SPECIFIER_INVALID` ou `MODULE_SCHEME_UNSUPPORTED`). Un outil qui lit un spécifieur de son côté (la complétion de `@use … as {…}` dans l'éditeur) passe d'abord par cette fonction : il ne lit jamais un module que le graphe refuserait.
+
+### `resolveProjectPath`
+
+<Since v="1.6.0" />
+
+```typescript
+import { resolveProjectPath } from '@gram-lang/modules/node';
+
+function resolveProjectPath(
+  specifier: string,
+  fromPath: string,
+  projectRoot: string,
+  paths?: Record<string, string>,
+  path?: PlatformPath, // node:path par défaut
+): string
+```
+
+L'arithmétique de chemins d'un `ModuleHost` sur disque, partagée par la CLI et le serveur de langage : `./` et `../` depuis le dossier de `fromPath`, `@/` depuis `projectRoot`, `@alias/` depuis son entrée dans `paths` (la table `paths:` de `.gram/config.yaml`). Elle lève une erreur si le résultat sort de `projectRoot` ou si l'alias n'est pas déclaré, erreur que `loadModuleGraph` transforme en diagnostic `MODULE_SPECIFIER_INVALID`. Elle ne lit rien sur le disque ; passez-lui `path.win32` ou `path.posix` pour appliquer les règles d'un autre système.
+
+Elle a son propre point d'entrée, `@gram-lang/modules/node`, parce qu'elle importe `node:path` : l'entrée principale reste sans module Node, pour le playground dans le navigateur.
+
 ## `composeRecipe`
 
 ```typescript

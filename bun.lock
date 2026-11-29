@@ -210,6 +210,9 @@
         "@gram-lang/kitchen": "workspace:*",
         "@gram-lang/parser": "workspace:*",
       },
+      "devDependencies": {
+        "@types/node": "^26.1.1",
+      },
     },
     "packages/parser": {
       "name": "@gram-lang/parser",

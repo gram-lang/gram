@@ -12,6 +12,10 @@
     "./lint": {
       "types": "./dist/lint/index.d.ts",
       "import": "./dist/lint/index.js"
+    },
+    "./node": {
+      "types": "./dist/node.d.ts",
+      "import": "./dist/node.js"
     }
   },
   "sideEffects": false,
@@ -39,7 +43,7 @@
     "access": "public"
   },
   "scripts": {
-    "build": "tsup src/index.ts src/lint/index.ts --format esm --dts --tsconfig ../../tsconfig.build.json",
+    "build": "tsup src/index.ts src/lint/index.ts src/node.ts --format esm --dts --tsconfig ../../tsconfig.build.json",
     "typecheck": "tsc --noEmit",
     "test": "bun test --only-failures",
     "prepublishOnly": "npm run build"
@@ -48,6 +52,9 @@
     "@gram-lang/parser": "workspace:*",
     "@gram-lang/kitchen": "workspace:*",
     "@gram-lang/analyzer": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^26.1.1"
   },
   "type": "module"
 }
