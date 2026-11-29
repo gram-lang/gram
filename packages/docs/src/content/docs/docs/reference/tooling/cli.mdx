@@ -91,11 +91,13 @@ gram upgrade
 Checks your `.gram` files and reports, file by file, every problem the editor shows: syntax errors, structural errors (undefined references, cycles), the compiler's warnings, the writing checks of the [warnings reference](/docs/reference/api/warnings/) (an ingredient lost behind a `//`, a line glued to the step above, a missing title…) and the ingredients your database does not know.
 ```bash
 gram check                                # Every .gram file of the project
+gram check recipes/                       # Every .gram file in a folder, subfolders included
 gram check recipes/brioche.gram --strict  # One file, failing on any warning
 gram check --format json > report.json    # A report for a script, a CI or an AI agent
 gram check --fix                          # Apply the safe fixes, then report what is left
 ```
 - It runs the same checks as the [language server](/docs/reference/tooling/language-server/) <Since v="1.6.0" />, on the same file, with the same codes at the same places: what `gram check` reports is what your editor underlines. Each diagnostic is written `line:col`, then its message and its code; one with no position (`-`) concerns the whole file.
+- A folder stands for every `.gram` file inside it, like `"recipes/**/*.gram"`; the same goes for `format`, `build`, `shop` and `db sync`.
 - A problem raised in a file imported with `@use` is shown on the `@use` line, with where it really is on the next line (`↳ see bases/pate.gram:3:5`).
 - With an ingredient database (the one named by `--db`, else by `database:` in `.gram/config.yaml`, else `.gram/ingredients.yaml`), every mention of an ingredient it does not know is an `UNKNOWN_INGREDIENT`, with the closest name when there is one. `gram check` also lists what the editor leaves out for lack of a position: an ingredient only an imported module writes (`MISSING_INGREDIENT`), an entry with no nutrition (`MISSING_MACROS`) or no mass (`UNKNOWN_MASS`). `--skip-db` leaves the database out.
 - It follows the project's `lint:` settings and the `// gram-ignore` comments ([Configure the lint](/docs/reference/api/warnings/#configure-the-lint)), read from the `.gram/config.yaml` of each file's own project, as the editor does.

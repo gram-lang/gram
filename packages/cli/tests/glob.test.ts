@@ -21,6 +21,8 @@ beforeAll(async () => {
 	await mkdir(join(dir, "sub"));
 	for (const name of SCRAMBLED) await writeFile(join(dir, name), "Mix.\n");
 	await writeFile(join(dir, "sub", "a.gram"), "Mix.\n");
+	await writeFile(join(dir, "sub", "notes.txt"), "not a recipe\n");
+	await mkdir(join(dir, "empty"));
 	process.chdir(dir);
 });
 
@@ -44,5 +46,24 @@ describe("resolveGlob", () => {
 		expect(files[0]).toBe(join(dir, "r39.gram"));
 		expect(files[1]).toBe(join(dir, "sub", "a.gram"));
 		expect(files.slice(2)).toEqual(NAMES.slice(0, 39).map((n) => join(dir, n)));
+	});
+
+	it("expands the current folder to every .gram file inside it", async () => {
+		expect(await resolveGlob(["."])).toEqual(await resolveGlob(["**/*.gram"]));
+	});
+
+	it("expands a named folder to its .gram files, sorted, and nothing else", async () => {
+		expect(await resolveGlob(["sub/"])).toEqual([join(dir, "sub", "a.gram")]);
+		expect(await resolveGlob(["sub"])).toEqual([join(dir, "sub", "a.gram")]);
+	});
+
+	it("says no file was found for an empty folder", async () => {
+		await expect(resolveGlob(["empty"])).rejects.toThrow(
+			"No .gram files found for: empty",
+		);
+	});
+
+	it("keeps a path that names nothing, so reading it reports why", async () => {
+		expect(await resolveGlob(["nope.gram"])).toEqual([join(dir, "nope.gram")]);
 	});
 });
