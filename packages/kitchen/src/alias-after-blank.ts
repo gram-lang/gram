@@ -1,5 +1,6 @@
 import {
 	ASTNodeType,
+	getAST,
 	type CookwareAST,
 	type IngredientAST,
 	type StepAST,
@@ -28,6 +29,32 @@ function isBare(node: IngredientAST | CookwareAST): boolean {
 	// `#pan{}` has `value: null` and is not bare.
 	const { quantity } = node as CookwareAST;
 	return !quantity || !("value" in quantity);
+}
+
+/**
+ * Whether `suggestion` reads as one ingredient (or cookware) named `name`
+ * with the alias `alias`: braces that hold no valid quantity
+ * (`{👩‍🍳2 g}`) are a parse error once glued, so the slip is only flagged
+ * when its fix is safe to apply.
+ */
+function gluesCleanly(
+	suggestion: string,
+	type: ASTNodeType,
+	name: string,
+	alias: string,
+): boolean {
+	try {
+		const step = getAST(`${suggestion}\n`).children[0] as StepAST | undefined;
+		const node = step?.children[0] as IngredientAST | CookwareAST | undefined;
+		return (
+			step?.children.length === 1 &&
+			node?.type === type &&
+			node.name === name &&
+			node.alias === alias
+		);
+	} catch {
+		return false;
+	}
 }
 
 /**
@@ -63,15 +90,19 @@ export function warnAliasesAfterBlank(
 		// Glued to the name (`@salt,pepper: x{}`), the text was never part of it.
 		if (rest && text.loc.start === named.loc.end) continue;
 		const sigil = named.type === ASTNodeType.Ingredient ? "@" : "#";
+		const prefix = `${sigil}${named.modifiers.join("")}`;
 		const name = rest ? `${named.name} ${rest.trim()}` : named.name;
+		const shown = alias.trim();
+		const suggestion = `${prefix}${name}:${shown}${braces}`;
+		if (!gluesCleanly(suggestion, named.type, name, shown)) continue;
 		pushWarning(target, WarningCode.ALIAS_AFTER_BLANK, {
 			item: named.name,
 			name,
-			alias: alias.trim(),
+			alias: shown,
 			quantity: braces,
 			kind: named.type === ASTNodeType.Ingredient ? "ingredient" : "cookware",
-			written: `${sigil}${named.modifiers.join("")}${name}: ${alias.trim()}${braces}`,
-			suggestion: `${sigil}${named.modifiers.join("")}${name}:${alias.trim()}${braces}`,
+			written: `${prefix}${name}: ${shown}${braces}`,
+			suggestion,
 			loc: { ...named.loc, end: text.loc.start + whole.length },
 		});
 	}

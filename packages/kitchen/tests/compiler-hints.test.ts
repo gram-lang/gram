@@ -263,6 +263,15 @@ describe("ALIAS_AFTER_BLANK", () => {
 		).toEqual([]);
 	});
 
+	it("stays silent when the glued form would not parse", () => {
+		// Braces holding no valid quantity are a parse error once glued: the
+		// fix would break the recipe (found by the fuzzer).
+		expect(
+			aliases("Add @s=alt: fine{\u{1F469}\u200D\u{1F373}2 g} and stir.")
+				.warnings,
+		).toEqual([]);
+	});
+
 	it("stays silent on a colon at the end of the line", () => {
 		expect(aliases("Season with @salt: ").warnings).toEqual([]);
 		expect(aliases("Season with @salt:\nthen @pepper{1 g}.").warnings).toEqual(
