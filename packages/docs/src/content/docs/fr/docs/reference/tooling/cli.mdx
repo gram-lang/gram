@@ -91,11 +91,13 @@ gram upgrade
 Vérifie vos fichiers `.gram` et signale, fichier par fichier, tout ce que l'éditeur souligne : erreurs de syntaxe, erreurs de structure (références introuvables, cycles), avertissements du compilateur, vérifications d'écriture de la [référence des avertissements](/fr/docs/reference/api/warnings/) (un ingrédient perdu derrière un `//`, une ligne collée à l'étape du dessus, un titre manquant…) et ingrédients inconnus de votre base.
 ```bash
 gram check                                # Tous les fichiers .gram du projet
+gram check recettes/                      # Tous ceux d'un dossier, sous-dossiers compris
 gram check recettes/brioche.gram --strict # Un fichier, en échec au moindre avertissement
 gram check --format json > rapport.json   # Un rapport pour un script, une CI ou un agent IA
 gram check --fix                          # Applique les correctifs sûrs, puis signale ce qui reste
 ```
 - Les vérifications sont celles du [serveur de langage](/fr/docs/reference/tooling/language-server/) <Since v="1.6.0" />, sur le même fichier, avec les mêmes codes aux mêmes endroits : ce que signale `gram check`, c'est ce que souligne votre éditeur. Chaque diagnostic s'écrit `ligne:colonne`, suivi de son message et de son code ; un diagnostic sans position (`-`) concerne le fichier entier.
+- Un dossier vaut pour tous les fichiers `.gram` qu'il contient, comme `"recettes/**/*.gram"` ; c'est aussi vrai pour `format`, `build`, `shop` et `db sync`.
 - Un problème venu d'un fichier importé par `@use` s'affiche sur la ligne `@use`, et sa vraie place sur la ligne suivante (`↳ see bases/pate.gram:3:5`).
 - Avec une base d'ingrédients (celle de `--db`, sinon celle de `database:` dans `.gram/config.yaml`, sinon `.gram/ingredients.yaml`), chaque mention d'un ingrédient qu'elle ne connaît pas donne un `UNKNOWN_INGREDIENT`, avec le nom le plus proche s'il y en a un. `gram check` montre aussi ce que l'éditeur laisse de côté faute de position : un ingrédient que seul un module importé écrit (`MISSING_INGREDIENT`), une entrée sans valeurs nutritionnelles (`MISSING_MACROS`) ou sans masse (`UNKNOWN_MASS`). `--skip-db` laisse la base de côté.
 - Les réglages `lint:` du projet et les commentaires `// gram-ignore` sont respectés ([Configurer le lint](/fr/docs/reference/api/warnings/#configurer-le-lint)), lus comme dans l'éditeur dans le `.gram/config.yaml` du projet de chaque fichier.

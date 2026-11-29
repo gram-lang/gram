@@ -34,20 +34,30 @@ function buildAliasIndex(
 	return index;
 }
 
+/** The steps of a recipe: those written before any `##` header, then each section's. */
+function collectSteps(ast: RecipeAST): StepAST[] {
+	const steps: StepAST[] = [];
+	for (const child of ast.children) {
+		if (child.type === ASTNodeType.Step) steps.push(child as StepAST);
+		else if (child.type === ASTNodeType.Section) {
+			for (const step of (child as SectionAST).children) {
+				if (step.type === ASTNodeType.Step) steps.push(step as StepAST);
+			}
+		}
+	}
+	return steps;
+}
+
 function collectIngredientNames(ast: RecipeAST): string[] {
 	const names: string[] = [];
-	for (const section of ast.children as SectionAST[]) {
-		if (section.type !== ASTNodeType.Section) continue;
-		for (const step of section.children) {
-			if (step.type !== ASTNodeType.Step) continue;
-			for (const node of (step as StepAST).children) {
-				if (node.type === ASTNodeType.Ingredient) {
-					names.push((node as IngredientAST).name);
-				} else if (node.type === ASTNodeType.Alternative) {
-					for (const opt of (node as AlternativeAST).options) {
-						if (opt.type === ASTNodeType.Ingredient)
-							names.push((opt as IngredientAST).name);
-					}
+	for (const step of collectSteps(ast)) {
+		for (const node of step.children) {
+			if (node.type === ASTNodeType.Ingredient) {
+				names.push((node as IngredientAST).name);
+			} else if (node.type === ASTNodeType.Alternative) {
+				for (const opt of (node as AlternativeAST).options) {
+					if (opt.type === ASTNodeType.Ingredient)
+						names.push((opt as IngredientAST).name);
 				}
 			}
 		}
