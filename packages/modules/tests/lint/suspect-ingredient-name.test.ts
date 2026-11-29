@@ -49,6 +49,16 @@ describe("SUSPECT_INGREDIENT_NAME", () => {
 		expect(suspect(`${TITLE}加える @${fits}{1}。\n`)).toEqual([]);
 	});
 
+	it("counts an accent written apart and a joined emoji as one character each", () => {
+		// `é` as `e` + U+0301, and 👩‍🍳 (woman, ZWJ, cooking): one each, so
+		// exactly the limit is not flagged.
+		const decomposed = "e\u0301".repeat(SUSPECT_NAME_MAX_GRAPHEMES);
+		expect(suspect(`${TITLE}Add @${decomposed}{1}.\n`)).toEqual([]);
+		const emoji = "👩\u200d🍳".repeat(SUSPECT_NAME_MAX_GRAPHEMES);
+		expect(suspect(`${TITLE}Add @${emoji}{1}.\n`)).toEqual([]);
+		expect(suspect(`${TITLE}Add @${emoji}x{1}.\n`)).toHaveLength(1);
+	});
+
 	it("does not flag realistic names, in French and English", () => {
 		for (const text of [
 			`${TITLE}Add @extra virgin olive oil{2 tbsp}, then @salt{}.\n`,

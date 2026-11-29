@@ -196,7 +196,27 @@ export const SUSPECT_NAME_MAX_GRAPHEMES = 40;
  */
 const SENTENCE_BREAK = /[,;] |(?<=\p{L}{4})\. |[、。]/u;
 
-const graphemes = new Intl.Segmenter(undefined, { granularity: "grapheme" });
+/**
+ * What adds to the character before it rather than making one of its own:
+ * a combining mark (`é` written `e` + `\u0301`), a variation selector, a
+ * skin-tone modifier, and a zero-width joiner with the emoji it joins
+ * (`👩‍🍳`).
+ */
+const JOINED =
+	/\p{M}|\p{Emoji_Modifier}|[\ufe0e\ufe0f]|\u200d\p{Extended_Pictographic}?/gu;
+
+/**
+ * The characters of `text` as a reader counts them: code points, less what
+ * `JOINED` attaches to the one before. Close enough to graphemes for a
+ * threshold, without `Intl.Segmenter`, which some Node builds (Fedora 43's
+ * nodejs 22.22, a reduced ICU) crash on: the language server died on the
+ * first document it linted.
+ */
+function characterCount(text: string): number {
+	let count = 0;
+	for (const _ of text.replace(JOINED, "")) count++;
+	return count;
+}
 
 /** Whether the ingredient's name is closed by braces (`@dark chocolate{200 g}`). */
 function bracedName(
@@ -229,7 +249,7 @@ export function suspectIngredientNames(ctx: RuleContext): RuleDiagnostic[] {
 		if (!braced) continue;
 		const name = ctx.text.slice(braced.start, braced.end);
 		const words = name.trim().split(/\s+/).length;
-		const length = [...graphemes.segment(name.trim())].length;
+		const length = characterCount(name.trim());
 		const broken = SENTENCE_BREAK.exec(name);
 		if (
 			!broken &&
