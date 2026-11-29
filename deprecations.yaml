@@ -241,3 +241,5 @@ deprecations:
       - "packages/kitchen/src/core.ts"
       - "packages/modules/src/compose.ts"
       - "packages/renderer/src/views/recipe/html.ts"
+      - "packages/i18n/src/locales/en.ts"
+      - "packages/i18n/src/locales/fr.ts"
