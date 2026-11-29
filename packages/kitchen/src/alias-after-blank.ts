@@ -1,0 +1,78 @@
+import {
+	ASTNodeType,
+	type CookwareAST,
+	type IngredientAST,
+	type StepAST,
+	type TextAST,
+} from "@gram-lang/parser";
+import { pushWarning, type Warning, WarningCode } from "./warnings";
+
+/**
+ * What follows a bare name when an alias was written after a blank:
+ * the rest of a multi-word name (`white wine`, possibly empty), the colon,
+ * at least one blank, the alias, then the braces. Neither part may hold a
+ * sigil, a brace, a colon or a line break, so `@salt: then add @pepper{1 g}`
+ * and `#pan: then add oil.` (no braces) are left alone.
+ */
+const TAIL =
+	/^([^@#~^&{}:\n]*?)[ \t]*:[ \t]+([^@#~^&{}:\n]+?)[ \t]*(\{[^}\n]*\})/;
+
+/** A name the parser closed early: no quantity, alias, preparation or composite. */
+function isBare(node: IngredientAST | CookwareAST): boolean {
+	if (node.alias || node.preparation) return false;
+	if (node.type === ASTNodeType.Ingredient) {
+		const ingredient = node as IngredientAST;
+		return ingredient.quantity === null && !ingredient.composite;
+	}
+	// A bare `#pan` still carries an empty quantity, with no `value` at all;
+	// `#pan{}` has `value: null` and is not bare.
+	const { quantity } = node as CookwareAST;
+	return !quantity || !("value" in quantity);
+}
+
+/**
+ * Flags `@salt: fine{2 g}`: since 1.6.0 an alias is glued to the colon, so a
+ * blank after it closes the name. The parser reads the bare ingredient
+ * `salt` and then text, and the quantity is lost with no error. The step's
+ * meaning is left as written: the warning only makes the slip visible, and
+ * a tool glues the alias back (`@salt:fine{2 g}`).
+ */
+export function warnAliasesAfterBlank(
+	children: StepAST["children"],
+	target: Warning[] | { warnings: Warning[] },
+): void {
+	for (let i = 0; i + 1 < children.length; i++) {
+		const node = children[i];
+		const next = children[i + 1];
+		if (
+			(node?.type !== ASTNodeType.Ingredient &&
+				node?.type !== ASTNodeType.Cookware) ||
+			next?.type !== ASTNodeType.Text
+		)
+			continue;
+		const named = node as IngredientAST | CookwareAST;
+		const text = next as TextAST;
+		// The parser drops the blanks after a bare name from the AST: the
+		// text starts after them. A line break leaves a text node of its
+		// own, with no location, so it never gets here.
+		if (!named.loc || !text.loc || text.loc.start < named.loc.end) continue;
+		if (!isBare(named)) continue;
+		const match = TAIL.exec(text.value);
+		if (!match) continue;
+		const [whole, rest = "", alias = "", braces = ""] = match;
+		// Glued to the name (`@salt,pepper: x{}`), the text was never part of it.
+		if (rest && text.loc.start === named.loc.end) continue;
+		const sigil = named.type === ASTNodeType.Ingredient ? "@" : "#";
+		const name = rest ? `${named.name} ${rest.trim()}` : named.name;
+		pushWarning(target, WarningCode.ALIAS_AFTER_BLANK, {
+			item: named.name,
+			name,
+			alias: alias.trim(),
+			quantity: braces,
+			kind: named.type === ASTNodeType.Ingredient ? "ingredient" : "cookware",
+			written: `${sigil}${named.modifiers.join("")}${name}: ${alias.trim()}${braces}`,
+			suggestion: `${sigil}${named.modifiers.join("")}${name}:${alias.trim()}${braces}`,
+			loc: { ...named.loc, end: text.loc.start + whole.length },
+		});
+	}
+}

@@ -38,6 +38,8 @@ export enum WarningCode {
 	DEPRECATED_FRONTMATTER_KEY = "DEPRECATED_FRONTMATTER_KEY",
 	/** `&flour` on a raw ingredient: `@&flour` mentions it again. Since 1.6.0. */
 	REFERENCE_TO_INGREDIENT = "REFERENCE_TO_INGREDIENT",
+	/** `@salt: fine{2 g}`: a blank after `:` closes the name, the alias and quantity become text. Since 1.6.0. */
+	ALIAS_AFTER_BLANK = "ALIAS_AFTER_BLANK",
 	// Module imports (module-imports RFC, .notes/plan-ajout-imports-recettes.md
 	// Phase E). The only module-related code kitchen raises itself, in the
 	// no-resolution-happened degraded path (§C.4) — every other module-only
@@ -164,6 +166,22 @@ export interface WarningPayloads {
 		/** The name as written after `&`, e.g. `flour`. */
 		name: string;
 		/** What to write instead: the same name after `@&`, e.g. `@&flour`. */
+		suggestion: string;
+		loc?: Location;
+	};
+	[WarningCode.ALIAS_AFTER_BLANK]: {
+		/** The name the parser read, e.g. `salt` (`dry` for `@dry white wine: …`). */
+		item: string;
+		/** The whole name as written before the colon, e.g. `dry white wine`. */
+		name: string;
+		/** The alias written after the blank, e.g. `fine`. */
+		alias: string;
+		/** The braces left in the text, e.g. `{2 g}`. */
+		quantity: string;
+		kind: "ingredient" | "cookware";
+		/** The slip as written, one blank after the colon: `@salt: fine{2 g}`. */
+		written: string;
+		/** The alias glued to the colon: `@salt:fine{2 g}`. */
 		suggestion: string;
 		loc?: Location;
 	};
@@ -376,6 +394,8 @@ export const warningTemplates: {
 			: `Frontmatter key "${p.key}" of module "${p.specifier}" is deprecated and will be removed in 2.0.0: write "${p.suggestion}" in that module instead.`,
 	[WarningCode.REFERENCE_TO_INGREDIENT]: (p) =>
 		`"&${p.name}" refers to an intermediate, but "${p.name}" is a raw ingredient: write ${p.suggestion} to mention it again.`,
+	[WarningCode.ALIAS_AFTER_BLANK]: (p) =>
+		`"${p.written}" is read as "${p.item}" then text: an alias is glued to the colon. Write ${p.suggestion} if "${p.alias}" is the name to show; as written, ${p.quantity} is ${p.kind === "ingredient" ? "not counted" : "not read"}.`,
 	[WarningCode.AMBIGUOUS_NUMBER]: (p) =>
 		`"${p.value}" on "${p.item}" was read as ${p.read}: Gram reads a comma between two digits as a decimal and has no thousands separator. Write ${p.suggestion} if that is the number you meant.`,
 	[WarningCode.SCOPE_CONFLICT]: (p) =>
@@ -458,6 +478,11 @@ const warningData: {
 	[WarningCode.OZ_AFTER_VOLUME]: (p) => ({ suggestion: p.suggestion }),
 	[WarningCode.REFERENCE_TO_INGREDIENT]: (p) => ({ suggestion: p.suggestion }),
 	[WarningCode.SPACED_COMPOSITE]: (p) => ({ suggestion: p.suggestion }),
+	[WarningCode.ALIAS_AFTER_BLANK]: (p) => ({
+		name: p.name,
+		alias: p.alias,
+		suggestion: p.suggestion,
+	}),
 	[WarningCode.DEPRECATED_FRONTMATTER_KEY]: (p) =>
 		p.specifier === undefined
 			? { key: p.key, suggestion: p.suggestion }
@@ -512,6 +537,7 @@ export const warningInfo: Record<WarningCode, WarningCodeInfo> = {
 	[WarningCode.OZ_AFTER_VOLUME]: { severity: "info" },
 	[WarningCode.SPACED_COMPOSITE]: { severity: "warning" },
 	[WarningCode.REFERENCE_TO_INGREDIENT]: { severity: "warning" },
+	[WarningCode.ALIAS_AFTER_BLANK]: { severity: "warning" },
 	[WarningCode.DEPRECATED_FRONTMATTER_KEY]: {
 		severity: "warning",
 		deprecated: true,

@@ -175,3 +175,98 @@ describe("INVALID_UNIT for Cooklang's '%' on an ingredient", () => {
 		expect(units("Add @chocolate{70 % cacao}.")).toEqual([]);
 	});
 });
+
+// Since 1.6.0 an alias is glued to the colon: a blank after it closes the
+// name, and the alias and the quantity become text.
+describe("ALIAS_AFTER_BLANK", () => {
+	const aliases = (...steps: string[]) => {
+		const { source, result } = compileSteps(...steps);
+		return {
+			source,
+			warnings: result.warnings.filter(
+				(w) => w.code === WarningCode.ALIAS_AFTER_BLANK,
+			),
+		};
+	};
+
+	it("warns on a one-word name, from the name to the closing brace", () => {
+		const { source, warnings } = aliases("Add @salt: fine{2 g}.");
+		expect(warnings).toHaveLength(1);
+		const [w] = warnings;
+		expect(warningInfo[WarningCode.ALIAS_AFTER_BLANK].severity).toBe("warning");
+		expect(w?.item).toBe("salt");
+		expect(w?.data).toEqual({
+			name: "salt",
+			alias: "fine",
+			suggestion: "@salt:fine{2 g}",
+		});
+		expect(w?.message).toBe(
+			'"@salt: fine{2 g}" is read as "salt" then text: an alias is glued to the colon. Write @salt:fine{2 g} if "fine" is the name to show; as written, {2 g} is not counted.',
+		);
+		expect(source.slice(w!.loc!.start, w!.loc!.end)).toBe("@salt: fine{2 g}");
+	});
+
+	it("warns on a multi-word name, whatever the blanks", () => {
+		const { source, warnings } = aliases(
+			"Add @dry white wine: wine{10 ml} and stir.",
+			"Add @fleur  de sel:\tsel{1 g}.",
+		);
+		expect(warnings.map((w) => w.data)).toEqual([
+			{
+				name: "dry white wine",
+				alias: "wine",
+				suggestion: "@dry white wine:wine{10 ml}",
+			},
+			{
+				name: "fleur de sel",
+				alias: "sel",
+				suggestion: "@fleur de sel:sel{1 g}",
+			},
+		]);
+		expect(source.slice(warnings[0]!.loc!.start, warnings[0]!.loc!.end)).toBe(
+			"@dry white wine: wine{10 ml}",
+		);
+	});
+
+	it("warns on cookware, a bare one carrying an empty quantity", () => {
+		const { source, warnings } = aliases("Heat #big pan: hot{} now.");
+		expect(warnings).toHaveLength(1);
+		expect(warnings[0]?.data).toEqual({
+			name: "big pan",
+			alias: "hot",
+			suggestion: "#big pan:hot{}",
+		});
+		expect(warnings[0]?.message).toContain("{} is not read");
+		expect(source.slice(warnings[0]!.loc!.start, warnings[0]!.loc!.end)).toBe(
+			"#big pan: hot{}",
+		);
+	});
+
+	it("keeps the modifiers in the suggestion", () => {
+		expect(aliases("Add @?salt: fine{2 g}.").warnings[0]?.data).toEqual({
+			name: "salt",
+			alias: "fine",
+			suggestion: "@?salt:fine{2 g}",
+		});
+	});
+
+	it("stays silent when nothing was lost", () => {
+		expect(
+			aliases(
+				"Add @salt:fine{2 g}.",
+				"Add @salt: then add @pepper{1 g}.",
+				"Add @salt{2 g}: then stir.",
+				"Heat #pan{}: hot{} now.",
+				"Heat #pan: then add oil.",
+				"Add @salt,pepper: mix{} well.",
+			).warnings,
+		).toEqual([]);
+	});
+
+	it("stays silent on a colon at the end of the line", () => {
+		expect(aliases("Season with @salt: ").warnings).toEqual([]);
+		expect(aliases("Season with @salt:\nthen @pepper{1 g}.").warnings).toEqual(
+			[],
+		);
+	});
+});
