@@ -1,7 +1,8 @@
 ---
 title: 'Lemon Tart'
-description: 'A delicious lemon tart, using a shortcrust base written in another file and pulled in with @use.'
+description: 'Classic French lemon tart, using a sweet shortcrust pastry written in another file and pulled in with @use.'
 category: 'Dessert'
+makes: '24 cm tart'
 portions: 8
 ---
 
@@ -9,14 +10,16 @@ portions: 8
 
 ## Lemon Curd ->&curd
 
-[Whisk] The @eggs{3}, @sugar{150 g}, and @lemon juice{120 ml}<@lemons{2} in a #saucepan over ^{low heat} until ={thickened}(it coats the back of a spoon), about ~{8min}. 
+[Whisk] The @eggs{3}, @sugar{150 g}, @lemon zest{2}<@lemons{3}, and @lemon juice{120 ml}<@&lemons{} in a #saucepan over ^{low heat} until ={thickened}(it coats the back of a spoon), about ~{8 min}.
 
-[Incorporate] Remove from heat, blend in the @butter{80 g}, and whisk in until ={glossy}. 
+[Emulsify] Remove from heat, let cool slightly, then whisk in the @butter{150 g}(cold, cubed) until ={smooth and glossy}.
 
 ## Baking and assembling
 
-[Line] A #tart tin{}(24cm) with the &shortcrust{250 g}(rolled out thin).
+[Preheat] Heat the #oven to ^{340°F} for ~_oven{10 min}.
 
-[Bake] At ^{355°F} for ~_{15min}. ->&baked shell{}
+[Line] A #tart tin{}(24 cm) with the &shortcrust{250 g}(rolled out to 3 mm) and prick the base.
 
-[Fill] The &baked shell{} with the &curd and ^{chill} for ~_{2h} before serving.
+[Bake] Blind-bake in the #&oven for ~_oven{18-20 min} until ={golden brown}, then let cool for ~_{15 min}. ->&baked shell{}
+
+[Fill] Pour the &curd into the &baked shell{} and chill in the fridge for ~_{2 h} until ={set} before serving.

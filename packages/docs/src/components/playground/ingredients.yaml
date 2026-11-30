@@ -485,3 +485,58 @@ fresh-basil:
     sat_fat: 0
     fiber: 1.6
     sodium: 4
+
+
+# --- Lemon Tart ---
+
+icing-sugar:
+  name: Icing Sugar
+  aliases: [icing sugar, powdered sugar, confectioners sugar, sucre glace]
+  tags: [gluten-free, vegan, vegetarian]
+  category: Sugars
+  physical:
+    density: 0.55
+  nutrition:
+    calories: 389
+    carbs: 99.8
+    protein: 0
+    fat: 0
+    sugar: 97.8
+    sat_fat: 0
+    fiber: 0
+    sodium: 2
+
+almond-flour:
+  name: Almond Flour
+  aliases: [almond flour, ground almonds, poudre d'amande, poudre d'amandes]
+  tags: [nuts, allergen, gluten-free, vegan]
+  category: Nuts
+  physical:
+    density: 0.45
+  nutrition:
+    calories: 579
+    carbs: 21.6
+    protein: 21.2
+    fat: 49.9
+    sugar: 4.4
+    sat_fat: 3.8
+    fiber: 12.5
+    sodium: 1
+
+lemon-zest:
+  name: Lemon Zest
+  aliases: [lemon zest, zest, zeste de citron, zestes de citron]
+  tags: [citrus, fruit, vegan]
+  category: Produce
+  physical:
+    density: 0.45
+    unit_weight: 6
+  nutrition:
+    calories: 47
+    carbs: 16
+    protein: 1.5
+    fat: 0.3
+    sugar: 4.2
+    sat_fat: 0
+    fiber: 10.6
+    sodium: 6

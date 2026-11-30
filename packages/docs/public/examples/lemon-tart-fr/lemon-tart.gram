@@ -1,22 +1,25 @@
 ---
 title: 'Tarte au citron'
-description: "Une délicieuse tarte au citron, utilisant une pâte sucrée écrite dans un autre fichier et appelée avec @use."
+description: "Une tarte au citron de pâtisserie, utilisant une pâte sucrée écrite dans un autre fichier et appelée avec @use."
 category: 'Dessert'
+makes: '1 tarte de 24 cm'
 portions: 8
 ---
 
 @use "./bases/pate-sucree.gram" as &pâte sucrée{}
 
-## Appareil au citron ->&appareil
+## Crème au citron ->&crème
 
-[Fouetter] Les @oeufs{3}, le @sucre{150 g}, et le @jus de citron{120 ml}<@citrons{2} dans une #casserole à ^{feu doux} jusqu'à ={épaississement}(la crème doit napper le dos d'une cuillère), environ ~{8min}.
+[Fouetter] Les @oeufs{3}, le @sucre{150 g}, le @zeste de citron{2}<@citrons{3} et le @jus de citron{120 ml}<@&citrons{} dans une #casserole à ^{feu doux} jusqu'à ={épaississement}(la crème doit napper le dos d'une cuillère), environ ~{8 min}.
 
-[Incorporer] Hors du feu, le @beurre{80 g} en fouettant jusqu'à ce qu'elle soit bien ={lisse et brillante}.
+[Émulsionner] Hors du feu, laisser légèrement tiédir puis incorporer le @beurre{150 g}(froid, en dés) en fouettant jusqu'à obtenir une crème ={lisse et brillante}.
 
-## Montage
+## Cuisson et montage
 
-[Foncer] Un #moule à tarte{}(24cm) avec la &pâte sucrée{250 g}(abaissée sur 3mm).
+[Préchauffer] Chauffer le #four à ^{170°C} pendant ~_four{10 min}.
 
-[Cuire] À blanc à ^{180°C} pendant ~_{15min}. ->&fond cuit{}
+[Foncer] Un #moule à tarte{}(24 cm) avec la &pâte sucrée{250 g}(abaissée à 3 mm) et piquer le fond.
 
-[Garnir] Le &fond cuit{} avec l'&appareil et laisser au ^{froid} pendant ~_{2h} avant de servir.
+[Cuire] À blanc dans le #&four pendant ~_four{18-20 min} jusqu'à ce que la pâte soit ={bien dorée}, puis laisser refroidir ~_{15 min}. ->&fond cuit{}
+
+[Garnir] Verser la &crème dans le &fond cuit{} et laisser prendre au réfrigérateur pendant ~_{2 h} jusqu'à ce qu'elle soit ={bien prise} avant de servir.

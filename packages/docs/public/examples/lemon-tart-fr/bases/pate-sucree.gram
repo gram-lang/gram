@@ -1,12 +1,12 @@
 ---
 title: 'Pâte sucrée'
-description: "Une pâte sucrée de base, isolée dans son propre fichier pour être réutilisée par n'importe quelle tarte."
+description: "Une pâte sucrée de pâtisserie, isolée dans son propre fichier pour être réutilisée par n'importe quelle tarte."
 ---
 
 ## Pâte sucrée
 
-[Sabler] La @farine{300 g} avec le @beurre{200 g}(froid, en dés).
+[Sabler] La @farine{250 g}, le @sucre glace{100 g}, la @poudre d'amande{30 g} et le @sel{2 g} avec le @beurre{125 g}(froid, en dés).
 
-[Ajouter] L'@oeuf{50 g} et le @sel{3 g}, puis rassembler en boule.
+[Lier] Ajouter l'@oeuf{50 g} et rassembler en boule sans trop travailler la pâte.
 
-[Reposer] Filmée au réfrigérateur pendant ~_{30min}.
+[Reposer] Filmée au réfrigérateur pendant ~_{1 h}.
