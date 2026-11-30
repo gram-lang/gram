@@ -40,12 +40,11 @@
         "2"
       ],
       "relative": true,
-      "variable_entries": [],
+      "qty": 175,
+      "unit": "g",
       "normalizedMass": 175,
       "isEstimate": false,
-      "conversionMethod": "relative",
-      "qty": 175,
-      "unit": "g"
+      "conversionMethod": "relative"
     }
   ],
   "cookware": [],

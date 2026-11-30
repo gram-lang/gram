@@ -105,6 +105,9 @@ export interface CompositeItem {
 	purchasingMass?: number;
 }
 
+/** What a shopping entry with a usage in a cycle of formulas says. */
+const CIRCULAR_MARKER = "⚠️ Circular Ref.";
+
 /**
  * Format raw quantity AST nodes (fractions, ranges, variables, relative quantities)
  * into human-readable strings for display in the shopping list.
@@ -380,8 +383,13 @@ export function generateShoppingList(
 		} else {
 			existing.variableParts!.push(...variablePartsOf(item));
 		}
-		if (!isGhost && item.isCircular) {
-			existing.variableParts!.push("⚠️ Circular Ref.");
+		// Said once per entry, however many of its usages are in the cycle.
+		if (
+			!isGhost &&
+			item.isCircular &&
+			!existing.variableParts!.includes(CIRCULAR_MARKER)
+		) {
+			existing.variableParts!.push(CIRCULAR_MARKER);
 		}
 	}
 
