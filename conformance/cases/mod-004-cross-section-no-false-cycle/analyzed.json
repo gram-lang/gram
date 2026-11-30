@@ -24,28 +24,30 @@
     {
       "id": "farine",
       "name": "farine",
+      "_usageIds": [
+        "1",
+        "4"
+      ],
+      "relative": true,
       "qty": 200,
       "unit": "g",
       "normalizedMass": 200,
       "isEstimate": false,
-      "relative": true,
-      "_usageIds": [
-        "1",
-        "4"
-      ]
+      "conversionMethod": "relative"
     },
     {
       "id": "eau",
       "name": "eau",
+      "_usageIds": [
+        "2",
+        "3"
+      ],
+      "relative": true,
       "qty": 270,
       "unit": "g",
       "normalizedMass": 270,
       "isEstimate": false,
-      "relative": true,
-      "_usageIds": [
-        "2",
-        "3"
-      ]
+      "conversionMethod": "relative"
     }
   ],
   "cookware": [],
