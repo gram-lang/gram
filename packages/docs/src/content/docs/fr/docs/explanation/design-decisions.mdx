@@ -9,9 +9,9 @@ Cette page explique quelques choix délibérés derrière la base de code et la 
 
 ## Hors-ligne et déterministe
 
-Tout le [pipeline de compilation](/fr/docs/explanation/engine/lifecycle/) — parsing, résolution de modules, mise à l'échelle, ordonnancement ALAP, analyse des masses et de la nutrition, rendu — tourne en local, sans appel réseau ni IA. Pour un même fichier `.gram` et une même base `ingredients.yaml`, le compilateur sort toujours exactement le même JSON. Il ne devine aucune quantité manquante et ne réécrit pas vos instructions.
+Tout le [pipeline de compilation](/fr/docs/explanation/engine/lifecycle/) (parsing, résolution de modules, mise à l'échelle, ordonnancement ALAP, analyse des masses et de la nutrition, rendu) tourne en local, sans appel réseau ni IA. Pour un même fichier `.gram` et une même base `ingredients.yaml`, le compilateur sort toujours exactement le même JSON. Il ne devine aucune quantité manquante et ne réécrit pas vos instructions.
 
-Les seules commandes assistées par IA se trouvent dans le CLI : `gram import` (pour convertir une page web, un bloc JSON-LD ou une vidéo YouTube en `.gram`), `gram db enrich` (pour proposer des densités ou valeurs nutritionnelles manquantes) et `gram db lint` (pour repérer les doublons ou incohérences de pluriel dans `ingredients.yaml`), toujours avec validation interactive avant écriture. Toutes trois sont strictement optionnelles et utilisent votre propre clé API (BYOK). Ni le compilateur, ni le serveur de langage, ni le moteur de rendu n'en dépendent.
+Les seules commandes assistées par IA se trouvent dans la CLI : `gram import` (pour convertir une page web, un bloc JSON-LD ou une vidéo YouTube en `.gram`), `gram db enrich` (pour proposer des densités ou valeurs nutritionnelles manquantes) et `gram db lint` (pour repérer les doublons ou incohérences de pluriel dans `ingredients.yaml`), toujours avec validation interactive avant écriture. Toutes trois sont strictement optionnelles et utilisent votre propre clé API (BYOK). Ni le compilateur, ni le serveur de langage, ni le moteur de rendu n'en dépendent.
 
 ## TypeScript aujourd'hui, Rust ensuite
 

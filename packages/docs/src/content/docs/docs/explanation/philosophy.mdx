@@ -5,10 +5,11 @@ description: "Why Gram treats recipes as code: relational variables, physical ca
 
 import { CodeTabs } from 'starlight-theme-nova/components';
 import { CardGrid, LinkCard } from '@astrojs/starlight/components';
+import Term from '../../../../components/Term.astro';
 
 Gram is an open-source recipe DSL (GPL-3.0) for developers who cook, and for anyone building recipe tooling.
 
-Most recipe formats are just static blocks of text. Gram takes instructions written in plain text and compiles them into structured, calculated, deterministic JSON, ready to drive a shopping list, a kitchen run sheet, or an entire application.
+Most recipe formats are just static blocks of text. Gram takes instructions written in plain text and compiles them into structured, calculated, deterministic JSON, ready to drive a shopping list, a kitchen <Term id="runSheet" />, or an entire application.
 
 ## The philosophy
 
@@ -94,7 +95,7 @@ portions: 10
 {
   "title": "Cannelés",
   "meta": { "portions": "10" },
-  "generator": "@gram-lang/kitchen@1.5.0",
+  "generator": "@gram-lang/kitchen@1.6.0",
   "metrics": {
     "preparationTime": 18,
     "totalMass": 2132,
