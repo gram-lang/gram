@@ -386,7 +386,7 @@ green-olives:
 # --- Neapolitan pizza ---
 bread-flour:
   name: Bread Flour
-  aliases: [bread flour, 00 flour, farine de blé, farine de force, farine à pizza]
+  aliases: [bread flour, 00 flour, farine de blé, farine de force, farine à pizza, farine T00, farine type 00]
   tags: [wheat, contains gluten, vegan]
   category: Grains
   physical:
@@ -417,6 +417,23 @@ instant-yeast:
     sat_fat: 1
     fiber: 26.9
     sodium: 51
+
+fresh-yeast:
+  name: Fresh Yeast
+  aliases: [fresh yeast, compressed yeast, cake yeast, levure fraîche, levure boulangère fraîche]
+  tags: [leavening, vegan, gluten-free]
+  category: Baking
+  physical:
+    density: 1.05
+  nutrition:
+    calories: 105
+    carbs: 18.1
+    protein: 8.4
+    fat: 1.9
+    sugar: 0
+    sat_fat: 0.3
+    fiber: 8.1
+    sodium: 30
 
 crushed-tomatoes:
   name: Crushed Tomatoes

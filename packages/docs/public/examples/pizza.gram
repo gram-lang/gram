@@ -2,28 +2,28 @@
 title: 'Neapolitan pizza'
 description: '24-hour cold-fermented pizza dough using baker''s percentages, topped Margherita-style.'
 category: 'Main Dish'
-makes: '3 pizzas'
+makes: '1 pizza'
 tags: ['italian', 'pizza', 'dough', 'fermentation']
 
-portions: 3
+portions: 1
 ---
 
 ## Dough ~{-1d} ->&dough
 
-[Mix] Combine @*bread flour{500 g}, @water{65% @&bread flour}, @salt{2.8% @&bread flour}, and @instant yeast{0.4% @&bread flour} in a #mixing bowl{}. // Try changing 500 g to 800 g to watch all ratios update
+[Mix] Combine @*00 flour{170 g}, @water{62% @&00 flour}, @salt{2.8% @&00 flour}, and @fresh yeast{0.6% @&00 flour} in a #mixing bowl{}. // Try changing 170 g to 500 g to watch all ratios update
 
 [Knead] Turn out onto a work surface and knead for ~{10 min} until ={smooth and elastic}.
 
-[Rest] Cover and let rise at room temperature for ~_{1 h}.
+[Rest] Cover and let rise at ^{room temperature} for ~_{1 h}.
 
-[Divide] Into 3 dough balls and cold-ferment in the fridge for ~_fridge{18-24 h}.
+[Shape] Shape into a tight dough ball and cold-ferment in the fridge for ~_fridge{18-24 h}.
 
 ## Bake
 
-[Temper] Take the &dough out of the fridge and let it come to room temperature for ~_{2 h}.
+[Temper] Take the &dough out of the fridge and let it come to ^{room temperature} for ~_{2 h}.
 
-[Preheat] Heat the #oven with a #baking stone{} to ^{480°F} for ~_oven{30 min}.
+[Preheat] Heat the #pizza oven{} to ^{850°F} for ~_oven{30 min}.
 
-[Top] Stretch each ball by hand, spread the @crushed tomatoes{240 g}, add torn @mozzarella{250 g}, a few leaves of @fresh basil{10 g}, and a drizzle of @olive oil{1 tbsp}.
+[Top] Stretch the dough by hand, spread the @crushed tomatoes{80 g}, add @mozzarella{85 g}(torn), a few leaves of @fresh basil{4 g}, and a drizzle of @olive oil{2 tsp}.
 
-[Bake] Slide onto the #&baking stone{} in the #&oven for ~_oven{6 min} until the crust is ={blistered and charred}.
+[Bake] Slide into the #&pizza oven{} for ~_oven{60-90 s} until the crust is ={blistered and charred}.
