@@ -3,32 +3,31 @@ title: "Génération automatisée de Gram"
 description: "Comment générer des fichiers .gram par des scripts ou des modèles d'IA, avec une checklist de conversion étape par étape."
 ---
 
+import { Steps, LinkCard, CardGrid } from '@astrojs/starlight/components';
 import Since from '../../../../../../components/Since.astro';
 
-Cette page s'adresse aux outils qui *génèrent* des fichiers `.gram` (scripts d'import, scrapers, ou modèles d'IA convertissant une recette depuis un site web, un scan de livre, un JSON-LD), plutôt qu'aux humains qui les rédigent. La commande officielle `gram import` fournit d'ailleurs à son modèle d'IA un *prompt* système (`packages/cli/src/prompts/gram-spec.ts`), scrupuleusement synchronisé avec ces directives. Considérez donc cette page comme la version publique et humanisée de ces mêmes instructions.
+Cette page s'adresse aux outils qui *génèrent* des fichiers `.gram` (scripts d'import, scrapers ou modèles d'IA convertissant une recette depuis un site web, un scan de livre ou un JSON-LD), plutôt qu'aux humains qui les rédigent. La commande `gram import` transmet à son modèle un *prompt* système (`packages/cli/src/prompts/gram-spec.ts`) synchronisé avec ces directives ; cette page en est la version lisible.
 
 ## Restructurer, ne pas transposer mot à mot
 
-Le texte d'une recette traditionnelle contient de nombreuses étapes qui n'existent que parce que la prose n'a pas d'autre moyen de les exprimer. En Gram, la plupart d'entre elles se fondent directement dans la syntaxe au lieu de rester des étapes séparées :
+Le texte d'une recette traditionnelle contient de nombreuses étapes qui n'existent que parce que la prose n'a pas d'autre moyen de les exprimer. En Gram, la plupart se fondent directement dans la syntaxe au lieu de rester des étapes séparées :
 
-- « Couper le citron en deux » → simplement `@citron{1}(coupé en deux)` sur l'ingrédient qui l'utilise.
-- « Réserver l'assaisonnement » → simplement `&assaisonnement` lorsqu'il est référencé plus tard.
-- « Mettre de côté et laisser refroidir » → simplement `~_{30min}` à la fin de l'étape qui le produit.
+- « Couper le citron en deux » → `@citron{1}(coupé en deux)` sur l'ingrédient qui l'utilise.
+- « Réserver l'assaisonnement » → `&assaisonnement` lorsqu'il est référencé plus tard.
+- « Mettre de côté et laisser refroidir » → `~_{30min}` à la fin de l'étape qui le produit.
 
-Un fichier `.gram` élégamment généré comporte souvent **moins d'étapes** que sa source, redessine les frontières de sections, et propose un enchaînement logique différent. Une recette source de 10 étapes peut tout à fait se résumer en 5 étapes Gram. Préserver le décompte d'étapes initial n'est pas un objectif ; la clarté, si. Face à chaque étape source, posez-vous la question : cette étape induit-elle une véritable action de cuisine, ou n'est-elle là que pour véhiculer une information que Gram pourrait exprimer de manière embarquée (*inline*) ? Dans ce second scénario, il est préférable de l'absorber directement dans l'ingrédient ou le minuteur plutôt que de lui dédier une étape entière.
+Un fichier `.gram` bien structuré comporte souvent **moins d'étapes** que sa source, des frontières de sections différentes et un enchaînement revu : une recette source de 10 étapes peut se résumer en 5 étapes Gram. Préserver le nombre d'étapes d'origine n'est pas un objectif ; la clarté, si. Pour chaque étape source, demandez-vous si elle décrit une vraie action de cuisine ou si elle pose seulement une information que Gram peut exprimer en ligne. Dans le second cas, absorbez-la dans l'ingrédient ou le minuteur concerné.
 
 ## Une checklist de conversion
 
-Pour transformer une recette existante en `.gram`, parcourir ces cinq points dans l'ordre évite la plupart des erreurs de structure :
-
-import { Steps, LinkCard, CardGrid } from '@astrojs/starlight/components';
+Parcourir ces cinq points dans l'ordre évite la plupart des erreurs de structure :
 
 <Steps>
-1. **Structure** — Identifier les phases distinctes (pâte, garniture, sauce, montage…). Chaque phase avec sa propre liste d'ingrédients est une candidate pour une `## Section`. Tout ce qui doit être préparé à l'avance reçoit un délai de rétroplanning (voir [Structure du Document](/fr/docs/reference/syntax/document-structure#rétroplanning-ordonnancement)).
-2. **Frontmatter** — Extraire `title`, `author`, `source`, `category`, `portions` (pas `servings`), `makes` (pas l'ancien champ `size`) et les dates depuis les métadonnées disponibles dans la source. Garder une structure plate (`clé: valeur` uniquement, tableaux en ligne comme `source: [...]` ou `densities: [flour:0.55]` — jamais de YAML imbriqué ou indenté), omettre les champs de durée calculés par le compilateur (`prep`, `total`), et ne jamais inventer une valeur absente de la source.
-3. **Ingrédients** : Listez chaque `@ingrédient` unique avec son nom complet et ses espaces (`"huile d'olive"`, jamais `"huile-d-olive"`), en gardant le nom principal court et en plaçant les qualificatifs d'état dans `()` (`@blanc de poulet{500g}(désossé, sans peau)` plutôt que `@blanc de poulet désossé sans peau{500g}`). Traquez ceux qui apparaissent plusieurs fois : la seconde mention (et les suivantes) doit impérativement utiliser la référence `@&`. Privilégiez les unités du système international pour la rigueur, mais tolérez `c.à.s`/`c.à.c`/`tasse` pour les petites quantités si la source l'exige. Pour désigner la fraction d'un ingrédient (jus, zeste, jaune d'œuf…), anticipez l'usage de la [syntaxe composite](/fr/docs/reference/syntax/composite-ingredients) plutôt qu'une étape de préparation isolée.
-4. **Étapes** : Rédigez chaque étape sous forme de paragraphe séparé par une **ligne vide** (y compris juste après un titre `## Section` : deux lignes consécutives sans ligne vide fusionnent en une seule étape). Commencez par un préfixe d'action `[Verbe]`, en injectant vos tags `@ingrédient`, `#matériel`, `~minuteur` et `^température` au fil de l'eau. Dégainez les minuteurs passifs (`~_`) pour les phases d'attente libérant le cuisinier (four, repos, réfrigération, pousse) et les minuteurs actifs (`~`) pour les tâches chronophages. Si plusieurs minuteurs passifs doivent s'enchaîner (ex. : cuisson séquentielle), attribuez-leur le MÊME NOM (`~_cuisson{10min}` suivi de `~_cuisson{30min}`) pour les séquencer automatiquement, sans pénaliser le temps actif.
-5. **Relecture** : Avant de valider, passez au crible les écueils détaillés ci-dessous : noms en *kebab-case*, unités planquées dans les accolades du matériel, `@&` manquant sur un ingrédient répété, déclarations `->&nom` redondantes, et étapes orphelines ne servant qu'à préparer un ingrédient pour la suite.
+1. **Structure** : identifier les phases distinctes (pâte, garniture, sauce, montage…). Chaque phase dotée de sa propre liste d'ingrédients est candidate à une `## Section`. Tout ce qui se prépare à l'avance reçoit un délai de rétroplanning (voir [Structure du document](/fr/docs/reference/syntax/document-structure#rétroplanning-ordonnancement)).
+2. **Frontmatter** : extraire `title`, `author`, `source`, `category`, `portions` (pas `servings`), `makes` (pas l'ancien champ `size`) et les dates depuis les métadonnées de la source. Garder une structure plate (`clé: valeur` uniquement, tableaux en ligne comme `source: [...]` ou `densities: [flour:0.55]`, jamais de YAML imbriqué ou indenté), omettre les durées calculées par le compilateur (`prep`, `total`), et ne jamais inventer une valeur absente de la source.
+3. **Ingrédients** : lister chaque `@ingrédient` unique avec son nom complet et ses espaces (« huile d'olive », jamais « huile-d-olive »), en gardant le nom principal court et en déplaçant les qualificatifs d'état dans `()` (`@blanc de poulet{500g}(désossé, sans peau)` plutôt que `@blanc de poulet désossé sans peau{500g}`). Repérer les ingrédients mentionnés plusieurs fois pour utiliser `@&` à partir de la deuxième occurrence. Privilégier les unités SI par précision, tout en conservant `c.à.s`/`c.à.c`/`tasse` pour les petites mesures si la source les utilise. Pour les parties d'un ingrédient (jus, zeste, jaune d'œuf…), utiliser la [syntaxe composite](/fr/docs/reference/syntax/composite-ingredients) plutôt qu'une étape de préparation isolée.
+4. **Étapes** : écrire chaque étape comme un paragraphe séparé par une **ligne vide** (y compris juste après un titre `## Section`, car deux lignes consécutives fusionnent en une seule étape). Commencer par un préfixe d'action `[Verbe]`, en intégrant `@ingrédient`, `#matériel`, `~minuteur` et `^température` au fil du texte. Utiliser les minuteurs passifs (`~_`) pour les temps d'attente sans surveillance (four, repos, réfrigération, pousse) et les minuteurs actifs (`~`) pour le travail effectif. Si plusieurs minuteurs passifs doivent s'enchaîner (ex. : cuisson en deux temps), leur donner le **même nom** (`~_cuisson{10min}` puis `~_cuisson{30min}`) pour les séquencer sans augmenter le temps actif.
+5. **Relecture** : avant de valider, vérifier les erreurs détaillées ci-dessous : noms en *kebab-case*, unités dans les accolades du matériel, `@&` manquant sur un ingrédient répété, déclarations `->&nom` redondantes, et étapes isolées ne servant qu'à préparer un ingrédient pour la suite.
 </Steps>
 
 ## Vérifier le résultat avec `gram check`
@@ -75,7 +74,7 @@ Un `@ingrédient` ou `#matériel` composé de plusieurs mots requiert obligatoir
 ❌  #bol{grand}       →   ✅  #bol(grand)
 ❌  #four{180°C}      →   ✅  ^four{180°C}
 ```
-Les accolades du `#matériel` n'acceptent que des nombres entiers. Dimensions, matériaux et descriptions vont toujours entre parenthèses — voir [Matériel](/fr/docs/reference/syntax/cookware). Une température s'écrit à part, en [température](/fr/docs/reference/syntax/temperatures) : `^` suivi du nom de l'appareil. Depuis la 1.6.0, l'erreur de lecture de `#four{180°C}` le dit.
+Les accolades du `#matériel` n'acceptent que des nombres entiers. Dimensions, matériaux et descriptions vont toujours entre parenthèses (voir [Matériel](/fr/docs/reference/syntax/cookware)). Une température s'écrit à part, en [température](/fr/docs/reference/syntax/temperatures) : `^` suivi du nom de l'appareil. Depuis la 1.6.0, l'erreur de lecture de `#four{180°C}` le dit.
 
 ### Texte libre là où un nombre est requis
 
@@ -106,7 +105,6 @@ Cooklang sépare le nombre de l'unité par un `%`, Gram par une espace. Sur un i
 La précision `(...)` doit être collée à l'accolade fermante `}` (ou au nom d'un seul mot). Tout espace avant `(` la laisse dans la prose de l'étape au lieu de la rattacher à l'ingrédient ou à l'ustensile.
 
 ### Une quantité donnée en plusieurs mesures
-<Since v="1.5.0" />
 
 ```gram
 ❌  @farine{1 kg 200 g}    →   ✅  @farine{1 kg + 200 g}
@@ -114,7 +112,6 @@ La précision `(...)` doit être collée à l'accolade fermante `}` (ou au nom d
 Écrivez les mesures composées en [somme](/fr/docs/reference/syntax/ingredients/#sommes-de-quantités) (`{1 cup + 1 tbsp}`, `{1 tasse - 2 càs}`, `{1 tasse + 20 g}`) plutôt que de les convertir en un seul nombre décimal (`{1.0625 cup}`). Chaque terme doit porter son unité, et seules les quantités simples sont autorisées (pas de `%`, pas de `×`, et pas de fourchette après `-`).
 
 ### Le mode du four laissé dans la phrase
-<Since v="1.5.0" />
 
 ```gram
 ❌  Cuire à ^{160°C} chaleur tournante.     →   ✅  Cuire à ^{160°C}(chaleur tournante).
@@ -123,7 +120,6 @@ La précision `(...)` doit être collée à l'accolade fermante `}` (ou au nom d
 Placez le mode du four ou la condition de cuisson (« chaleur tournante », « à cœur », « à couvert ») dans une [précision entre parenthèses](/fr/docs/reference/syntax/temperatures/#mode-de-cuisson-et-précisions) collée à `}`, dans la langue de la recette. Un espace devant `(` la laisse en texte ordinaire.
 
 ### L'état attendu laissé dans la phrase
-<Since v="1.5.0" />
 
 ```gram
 ❌  Fouetter jusqu'au ruban.                  →   ✅  Fouetter jusqu'au ={ruban}.
@@ -132,7 +128,6 @@ Placez le mode du four ou la condition de cuisson (« chaleur tournante », « �
 Balisez les repères visuels ou sensoriels donnés par la source en [états attendus](/fr/docs/reference/syntax/target-states/) (`={...}`), en laissant les mots de liaison (« jusqu'à », « dès que », « quand ») hors des accolades et en plaçant tout test de contrôle dans une précision collée `(...)`. N'y mettez jamais de température, de durée ni de quantité, et n'inventez aucun repère absent de la source.
 
 ### Une règle proportionnelle calculée à la main
-<Since v="1.5.0" />
 
 ```gram
 ❌  Ajouter @œufs{5} (1 œuf pour 100 g de farine).   →   ✅  Ajouter @œufs{1 / 100 g @&farine}.
@@ -160,7 +155,7 @@ Lorsque la source formule une règle proportionnelle (« pour 100 g », « par l
 ❌  Étaler la @&pâte.                          // @& suppose un ingrédient de la liste de courses
 ✅  Étaler la &pâte.                           // & = référence à la variable intermédiaire déclarée
 ```
-Voir [Variables Intermédiaires](/fr/docs/reference/syntax/intermediate-variables) pour la distinction complète. Depuis la 1.6.0, Gram signale la première erreur (`REFERENCE_TO_INGREDIENT`) quand l'ingrédient brut a été écrit plus haut : `gram check` la repère dans une recette générée. Sans aucun ingrédient de ce nom, `&poulet` lève `UNDEFINED_REFERENCE`. Plus généralement, dès qu'une étape transforme un ingrédient en un nouveau produit référencé par son nom dans les étapes suivantes (« le poulet assaisonné », « la pâte »), le déclarer avec `->&nom` élimine cette ambiguïté.
+Voir [Variables intermédiaires](/fr/docs/reference/syntax/intermediate-variables) pour la distinction complète. Depuis la 1.6.0, Gram signale la première erreur (`REFERENCE_TO_INGREDIENT`) quand l'ingrédient brut a été écrit plus haut : `gram check` la repère dans une recette générée. Sans aucun ingrédient de ce nom, `&poulet` lève `UNDEFINED_REFERENCE`. Plus généralement, dès qu'une étape transforme un ingrédient en un nouveau produit référencé par son nom dans les étapes suivantes (« le poulet assaisonné », « la pâte »), le déclarer avec `->&nom` élimine cette ambiguïté.
 
 ### Des étapes autonomes qui ne font que préparer un ingrédient
 
@@ -170,7 +165,7 @@ Voir [Variables Intermédiaires](/fr/docs/reference/syntax/intermediate-variable
 
 ✅  [Cuisson] Presser le @jus de citron{}<@citron{1}(coupé en deux, une moitié émincée pour la décoration) dans la poêle.
 ```
-Toute étape dont l'unique but se résume à « prendre X et lui faire subir Y avant l'étape principale » devrait être absorbée directement dans la référence de l'ingrédient de l'étape consommatrice. Utilisez pour cela le modificateur de préparation `()` : ici, on l'accroche au parent du composite (`<@citron{1}(...)`), car le qualificatif « coupé en deux » porte sur le citron entier, non sur son jus.
+Toute étape dont l'unique but est de préparer X avant l'étape principale devrait être absorbée dans la référence de l'ingrédient de l'étape qui l'utilise, via la précision `()`. Ici, elle se rattache au parent du composite (`<@citron{1}(...)`), car « coupé en deux » porte sur le citron entier, non sur son jus.
 
 ### La formulation « le jus/zeste/partie de » au lieu de la syntaxe composite
 
@@ -179,8 +174,7 @@ Toute étape dont l'unique but se résume à « prendre X et lui faire subir Y a
 ❌  le zeste de @citron{2}    →   ✅  @zeste de citron{1}<@citron{2}
 ```
 
-Avec des espaces, le zeste et le citron deviennent deux ingrédients distincts, et le citron est compté deux fois. Gram le signale désormais (`SPACED_COMPOSITE`) : `gram check` l'attrape dans une recette générée.
-Les [ingrédients composites](/fr/docs/reference/syntax/composite-ingredients) gardent la liste de courses exacte (la règle de chevauchement : zeste + jus du même citron s'agrègent toujours en un seul citron) et suppriment le besoin d'une étape de préparation autonome. Donnez toujours à l'enfant son **nom complet** (mot du parent inclus), jamais un mot générique isolé comme `@jus` — un nom d'enfant isolé devient sa propre entrée dans la base de données d'ingrédients partagée, sans aucune mémoire du parent d'où il provient : le « jus » d'un citron et le « jus » d'une orange ailleurs entreraient alors à tort en collision dans une seule entrée. Voir [Nommer l'enfant](/fr/docs/reference/syntax/composite-ingredients#nommer-lenfant) pour le raisonnement complet.
+Les [ingrédients composites](/fr/docs/reference/syntax/composite-ingredients) gardent la liste de courses exacte (règle de chevauchement : zeste + jus du même citron s'agrègent en un seul citron) et suppriment le besoin d'une étape de préparation autonome. Donnez toujours à l'enfant son **nom complet** (mot du parent inclus), jamais un mot générique isolé comme `@jus` : un nom d'enfant isolé devient sa propre entrée dans la base d'ingrédients sans mémoire de son parent, si bien que le « jus » d'un citron et le « jus » d'une orange entreraient en collision. Voir [Nommer l'enfant](/fr/docs/reference/syntax/composite-ingredients#nommer-lenfant) pour le détail.
 
 ### Des espaces autour de l'opérateur composite
 
@@ -189,45 +183,44 @@ Les [ingrédients composites](/fr/docs/reference/syntax/composite-ingredients) g
 ❌  @zeste de citron{1} <@citron{2}
 ✅  @zeste de citron{1}<@citron{2}
 ```
+Avec des espaces, le zeste et le citron deviennent deux ingrédients distincts et le citron est compté deux fois. Gram le signale (`SPACED_COMPOSITE`), si bien que `gram check` l'attrape dans une recette générée.
 
 ### Rattacher la préparation d'un composite au mauvais côté
 
 ```gram
-❌  @jus de citron{}(coupé en deux, une moitié émincée pour la décoration)<@citron{1}    // dit que le JUS a été coupé en deux
-✅  @jus de citron{}<@citron{1}(coupé en deux, une moitié émincée pour la décoration)    // dit que le CITRON a été coupé en deux
+❌  @jus de citron{}(coupé en deux, une moitié émincée pour la décoration)<@citron{1}    // dit que le jus a été coupé en deux
+✅  @jus de citron{}<@citron{1}(coupé en deux, une moitié émincée pour la décoration)    // dit que le citron a été coupé en deux
 ```
 L'enfant et le parent d'un composite peuvent chacun porter leur propre préparation `()`, de manière indépendante :
 - **La préparation de l'enfant** se place juste après ses accolades `{}` / `{quantité}`.
 - **La préparation du parent** se place juste après `<@nomParent{coûtParent}`.
 
-Rattachez-la à l'élément que la préparation décrit réellement — « coupé en deux » s'applique au citron entier, pas au jus extrait. Les deux peuvent se combiner quand c'est réellement nécessaire : `@jus de citron{150 ml}(filtré)<@citron{1}(coupé en deux)`.
+Rattachez-la à l'élément qu'elle décrit réellement (« coupé en deux » s'applique au citron entier, pas au jus extrait). Les deux peuvent se combiner quand nécessaire : `@jus de citron{150 ml}(filtré)<@citron{1}(coupé en deux)`.
 
 ### Un `->&nom` redondant ou dupliqué
 
 ```gram
-❌ ## Mélange d'Épices ->&assaisonnement
+❌ ## Mélange d'épices ->&assaisonnement
 
    [Mélanger] Le @paprika{2 c.à.c} et le @sel{1 c.à.c}. ->&mix1   // FAUX : la section déclare déjà la sortie
 
-✅ ## Mélange d'Épices ->&assaisonnement
+✅ ## Mélange d'épices ->&assaisonnement
 
    [Mélanger] Le @paprika{2 c.à.c} et le @sel{1 c.à.c}.           // aucune déclaration locale nécessaire
 ```
-Un `->&nom` au niveau d'une section capture déjà la sortie de toutes les étapes qu'elle contient, et chaque nom d'intermédiaire doit être unique sur toute la recette (déclarer `->&pâte` deux fois provoque une erreur `SCOPE_CONFLICT`) — voir [Variables Intermédiaires](/fr/docs/reference/syntax/intermediate-variables#déclaration-au-niveau-de-la-section).
+Un `->&nom` au niveau d'une section capture déjà la sortie de toutes les étapes qu'elle contient, et chaque nom d'intermédiaire doit être unique sur toute la recette (déclarer `->&pâte` deux fois provoque une erreur `SCOPE_CONFLICT` ; voir [Variables intermédiaires](/fr/docs/reference/syntax/intermediate-variables#déclaration-au-niveau-de-la-section)).
 
 ### Un minuteur actif pour une cuisson passive
 
 ```gram
 ❌  Cuire au four pendant ~{45min}.        // suppose que le cuisinier reste occupé 45 minutes
 ✅  Cuire au four pendant ~_{45min}.       // le four fait le travail, le cuisinier est libre
-✅  Pétrir pendant ~{10min}.               // le cuisinier EST occupé — un minuteur actif est correct ici
+✅  Pétrir pendant ~{10min}.               // le cuisinier est occupé, un minuteur actif convient ici
 ```
 
 ### Un commentaire `//` au milieu d'une étape
 
-`//` commente jusqu'à la fin de la ligne : tout ce qui suit — ingrédients
-compris — disparaît en silence. Le fichier compile quand même, sans le moindre
-avertissement, en étant simplement amputé.
+`//` commente jusqu'à la fin de la ligne : tout ce qui suit (ingrédients compris) disparaît en silence. Le fichier compile quand même, sans avertissement, simplement amputé.
 
 ```gram
 ❌  [Mélanger] Combiner @farine{} // quantité non indiquée, @sucre{} et @sel{}.
@@ -235,21 +228,19 @@ avertissement, en étant simplement amputé.
 ✅  [Mélanger] Combiner @farine{}, @sucre{} et @sel{}.  // quantités non indiquées
 ```
 
-À l'intérieur d'une étape, utilisez un commentaire bloc. Réservez `//` à la
-toute fin d'une ligne, ou à une ligne entière. `gram import` détecte
-spécifiquement cette perte et refuse un résultat où elle s'est produite.
+À l'intérieur d'une étape, utilisez un commentaire bloc. Réservez `//` à la fin d'une ligne ou à une ligne entière. `gram import` détecte cette perte et refuse un résultat où elle s'est produite.
 
 ## Ressources associées
 
 <CardGrid>
   <LinkCard
-    title="Configurer l'IA pour le CLI"
-    description="Configurez vos fournisseurs LLM et clés API pour alimenter gram import."
+    title="Configurer l'IA pour la CLI"
+    description="Configurez vos fournisseurs LLM et clés API pour gram import et la maintenance de la base."
     href="/fr/docs/how-to/configure-ai/"
   />
   <LinkCard
-    title="Référence du CLI"
-    description="Découvrez comment utiliser gram import avec des URL web ou des fichiers JSON-LD."
+    title="Référence de la CLI"
+    description="Utiliser gram import avec des URL web ou des fichiers JSON-LD."
     href="/fr/docs/reference/tooling/cli/"
   />
   <LinkCard

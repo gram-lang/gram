@@ -10,7 +10,7 @@ import GeneratedTable from '../../../../../components/GeneratedTable.astro';
 import Since from '../../../../../components/Since.astro';
 import { frontmatterKeysTable } from '../../../../../data/api-reference';
 
-A Gram recipe file (`.gram`) is structured into several distinct parts: Metadata, Sections, Steps, and Comments.
+A Gram recipe file (`.gram`) has four parts: metadata, sections, steps, and comments.
 
 ## 1. Metadata (frontmatter)
 
@@ -26,8 +26,8 @@ The Gram parser accepts **any** key-value pair in this block: a key Gram does no
 
 ### Functional keys
 
-*   `portions`: The baseline number of portions. Divides the [Nutritional Estimation](/docs/explanation/nutrition) into per-portion figures, and is rescaled alongside quantities when a recipe is scaled — so per-portion values stay the same whatever factor you apply. A trailing label (`portions: 4 servings`) is tolerated; a zero or negative count is ignored.
-*   `densities`: Custom density overrides (g/mL) for specific `@ingredient` items, used by the [Mass Standardization](/docs/explanation/engine/kitchen) algorithm. Write them as `name:value` pairs in an inline list: `densities: [flour:0.55, milk:1.03]`.
+*   `portions`: The baseline number of portions. Divides the [nutritional estimation](/docs/explanation/nutrition) into per-portion figures, and rescales alongside quantities so per-portion values stay constant regardless of the scaling factor. A trailing label (`portions: 4 servings`) is tolerated; a zero or negative count is ignored.
+*   `densities`: Custom density overrides (g/mL) for specific `@ingredient` items, used by the [mass standardization](/docs/explanation/engine/kitchen) algorithm. Write them as `name:value` pairs in an inline list: `densities: [flour:0.55, milk:1.03]`.
 *   `language`: The language the recipe is written in, as a [BCP 47](https://www.rfc-editor.org/info/bcp47) tag (see below).
 
 ### Recipe language (`language`)
@@ -71,7 +71,7 @@ Right after the frontmatter, before any step, a recipe can `@use` other `.gram` 
 [Line] The #pan{} with &pastry{250g}.
 ```
 
-*See [Module Imports](/docs/reference/syntax/modules) for the full syntax, scaling rules, and encapsulation guarantees.*
+*See [Module imports](/docs/reference/syntax/modules) for the full syntax, scaling rules, and encapsulation guarantees.*
 
 ## 3. Steps
 
@@ -85,7 +85,7 @@ A different step.
 ```
 
 ### Action verbs
-Steps can optionally start with an **Action** enclosed in brackets `[]`. This highlights the primary method used in that step, making it easy to parse visually or programmatically.
+Steps can optionally start with an **action** enclosed in brackets `[]`. This highlights the primary method used in that step, making it easy to scan visually or read programmatically.
 
 ```gram
 [Mix] @flour and @water.
@@ -120,9 +120,9 @@ You can assign a preparation timeframe to a `## Section` by adding a `~timer`-li
 ## Puff Pastry ~{-2d}
 ```
 This tells the compiler that the "Puff Pastry" `## Section` should be prepared **2 days in advance**.
-The offset is a negative duration in days, hours and minutes, written like a timer (`~{-2d}`, `~{-12h}`, `~{-1h30}`, `~{-1d 12h}`) — free text (e.g. `~{the day before}`) is not valid here and is flagged by the compiler.
+The offset is a negative duration in days, hours, and minutes, written like a timer (`~{-2d}`, `~{-12h}`, `~{-1h30}`, `~{-1d 12h}`). Free text (e.g. `~{the day before}`) is not valid here and is flagged by the compiler.
 
-*See [Times & Scheduling](/docs/reference/syntax/times#section-retro-planning) for the full syntax rules and error handling.*
+*See [Times and durations](/docs/reference/syntax/times#section-retro-planning) for the full syntax rules and error handling.*
 
 ### Section outputs (declarations)
 If a `## Section` produces a sub-component that will be used later in the recipe, you can declare it using `->&` at the end of the title.
@@ -130,24 +130,24 @@ If a `## Section` produces a sub-component that will be used later in the recipe
 ```gram
 ## Puff Pastry ->&dough
 ```
-*See [Intermediate Variables](/docs/reference/syntax/intermediate-variables) for more details.*
+*See [Intermediate variables](/docs/reference/syntax/intermediate-variables) for more details.*
 
 ## 5. Comments
 
 You can add comments to explain instructions without affecting the compiled output.
 
-**Inline Comments (`//`)**:
+**Inline comments (`//`)**:
 ```gram
 [Mash] @potato{2kg} until smooth // alternatively, boil 'em first.
 ```
 
-**Block Comments (`/* ... */`)**:
+**Block comments (`/* ... */`)**:
 ```gram
 [Add] Slowly pour in @milk{4 cup} /* TODO change units to litres */, keep mixing.
 ```
 
-:::note[Comments vs YAML Notes]
-Comments are preserved during compilation and are rendered alongside the instructions (typically in grey italics). They are perfect for small, step-specific tips. However, if you have global observations or general feedback about the recipe (e.g., "Decrease sugar next time", "Best served cold"), it is recommended to put them in the YAML Frontmatter under the `notes` key so they can be displayed prominently at the top.
+:::note[Comments vs YAML notes]
+Comments are preserved during compilation and rendered alongside the instructions (typically in grey italics), which makes them suited to step-specific tips. For recipe-wide observations (e.g., "Decrease sugar next time", "Best served cold"), put them in the YAML frontmatter under `notes` so they appear at the top of the recipe.
 :::
 
 ## Related resources

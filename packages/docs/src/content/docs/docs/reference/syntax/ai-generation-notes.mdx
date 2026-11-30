@@ -3,32 +3,31 @@ title: "Writing Gram programmatically"
 description: "How to programmatically generate .gram files from scripts or AI models, including a step-by-step conversion checklist."
 ---
 
+import { Steps, LinkCard, CardGrid } from '@astrojs/starlight/components';
 import Since from '../../../../../components/Since.astro';
 
-This page is for anything that *generates* `.gram` files rather than a person typing them by hand — an import script, a scraper, or an AI model converting an existing recipe (a website, a cookbook scan, a JSON-LD blob) into Gram. The official `gram import` command feeds the AI model it calls a system prompt (`packages/cli/src/prompts/gram-spec.ts`) that's kept manually in sync with this guidance, so treat this page as the published, human-readable version of that same knowledge.
+This page is for tools that *generate* `.gram` files (import scripts, scrapers, or AI models converting an existing recipe from a website, cookbook scan, or JSON-LD blob) rather than a person typing by hand. The `gram import` command feeds its model a system prompt (`packages/cli/src/prompts/gram-spec.ts`) kept in sync with this guidance; treat this page as the readable version of the same rules.
 
 ## Restructure, don't transliterate
 
 Traditional recipe text contains many steps that only exist because prose has no other way to express them. In Gram, most of these dissolve into the syntax itself instead of staying separate steps:
 
-- "Cut the lemon in half" → just `@lemon{1}(cut in half)` on the ingredient that uses it.
-- "Reserve the seasoning" → just `&seasoning` when it's referenced later.
-- "Set aside and let cool" → just `~_{30min}` at the end of the step that produces it.
+- "Cut the lemon in half" → `@lemon{1}(cut in half)` on the ingredient that uses it.
+- "Reserve the seasoning" → `&seasoning` when referenced later.
+- "Set aside and let cool" → `~_{30min}` at the end of the step that produces it.
 
-A well-generated `.gram` file often has **fewer steps** than its source, different section boundaries, and a different logical flow — a 10-step source recipe might reasonably compile down to 5 Gram steps. Preserving the original step count is not a goal; clarity is. For every source step, the question worth asking is: does this step do real cooking work, or does it only exist to set up information that Gram can express inline? If it's the latter, absorb it into the ingredient or timer that uses it instead of keeping it as its own step.
+A well-generated `.gram` file often has **fewer steps** than its source, different section boundaries, and a different logical flow: a 10-step source recipe can compile down to 5 Gram steps. Preserving the original step count is not a goal; clarity is. For every source step, ask whether it does real cooking work or only sets up information that Gram can express inline. In the second case, absorb it into the ingredient or timer that uses it.
 
 ## A conversion checklist
 
-When turning an existing recipe into `.gram`, working through these five points in order catches most structural mistakes before they happen:
-
-import { Steps, LinkCard, CardGrid } from '@astrojs/starlight/components';
+Working through these five points in order catches most structural mistakes before they happen:
 
 <Steps>
-1. **Structure** — Identify distinct phases (dough, filling, sauce, assembly…). Each phase with its own ingredient list is a candidate for a `## Section`. Anything that must be prepared in advance gets a retro-planning lead time (see [Document Structure](/docs/reference/syntax/document-structure#retro-planning-scheduling)).
-2. **Frontmatter** — Extract `title`, `author`, `source`, `category`, `portions` (not `servings`), `makes` (not the obsolete `size`), and dates from whatever metadata the source provides. Keep it flat (`key: value` lines only, with inline arrays like `source: [...]` or `densities: [flour:0.55]` — never nested/indented YAML), omit computed time fields (`prep`, `total`), and never invent a value that isn't in the source.
-3. **Ingredients** — List every unique `@ingredient` using its full name with spaces (`"olive oil"`, not `"olive-oil"`), keeping the core noun short and moving state qualifiers into `()` (`@chicken breast{500g}(boneless, skinless)` rather than `@boneless skinless chicken breast{500g}`). Note which ingredients appear more than once — the second and later mentions should use `@&`. Prefer SI units for precision, but keep `tbsp`/`tsp`/`cup` for small amounts when that's how the source expresses them. For parts of an ingredient (juice, zest, yolk…), plan the [composite syntax](/docs/reference/syntax/composite-ingredients) instead of a separate prep step.
-4. **Steps** — Write each step as a paragraph separated by a **blank line** (including right after `## Section` headers — consecutive lines merge into one step). Start each step with a `[Verb]` action prefix, inlining every `@ingredient`, `#cookware`, `~timer`, and `^temperature` as it's introduced. Use passive timers (`~_`) for hands-off waits (oven, resting, chilling, rising) and active timers (`~`) for anything that keeps the cook busy. If multiple passive timers must happen sequentially (one after another, e.g. baking in stages), give them the SAME NAME (`~_baking{10min}` then `~_baking{30min}`) to automatically sequence them without adding to the cook's active time.
-5. **Review** — Before finalizing, check for the mistakes listed below: kebab-case names, units inside cookware braces, missing `@&` on repeat mentions, redundant `->&name` declarations, and standalone steps that only prepare an ingredient for a later step.
+1. **Structure**: Identify distinct phases (dough, filling, sauce, assembly…). Each phase with its own ingredient list is a candidate for a `## Section`. Anything that must be prepared in advance gets a retro-planning lead time (see [Document structure](/docs/reference/syntax/document-structure#retro-planning-scheduling)).
+2. **Frontmatter**: Extract `title`, `author`, `source`, `category`, `portions` (not `servings`), `makes` (not the obsolete `size`), and dates from whatever metadata the source provides. Keep it flat (`key: value` lines only, with inline arrays like `source: [...]` or `densities: [flour:0.55]`, never nested or indented YAML), omit computed time fields (`prep`, `total`), and never invent values absent from the source.
+3. **Ingredients**: List every unique `@ingredient` using its full name with spaces (`"olive oil"`, not `"olive-oil"`), keeping the core noun short and moving state qualifiers into `()` (`@chicken breast{500g}(boneless, skinless)` rather than `@boneless skinless chicken breast{500g}`). Note which ingredients appear more than once so the second and later mentions use `@&`. Prefer SI units for precision, but keep `tbsp`/`tsp`/`cup` for small amounts when the source uses them. For parts of an ingredient (juice, zest, yolk…), use the [composite syntax](/docs/reference/syntax/composite-ingredients) instead of a separate prep step.
+4. **Steps**: Write each step as a paragraph separated by a **blank line** (including right after `## Section` headers, since consecutive lines merge into one step). Start each step with a `[Verb]` action prefix, inlining every `@ingredient`, `#cookware`, `~timer`, and `^temperature` as it is introduced. Use passive timers (`~_`) for hands-off waits (oven, resting, chilling, rising) and active timers (`~`) for tasks that keep the cook busy. If multiple passive timers must happen sequentially (e.g. baking in stages), give them the **same name** (`~_baking{10min}` then `~_baking{30min}`) to sequence them without adding to active time.
+5. **Review**: Before finalizing, check for the mistakes listed below: kebab-case names, units inside cookware braces, missing `@&` on repeat mentions, redundant `->&name` declarations, and standalone steps that only prepare an ingredient for a later step.
 </Steps>
 
 ## Check the result with `gram check`
@@ -55,7 +54,7 @@ These are the errors that show up most often in programmatically generated `.gra
 ❌  @olive-oil{2 tbsp}         →   ✅  @olive oil{2 tbsp}
 ❌  @all-purpose-flour{250g}   →   ✅  @all purpose flour{250g}
 ```
-Gram ingredient names are real words with spaces, not slugs. Kebab-case is an internal, database-level concept — never syntax.
+Gram ingredient names are real words with spaces, not slugs. Kebab-case is an internal, database-level concept, never syntax.
 
 ### Multi-word names without `{}`
 
@@ -66,7 +65,7 @@ Gram ingredient names are real words with spaces, not slugs. Kebab-case is an in
 ❌  X @egg substitute|@tofu and stir.
 ✅  X @egg substitute{}|@tofu{} and stir.
 ```
-A multi-word `@ingredient`/`#cookware` name always needs `{}` (or `{count}` for cookware) as its closing delimiter — even when the exact quantity is unknown, use empty braces `{}`. There is no bare (no-`{}`) form for a multi-word name; the bare form only works for a single word (`@salt`, `#pan`). Without `{}`, only the first word becomes the name and everything after it silently becomes ordinary step text — inside an alternative (`|`) this now throws a hard parse error instead of silently corrupting the group.
+A multi-word `@ingredient`/`#cookware` name always needs `{}` (or `{count}` for cookware) as its closing delimiter; even when the exact quantity is unknown, use empty braces `{}`. The bare form only works for a single word (`@salt`, `#pan`). Without `{}`, only the first word becomes the name and everything after it silently becomes ordinary step text (inside an alternative `|`, this throws a hard parse error instead of silently corrupting the group).
 
 ### Units inside cookware braces
 
@@ -75,7 +74,7 @@ A multi-word `@ingredient`/`#cookware` name always needs `{}` (or `{count}` for 
 ❌  #bowl{large}    →   ✅  #bowl(large)
 ❌  #oven{180°C}    →   ✅  ^oven{180°C}
 ```
-`#cookware` braces accept integer counts only. Dimensions, materials, and descriptions always go in parentheses — see [Cookware](/docs/reference/syntax/cookware). A temperature is a [temperature](/docs/reference/syntax/temperatures) of its own, `^` followed by the appliance's name; since 1.6.0, the parse error of `#oven{180°C}` says so.
+`#cookware` braces accept integer counts only. Dimensions, materials, and descriptions always go in parentheses (see [Cookware](/docs/reference/syntax/cookware)). A temperature is a [temperature](/docs/reference/syntax/temperatures) of its own, `^` followed by the appliance's name; since 1.6.0, the parse error on `#oven{180°C}` says so.
 
 ### Free text where a number is required
 
@@ -106,7 +105,6 @@ Cooklang separates a number from its unit with `%`; Gram uses a space. On an ing
 A preparation note `(...)` must touch the closing `}` (or bare single-word name). Any space before `(` leaves it in ordinary step prose instead of attaching it to the ingredient or cookware.
 
 ### One amount given in several measures
-<Since v="1.5.0" />
 
 ```gram
 ❌  @flour{1 cup 5 tbsp}    →   ✅  @flour{1 cup + 5 tbsp}
@@ -114,7 +112,6 @@ A preparation note `(...)` must touch the closing `}` (or bare single-word name)
 Write multi-measure amounts as a [sum](/docs/reference/syntax/ingredients/#sums-of-quantities) (`{1 cup + 1 tbsp}`, `{1 cup - 2 tbsp}`, `{1 cup + 20 g}`) rather than collapsing them into decimals (`{1.0625 cup}`). Every term needs a unit, and only plain quantities are allowed (no `%`, no `×`, and no range after `-`).
 
 ### The oven mode left in the prose
-<Since v="1.5.0" />
 
 ```gram
 ❌  Bake at ^{320°F} fan.         →   ✅  Bake at ^{320°F}(fan).
@@ -123,7 +120,6 @@ Write multi-measure amounts as a [sum](/docs/reference/syntax/ingredients/#sums-
 Attach oven modes and conditions ("fan", "internal", "covered") as a [parenthetical note](/docs/reference/syntax/temperatures/#cooking-mode-and-notes) directly touching `}`, in the recipe's language. Any space before `(` leaves it as plain text.
 
 ### The target state left in the prose
-<Since v="1.5.0" />
 
 ```gram
 ❌  Whisk until ribbon stage.                 →   ✅  Whisk until ={ribbon stage}.
@@ -132,7 +128,6 @@ Attach oven modes and conditions ("fan", "internal", "covered") as a [parentheti
 Mark visual or sensory cues stated by the source as [target states](/docs/reference/syntax/target-states/) (`={...}`), keeping linking words ("until", "when") outside the braces and putting any verification test in a glued `(...)` note. Never put temperatures, durations, or quantities inside `={...}`, and never invent cues absent from the source.
 
 ### A proportional rule computed by hand
-<Since v="1.5.0" />
 
 ```gram
 ❌  Add @eggs{5} (1 egg per 100 g of flour).        →   ✅  Add @eggs{1 / 100 g @&flour}.
@@ -160,7 +155,7 @@ When the source states a proportional rule ("per 100 g", "per liter", "per piece
 ❌  Roll out the @&dough.              // @& implies a shopping-list ingredient
 ✅  Roll out the &dough.               // & = reference to the declared intermediate
 ```
-See [Intermediate Variables](/docs/reference/syntax/intermediate-variables) for the full distinction. Since 1.6.0, Gram warns about the first mistake (`REFERENCE_TO_INGREDIENT`) when the raw ingredient was written earlier, so `gram check` catches it in a generated recipe; with no ingredient of that name at all, `&chicken` is an `UNDEFINED_REFERENCE`. More generally, whenever a step transforms an ingredient into a new product referenced by name in later steps ("the seasoned chicken", "the dough"), declaring it with `->&name` avoids this ambiguity entirely.
+See [Intermediate variables](/docs/reference/syntax/intermediate-variables) for the full distinction. Since 1.6.0, Gram warns about the first mistake (`REFERENCE_TO_INGREDIENT`) when the raw ingredient was written earlier, so `gram check` catches it in a generated recipe; with no ingredient of that name at all, `&chicken` is an `UNDEFINED_REFERENCE`. More generally, whenever a step transforms an ingredient into a new product referenced by name in later steps ("the seasoned chicken", "the dough"), declaring it with `->&name` avoids this ambiguity.
 
 ### Standalone steps that only prepare an ingredient
 
@@ -170,7 +165,7 @@ See [Intermediate Variables](/docs/reference/syntax/intermediate-variables) for 
 
 ✅  [Cook] Squeeze @lemon juice{}<@lemon{1}(cut in half, one half sliced for garnish) into the pan.
 ```
-Any step whose entire purpose is "take X and do Y to it before the real step" should collapse into the ingredient reference of the step that actually uses it, using the `()` preparation shorthand — here it attaches to the composite's parent (`<@lemon{1}(...)`), since "cut in half" describes the lemon, not the juice.
+Any step whose only purpose is to prepare X before the real step should collapse into the ingredient reference of the step that uses it, using the `()` preparation shorthand. Here it attaches to the composite's parent (`<@lemon{1}(...)`), since "cut in half" describes the lemon, not the juice.
 
 ### "The juice/zest/part of" phrasing instead of composite syntax
 
@@ -179,8 +174,7 @@ Any step whose entire purpose is "take X and do Y to it before the real step" sh
 ❌  the zest of @lemon{2}         →   ✅  @lemon zest{1}<@lemon{2}
 ```
 
-With spaces, the zest and the lemon are two separate ingredients and the lemon is counted twice. Gram now warns about it (`SPACED_COMPOSITE`), so `gram check` catches it in a generated recipe.
-[Composite ingredients](/docs/reference/syntax/composite-ingredients) keep the shopping list accurate (the overlap rule: zest + juice from the same lemon still aggregates to one lemon) and remove the need for a standalone prep step. Always give the child its **full name** (parent word included), not a bare generic word like `@juice` — a bare child name becomes its own entry in the shared ingredient database with no memory of which parent it came from, so "juice" from a lemon and "juice" from an orange elsewhere would wrongly collide into one database entry. See [Naming the child](/docs/reference/syntax/composite-ingredients#naming-the-child) for the full reasoning.
+[Composite ingredients](/docs/reference/syntax/composite-ingredients) keep the shopping list accurate (the overlap rule: zest + juice from the same lemon still aggregates to one lemon) and remove the need for a standalone prep step. Always give the child its **full name** (parent word included), not a bare generic word like `@juice`: a bare child name becomes its own entry in the shared ingredient database with no memory of its parent, so "juice" from a lemon and "juice" from an orange would collide into one entry. See [Naming the child](/docs/reference/syntax/composite-ingredients#naming-the-child) for the full reasoning.
 
 ### Spaces around the composite operator
 
@@ -189,18 +183,19 @@ With spaces, the zest and the lemon are two separate ingredients and the lemon i
 ❌  @lemon zest{1} <@lemon{2}
 ✅  @lemon zest{1}<@lemon{2}
 ```
+With spaces, the zest and the lemon become two separate ingredients and the lemon is counted twice. Gram warns about it (`SPACED_COMPOSITE`), so `gram check` catches it in a generated recipe.
 
 ### Attaching a composite's preparation to the wrong side
 
 ```gram
-❌  @lemon juice{}(cut in half, one half sliced for garnish)<@lemon{1}    // says the JUICE was cut in half
-✅  @lemon juice{}<@lemon{1}(cut in half, one half sliced for garnish)    // says the LEMON was cut in half
+❌  @lemon juice{}(cut in half, one half sliced for garnish)<@lemon{1}    // says the juice was cut in half
+✅  @lemon juice{}<@lemon{1}(cut in half, one half sliced for garnish)    // says the lemon was cut in half
 ```
 Both the child and the parent of a composite can carry their own independent `()` preparation:
 - **Child's preparation** goes right after its own `{}` / `{quantity}`.
 - **Parent's preparation** goes right after `<@parentName{parentCost}`.
 
-Attach it to whichever one it actually describes — "cut in half" happens to the whole lemon, not to the extracted juice. They can also combine when both genuinely need one: `@lemon juice{150ml}(strained)<@lemon{1}(cut in half)`.
+Attach it to whichever one it actually describes ("cut in half" applies to the whole lemon, not the extracted juice). Both can combine when needed: `@lemon juice{150ml}(strained)<@lemon{1}(cut in half)`.
 
 ### A redundant or duplicate `->&name`
 
@@ -213,21 +208,19 @@ Attach it to whichever one it actually describes — "cut in half" happens to th
 
    [Mix] @paprika{2 tsp} with @salt{1 tsp}.            // no local declaration needed
 ```
-A section-level `->&name` already captures the output of every step inside it, and every intermediate name must be unique across the whole recipe (declaring `->&dough` twice triggers a hard `SCOPE_CONFLICT` error) — see [Intermediate Variables](/docs/reference/syntax/intermediate-variables#section-level-declaration).
+A section-level `->&name` already captures the output of every step inside it, and every intermediate name must be unique across the whole recipe (declaring `->&dough` twice triggers a `SCOPE_CONFLICT` error; see [Intermediate variables](/docs/reference/syntax/intermediate-variables#section-level-declaration)).
 
 ### An active timer for passive cooking
 
 ```gram
 ❌  Bake for ~{45min}.        // implies the cook is actively busy for 45 minutes
 ✅  Bake for ~_{45min}.       // the oven does the work, the cook is free
-✅  Knead for ~{10min}.       // the cook IS actively busy — an active timer is correct here
+✅  Knead for ~{10min}.       // the cook is actively busy, so an active timer is right here
 ```
 
 ### A `//` comment in the middle of a step
 
-`//` comments to the end of the line, so anything after it — including
-ingredients — is silently dropped. The file still compiles, with no warning, and
-is simply missing them.
+`//` comments to the end of the line, so anything after it (including ingredients) is silently dropped. The file still compiles with no warning and is simply missing them.
 
 ```gram
 ❌  [Mix] Combine @flour{} // quantity not stated, @sugar{} and @salt{}.
@@ -235,16 +228,14 @@ is simply missing them.
 ✅  [Mix] Combine @flour{}, @sugar{} and @salt{}.  // quantities not stated
 ```
 
-Inside a step, use a block comment. Keep `//` at the very end of a line, or on
-a line of its own. `gram import` checks for this specific loss and refuses a
-result where it happened.
+Inside a step, use a block comment. Keep `//` at the very end of a line, or on a line of its own. `gram import` checks for this loss and refuses a result where it happened.
 
 ## Related resources
 
 <CardGrid>
   <LinkCard
     title="Configure AI for the CLI"
-    description="Set up LLM providers and API keys to power gram import and database maintenance."
+    description="Set up LLM providers and API keys for gram import and database maintenance."
     href="/docs/how-to/configure-ai/"
   />
   <LinkCard

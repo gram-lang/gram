@@ -10,7 +10,7 @@ import GeneratedTable from '../../../../../../components/GeneratedTable.astro';
 import Since from '../../../../../../components/Since.astro';
 import { frontmatterKeysTable } from '../../../../../../data/api-reference';
 
-Un fichier de recette Gram (`.gram`) se découpe en plusieurs blocs distincts : les Métadonnées, les Sections, les Étapes et les Commentaires.
+Un fichier de recette Gram (`.gram`) se compose de quatre blocs : les métadonnées, les sections, les étapes et les commentaires.
 
 ## 1. Métadonnées (frontmatter)
 
@@ -26,9 +26,9 @@ Le *parser* Gram accepte **n'importe quelle** paire clé-valeur dans ce bloc : u
 
 ### Clés fonctionnelles
 
-*   `portions` : Le nombre de portions de base. Divise l'[Estimation Nutritionnelle](/fr/docs/explanation/nutrition) en valeurs par portion, et est ajusté en même temps que les quantités lors d'un *scaling* — les valeurs par portion restent donc identiques quel que soit le facteur appliqué. Un libellé accolé (`portions: 4 personnes`) est toléré ; un nombre nul ou négatif est ignoré.
-*   `densities` : Surcharges personnalisées de la densité (g/ml) pour des `@ingrédients` spécifiques, utilisées par l'algorithme de [Standardisation des Masses](/fr/docs/explanation/engine/kitchen). Elles s'écrivent en paires `nom:valeur` dans une liste sur une ligne : `densities: [farine:0.55, lait:1.03]`.
-*   `language` : La langue dans laquelle la recette est écrite, en balise [BCP 47](https://www.rfc-editor.org/info/bcp47) (voir plus bas).
+*   `portions` : le nombre de portions de base. Divise l'[estimation nutritionnelle](/fr/docs/explanation/nutrition) en valeurs par portion et s'ajuste avec les quantités lors de la mise à l'échelle : les valeurs par portion restent donc identiques quel que soit le facteur appliqué. Un libellé accolé (`portions: 4 personnes`) est toléré ; un nombre nul ou négatif est ignoré.
+*   `densities` : surcharges personnalisées de la densité (g/ml) pour des `@ingrédients` spécifiques, utilisées par l'algorithme de [standardisation des masses](/fr/docs/explanation/engine/kitchen). Elles s'écrivent en paires `nom:valeur` dans une liste sur une ligne : `densities: [farine:0.55, lait:1.03]`.
+*   `language` : la langue dans laquelle la recette est écrite, en balise [BCP 47](https://www.rfc-editor.org/info/bcp47) (voir plus bas).
 
 ### Langue de la recette (`language`)
 <Since v="1.6.0" />
@@ -68,7 +68,7 @@ Juste après le frontmatter, avant toute étape, une recette peut `@use` d'autre
 
 ## Montage
 
-[Foncer] le moule avec &pate{250g}.
+[Foncer] Le #moule{} avec &pate{250g}.
 ```
 
 *Voir [Imports de modules](/fr/docs/reference/syntax/modules) pour la syntaxe complète, l'adaptation des quantités et les garanties d'encapsulation.*
@@ -85,7 +85,7 @@ Une étape différente.
 ```
 
 ### Verbes d'action
-Les étapes peuvent optionnellement démarrer par une **Action** entre crochets `[]`. Ce marqueur met en exergue la technique principale employée dans l'étape, facilitant ainsi son repérage visuel (ou son *parsing* programmatique).
+Les étapes peuvent optionnellement démarrer par une **action** entre crochets `[]`. Ce marqueur met en évidence la technique principale de l'étape, ce qui facilite la lecture comme l'analyse programmatique.
 
 ```gram
 [Mélanger] La @farine et l'@eau.
@@ -99,7 +99,7 @@ Préfixer vos étapes d'un verbe d'action entre crochets est vivement recommand�
 
 ## 4. Sections
 
-Les recettes un peu touffues comportent souvent plusieurs sous-préparations (ex : pâte, garniture, glaçage). Vous pouvez regrouper ces étapes au sein de blocs `## Section` en utilisant de simples titres Markdown (ex : `## Pâte`).
+Les recettes complexes comportent souvent plusieurs sous-préparations (ex. : pâte, garniture, glaçage). Vous pouvez regrouper ces étapes dans des blocs `## Section` avec des titres Markdown (ex. : `## Pâte`).
 
 ```gram
 ## Pâte
@@ -119,22 +119,22 @@ Il est possible d'assigner un délai de rétroplanning à une `## Section` en gl
 ```gram
 ## Pâte Feuilletée ~{-2d}
 ```
-Cette annotation indique au compilateur que la section "Pâte Feuilletée" doit être anticipée **2 jours à l'avance**.
-Le décalage est une durée négative en jours, heures et minutes, écrite comme un minuteur (`~{-2j}`, `~{-12h}`, `~{-1h30}`, `~{-1j 12h}`) — un texte libre (ex : `~{la veille}`) n'est pas valide ici et est signalé par le compilateur.
+Cette annotation indique au compilateur que la section « Pâte feuilletée » doit être anticipée **2 jours à l'avance**.
+Le décalage est une durée négative en jours, heures et minutes, écrite comme un minuteur (`~{-2j}`, `~{-12h}`, `~{-1h30}`, `~{-1j 12h}`). Un texte libre (ex. : `~{la veille}`) n'est pas valide ici et est signalé par le compilateur.
 
-*Voir [Temps & Planification](/fr/docs/reference/syntax/times#rétroplanning-de-section) pour la syntaxe complète et la gestion des erreurs.*
+*Voir [Temps et durées](/fr/docs/reference/syntax/times#rétroplanning-de-section) pour la syntaxe complète et la gestion des erreurs.*
 
 ### Sorties de section (déclarations)
-Si une `## Section` génère une sous-préparation destinée à être réutilisée plus tard, vous pouvez la déclarer en ajoutant `->&` à la toute fin du titre.
+Si une `## Section` produit une sous-préparation destinée à être réutilisée plus tard, déclarez-la en ajoutant `->&` à la fin du titre.
 
 ```gram
-## Pâte Feuilletée ->&pâte
+## Pâte feuilletée ->&pâte
 ```
-*Voir les [Variables Intermédiaires](/fr/docs/reference/syntax/intermediate-variables) pour plus de détails.*
+*Voir [Variables intermédiaires](/fr/docs/reference/syntax/intermediate-variables) pour plus de détails.*
 
 ## 5. Commentaires
 
-Les commentaires vous permettent d'expliciter vos instructions sans pour autant impacter le rendu compilé.
+Les commentaires permettent d'ajouter des précisions sans affecter les données compilées.
 
 **Commentaires en ligne (`//`)** :
 ```gram
@@ -146,8 +146,8 @@ Les commentaires vous permettent d'expliciter vos instructions sans pour autant 
 [Ajouter] Doucement le @lait{4 tasses} /* TODO changer les unités en litres */, et continuer à mélanger.
 ```
 
-:::note[Commentaires vs Notes YAML]
-Les commentaires sont préservés lors de la compilation et sont affichés à côté des instructions (généralement en gris italique). Ils sont parfaits pour de petites astuces spécifiques à une étape. Cependant, si vous avez des observations globales ou des retours généraux sur la recette (ex : "Réduire le sucre la prochaine fois", "Meilleur servi froid"), il est recommandé de les placer dans le Frontmatter YAML sous la clé `notes` pour qu'ils soient affichés de manière bien visible en haut de la page.
+:::note[Commentaires et notes YAML]
+Les commentaires sont conservés à la compilation et affichés à côté des instructions (en général en gris italique) : ils conviennent bien aux astuces propres à une étape. Pour des remarques générales sur la recette (ex. : « Réduire le sucre la prochaine fois », « Meilleur servi froid »), placez-les plutôt dans le frontmatter YAML sous la clé `notes` afin qu'elles apparaissent en tête de recette.
 :::
 
 ## Ressources associées
