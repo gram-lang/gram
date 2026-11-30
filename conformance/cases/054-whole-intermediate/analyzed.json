@@ -47,12 +47,11 @@
         "2"
       ],
       "relative": true,
-      "variable_entries": [],
+      "qty": 300,
+      "unit": "g",
       "normalizedMass": 300,
       "isEstimate": false,
-      "conversionMethod": "relative",
-      "qty": 300,
-      "unit": "g"
+      "conversionMethod": "relative"
     },
     {
       "id": "salt",
@@ -74,12 +73,11 @@
         "5"
       ],
       "relative": true,
-      "variable_entries": [],
+      "qty": 40,
+      "unit": "g",
       "normalizedMass": 40,
       "isEstimate": true,
-      "conversionMethod": "relative",
-      "qty": 40,
-      "unit": "g"
+      "conversionMethod": "relative"
     }
   ],
   "cookware": [],

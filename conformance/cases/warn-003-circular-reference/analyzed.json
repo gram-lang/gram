@@ -18,18 +18,19 @@
     {
       "id": "flour",
       "name": "flour",
-      "qty": 220,
-      "unit": "g",
-      "normalizedMass": 220,
-      "isEstimate": false,
-      "relative": true,
       "_usageIds": [
         "1",
         "2"
       ],
+      "relative": true,
+      "qty": 220,
+      "unit": "g",
       "variable_entries": [
         "⚠️ Circular Ref."
-      ]
+      ],
+      "normalizedMass": 220,
+      "isEstimate": false,
+      "conversionMethod": "relative"
     }
   ],
   "cookware": [],
