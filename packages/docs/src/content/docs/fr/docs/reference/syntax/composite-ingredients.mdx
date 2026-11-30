@@ -4,9 +4,8 @@ description: "Regroupez les parties d'un même ingrédient, comme le zeste et le
 ---
 
 import { LinkCard, CardGrid } from '@astrojs/starlight/components';
-import Since from '../../../../../../components/Since.astro';
 
-En cuisine, les recettes réclament souvent des parties spécifiques d'un même `@ingrédient` (ex : le **zeste** et le **jus** d'un citron).
+En cuisine, les recettes réclament souvent des parties spécifiques d'un même `@ingrédient` (ex. : le **zeste** et le **jus** d'un citron).
 
 Si vous déclarez `@zeste de citron` et `@jus de citron` séparément, votre liste de courses les considèrera comme deux produits distincts. Or, les citrons s'achètent entiers !
 
@@ -18,15 +17,15 @@ Un ingrédient composite se déclare via l'opérateur `<` (qui se lit *« provie
 
 **Format** : `@nomEnfant{qtéEnfant}<@nomParent{coûtParent}`
 
-- **`nomEnfant{qtéEnfant}`** : La partie spécifique que vous utilisez dans cette étape. Écrivez son **nom complet**, mot du parent inclus (ex : `@jus de citron{100 ml}`), et non un mot générique isolé — voir [Nommer l'enfant](#nommer-lenfant) ci-dessous pour comprendre pourquoi. Comme pour tout `@ingrédient`, `{qtéEnfant}` n'est requis que pour un nom à plusieurs mots.
-- **`<@nomParent`** : L'article physique que vous achetez réellement au magasin (ex : `<@citron`).
-- **`{coûtParent}`** : *(Optionnel)* La quantité du parent qui est consommée pour obtenir cette partie enfant (ex : `{2}`). Si vous ne l'écrivez pas, la valeur par défaut est `1`.
+- **`nomEnfant{qtéEnfant}`** : la partie spécifique que vous utilisez dans cette étape. Écrivez son **nom complet**, mot du parent inclus (ex. : `@jus de citron{100 ml}`), et non un mot générique isolé (voir [Nommer l'enfant](#nommer-lenfant) ci-dessous pour comprendre pourquoi). Comme pour tout `@ingrédient`, `{qtéEnfant}` n'est requis que pour un nom à plusieurs mots.
+- **`<@nomParent`** : l'article physique que vous achetez réellement au magasin (ex. : `<@citron`).
+- **`{coûtParent}`** : *(optionnel)* la quantité du parent qui est consommée pour obtenir cette partie enfant (ex. : `{2}`). Si vous ne l'écrivez pas, la valeur par défaut est `1`.
 
 ### Nommer l'enfant
 
 Bien que Gram accepte un enfant en un seul mot (`@jus<@citron{1}`), privilégiez son nom complet (`@jus de citron{}<@citron{1}`). C'est ce nom qui définit l'identité de l'ingrédient dans la base partagée (`ingredients.yaml`), utilisée pour la conversion de masse, la nutrition et `gram db enrich`.
 
-La base de données n'indexant que l'identifiant de l'enfant, un nom générique crée des collisions : un `@jus<@citron` et un `@jus<@orange` dans une autre recette partageraient la même entrée. Utiliser le nom complet (`jus de citron`, `jus d'orange`) évite ce conflit et permet la fusion avec les usages non composites du même ingrédient (ex : une brique de `@jus d'orange{1l}`).
+La base de données n'indexant que l'identifiant de l'enfant, un nom générique crée des collisions : un `@jus<@citron` et un `@jus<@orange` dans une autre recette partageraient la même entrée. Utiliser le nom complet (`jus de citron`, `jus d'orange`) évite ce conflit et permet la fusion avec les usages non composites du même ingrédient (ex. : une brique de `@jus d'orange{1l}`).
 
 Réservez la forme courte aux ingrédients ponctuels dont vous ne suivez pas les données nutritionnelles. Le compilateur émet un avertissement (`COMPOSITE_PARENT_CONFLICT`) si un même nom court est rattaché à deux parents distincts dans une recette, et `gram db sync` signale ces collisions à l'échelle de toute votre collection.
 
@@ -51,14 +50,14 @@ Voici comment déclarer que 100 ml de jus nécessitent 2 citrons, mais que le ze
 
 [Ajouter] Le @zeste de citron{1}<@citron. // Coûte implicitement 1 citron
 ```
-**Total requis dans la Liste de Courses** : 2 Citrons.
+**Total requis dans la liste de courses** : 2 citrons.
 
-:::caution[Espacement Strict]
+:::caution[Espacement strict]
 Les espaces sont **strictement interdits** autour de l'opérateur `<`.
 - ❌ `@zeste de citron{1} < @citron`
 - ✅ `@zeste de citron{1}<@citron`
 
-Avec des espaces, Gram lit deux ingrédients distincts et achète le citron en plus du zeste. Il le signale par un avertissement [`SPACED_COMPOSITE`](/fr/docs/reference/api/warnings#spaced_composite) <Since v="1.5.2" />, que l'éditeur corrige en un clic.
+Avec des espaces, Gram lit deux ingrédients distincts et achète le citron en plus du zeste. Il le signale par un avertissement [`SPACED_COMPOSITE`](/fr/docs/reference/api/warnings#spaced_composite), que l'éditeur corrige en un clic.
 :::
 
 ## Règles de calcul
@@ -73,7 +72,7 @@ Si vous utilisez différentes parties d'un même parent (comme le zeste et le ju
 
 [Ajouter] Le @jus de citron{1}<@citron.    // Nécessite 1 citron
 ```
-> 🛒 **Liste de Courses** : 1 Citron (Le même citron fournit les deux parties).
+> **Liste de courses** : 1 citron (le même citron fournit les deux parties).
 
 ### 2. La règle d'addition (même partie)
 Si vous utilisez la *même* partie plusieurs fois à travers différentes étapes de votre recette, Gram les additionne. Vous ne pouvez pas magiquement obtenir deux zestes à partir d'un seul citron !
@@ -83,10 +82,10 @@ Si vous utilisez la *même* partie plusieurs fois à travers différentes étape
 
 [Ajouter] Le @zeste de citron{1}<@citron.  // Nécessite un autre citron
 ```
-> 🛒 **Liste de Courses** : 2 Citrons.
+> **Liste de courses** : 2 citrons.
 
 ### 3. Agrégation de l'utilisation directe
-Si vous utilisez également l'ingrédient parent entier directement (ex : couper un citron entier en quartiers pour décorer), Gram l'ajoute simplement au total optimisé.
+Si vous utilisez également l'ingrédient parent entier directement (ex. : couper un citron entier en quartiers pour décorer), Gram l'ajoute simplement au total optimisé.
 
 ```gram
 [Ajouter] Le @zeste de citron{1}<@citron.  // Couvert par le 1er citron
@@ -95,10 +94,9 @@ Si vous utilisez également l'ingrédient parent entier directement (ex : couper
 
 [Couper] Le @citron{2} en quartiers.       // Nécessite 2 citrons entiers
 ```
-> 🛒 **Liste de Courses** : 3 Citrons.
+> **Liste de courses** : 3 citrons.
 
 ### 4. Un total par unité
-<Since v="1.5.2" />
 
 Ces trois règles additionnent des quantités d'une même unité, ou d'unités qui se convertissent l'une en l'autre (`g` et `kg`, `tasse` et `c. à s.`). Si le parent sert dans des unités qui ne s'additionnent pas (`100 g` ici, `2` là), Gram ne les mélange jamais : il garde une entrée par unité, chacune avec les parties tirées dans cette unité, comme pour tout ingrédient acheté dans deux unités.
 
@@ -107,7 +105,7 @@ Ces trois règles additionnent des quantités d'une même unité, ou d'unités q
 
 [Colorer] Le @beurre noisette{1}<@beurre{2}. // 2 morceaux de beurre
 ```
-> 🛒 **Liste de Courses** : Beurre, 2, et Beurre, 100 g.
+> **Liste de courses** : Beurre, 2, et Beurre, 100 g.
 
 ## Sortie de la liste de courses
 
@@ -129,7 +127,7 @@ Pour l'exemple ci-dessus, la sortie JSON ressemblerait à ceci :
 }
 ```
 
-Un parent tiré dans une unité la porte dans `unit` (`"unit": "g"` ; sans `unit`, il se compte en pièces), et chaque entrée d'un parent utilisé dans plusieurs unités porte `"multiUnit": true` <Since v="1.5.2" />.
+Un parent tiré dans une unité la porte dans `unit` (`"unit": "g"` ; sans `unit`, il se compte en pièces), et chaque entrée d'un parent utilisé dans plusieurs unités porte `"multiUnit": true`.
 
 ## Listes d'ingrédients de section
 
@@ -141,9 +139,9 @@ Un parent tiré dans une unité la porte dans `unit` (`"unit": "g"` ; sans `unit
 - **jus de citron** (citron)
 ```
 
-Cette parenthèse fonctionne de la même façon quel que soit le nom donné à l'enfant — c'est elle qui garde un nom court (`@zeste`, `@jus`) traçable vers son parent si vous en utilisez un. Mais ce n'est qu'une aide d'*affichage* : elle ne change rien à l'identité de l'enfant dans la base de données, ce qui explique pourquoi le nom complet reste le choix par défaut le plus sûr (voir [Nommer l'enfant](#nommer-lenfant) ci-dessus).
+Cette parenthèse fonctionne de la même façon quel que soit le nom donné à l'enfant : c'est elle qui garde un nom court (`@zeste`, `@jus`) traçable vers son parent si vous en utilisez un. Mais ce n'est qu'une aide d'*affichage* : elle ne change rien à l'identité de l'enfant dans la base de données, ce qui explique pourquoi le nom complet reste le choix par défaut le plus sûr (voir [Nommer l'enfant](#nommer-lenfant) ci-dessus).
 
-Si le parent lui-même a aussi une préparation `()` (ex : `@jus de citron{150 ml}<@citron{1}(coupé en deux)`), elle est repliée dans la même parenthèse, après le nom du parent :
+Si le parent lui-même a aussi une préparation `()` (ex. : `@jus de citron{150 ml}<@citron{1}(coupé en deux)`), elle est repliée dans la même parenthèse, après le nom du parent :
 
 ```md
 **Ingrédients** :

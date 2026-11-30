@@ -4,7 +4,6 @@ description: "Define an ingredient's quantity as a percentage of another ingredi
 ---
 
 import { Badge, CardGrid, LinkCard, Tabs, TabItem } from '@astrojs/starlight/components';
-import Since from '../../../../../components/Since.astro';
 import Term from '../../../../../components/Term.astro';
 
 In cooking, and especially in baking, precision is essential. Relying on fixed quantities can lead to unbalanced outcomes when raw produce yields vary (for example, when a single lemon yields more juice than expected).
@@ -52,9 +51,8 @@ When the compiler resolves a relative quantity, it follows four strict scoping a
 | **Alternatives** | One option at a time | Each option in an alternative group computes independently (`@butter{10% @&flour}\|@oil{8% @&flour}` gives 20 g of butter or 16 g of oil for 200 g of flour). An option may also target an earlier option in the same group (`@butter{100g}\|@oil{80% @&butter}`). |
 
 ## Ratios with units
-<Since v="1.5.0" />
 
-While a percentage compares mass to mass, a <Term id="ratio" link={false} /> relates two quantities in any compatible units—just as recipes state them: 1 egg per 100 g of flour, 15 g of salt per liter of water, or 15 minutes per 500 g of roast.
+While a percentage compares mass to mass, a <Term id="ratio" link={false} /> relates two quantities in any compatible units, just as recipes state them: 1 egg per 100 g of flour, 15 g of salt per liter of water, or 15 minutes per 500 g of roast.
 
 ```gram
 [Mix] @flour{500 g} with @eggs{1 / 100 g @&flour}. // 5 eggs
@@ -72,7 +70,7 @@ While a percentage compares mass to mass, a <Term id="ratio" link={false} /> rel
 
 ### Unit compatibility
 
-Gram only computes a ratio when its units can be compared safely—it never guesses:
+Gram only computes a ratio when its units can be compared safely; it never guesses:
 
 | Target amount | Target written in | Result |
 | :--- | :--- | :--- |
@@ -86,7 +84,7 @@ If a ratio cannot be resolved, it remains as written in views and shopping lists
 ### Scope, intermediates & scaling
 
 - **Same scope as percentages**: target an `@&ingredient` declared earlier in the section (repeated uses sum up), an earlier option in an alternative group, or an `&intermediate`.
-- **Whole intermediates**: if a section consumes an intermediate without a quantity (`Roll out the &dough`), ratios and percentages (`@salt{2 g / 100 g &dough}`, `@sugar{5% &dough}`) resolve against the total mass of the section that produces it—provided only that section consumes it. An intermediate made by a step (`Mix … ->&dough`) has no mass of its own: write the amount used (`&dough{800 g}`), or make it in its own section.
+- **Whole intermediates**: if a section consumes an intermediate without a quantity (`Roll out the &dough`), ratios and percentages (`@salt{2 g / 100 g &dough}`, `@sugar{5% &dough}`) resolve against the total mass of the section that produces it, provided only that section consumes it. An intermediate made by a step (`Mix … ->&dough`) has no mass of its own: write the amount used (`&dough{800 g}`), or make it in its own section.
 - **References & composites**: ratios and percentages work on homemade intermediate references (`&stock{250 ml / 100 g @&rice}`), but are not yet supported on composite parents (`@eggs{1}<@box{1 / 100 g @&flour}>`).
 - **Scaling**: scaling a recipe recalculates ratios from the scaled targets (unless the target is fixed with `@=`). Marking a ratio itself with `=` is not allowed.
 
@@ -107,7 +105,7 @@ Because relative quantities are mathematical expressions (e.g. `125% of lemon ju
 
 <Tabs>
   <TabItem label="Fully resolved (standard)">
-When the physical mass of the target is known, the formula is evaluated completely. The resulting weight is merged seamlessly with other purchases of the same ingredient:
+When the physical mass of the target is known, the formula is evaluated completely. The resulting weight is merged automatically with other purchases of the same ingredient:
 
 ```text
 - Sugar: 156g
@@ -133,7 +131,7 @@ The compiler flags logical inconsistencies in relative definitions:
 - **`RELATIVE_QUANTITY_UNKNOWN_MASS`**: Emitted when the target item's physical weight cannot be determined from unit conversions or the database.
 
 :::tip[Limits of relative quantities]
-Because a relative quantity's value is derived dynamically from another ingredient, it cannot serve as a reference target for portion scaling (`--scale`) or as the 100% base for Baker's Percentages (`*`). See [Deep dive: scaling](/docs/explanation/scaling) for full details.
+Because a relative quantity's value is derived dynamically from another ingredient, it cannot serve as a reference target for portion scaling (`--scale`) or as the 100% base for baker's percentages (`*`). See [Deep dive: scaling](/docs/explanation/scaling) for full details.
 :::
 
 ## Related resources

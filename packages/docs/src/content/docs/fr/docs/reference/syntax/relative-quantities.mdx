@@ -4,7 +4,6 @@ description: "Définissez la quantité d'un ingrédient en pourcentage d'un autr
 ---
 
 import { Badge, CardGrid, LinkCard, Tabs, TabItem } from '@astrojs/starlight/components';
-import Since from '../../../../../../components/Since.astro';
 import Term from '../../../../../../components/Term.astro';
 
 En cuisine, et plus encore en pâtisserie, la précision est fondamentale. S'appuyer sur des quantités fixes mène parfois à des déséquilibres lorsque le rendement des produits bruts fluctue (par exemple, lorsqu'un agrume s'avère nettement plus juteux que la moyenne).
@@ -52,7 +51,6 @@ Lors de l'évaluation d'une quantité relative, le compilateur observe quatre r�
 | **Alternatives** | Une option à la fois | Chaque option d'un groupe d'alternatives est calculée indépendamment (`@beurre{10% @&farine}\|@huile{8% @&farine}` donne 20 g de beurre ou 16 g d'huile pour 200 g de farine). Une option peut aussi cibler une option précédente du même groupe (`@beurre{100g}\|@huile{80% @&beurre}`). |
 
 ## Proportions avec unités
-<Since v="1.5.0" />
 
 Alors qu'un pourcentage compare des grammes à des grammes, une <Term id="ratio" link={false} /> relie deux quantités dans n'importe quelles unités compatibles, comme les recettes énoncent leurs règles : 1 œuf pour 100 g de farine, 15 g de sel par litre d'eau, ou 15 minutes par 500 g de rôti.
 
@@ -103,7 +101,7 @@ Puisque les pourcentages s'appliquent sur des masses physiques, l'analyseur (`@g
 
 ## Comportement de la liste de courses
 
-Étant donné que les quantités relatives représentent des formules calculées (ex. `125% du jus de citron`), le compilateur adapte leur transcription dans la liste de courses finale :
+Étant donné que les quantités relatives représentent des formules calculées (ex. : `125% du jus de citron`), le compilateur adapte leur transcription dans la liste de courses finale :
 
 <Tabs>
   <TabItem label="Résolution complète (standard)">
@@ -129,7 +127,7 @@ Cette précaution garantit qu'aucune mention d'achat n'est omise, même lorsque 
 Le compilateur prévient les incohérences de calcul via des diagnostics explicites :
 
 - **`RELATIVE_QUANTITY_UNRESOLVED`** : émis lorsque l'ingrédient ou la variable cible n'a pas été déclaré(e) en amont dans la section, affichant `(20% de manquant ❓)`.
-- **`CIRCULAR_REFERENCE`** : émis lorsqu'un ingrédient tente de calculer un pourcentage de lui-même (ex. `@farine{10% @&farine}`), affichant `(10% de lui-même) ⚠️`.
+- **`CIRCULAR_REFERENCE`** : émis lorsqu'un ingrédient tente de calculer un pourcentage de lui-même (ex. : `@farine{10% @&farine}`), affichant `(10% de lui-même) ⚠️`.
 - **`RELATIVE_QUANTITY_UNKNOWN_MASS`** : signale que la masse physique de la cible n'a pas pu être déduite de la base de données d'ingrédients.
 
 :::tip[Limites des quantités relatives]

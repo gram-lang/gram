@@ -27,7 +27,7 @@ Le compilateur se charge d'harmoniser l'ensemble : les temps de repos d'une base
 
 ## Syntaxe
 
-Les directives `@use` se placent en tête de fichier, immédiatement après le frontmatter et avant la première section ou étape de préparation — voir [Structure du document](/fr/docs/reference/syntax/document-structure#2-imports-de-modules).
+Les directives `@use` se placent en tête de fichier, immédiatement après le frontmatter et avant la première section ou étape de préparation (voir [Structure du document](/fr/docs/reference/syntax/document-structure#2-imports-de-modules)).
 
 ```gram title="Variantes de la directive @use"
 @use "./bases/pate-sablee.gram" as &pâte
@@ -172,7 +172,7 @@ recette.gram ──▶ @use "./sauce.gram" ──▶ @use "./bouillon.gram"
 ```
 
 * **Étanchéité complète :** `recette.gram` ne communique qu'avec `&sauce`. Les détails de fabrication du bouillon restent cantonnés à son fichier.
-* **Consolidation automatique :** Les ingrédients bruts (viande, légumes, aromates) et le temps de mijotage du bouillon sont automatiquement intégrés à la liste de courses et au rétro-planning global.
+* **Consolidation automatique :** les ingrédients bruts (viande, légumes, aromates) et le temps de mijotage du bouillon sont automatiquement intégrés à la liste de courses et au rétro-planning global.
 
 
 ## Dépendances en diamant et détection de cycles
@@ -187,14 +187,14 @@ Si plusieurs plats d'un même menu font appel à la même préparation de base (
 ### Détection des dépendances circulaires
 
 :::danger[Cycles interdits (`MODULE_CYCLE`)]
-Si une recette A importe B et que B tente d'importer A (directement ou indirectement), Gram détecte la dépendance circulaire, interrompt uniquement cette branche d'import et signale une erreur `MODULE_CYCLE` affichant la boucle complète (`A -> B -> A`). Le reste de la recette continue de se compiler — la liaison cyclique reste simplement non résolue plutôt que de faire échouer toute la compilation — mais `gram check` (et tout run `--strict`) échoue dessus, `MODULE_CYCLE` étant de sévérité "erreur".
+Si une recette A importe B et que B tente d'importer A (directement ou indirectement), Gram détecte la dépendance circulaire, interrompt uniquement cette branche d'import et signale une erreur `MODULE_CYCLE` affichant la boucle complète (`A -> B -> A`). Le reste de la recette continue de se compiler (la liaison cyclique reste simplement non résolue plutôt que de faire échouer toute la compilation), mais `gram check` (et tout run `--strict`) échoue dessus, `MODULE_CYCLE` étant de sévérité « erreur ».
 :::
 
 
 ## Encapsulation
 
-* **Portée confinée à chaque section :** Les pourcentages et quantités relatives (`@eau{70% @&farine}`) s'appliquent exclusivement au sein des sections du module. Même si la recette principale utilise de la farine ou de l'eau, aucun conflit de variable ne peut survenir.
-* **Modules sans titre de section :** Lorsqu'un fichier importé ne contient aucun titre `##`, Gram l'isole automatiquement dans une section distincte. Ses étapes ne risquent pas de se mélanger avec celles du plat principal.
+* **Portée confinée à chaque section :** les pourcentages et quantités relatives (`@eau{70% @&farine}`) s'appliquent exclusivement au sein des sections du module. Même si la recette principale utilise de la farine ou de l'eau, aucun conflit de variable ne peut survenir.
+* **Modules sans titre de section :** lorsqu'un fichier importé ne contient aucun titre `##`, Gram l'isole automatiquement dans une section distincte. Ses étapes ne risquent pas de se mélanger avec celles du plat principal.
 
 
 ## Héritage du frontmatter
@@ -216,7 +216,7 @@ gram cook diner.gram --stock @bases/bouillon.gram
 ```
 
 * **<Term id="runSheet" cap /> :** les étapes de préparation de la base sont masquées et n'ouvrent aucun passage en cuisine dédié ; la base figure simplement comme « en stock » dans le passage qui la mobilise.
-* **Liste de courses :** le composant apparaît comme un article unique à acheter (ex. `1 bouillon`) au lieu d'énumérer ses ingrédients élémentaires.
+* **Liste de courses :** le composant apparaît comme un article unique à acheter (ex. : `1 bouillon`) au lieu d'énumérer ses ingrédients élémentaires.
 * **Valeurs nutritionnelles :** le profil calorique et nutritionnel reste parfaitement exact, calculé à partir de la composition réelle du module.
 
 Cette option fonctionne avec toutes les commandes CLI qui traitent les imports (`build`, `check`, `view`, `export`, `cook`, `print`, `watch`, `shop`, `scale`).
@@ -254,7 +254,7 @@ Le serveur de langage Gram (LSP) interprète les directives `@use` en continu pe
 
 <CardGrid>
   <LinkCard 
-    title="Guide : Organiser des recettes modulaires" 
+    title="Guide : organiser des recettes modulaires" 
     description="Guide pratique pour découper ses recettes, configurer les alias, plannings multi-jours et gestion des stocks." 
     href="/fr/docs/how-to/organize-modular-recipes" 
   />

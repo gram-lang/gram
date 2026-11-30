@@ -4,7 +4,6 @@ description: "Définissez des durées de ~minuteur et leurs unités, et découvr
 ---
 
 import GeneratedTable from '../../../../../../components/GeneratedTable.astro';
-import Since from '../../../../../../components/Since.astro';
 import { timeUnitsTable } from '../../../../../../data/api-reference';
 import { LinkCard, CardGrid } from '@astrojs/starlight/components';
 import Term from '../../../../../../components/Term.astro';
@@ -20,7 +19,7 @@ Un `~minuteur` attend une durée lisible et son unité entre accolades (`~{25 mi
 ```
 
 **Unités supportées :**
-- `min` (minutes) — standard canonique recommandé (`m` et `minutes` sont normalisés en `min`).
+- `min` (minutes) : standard canonique recommandé (`m` et `minutes` sont normalisés en `min`).
 - `h` (heures).
 - `d` (jours).
 - `s` (secondes).
@@ -30,7 +29,6 @@ Ces unités s'appuient sur le dictionnaire temporel multilingue de Gram : les al
 <GeneratedTable table={timeUnitsTable("fr")} />
 
 ### Formes naturelles et composées
-<Since v="1.5.0" />
 
 Écrivez les durées comme dans une vraie recette : les espaces importent peu (`~{1h30}`, `~{1 h 30}`, `~{1 heure 30}` valent tous 1 h 30 min), et toutes les vues les affichent de façon uniforme dans la langue du lecteur :
 
@@ -75,13 +73,12 @@ Par défaut, un minuteur est **exact** : `~_{12h}` dure très exactement 12 heur
 
 Une fourchette s'interprète différemment selon que le minuteur est passif ou actif :
 
-- **Fourchette passive (`~_{12-24h}`) — élasticité** : « prête dès 12 heures, optimale jusqu'à 24 heures ». Par défaut, la chronologie retient la borne la plus courte (réglable sur `shortest`, `balanced` ou `longest` via `--rests` / `gram.rests`), et la projection sur le calendrier l'allonge ou la raccourcit dans ces limites pour respecter vos plages disponibles.
-- **Fourchette active (`~{40-50 min}`) — marge de sécurité** : planifiée sur la borne maximale (50 minutes) afin de ne jamais retarder le service (`rests` ne s'y applique pas).
+- **Fourchette passive (`~_{12-24h}`, élasticité)** : « prête dès 12 heures, optimale jusqu'à 24 heures ». Par défaut, la chronologie retient la borne la plus courte (réglable sur `shortest`, `balanced` ou `longest` via `--rests` / `gram.rests`), et la projection sur le calendrier l'allonge ou la raccourcit dans ces limites pour respecter vos plages disponibles.
+- **Fourchette active (`~{40-50 min}`, marge de sécurité)** : planifiée sur la borne maximale (50 minutes) afin de ne jamais retarder le service (`rests` ne s'y applique pas).
 
 Pour voir comment ces fourchettes déterminent les marges et les passages sur le <Term id="runSheet" />, consultez [Planification et plan de marche](/fr/docs/explanation/planning/) et [Planifier un repas](/fr/docs/how-to/plan-a-meal/).
 
 ### Temps proportionnels
-<Since v="1.5.0" />
 
 Certains temps suivent un poids ou un nombre de pièces : 15 minutes par 500 g de rôti, 4 minutes par côtelette. Écrivez la durée, une barre oblique, puis la quantité de référence d'un ingrédient déclaré plus tôt dans la section, sur le modèle d'une [proportion avec unités](/fr/docs/reference/syntax/relative-quantities/#proportions-avec-unités) :
 
@@ -102,7 +99,7 @@ Certains temps suivent un poids ou un nombre de pièces : 15 minutes par 500 g d
 
 Le compilateur Gram construit une chronologie d'exécution complète pour chaque recette. Afin d'établir un ordonnancement réaliste, il distingue le travail mobilisant activement le cuisinier des opérations s'exécutant en tâche de fond.
 
-:::tip[💡 Règle d'or : l'étape m'empêche-t-elle de démarrer la suivante ?]
+:::tip[Règle d'or : l'étape m'empêche-t-elle de démarrer la suivante ?]
 
 | Statut du cuisinier | Nature du minuteur | Syntaxe | Exemples culinaires |
 | :--- | :--- | :--- | :--- |
@@ -117,7 +114,7 @@ Par défaut, un `~minuteur` est actif. Il implique une mobilisation directe du c
 ```gram
 [Fouetter] La @crème liquide{} en continu pendant ~{5 min}.
 ```
-> ⏱️ **Résultat :** Ajoute 5 minutes au **temps actif**.
+> **Résultat :** ajoute 5 minutes au **temps actif**.
 
 ### Passif (`_`)
 Ajoutez le préfixe `_` pour déclarer un `~minuteur` passif. Il s'agit d'une **tâche de fond**. Vous lancez l'opération (par exemple, enfourner une préparation) et pouvez immédiatement passer à l'étape suivante.
@@ -127,7 +124,7 @@ Ajoutez le préfixe `_` pour déclarer un `~minuteur` passif. Il s'agit d'une **
 
 [Préparer] Pendant ce temps, préparer le glaçage...
 ```
-> ⏱️ **Résultat :** N'ajoute aucune minute au temps actif (0 min), mais prolonge le **temps passif / d'inactivité** pour garantir que ces 45 minutes s'écoulent avant l'étape de sortie du four.
+> **Résultat :** n'ajoute aucune minute au temps actif (0 min), mais prolonge le **temps passif / d'inactivité** pour garantir que ces 45 minutes s'écoulent avant l'étape de sortie du four.
 
 ## Nommer les minuteurs et les pistes
 
@@ -151,7 +148,7 @@ Pour imposer l'exécution **séquentielle** de minuteurs passifs, attribuez-leur
 [Cuire] Baisser la température à ^{180°C} et poursuivre la cuisson pendant ~_cuisson{30 min}.
 ```
 
-> ⏱️ **Résultat :** En partageant la piste `cuisson`, Gram ordonnance ces deux minuteurs l'un après l'autre. Le second minuteur de 30 minutes ne démarrera qu'une fois les 10 premières minutes achevées. L'amplitude temporelle augmente de 40 minutes, sans impacter le temps actif.
+> **Résultat :** en partageant la piste `cuisson`, Gram ordonnance ces deux minuteurs l'un après l'autre. Le second minuteur de 30 minutes ne démarrera qu'une fois les 10 premières minutes achevées. L'amplitude temporelle augmente de 40 minutes, sans impacter le temps actif.
 
 :::tip[Sans piste, les attentes qui se chevauchent sont signalées]
 Deux minuteurs passifs qui se chevauchent dans des étapes citant le **même ustensile** (`#four` dans les deux), sans piste en commun, sont signalés par `PASSIVE_OVERLAP_SAME_COOKWARE` : le message suggère une piste nommée. C'est seulement informatif, puisque deux plaques peuvent partager un four. Voir [Avertissements](/fr/docs/reference/api/warnings/#passive_overlap_same_cookware).
@@ -258,16 +255,16 @@ Pour approfondir le fonctionnement de l'ordonnancement, consultez le guide [Anal
 
 Pour garantir un ordonnancement déterministe, le compilateur valide minutieusement les déclarations de temps et de rétroplanning. Il émet des avertissements typés en cas d'incohérence :
 
-- **Unité manquante (*Missing Unit*)** (`~minuteur`) : Si vous écrivez `~{30}` sans préciser l'unité, le compilateur émet `MISSING_UNIT`.
-- **Unité invalide (*Invalid Unit*)** (`~minuteur`) : Si l'unité ne figure pas dans le dictionnaire temporel (ex. : `~{30 années-lumière}`), il émet `INVALID_UNIT`.
-- **Unité manquante (*Missing Unit*)** (rétroplanning de section) : Les mentions telles que `~{-2}`, `~{la veille}`, `~{2h}` ou `~{0h}` déclenchent `MISSING_UNIT`.
-- **Unité invalide (*Invalid Unit*)** (rétroplanning de section) : Une unité non reconnue déclenche `INVALID_UNIT`.
-- **Durée invalide (*Invalid Duration*)** : Une écriture non reconnue ou ambiguë (`~{1:30}`, `~{1h75}`, `~{30min 1h}`, `~{1-2h30}`, `~{une demi-heure}`, ou une fourchette/des secondes dans une ancre) déclenche `INVALID_DURATION` avec une suggestion de correction ; le minuteur est exclu du temps total et l'ancre est ignorée.
-- **Nombre ambigu (*Ambiguous Number*)** : Une virgule suivie de trois chiffres (`~{1,000 min}`, `~{-1,000h}`) est interprétée comme une décimale (`1`) et déclenche `AMBIGUOUS_NUMBER`.
-- **Paradoxe temporel (*Time Paradox*)** : Si une ancre de rétroplanning entre en contradiction avec l'ordre logique d'une dépendance (ex. : une section ancrée à `-10 min` requise par une section ancrée à `-1 h`), le compilateur émet `TIME_PARADOX`.
-- **Embouteillage (*Track Contention*)** : Si des minuteurs passifs concurrents sur une même piste nommée ne peuvent être ordonnancés sans décalage temporel, le compilateur prévient de ce réaménagement via `TRACK_CONTENTION`.
-- **Journée qui déborde (*Day overflow*)** : Si un long temps passif repousse le travail d'une journée au-delà de sa fenêtre maximale de 24 heures, le compilateur signale un `DAY_OVERFLOW` (suggérant d'ancrer la section un jour plus tôt ou d'ajuster la durée).
-- **Durée hors limites (*Duration Out Of Range*)** : Tout minuteur ou décalage supérieur à 1000 ans est plafonné à cette limite technique et émet `DURATION_OUT_OF_RANGE`.
+- **Unité manquante (*Missing Unit*)** (`~minuteur`) : si vous écrivez `~{30}` sans préciser l'unité, le compilateur émet `MISSING_UNIT`.
+- **Unité invalide (*Invalid Unit*)** (`~minuteur`) : si l'unité ne figure pas dans le dictionnaire temporel (ex. : `~{30 années-lumière}`), il émet `INVALID_UNIT`.
+- **Unité manquante (*Missing Unit*)** (rétroplanning de section) : les mentions telles que `~{-2}`, `~{la veille}`, `~{2h}` ou `~{0h}` déclenchent `MISSING_UNIT`.
+- **Unité invalide (*Invalid Unit*)** (rétroplanning de section) : une unité non reconnue déclenche `INVALID_UNIT`.
+- **Durée invalide (*Invalid Duration*)** : une écriture non reconnue ou ambiguë (`~{1:30}`, `~{1h75}`, `~{30min 1h}`, `~{1-2h30}`, `~{une demi-heure}`, ou une fourchette/des secondes dans une ancre) déclenche `INVALID_DURATION` avec une suggestion de correction ; le minuteur est exclu du temps total et l'ancre est ignorée.
+- **Nombre ambigu (*Ambiguous Number*)** : une virgule suivie de trois chiffres (`~{1,000 min}`, `~{-1,000h}`) est interprétée comme une décimale (`1`) et déclenche `AMBIGUOUS_NUMBER`.
+- **Paradoxe temporel (*Time Paradox*)** : si une ancre de rétroplanning entre en contradiction avec l'ordre logique d'une dépendance (ex. : une section ancrée à `-10 min` requise par une section ancrée à `-1 h`), le compilateur émet `TIME_PARADOX`.
+- **Embouteillage (*Track Contention*)** : si des minuteurs passifs concurrents sur une même piste nommée ne peuvent être ordonnancés sans décalage temporel, le compilateur prévient de ce réaménagement via `TRACK_CONTENTION`.
+- **Journée qui déborde (*Day overflow*)** : si un long temps passif repousse le travail d'une journée au-delà de sa fenêtre maximale de 24 heures, le compilateur signale un `DAY_OVERFLOW` (suggérant d'ancrer la section un jour plus tôt ou d'ajuster la durée).
+- **Durée hors limites (*Duration Out Of Range*)** : tout minuteur ou décalage supérieur à 1000 ans est plafonné à cette limite technique et émet `DURATION_OUT_OF_RANGE`.
 
 Ces avertissements n'interrompent pas la compilation par défaut, mais peuvent être transformés en erreurs bloquantes strictes via la commande `gram check --strict`.
 
@@ -286,7 +283,7 @@ Ces avertissements n'interrompent pas la compilation par défaut, mais peuvent �
   />
   <LinkCard
     title="Planifier un repas"
-    description="Guide pratique pas-à-pas pour calculer vos horaires avec gram plan."
+    description="Guide pratique pas à pas pour calculer vos horaires avec gram plan."
     href="/fr/docs/how-to/plan-a-meal/"
   />
   <LinkCard

@@ -19,7 +19,7 @@ Une fois déclarée, une variable intermédiaire `&nom` peut être référencée
    Le compilateur enregistre la variable dans la table des symboles globale, calcule sa masse cumulée produite et établit les dépendances pour la planification ALAP.
 
 3. **Consommation en aval (`&nom`)**
-   Les étapes suivantes font appel à la variable avec la syntaxe `&nom`, en indiquant éventuellement une quantité extraite (ex. `&pâte feuilletée{200g}`) ou un calcul relatif (`@sel{2% &pâte}`).
+   Les étapes suivantes font appel à la variable avec la syntaxe `&nom`, en indiquant éventuellement une quantité extraite (ex. : `&pâte feuilletée{200g}`) ou un calcul relatif (`@sel{2% &pâte}`).
 
 4. **Décomposition automatique pour les courses**
    Le sous-composant reste présent dans la liste des ingrédients de l'étape pour guider le cuisinier, mais est automatiquement écarté de la liste de courses globale : seuls les ingrédients bruts constitutifs sont achetés.

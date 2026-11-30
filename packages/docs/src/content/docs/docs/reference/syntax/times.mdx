@@ -4,7 +4,6 @@ description: "Define ~timer durations and units in your recipes, and learn how G
 ---
 
 import GeneratedTable from '../../../../../components/GeneratedTable.astro';
-import Since from '../../../../../components/Since.astro';
 import { timeUnitsTable } from '../../../../../data/api-reference';
 import { LinkCard, CardGrid } from '@astrojs/starlight/components';
 import Term from '../../../../../components/Term.astro';
@@ -20,7 +19,7 @@ Every `~timer` requires a recognizable duration and unit inside braces (`~{25min
 ```
 
 **Supported units:**
-- `min` (minutes) — canonical preferred standard (`m` and `minutes` normalize to `min`).
+- `min` (minutes): canonical preferred standard (`m` and `minutes` normalize to `min`).
 - `h` (hours).
 - `d` (days).
 - `s` (seconds).
@@ -30,7 +29,6 @@ Units resolve through Gram's multi-language time dictionary, so localized aliase
 <GeneratedTable table={timeUnitsTable("en")} />
 
 ### Natural and compound forms
-<Since v="1.5.0" />
 
 Write durations the way recipes naturally do. Spaces don't matter (`~{1h30}`, `~{1 h 30}`, `~{1 hr 30 mins}` all mean 1 h 30 min), and every view formats them consistently in the reader's language:
 
@@ -75,15 +73,14 @@ Write the shorter duration first, following the duration formats above. You can 
 
 Ranges behave differently depending on whether the timer is passive or active:
 
-- **Passive range (`~_{12-24h}`) — elasticity**: "ready from 12 hours, optimal up to 24 hours." By default, timelines use the shortest bound (configurable to `shortest`, `balanced`, or `longest` via `--rests` / `gram.rests`), and calendar planning can stretch or compress it within those bounds to fit your kitchen hours.
-- **Active range (`~{40-50min}`) — safety margin**: planned on the longest bound (50 minutes) so service is never delayed (`rests` does not apply).
+- **Passive range (`~_{12-24h}`, elasticity)**: "ready from 12 hours, optimal up to 24 hours." By default, timelines use the shortest bound (configurable to `shortest`, `balanced`, or `longest` via `--rests` / `gram.rests`), and calendar planning can stretch or compress it within those bounds to fit your kitchen hours.
+- **Active range (`~{40-50min}`, safety margin)**: planned on the longest bound (50 minutes) so service is never delayed (`rests` does not apply).
 
 For how ranges shape margins and kitchen visits on the <Term id="runSheet" />, see [Planning and run sheets](/docs/explanation/planning/) and [Plan a meal](/docs/how-to/plan-a-meal/).
 
 ### Proportional times
-<Since v="1.5.0" />
 
-Some cooking times scale with weight or count—such as 15 minutes per 500 g of roast, or 4 minutes per cutlet. Write the duration, a slash, and the reference amount of an ingredient declared earlier in the section, following the same syntax as a [ratio with units](/docs/reference/syntax/relative-quantities/#ratios-with-units):
+Some cooking times scale with weight or count (such as 15 minutes per 500 g of roast, or 4 minutes per cutlet). Write the duration, a slash, and the reference amount of an ingredient declared earlier in the section, following the same syntax as a [ratio with units](/docs/reference/syntax/relative-quantities/#ratios-with-units):
 
 ```gram
 [Season] The @roast{1.2 kg} and roast ~{15 min / 500 g @&roast}. // 36 min
@@ -102,9 +99,9 @@ Some cooking times scale with weight or count—such as 15 minutes per 500 g of 
 
 The Gram compiler builds a complete execution timeline for each recipe. To achieve realistic scheduling, it distinguishes hands-on kitchen work from autonomous background tasks.
 
-:::tip[💡 The Golden Rule: Does this step block YOU from starting the next step?]
+:::tip[The golden rule: does this step block you from starting the next step?]
 
-| Cook Status | Timer Type | Syntax | Culinary Examples |
+| Cook status | Timer type | Syntax | Culinary examples |
 | :--- | :--- | :--- | :--- |
 | **YES** (Exclusive manual attention required) | **Active** | `~` | *Whisking by hand, stirring risotto, plating* |
 | **NO** (Equipment or time does the work) | **Passive** | `~_` | *Oven baking, fermentation, simmering, chilling* |
@@ -117,7 +114,7 @@ By default, a `~timer` is active. It requires direct hands-on involvement: the s
 ```gram
 [Whisk] The @heavy cream{} continuously for ~{5min}.
 ```
-> ⏱️ **Result:** Adds 5 minutes to **active time**.
+> **Result:** Adds 5 minutes to **active time**.
 
 ### Passive (`_`)
 Add the `_` modifier to designate a passive `~timer`. This represents a **background task**. You initiate the timer (e.g. putting a dish into the oven) and can immediately proceed with subsequent steps.
@@ -127,7 +124,7 @@ Add the `_` modifier to designate a passive `~timer`. This represents a **backgr
 
 [Prepare] Meanwhile, prepare the glaze...
 ```
-> ⏱️ **Result:** Adds 0 minutes to active time, but extends **idle / passive duration** to ensure these 45 minutes elapse before removing the dish.
+> **Result:** Adds 0 minutes to active time, but extends **idle / passive duration** to ensure these 45 minutes elapse before removing the dish.
 
 ## Naming timers and tracks
 
@@ -151,7 +148,7 @@ To enforce **sequential** execution of passive timers, give them the **same trac
 [Bake] Lower the heat to ^{350°F} and bake for ~_baking{30min}.
 ```
 
-> ⏱️ **Result:** Because both timers share the track name `baking`, Gram places them on the same background track. The 30-minute timer will only start *after* the 10-minute timer completes. Idle waiting time increases by 40 minutes, while active hands-on time remains zero.
+> **Result:** Because both timers share the track name `baking`, Gram places them on the same background track. The 30-minute timer will only start *after* the 10-minute timer completes. Idle waiting time increases by 40 minutes, while active hands-on time remains zero.
 
 :::tip[Without a track, overlapping waits are flagged]
 Two passive timers that overlap in steps citing the **same cookware** (`#oven` in both) with no track in common are reported by `PASSIVE_OVERLAP_SAME_COOKWARE`: the message suggests a named track. It is only informational, since two trays can share an oven. See [Warnings](/docs/reference/api/warnings/#passive_overlap_same_cookware).
@@ -186,7 +183,7 @@ Section header retro-planning annotations require a **strictly negative** durati
 
 - A **required** leading `-` sign.
 - A non-zero duration in days, hours, or minutes (compound and clock forms are both supported; see [Writing a duration](#writing-a-duration)).
-- A single duration—anchors cannot be ranges or include seconds.
+- A single duration: anchors cannot be ranges or include seconds.
 
 ```gram
 ## Puff pastry ~{-2d}
@@ -258,16 +255,16 @@ For a deeper architectural exploration, see the [ALAP scheduling deep dive](/doc
 
 The compiler validates `~timer` declarations and section retro-planning annotations, emitting typed warnings for malformed data:
 
-- **Missing Unit** (`~timer`): `~{30}` without units triggers `MISSING_UNIT`.
-- **Invalid Unit** (`~timer`): Unrecognized units (e.g. `~{30 lightyears}`) trigger `INVALID_UNIT`.
-- **Missing Unit** (section retro-planning): `~{-2}`, free text, positive (`~{2h}`), or zero values (`~{0h}`) trigger `MISSING_UNIT`.
-- **Invalid Unit** (section retro-planning): Unrecognized units trigger `INVALID_UNIT`.
-- **Invalid Duration**: Unrecognized or ambiguous duration formats (`~{1:30}`, `~{1h75}`, `~{30min 1h}`, `~{1-2h30}`, `~{half an hour}`, or ranges/seconds in anchors) trigger `INVALID_DURATION` with a suggested fix; the timer is excluded from total time and the anchor is ignored.
-- **Ambiguous Number**: A comma followed by three digits (`~{1,000 min}`, `~{-1,000h}`) is parsed as a decimal (`1`) and triggers `AMBIGUOUS_NUMBER`.
-- **Time Paradox**: Anchors conflicting with dependency order (e.g. an ingredient anchored at `-10 min` needed by a section anchored at `-1 h`) trigger `TIME_PARADOX`.
-- **Track Contention**: Concurrent passive timers delayed on the same named track trigger `TRACK_CONTENTION`.
+- **Missing unit** (`~timer`): `~{30}` without units triggers `MISSING_UNIT`.
+- **Invalid unit** (`~timer`): Unrecognized units (e.g. `~{30 lightyears}`) trigger `INVALID_UNIT`.
+- **Missing unit** (section retro-planning): `~{-2}`, free text, positive (`~{2h}`), or zero values (`~{0h}`) trigger `MISSING_UNIT`.
+- **Invalid unit** (section retro-planning): Unrecognized units trigger `INVALID_UNIT`.
+- **Invalid duration**: Unrecognized or ambiguous duration formats (`~{1:30}`, `~{1h75}`, `~{30min 1h}`, `~{1-2h30}`, `~{half an hour}`, or ranges/seconds in anchors) trigger `INVALID_DURATION` with a suggested fix; the timer is excluded from total time and the anchor is ignored.
+- **Ambiguous number**: A comma followed by three digits (`~{1,000 min}`, `~{-1,000h}`) is parsed as a decimal (`1`) and triggers `AMBIGUOUS_NUMBER`.
+- **Time paradox**: Anchors conflicting with dependency order (e.g. an ingredient anchored at `-10 min` needed by a section anchored at `-1 h`) trigger `TIME_PARADOX`.
+- **Track contention**: Concurrent passive timers delayed on the same named track trigger `TRACK_CONTENTION`.
 - **Day overflow**: Passive durations pushing working day tasks beyond the 24-hour window trigger `DAY_OVERFLOW`.
-- **Duration Out Of Range**: Durations exceeding 1,000 years are capped and trigger `DURATION_OUT_OF_RANGE`.
+- **Duration out of range**: Durations exceeding 1,000 years are capped and trigger `DURATION_OUT_OF_RANGE`.
 
 Warnings are non-blocking by default, but can be enforced as errors via `gram check --strict`.
 

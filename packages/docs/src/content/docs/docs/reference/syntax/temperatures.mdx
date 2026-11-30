@@ -4,11 +4,10 @@ description: "Define exact or semantic ^temperatures in Celsius or Fahrenheit, w
 ---
 
 import { CardGrid, LinkCard, Tabs, TabItem } from '@astrojs/starlight/components';
-import Since from '../../../../../components/Since.astro';
 
 You can declare thermal instructions in your recipes using the `^` symbol.
 
-Gram supports two formats to accommodate both precise baking requirements and qualitative stovetop cooking: **Exact temperatures** and **Semantic temperatures**.
+Gram supports two formats to accommodate both precise baking requirements and qualitative stovetop cooking: **exact temperatures** and **semantic temperatures**.
 
 ## Exact temperatures
 
@@ -43,12 +42,11 @@ For stovetop cooking, searing, or subjective heat levels where exact degree valu
 
 :::note[Parsing distinction]
 When the Gram compiler inspects a `^temperature` token:
-- If the text inside the braces starts with a digit, it is parsed as an **Exact temperature** and validated against recognized temperature units.
-- If it starts with non-numeric text, it is treated as a **Semantic temperature** string.
+- If the text inside the braces starts with a digit, it is parsed as an **exact temperature** and validated against recognized temperature units.
+- If it starts with non-numeric text, it is treated as a **semantic temperature** string.
 :::
 
 ## Cooking mode and notes
-<Since v="1.5.0" />
 
 Add a parenthetical note right after the closing brace to specify the oven mode, measurement point, or cooking condition. This works on both exact and semantic temperatures, named or unnamed, just like ingredient preparation notes:
 

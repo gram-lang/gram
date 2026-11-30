@@ -4,10 +4,7 @@ description: "Mark the state to reach with ={target states}: the texture, color 
 ---
 
 import { CardGrid, LinkCard } from '@astrojs/starlight/components';
-import Since from '../../../../../components/Since.astro';
 import Term from '../../../../../components/Term.astro';
-
-<Since v="1.5.0" />
 
 A timer tells you how long a step should take, not when it is truly done. Custard is ready when it coats the spoon, yolks when they fall in a ribbon, brown butter when it smells nutty. A <Term id="targetState" link={false} /> marks that visual or sensory cue with `={...}`:
 
@@ -19,11 +16,11 @@ A timer tells you how long a step should take, not when it is truly done. Custar
 [Whip] The egg whites should be ={stiff} before you add the @sugar{50 g}.
 ```
 
-Place a target state wherever the sentence flows best—at the end, start, or middle of a step—with no required connecting word ("until", "when", or none at all). Put only the state itself inside the braces and keep surrounding words in the prose so the step reads naturally while the cue stands out in every view.
+Place a target state wherever the sentence flows best (at the end, start, or middle of a step) with no required connecting word ("until", "when", or none at all). Put only the state itself inside the braces and keep surrounding words in the prose so the step reads naturally while the cue stands out in every view.
 
 ## How to check it
 
-Add a parenthetical note directly after the closing brace to explain how to verify the state—the practical test a cook can rely on:
+Add a parenthetical note directly after the closing brace to explain how to verify the state (the practical test a cook can rely on):
 
 ```gram
 [Cook] On ^{low heat}, stirring, until ={it coats the spoon}(a finger drawn across the back of the spoon leaves a clean line) ->&custard{}
@@ -50,7 +47,7 @@ A target state describes a sensory cue, never a measurement:
 
 ## Several in one step
 
-A step can contain multiple target states. Each renders inline in the prose, and `gram cook` lists them together—reminding you to check them when a step's timer finishes.
+A step can contain multiple target states. Each renders inline in the prose, and `gram cook` lists them together, reminding you to check them when a step's timer finishes.
 
 ```gram
 [Knead] Until the dough is ={smooth} and ={elastic}(it springs back slowly when stretched).
