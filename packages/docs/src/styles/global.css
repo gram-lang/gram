@@ -3,8 +3,8 @@
 
 :root {
 	/* Gram Orange Theme - matching the new logo #FF7F00 */
-	--sl-color-accent-low: #331900;
-	--sl-color-accent: #ff7f00;
+	--sl-color-accent-low: #2f2418;
+	--sl-color-accent: #ff8a1a;
 	--sl-color-accent-high: #ffb366;
 
 	/* Additional branding */
@@ -41,31 +41,40 @@ samp {
 }
 
 /*
- * Starlight Base & Warm Theme Tokens
+ * Starlight Base & Theme Tokens
  * Dark mode tokens (default) and light mode tokens.
- * Provides a cohesive warm dark brown / amber palette across the entire site and docs.
+ *
+ * Dark mode is "bistro slate": a near-neutral charcoal, barely warm, with
+ * chalk-colored text and the Gram orange kept for accents. Never pure white
+ * nor pure black: headings stay under 15:1 against the background (brighter
+ * text halates on dark grounds), and every text pair clears WCAG AA 4.5:1.
+ * `contrast.test.ts` reads this file and enforces both bounds.
  */
 :root {
 	color-scheme: dark;
-	--sl-color-white: hsl(0, 0%, 100%);
-	--sl-color-gray-1: hsl(30, 8%, 88%);
-	--sl-color-gray-2: hsl(30, 8%, 77%);
-	--sl-color-gray-3: hsl(30, 8%, 56%);
-	--sl-color-gray-4: hsl(30, 9%, 36%);
-	--sl-color-gray-5: hsl(30, 12%, 22%);
-	--sl-color-gray-6: hsl(30, 16%, 15%);
-	--sl-color-gray-7: hsl(30, 16%, 7%);
-	--sl-color-black: hsl(30, 16%, 7%);
-	--sl-color-bg: hsl(30, 12%, 10%);
+	--sl-color-white: #f2efe8;
+	--sl-color-gray-1: #e7e4de;
+	--sl-color-gray-2: #dcd8d0;
+	--sl-color-gray-3: #a8a49d;
+	--sl-color-gray-4: #6b6862;
+	--sl-color-gray-5: #3a3836;
+	--sl-color-gray-6: #242322;
+	--sl-color-gray-7: #151514;
+	--sl-color-black: #151514;
+	--sl-color-bg: #1c1c1b;
 	--sl-color-bg-nav: var(--sl-color-gray-6);
 	--sl-color-bg-sidebar: var(--sl-color-bg);
 	--sl-color-bg-inline-code: var(--sl-color-gray-5);
 	--sl-color-border-inline-code: var(--sl-color-gray-4);
 	--sl-color-hairline: var(--sl-color-gray-6);
 	--sl-color-hairline-light: var(--sl-color-gray-5);
-	--sl-color-hairline-shade: hsl(30, 12%, 10%);
+	--sl-color-hairline-shade: var(--sl-color-bg);
 	--sl-color-border: var(--sl-color-gray-5);
-	--sl-color-text: hsl(30, 8%, 77%);
+	--sl-color-text: var(--sl-color-gray-2);
+
+	/* Code blocks sit a step below the page; their title bars and tabs a step above. */
+	--gram-code-bg: var(--sl-color-gray-7);
+	--gram-code-chrome: var(--sl-color-gray-6);
 	--sl-color-text-accent: var(--sl-color-accent-high);
 	--sl-color-text-invert: var(--sl-color-accent-low);
 
@@ -98,7 +107,7 @@ samp {
 		0px 4px 2px hsla(0, 0%, 0%, 0.25);
 	--sl-text-h4: 1.25rem;
 
-	--shadow-color: 30deg 16% 4%;
+	--shadow-color: 40deg 4% 4%;
 
 	--shadow-elevation-low:
 		0px 0.7px 0.7px hsl(var(--shadow-color) / 0.2),
@@ -122,6 +131,8 @@ samp {
 
 :root[data-theme="light"] {
 	--shadow-color: 30deg 10% 80%;
+	--gram-code-bg: var(--sl-color-bg);
+	--gram-code-chrome: var(--sl-color-gray-7);
 	--sl-color-white: hsl(30, 12%, 10%);
 	--sl-color-gray-1: hsl(30, 14%, 16%);
 	--sl-color-gray-2: hsl(30, 10%, 23%);
@@ -255,7 +266,7 @@ pre[data-language="markdown"] code {
 
 /*
  * Documentation Sidebar Warm Surface Harmonization
- * Replaces pure pitch-black with the warm sidebar background token.
+ * Replaces pure pitch-black with the sidebar background token.
  */
 #starlight__sidebar,
 .sidebar,
@@ -288,7 +299,7 @@ nav.sidebar {
 /*
  * Code Blocks Warm Theme Harmonization
  * Overrides hardcoded Shiki themes (like github-dark/github-dark-dimmed blueish backgrounds)
- * so that code blocks blend seamlessly into the warm dark brown theme of the site and docs.
+ * so that code blocks blend into the site's own palette (see --gram-code-bg).
  */
 .expressive-code .frame,
 pre.astro-code,
@@ -299,7 +310,7 @@ div[data-nova-code-container] pre,
 .sl-markdown-content .astro-code,
 .sl-markdown-content pre:not(:where(.not-content *)),
 .post-content pre {
-	background-color: var(--sl-color-bg) !important;
+	background-color: var(--gram-code-bg) !important;
 	border-color: var(--sl-color-gray-5) !important;
 	border-radius: 0 !important;
 }
@@ -310,8 +321,8 @@ html[data-theme="dark"] div[data-nova-code-container],
 html[data-theme="dark"] div[data-nova-code-container] pre,
 html[data-theme="dark"] .sl-markdown-content .astro-code {
 	color: var(--shiki-dark, var(--sl-color-text)) !important;
-	background-color: var(--sl-color-bg) !important;
-	--shiki-dark-bg: var(--sl-color-bg) !important;
+	background-color: var(--gram-code-bg) !important;
+	--shiki-dark-bg: var(--gram-code-bg) !important;
 }
 
 html[data-theme="dark"] .astro-code span,
@@ -343,7 +354,7 @@ html[data-theme="light"] pre.astro-code span {
 /* Nova code container title bar */
 div[data-nova-code-container] [data-nova-code-title],
 div[data-nova-code-container] > div:first-child:not(pre) {
-	background-color: var(--sl-color-gray-7) !important;
+	background-color: var(--gram-code-chrome) !important;
 	border-bottom: 1px solid var(--sl-color-gray-5) !important;
 	color: var(--sl-color-gray-3) !important;
 }
@@ -351,13 +362,13 @@ div[data-nova-code-container] > div:first-child:not(pre) {
 /* Code tabs harmonization */
 .sl-markdown-content .code-tabs.code-tabs-border {
 	border-color: var(--sl-color-gray-5) !important;
-	background-color: var(--sl-color-bg) !important;
+	background-color: var(--gram-code-bg) !important;
 	border-radius: 0 !important;
 }
 
 .sl-markdown-content .code-tabs [role="tablist"] {
 	border-bottom: 1px solid var(--sl-color-gray-5) !important;
-	background-color: var(--sl-color-gray-7) !important;
+	background-color: var(--gram-code-chrome) !important;
 }
 
 .sl-markdown-content .code-tabs [role="tab"] {
@@ -371,7 +382,7 @@ div[data-nova-code-container] > div:first-child:not(pre) {
 
 /*
  * Link Cards & Content Cards Harmonization
- * Replaces stark black or unstyled cards with warm elevated surfaces.
+ * Replaces stark black or unstyled cards with elevated surfaces.
  */
 .sl-link-card,
 .sl-markdown-content .sl-link-card {
