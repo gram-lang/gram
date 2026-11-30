@@ -1,18 +1,23 @@
 [
   {
+    "id": "pizza-fr.gram",
+    "title": "Pizza napolitaine (pâte 24 h)",
+    "path": "/examples/pizza-fr.gram"
+  },
+  {
+    "id": "lemon-tart-fr",
+    "title": "Tarte au citron (multi-fichiers, @use)",
+    "entry": "lemon-tart.gram",
+    "files": ["lemon-tart.gram", "bases/pate-sucree.gram"]
+  },
+  {
     "id": "canneles-fr.gram",
-    "title": "Cannelés",
+    "title": "Cannelés (repos 24 h)",
     "path": "/examples/canneles-fr.gram"
   },
   {
     "id": "empanadas-fr.gram",
-    "title": "Les Empanadas de Brian",
+    "title": "Empanadas de Brian",
     "path": "/examples/empanadas-fr.gram"
-  },
-  {
-    "id": "lemon-tart-fr",
-    "title": "Tarte au Citron (multi-fichiers, @use)",
-    "entry": "lemon-tart.gram",
-    "files": ["lemon-tart.gram", "bases/pate-sucree.gram"]
   }
 ]

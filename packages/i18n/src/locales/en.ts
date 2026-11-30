@@ -351,7 +351,7 @@ export const en = {
 			closeDrawer: "Close settings panel",
 		},
 		examples: {
-			newRecipe: "Blank (New Recipe)",
+			newRecipe: "Blank (new recipe)",
 			canneles: "Bordeaux Cannelés",
 			empanadas: "Beef Empanadas",
 		},

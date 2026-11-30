@@ -475,11 +475,9 @@ onMounted(() => {
 		.then((manifest) => {
 			manifestData.value = manifest;
 			if (manifestData.value.length > 0 && !files.value.get(entryFile.value)) {
-				const defaultEx =
-					examples.value.find((ex: any) => ex.value.includes("empanadas")) ||
-					examples.value[0];
-				selectedExample.value = defaultEx.value;
-				loadExample(defaultEx.value);
+				const defaultId = manifestData.value[0].id;
+				selectedExample.value = defaultId;
+				loadExample(defaultId);
 			}
 		})
 		.catch((err) => console.error("Manifest Error:", err));

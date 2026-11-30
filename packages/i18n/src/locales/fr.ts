@@ -313,7 +313,7 @@ export const fr: GramLocale = {
 			closeDrawer: "Fermer le panneau des réglages",
 		},
 		examples: {
-			newRecipe: "Vide (Nouvelle recette)",
+			newRecipe: "Vide (nouvelle recette)",
 			canneles: "Cannelés Bordelais",
 			empanadas: "Empanadas de Boeuf",
 		},

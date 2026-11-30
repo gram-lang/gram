@@ -102,7 +102,7 @@ water:
 
 oil:
   name: Oil
-  aliases: [vegetable oil, sunflower oil, olive oil, huile]
+  aliases: [vegetable oil, sunflower oil, olive oil, huile, huile d'olive]
   tags: [fat, vegan, gluten-free]
   category: Fats
   physical:
@@ -382,3 +382,89 @@ green-olives:
     sat_fat: 2
     fiber: 3.3
     sodium: 1556
+
+# --- Neapolitan pizza ---
+bread-flour:
+  name: Bread Flour
+  aliases: [bread flour, 00 flour, farine de blé, farine de force, farine à pizza]
+  tags: [wheat, contains gluten, vegan]
+  category: Grains
+  physical:
+    density: 0.6
+  nutrition:
+    calories: 361
+    carbs: 72.5
+    protein: 12.7
+    fat: 1.5
+    sugar: 0.3
+    sat_fat: 0.2
+    fiber: 2.4
+    sodium: 2
+
+instant-yeast:
+  name: Instant Yeast
+  aliases: [instant yeast, dry yeast, active dry yeast, levure sèche, levure boulangère sèche]
+  tags: [leavening, vegan, gluten-free]
+  category: Baking
+  physical:
+    density: 0.6
+  nutrition:
+    calories: 325
+    carbs: 41.2
+    protein: 40.4
+    fat: 7.6
+    sugar: 0
+    sat_fat: 1
+    fiber: 26.9
+    sodium: 51
+
+crushed-tomatoes:
+  name: Crushed Tomatoes
+  aliases: [crushed tomatoes, canned tomatoes, tomates concassées, tomates pelées]
+  tags: [vegetable, vegan, gluten-free]
+  category: Vegetables
+  physical:
+    density: 1.04
+  nutrition:
+    calories: 32
+    carbs: 7.3
+    protein: 1.6
+    fat: 0.3
+    sugar: 4.4
+    sat_fat: 0
+    fiber: 1.9
+    sodium: 150
+
+mozzarella:
+  name: Mozzarella
+  aliases: [fresh mozzarella, fior di latte, mozzarella fraîche]
+  tags: [dairy, cheese, contains lactose, vegetarian]
+  category: Dairy
+  physical:
+    density: 1.05
+  nutrition:
+    calories: 280
+    carbs: 2.2
+    protein: 22.2
+    fat: 17.1
+    sugar: 1
+    sat_fat: 11.2
+    fiber: 0
+    sodium: 486
+
+fresh-basil:
+  name: Fresh Basil
+  aliases: [basil, basil leaves, basilic, basilic frais]
+  tags: [herb, fresh, vegan]
+  category: Herbs
+  physical:
+    density: 0.08
+  nutrition:
+    calories: 23
+    carbs: 2.7
+    protein: 3.2
+    fat: 0.6
+    sugar: 0.3
+    sat_fat: 0
+    fiber: 1.6
+    sodium: 4
