@@ -1527,18 +1527,13 @@
 		border-radius: 3px;
 	}
 
+	/* A side note to the amount, not a badge: plain muted figures, underlined
+	   like any other text with a tooltip (`[data-tooltip]` below). */
 	.bakers-badge {
-		display: inline-block;
 		font-family: var(--gram-font-mono);
 		font-size: 0.85em;
-		font-weight: 600;
-		color: var(--color-text);
-		vertical-align: baseline;
-		cursor: help;
-		background-color: var(--color-bg-subtle);
-		border: 1px dashed var(--color-text-muted);
-		padding: 2px 6px;
-		border-radius: 3px;
+		color: var(--color-text-muted);
+		white-space: nowrap;
 	}
 
 	.gross-mass {
@@ -1950,11 +1945,11 @@
 	}
 
 	/* Underlined, except on the elements that already look like a badge. */
-	[data-tooltip]:not(.timer):not(.mass-badge):not(.bakers-badge):not(
-		.gross-mass
-	):not(.section-meta-badge):not(.section-declaration-badge):not(
-		.est-badge
-	):not(.timing-pill):not(.scale-factor-badge) {
+	[data-tooltip]:not(.timer):not(.mass-badge):not(.gross-mass):not(
+		.section-meta-badge
+	):not(.section-declaration-badge):not(.est-badge):not(.timing-pill):not(
+		.scale-factor-badge
+	) {
 		text-decoration: underline dotted;
 		text-underline-offset: 3px;
 		text-decoration-thickness: 1px;
