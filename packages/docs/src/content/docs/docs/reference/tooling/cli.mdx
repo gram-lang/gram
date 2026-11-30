@@ -4,14 +4,13 @@ description: "Reference for the Gram CLI: installation, global options, and core
 ---
 
 import { CodeTabs } from 'starlight-theme-nova/components';
+import { Steps, LinkCard, CardGrid } from '@astrojs/starlight/components';
 import Since from '../../../../../components/Since.astro';
+import Term from '../../../../../components/Term.astro';
 
-The official Gram CLI (`@gram-lang/cli`) is the primary tool for validating, compiling, and managing your recipe collections locally. It acts as the bridge between your `.gram` files and the rest of your technical stack (SSG, Next.js, mobile apps, etc.).
+The official Gram CLI (`@gram-lang/cli`) validates, compiles, scales, schedules, and exports `.gram` recipes locally. Core commands run offline and deterministically; only `gram import`, `gram db enrich`, and `gram db lint` optionally call an AI provider with your own API key.
 
 ## Installation
-
-import { Steps, LinkCard, CardGrid } from '@astrojs/starlight/components';
-import Term from '../../../../../components/Term.astro';
 
 <CodeTabs>
   ```bash title="npm"
@@ -22,18 +21,18 @@ import Term from '../../../../../components/Term.astro';
 ```
 </CodeTabs>
 
-The CLI runs equally well on Node.js (>=22, automatically loading `.env` files via `process.loadEnvFile`) and [Bun](https://bun.sh/) — no runtime-specific APIs are required, so both environments behave identically.
+Works identically on Node.js (>=22, loading `.env` via `process.loadEnvFile`) and [Bun](https://bun.sh/).
 
-When a newer version is published on npm, `gram` prints a short notice after any command finishes (skipped in CI environments and non-interactive runs). Run `gram upgrade` to check and install updates on demand, or silence the passive notice with `gram config set updateCheck false` — or, for a single invocation, via the `GRAM_NO_UPDATE_CHECK` environment variable.
+When a newer release is available on npm, `gram` prints a short notice after interactive runs (skipped in CI). Run `gram upgrade` to update on demand, or disable the notice with `gram config set updateCheck false` (or `GRAM_NO_UPDATE_CHECK=1` for a single run).
 
 ## Global options
 
-- `--verbose` / `--debug`: usable with any command, prints a full stack trace on error instead of just the terse message.
-- `--stock <specifiers>`: treats specified imported module paths as already on hand (skips their timeline cooking steps and collapses them into a single purchasable product on shopping lists). Accepts comma-separated paths (`@bases/shortcrust.gram,./sauces/bechamel.gram`).
+- `--verbose` / `--debug`: prints full stack traces on error.
+- `--stock <specifiers>`: comma-separated `@use` paths treated as already on hand (skips their cooking steps and collapses them into a single shopping-list item, e.g. `@bases/shortcrust.gram,./sauces/bechamel.gram`).
 
 ## Settings flags
 
-Recipe settings are uniform across all interfaces: CLI flags, `gram.*` configuration keys in the [VS Code extension](/docs/reference/tooling/vscode-extension/), and options in the playground all share the same names, values, and defaults. Each CLI flag corresponds to its underlying setting and is accepted by every command affected by it.
+Recipe settings share the same names, values, and defaults across the CLI, the [VS Code extension](/docs/reference/tooling/vscode-extension/), and the Playground. Passing an unsupported value exits with an error listing accepted options.
 
 View presentation settings:
 
@@ -45,69 +44,60 @@ View presentation settings:
 | `--nutrition-basis` | `auto`, `total`, `per-portion`, `per-100g` | `auto` | `view`, `print`, `export` |
 | `--bakers-math-only` | on or off | off | `view`, `print`, `export` |
 | `--step-quantities` | `show`, `hide` | `show` | `view`, `print`, `export` |
-| `--clock` <Since v="1.5.0" /> | `auto`, `12h`, `24h` | `auto` | `view --serve`, `print`, `export`, `plan` |
+| `--clock` | `auto`, `12h`, `24h` | `auto` | `view --serve`, `print`, `export`, `plan` |
 
-Analyzer computation settings (all enabled by default; use `--no-<flag>` to disable):
+Analyzer computation settings (all enabled by default; pass `--no-<flag>` to disable):
 
-| Flag | What it does | Commands |
+| Flag | Effect | Commands |
 | --- | --- | --- |
-| `--bakers-math` | Computes baker's percentages from the ingredient marked with `*` or specified via `--bakers-reference`. When provided without an explicit reference, it also warns if the recipe declares none. | `view`, `print`, `export`, `cook`, `build`, `watch`, `shop` |
+| `--bakers-math` | Computes baker's percentages from `*` or `--bakers-reference` (warns if none is declared). | `view`, `print`, `export`, `cook`, `build`, `watch`, `shop` |
 | `--mass-standardization` | Standardizes quantities to grams using the ingredient database. | same |
-| `--yield-calculation` | Accounts for preparation waste (peels, pits, trim), adjusting required purchasing quantities relative to net culinary weights. | same |
+| `--yield-calculation` | Accounts for preparation waste (peels, pits, trim) between gross purchase weight and net weight. | same |
 | `--nutrition-estimation` | Estimates nutritional values across the recipe. | same |
 
-- **`--mise-en-place`** controls when prep runs (`per-section`, `upfront`, or `per-day`), updating total and idle times in headers (and placing a "Mise en place" heading in HTML). See [When the mise en place happens](/docs/reference/syntax/times#when-the-mise-en-place-happens).
-- **`--rests`** resolves elastic passive ranges (`~_{12-24h}`) to `shortest`, `balanced` (midpoint), or `longest`; exact durations and active timers are unaffected.
-- **`--comments`** shows or hides recipe comments (`// like this`): numbered footnotes in recipe views, discreet muted text in the <Term id="runSheet" />.
-- **`--nutrition-basis`** (alias `--nutrition`) chooses the displayed nutrition basis (`auto` shows per 100 g of raw assembled mixture and per portion side by side; see [Nutritional Estimation](/docs/explanation/nutrition)).
-- **`--step-quantities`** (alias `--no-step-qty` for `hide`) controls whether quantities and standardized masses (`flour (250 ml, ~148 g)`) are repeated inside step prose. Section ingredient lists always show them.
-- **`--clock`** chooses how the run sheet and the serving time suggestions write the time of day: `12h` (`1:00 PM`), `24h` (`13:00`), or `auto`, which follows the region of your system's locale (`LC_ALL`, then `LC_TIME`, then `LANG`), not the language of the recipe; a locale that names no region (`C`, `en`) reads 24 hours. Without the flag, the `clock` setting of the project (or global config) applies. The JSON output and the times of the iCalendar events, written in UTC, are unaffected.
-- Supplying an unsupported value halts execution with an error listing accepted options.
+- **`--mise-en-place`**: schedules prep `per-section`, `upfront`, or `per-day`, updating total and idle times ([When the mise en place happens](/docs/reference/syntax/times#when-the-mise-en-place-happens)).
+- **`--rests`**: resolves elastic passive ranges (`~_{12-24h}`) to `shortest`, `balanced` (midpoint), or `longest`; fixed and active timers are unaffected.
+- **`--comments`**: shows or hides `//` comments (footnotes in recipe views, muted text in the <Term id="runSheet" />).
+- **`--nutrition-basis`** (alias `--nutrition`): selects the displayed basis (`auto` shows per 100 g and per portion side by side; see [Nutritional estimation](/docs/explanation/nutrition)).
+- **`--step-quantities`** (alias `--no-step-qty` for `hide`): shows or hides inline quantities inside step prose; section ingredient lists always show them.
+- **`--clock`**: formats run-sheet times as `12h` (`1:00 PM`), `24h` (`13:00`), or `auto` (reads project/global `clock`, else system locale region from `LC_ALL` / `LC_TIME` / `LANG`; regionless locales like `C` or `en` use 24h). Does not affect JSON or UTC iCalendar output.
 
 ## Core commands
 
 ### Project management & developer workflow
 
 #### `gram init`
-Scaffolds a new Gram environment in the current directory.
-- Creates a `.gram/` directory.
-- Generates a plain, uncommented `config.yaml`.
-- Interactively configures your preferred recipe language (currently `en` or `fr`).
-- Interactively configures your preferred AI provider and model.
-- Generates or updates a `.env` file for your AI API keys.
-- Generates a documented starter `ingredients.yaml` ingredient database at `.gram/ingredients.yaml`.
-- Generates a `.gitignore` to prevent committing sensitive keys.
+Scaffolds a Gram project in the current directory:
+- Creates `.gram/config.yaml`, a starter `.gram/ingredients.yaml`, and a `.gitignore`.
+- Interactively sets recipe language (`en` or `fr`) and, optionally, an AI provider/model with API keys written to `.env`.
 
 #### `gram upgrade`
-Checks npm for a newer `@gram-lang/cli` release and offers to install it.
-```bash
-gram upgrade
-```
-- Always performs a fresh lookup against the npm registry — independent of the passive background check.
-- Prints a comparison of the installed and latest versions, then asks for confirmation before executing `npm install -g @gram-lang/cli@latest`.
-- Performs no changes (beyond reporting status) when already up to date.
+Checks npm for a newer `@gram-lang/cli` release and prompts before running `npm install -g @gram-lang/cli@latest`. Always performs a fresh registry lookup, independent of the passive background check.
 
 #### `gram check [pattern]`
-Checks your `.gram` files and reports, file by file, every problem the editor shows: syntax errors, structural errors (undefined references, cycles), the compiler's warnings, the writing checks of the [warnings reference](/docs/reference/api/warnings/) (an ingredient lost behind a `//`, a line glued to the step above, a missing title…) and the ingredients your database does not know.
+Validates `.gram` files using the same diagnostics as the [language server](/docs/reference/tooling/language-server/) <Since v="1.6.0" />: syntax errors, structural errors (undefined references, cycles), compiler and writing warnings ([warnings reference](/docs/reference/api/warnings/)), and unknown database ingredients.
+
 ```bash
-gram check                                # Every .gram file of the project
-gram check recipes/                       # Every .gram file in a folder, subfolders included
-gram check recipes/brioche.gram --strict  # One file, failing on any warning
-gram check --format json > report.json    # A report for a script, a CI or an AI agent
-gram check --fix                          # Apply the safe fixes, then report what is left
+gram check                                # Every .gram file in the project
+gram check recipes/                       # Every .gram file in a folder (recursive)
+gram check recipes/brioche.gram --strict  # Fail on warnings and infos too
+gram check --format json > report.json    # Machine-readable report (CI, scripts, AI)
+gram check --fix                          # Apply safe fixes, then report what remains
 ```
-- It runs the same checks as the [language server](/docs/reference/tooling/language-server/) <Since v="1.6.0" />, on the same file, with the same codes at the same places: what `gram check` reports is what your editor underlines. Each diagnostic is written `line:col`, then its message and its code; one with no position (`-`) concerns the whole file.
-- A folder stands for every `.gram` file inside it, like `"recipes/**/*.gram"`; the same goes for `format`, `build`, `shop` and `db sync`.
-- A problem raised in a file imported with `@use` is shown on the `@use` line, with where it really is on the next line (`↳ see bases/pate.gram:3:5`).
-- With an ingredient database (the one named by `--db`, else by `database:` in `.gram/config.yaml`, else `.gram/ingredients.yaml`), every mention of an ingredient it does not know is an `UNKNOWN_INGREDIENT`, with the closest name when there is one. `gram check` also lists what the editor leaves out for lack of a position: an ingredient only an imported module writes (`MISSING_INGREDIENT`), an entry with no nutrition (`MISSING_MACROS`) or no mass (`UNKNOWN_MASS`). `--skip-db` leaves the database out.
-- It follows the project's `lint:` settings and the `// gram-ignore` comments ([Configure the lint](/docs/reference/api/warnings/#configure-the-lint)), read from the `.gram/config.yaml` of each file's own project, as the editor does.
-- `--fix` <Since v="1.6.0" /> applies in place the fixes marked as preferred (`isPreferred`), those that leave no doubt about the intent: a unit or a duration written `15%min`, a spaced composite, `oz` after a volume, `&flour` for a raw ingredient, a deprecated frontmatter key, a missing blank line between two steps. It lints the fixed text again and repeats, five passes at most, then ends on `N fixes applied, M remaining` above the report of what is left. Its guarantee: it only edits the files it checks, never a module they import with `@use` nor the ingredient database, and never creates a file; a recipe that parsed still parses, and a problem it fixed does not come back. A file is written once, at the end, and only when it changed. It follows `lint.rules` and `// gram-ignore`: a check turned off is never fixed. An ingredient the database does not know is never renamed to the closest name, since that would change the recipe. The exit code is that of the check after the fixes.
-- Only errors make the command fail (exit code 1). Pass `--strict` to treat every warning and info as an error (ideal for CI pipelines), ingredients missing from the database included; a `hint` never fails it. To keep one check out of a strict run, lower it to `hint` or turn it off in `lint.rules`; `--skip-db` keeps the database out.
+
+- **Directory arguments**: a folder path expands recursively (`recipes/` = `recipes/**/*.gram`), as in `format`, `build`, `shop`, and `db sync`.
+- **Diagnostic format**: `line:col`, message, and code (`-` for file-wide diagnostics). Issues from an `@use` import appear on the `@use` line with a pointer (`↳ see bases/pate.gram:3:5`).
+- **Database checks**: uses `--db`, `database:` in `.gram/config.yaml`, or `.gram/ingredients.yaml` to flag `UNKNOWN_INGREDIENT` (with closest match), `MISSING_INGREDIENT`, `MISSING_MACROS`, and `UNKNOWN_MASS`. Pass `--skip-db` to skip database checks.
+- **Lint rules**: honors per-project `lint:` config and `// gram-ignore` comments ([Configure the lint](/docs/reference/api/warnings/#configure-the-lint)).
+- **Exit code**: `1` on errors only. `--strict` also fails on `warning` and `info` (never `hint`).
+- **`--fix`** <Since v="1.6.0" />: applies unambiguous preferred fixes (`isPreferred`) in place (e.g. `15%min`, spaced composites, `oz` after volume, `&flour` for a raw ingredient, deprecated frontmatter keys, missing blank lines between steps), up to 5 passes, and prints `N fixes applied, M remaining` below the remaining report.
+  - Never edits `@use` imports or `ingredients.yaml`, never creates files, never renames unknown ingredients, and writes each file once only if changed.
+  - Respects `lint.rules` and `// gram-ignore`; exit code reflects remaining diagnostics.
 - Options: `--db <path>`, `--skip-db`, `--strict`, `--stock <specifiers>`, `--fix`, `--format <text|json>`.
 
 ##### JSON report
 
-<Since v="1.6.0" /> `--format json` writes a single JSON document on stdout, and nothing else: every other message goes to stderr. The exit code is the same as in the terminal. When no file matches, the report is still printed, empty, and the command fails. With `--fix`, the report gives the diagnostics left after the fixes, and each file the number of fixes applied to it (`fixed`); the summary line is not printed.
+<Since v="1.6.0" /> `--format json` writes a single JSON document to `stdout` (all other messages go to `stderr`) with the same exit code as text mode. If no file matches, an empty report is printed and the command exits with an error. With `--fix`, `files[].fixed` records the fix count per file and `diagnostics` lists what remains.
 
 ```json
 {
@@ -147,24 +137,18 @@ gram check --fix                          # Apply the safe fixes, then report wh
 
 | Field | Content |
 | --- | --- |
-| `version` | `1`. A field may be added without changing it; a field renamed, removed or retyped moves it to `2`. |
-| `files[]` | Every checked file, in order: `file` (relative to the current directory, with `/`) and `uri` (a `file://` URL). |
-| `files[].fixed` | With `--fix` only: the number of fixes applied to the file (`0` when it was left as it was). |
-| `diagnostics[]` | Every diagnostic, file by file, each file's in text order. |
-| `file`, `uri` | The checked file the diagnostic is shown in. |
-| `line`, `col`, `endLine`, `endCol` | Where it starts and ends, counted from 1, as in `file:line:col`. Columns count UTF-16 code units, like `loc`: an emoji takes two. Absent for a diagnostic of the whole file. |
-| `code` | Its code, described in the [warnings reference](/docs/reference/api/warnings/), which `docUrl` links to. |
-| `severity` | `error`, `warning`, `info` or `hint`, after the project's `lint.rules`. `--strict` does not change it, only the exit code. |
-| `message` | The message, in English. |
-| `loc` | `{ start, end }`: offsets in the file, in UTF-16 code units. |
-| `data` | What a tool needs to act on it, depending on the code (the `suggestion` of a quantity, the `name` of an ingredient…). |
-| `deprecated` | `true` where a deprecated form is written. |
-| `related[]` | Where the cause really is, in a file imported with `@use`: `file`, `line`, `col`, `endLine`, `endCol` (when known), `uri`, `loc` and `message`. |
-| `fixes[]` | The fixes the editor offers: a `title`, `isPreferred` for the one to apply, and `edits`, each a `patch` (`patches` of `{ start, end, replacement }` in a file) or a `createFile` (`content`). |
+| `version` | `1` (additive changes keep `1`; breaking changes bump to `2`). |
+| `files[]` | Checked files in order: relative `file` (with `/`), `uri` (`file://`), and `fixed` (with `--fix` only). |
+| `diagnostics[]` | Diagnostics grouped by file, in source order. |
+| `file`, `uri` | Checked file where the diagnostic is reported. |
+| `line`, `col`, `endLine`, `endCol` | 1-based positions in UTF-16 code units (absent for file-wide diagnostics). |
+| `code`, `docUrl` | Diagnostic code and link to the [warnings reference](/docs/reference/api/warnings/). |
+| `severity` | `error`, `warning`, `info`, or `hint` after `lint.rules` (`--strict` only affects exit code). |
+| `message`, `loc`, `data`, `deprecated` | English message, `{ start, end }` UTF-16 offsets, structured metadata, and `true` for deprecated forms. |
+| `related[]` | Source location in an `@use` import (`file`, `line`, `col`, `endLine`, `endCol`, `uri`, `loc`, `message`). |
+| `fixes[]` | Suggested fixes: `title`, `isPreferred`, and `edits` (`patch` or `createFile`). |
 
 ##### In CI
-
-A strict check fails the pipeline on the first warning, and the JSON report can be kept as an artifact or read with `jq`:
 
 ```yaml
 # .forgejo/workflows/recipes.yaml (same syntax as GitHub Actions)
@@ -183,480 +167,328 @@ jobs:
 ```
 
 #### `gram build [pattern]`
-Compiles your `.gram` recipes into the final, minified JSON format.
+Compiles `.gram` files into minified JSON (with nutrition and mass standardization when a database is available).
+
 ```bash
 gram build "**/*.gram" --output ./dist
 gram build brioche.gram --pretty
 gram build brioche.gram --scale 2 --output ./dist-doubled
 ```
-- By default, outputs pure JSON directly to `stdout` for easy piping into downstream tools.
-- Automatically calculates nutritional data and physical mass standardization via the database.
-- `--scale <factor>` bakes the scaling factor directly into the JSON output. Reference mode (e.g. `flour=300g`) is intentionally unavailable here: because `build` processes files in batches, reproducible output must not depend on reading one specific file's shopping list first. Use `gram view` or `gram scale` to determine your factor, then pass that numeric multiplier to `build`.
-- When a glob or multiple files are supplied, files imported (via `@use`) by other recipes in the same batch are excluded by default, preventing their ingredients from being double-counted (both standalone and composed into the host recipe). Pass `--include-modules` to build them anyway.
-- Options: `--output/-o <dir>`, `--pretty`, `--scale <factor>`, `--db <path>`, `--skip-db`, `--include-modules`, and the analyzer's [settings flags](#settings-flags).
+
+- Writes JSON to `stdout` by default for piping.
+- `--scale <factor>` bakes a numeric multiplier into the output (reference mode like `flour=300g` is intentionally unavailable in batch builds; compute the factor with `gram scale` first).
+- In multi-file batches, `@use` modules imported by another recipe in the batch are excluded by default to avoid double-counting; pass `--include-modules` to emit them too.
+- Options: `--output/-o <dir>`, `--pretty`, `--scale <factor>`, `--db <path>`, `--skip-db`, `--include-modules`, plus analyzer [settings flags](#settings-flags).
 
 #### `gram view <file>`
-Displays a recipe directly in the terminal: a box with the title, the servings and the times, then the shopping list, the cookware, each section (its ingredients, then its numbered steps), the notes and the nutrition. It is the [`text` format](/docs/reference/api/renderer/#tomarkdown--tohtml--toprinthtml--totext) of the recipe view, the same text as `gram export --format text`, in colors, in the language of your project.
+Displays a recipe in the terminal (colored [`text` format](/docs/reference/api/renderer/#tomarkdown--tohtml--toprinthtml--totext) with header, shopping list, cookware, sections, notes, and nutrition; auto-paged unless `--no-pager` is passed).
+
 ```bash
 gram view brioche.gram                      # Default view
-gram view brioche.gram --scale 2            # Scaled to double quantities
-gram view brioche.gram --scale flour=300g   # Scaled to flour = 300g
+gram view brioche.gram --scale 2            # Double quantities
+gram view brioche.gram --scale flour=300g   # Scale to flour = 300g
 ```
-- Supports automatic paging for long recipes (`--no-pager` disables it).
-- Displays calculated nutrition, timings, and ingredient checklists; common fractions such as `1/4 tsp` remain fractions in the shopping list.
-- Passing `--scale` adjusts all ingredient quantities (both in the shopping list and in-step references).
-- The recipe view shows no schedule: it reads the same at any time. For when to come and what to take out, see `gram plan` below.
+
+- Preserves common fractions (e.g. `1/4 tsp`) in the shopping list.
+- Shows no schedule; use `gram plan` for kitchen visits and serving times.
 - Options: `--scale <factor|ref>`, `--no-pager`, `--skip-db`, `--db`, `--bakers-reference <id>`, `--stock`, plus all [settings flags](#settings-flags).
 
 ##### Live preview in the browser
 
-<Since v="1.6.0" /> With `--serve`, `gram view` opens the recipe in your browser instead of the terminal, and updates the page every time you save: a live preview for any editor, not only VS Code.
+<Since v="1.6.0" /> `--serve` opens the recipe in your browser and live-reloads on save, providing a preview for any editor.
 
 ```bash
 gram view brioche.gram --serve                    # Opens http://127.0.0.1:4173
-gram view brioche.gram --serve --view run-sheet   # Opens on the run sheet
+gram view brioche.gram --serve --view run-sheet   # Opens on the run sheet tab
 gram view brioche.gram --serve --scale 2 --port 8080 --no-open
 ```
 
-- The page has a tab for each view with a screen layout (the recipe and its run sheet), a switch between the system theme, light and dark (remembered by the browser), and a button that prints the view shown, exactly as `gram print` would.
-- It updates in place, keeping your scroll position, whenever the recipe, one of its `@use` imports, the config or the ingredient database is saved, including by editors that save through a temporary file (Neovim, Helix, Zed). Checked steps are unchecked by an update.
-- A syntax error keeps the last valid page on screen, dimmed under a banner, until the file is valid again.
-- Every flag of `gram view` applies to the page (`--scale`, `--stock`, `--bakers-math`, the [settings flags](#settings-flags)…); `--mise-en-place`, `--rests` and `--clock` shape the run sheet tab, which is laid out in days before the service (`D-1`, `Day D`), with your `timezone` and `availability` settings.
-- The server listens on `127.0.0.1` only and refuses any request for another host name. It uses port 4173, or a free one when 4173 is taken; a port given with `--port` must be free. `Ctrl+C` stops it.
-- Options: `--serve`, `--port <n>`, `--no-open`, `--view <recipe|run-sheet>`. `--port` and `--view` need `--serve`.
+- Includes tabs for the recipe and its run sheet, a system/light/dark theme switch, and a print button matching `gram print`.
+- Reloads in place (preserving scroll position) whenever the recipe, any `@use` import, config, or ingredient database changes, including atomic saves (Neovim, Helix, Zed). On syntax errors, the last valid page stays visible under a banner.
+- Applies all `gram view` flags (`--scale`, `--stock`, [settings flags](#settings-flags)); the run sheet tab uses relative days (`D-1`, `Day D`) with your `timezone` and `availability` settings.
+- Binds to `127.0.0.1` only (port `4173` or next free port; explicit `--port` must be free). Stop with `Ctrl+C`.
+- Options: `--serve`, `--port <n>`, `--no-open`, `--view <recipe|run-sheet>` (`--port` and `--view` require `--serve`).
 
 :::caution[`--serve` takes no value here]
-In `gram plan`, `gram print` and `gram export`, `--serve "<date> <time>"` is the serving time. In `gram view`, `--serve` only starts the live preview: `gram view brioche.gram --serve "2026-10-11 13:00"` is refused. To put a recipe on the calendar, use `gram plan --serve`.
+In `gram plan`, `gram print`, and `gram export`, `--serve "<date> <time>"` sets the serving time. In `gram view`, `--serve` starts the live preview and rejects any value. Use `gram plan --serve` to schedule on a calendar.
 :::
 
 #### `gram import <source>`
-Imports a recipe from a web page URL, a local JSON-LD file, or a YouTube video / Short, and converts it into valid Gram syntax using AI.
+Imports a recipe from a web URL (Schema.org / JSON-LD), a local JSON-LD file, or a YouTube video/Short, and converts it to `.gram` using AI (optional, BYOK; see [Configure AI provider](/docs/how-to/configure-ai)).
 
 ```bash
-gram import "https://example.com/recipe"          # Web page with Schema.org / JSON-LD
-gram import recipe.json                            # Local JSON / JSON-LD file
+gram import "https://example.com/recipe"          # Web page with JSON-LD
+gram import recipe.json                            # Local JSON-LD file
 gram import "https://www.youtube.com/watch?v=…"   # YouTube video
-gram import "https://www.youtube.com/shorts/…"    # YouTube Short (automatically normalized)
-gram import recipe.json -o brioche.gram -y         # Direct export without interactive confirmation
+gram import "https://www.youtube.com/shorts/…"    # YouTube Short
+gram import recipe.json -o brioche.gram -y         # Write without confirmation
 ```
 
-**Supported sources:**
-- **Web page URLs**: automatically fetches the page and extracts structured `application/ld+json` recipe metadata (Schema.org `Recipe`).
-- **Local JSON / JSON-LD files**: parses exported JSON-LD schemas directly from disk.
-- **YouTube videos & Shorts**: analyzes cooking videos directly using Gemini native multimodal video understanding (without requiring third-party transcript scrapers).
-
-**Workflow & guardrails:**
-- Translates and formats the recipe into valid Gram syntax, respecting the `language` configuration.
-- Requires an AI provider to be configured (see [Configure AI Provider](/docs/how-to/configure-ai)).
-- Before writing to `--output`, the converted recipe is presented for interactive review and confirmation. In non-interactive runs, the review is skipped with a warning — pass `--yes/-y` to deliberately accept writing.
-- **Nothing is written if the import result exhibits major defects.** Two strict verification checks are enforced:
-  - *Lost content detection* — every `@ingredient` present in the source text is verified against what the compiler actually registered. A mismatch indicates that text was swallowed (most commonly by a `//` comment dropped mid-sentence that hid the remainder of the line). Such a file would compile without error while missing critical ingredients.
-  - *Unresolved error handling* — the AI engine is granted two autonomous repair attempts to resolve syntax issues. If errors survive, they are reported in the terminal and file writing is canceled.
-
-  Pass `--force` to write the file despite warnings, or retry with a higher-capability `--model`.
-- `source:` and `author:` are extracted directly from source metadata (or YouTube video details), and are omitted when missing — the model never invents them.
-- **Ingredients returned without an explicit quantity are counted and listed by line number.** This is not a syntax error — `@salt{}` is idiomatic for "to taste" —, but it provides the clearest objective measure of how complete the recipe is, highlighting lines for manual review. An ingredient quantified on its first appearance and simply referenced later is not counted as unmeasured.
-- When an ingredient database is present, the analyzer also reports unresolvable items (unknown ingredients, units lacking a known density). These reflect gaps in your local database rather than import failures, so they never block the command.
-
-**YouTube video import specifics:**
-- **Google / Gemini provider required**: Gemini is the only provider that natively processes YouTube video URLs. With any other provider, the import halts immediately.
-- **Token consumption scales with duration**, at roughly 100 input tokens per second of video: a Short uses a few thousand tokens, 10 minutes uses around 60,000 tokens, and 26 minutes uses around 158,000 tokens. Videos exceeding 20 minutes are rejected by default; raise the ceiling via `--max-duration <minutes>`.
-- **Pre-execution cost estimation requires `YOUTUBE_API_KEY`**: a standard YouTube Data API key, read strictly from environment variables (never stored in `config.yaml`). In its absence, the import still executes, but without the ability to determine length upfront or enforce limits beforehand.
-- **Video quantity expectations**: cooking videos convey far fewer explicit measurements than written recipes. The system prompt instructs the model to leave brackets `{}` empty rather than guess arbitrary figures. Expect to fill in certain measurements manually.
-- `title:`, `author:` (channel name), and `source:` (URL) are retrieved directly from YouTube metadata and used verbatim.
-- Options: `--output/-o <file>`, `--yes/-y`, `--force`, `--max-duration <minutes>`, plus the [shared AI options](#choosing-the-ai-model).
+- **Interactive review**: shows the converted recipe before writing to `--output` (pass `--yes/-y` in non-interactive scripts).
+- **Guardrails**: refuses to write if ingredients are lost (e.g. swallowed by a mid-line `//` comment) or if syntax errors survive two automatic repair passes. Pass `--force` to override, or retry with a stronger `--model`.
+- **Metadata & completeness**: `source:` and `author:` come strictly from source metadata (never invented). Unmeasured ingredients (`@salt{}`) are listed by line number for quick review; database gaps are reported without blocking.
+- **YouTube specifics**: requires the `google` (Gemini) provider. Consumes ~100 input tokens/second; videos over 20 min are rejected unless `--max-duration <minutes>` is raised. Set `YOUTUBE_API_KEY` in the environment to enable upfront duration/cost checks. Missing measurements are left as `{}` rather than guessed.
+- Options: `--output/-o <file>`, `--yes/-y`, `--force`, `--max-duration <minutes>`, plus [shared AI options](#choosing-the-ai-model).
 
 #### `gram shop [pattern]`
-Compiles a consolidated shopping list across multiple recipes.
+Generates a consolidated shopping list across one or more recipes.
+
 ```bash
 gram shop "**/*.gram"                 # All recipes
 gram shop brioche.gram --scale 2      # Double all quantities
 gram shop "menus/*.gram" --scale 4    # Batch cooking × 4
 ```
-- Aggregates quantities intelligently using reference densities (volume → grams when density is known).
-- Groups ingredients by their `category` field (culinary families: Produce, Dairy, Grains, etc.).
-- **Alias consolidation**: if two recipes use different names for the same ingredient (e.g. `butter` and `beurre`), they are merged under their canonical key via database aliases.
-- Ingredients without quantities (e.g. `@salt{}`) are listed alongside their main entry rather than segregated into a separate section.
-- Full support for small units: `pinch`, `dash`, and `drop` (along with localized variants) aggregate cleanly.
-- `--scale <factor>` applies a uniform numeric multiplier to all recipes (global factor only — reference-based scaling is not supported for multi-file batches).
-- When a glob or multiple files are provided, files imported (via `@use`) by other recipes in the batch are excluded by default to avoid duplicate shopping list entries. Pass `--include-modules` to include them.
-- Options: `--format terminal|md|json`, `--output/-o <file>`, `--scale <factor>`, `--db`, `--skip-db`, `--include-modules`, and the analyzer's [settings flags](#settings-flags).
 
-With `--format json`, each item keeps the human-readable `qty` string (`2 cup + 3 tbsp`, `3,9 kg`) alongside structured numeric fields for scripts <Since v="1.5.0" />:
-- `amount`: plain number in the unit shown by `qty` (`3.9` for `"unit": "kg"`), always using a dot decimal; `null` if the ingredient has no quantity or mixes incompatible units.
-- `unit`: canonical unit (`tbsp` for `tablespoons` or `c. à s.`), or `null` for counts (`@eggs{4}`). Compatible scales add up in the smallest unit written (`2 cup + 3 tbsp` gives `"amount": 35, "unit": "tbsp"`).
-- `range`: `{ min, max }` bounds when the item is a range (`amount` holds the midpoint).
-- `parts`: array of `{ amount, unit }` entries when incompatible units cannot be summed (`1 1/2 cups + 70 g` gives `[{ "amount": 1.5, "unit": "cup" }, { "amount": 70, "unit": "g" }]`).
-- `unresolved`: unresolvable portions such as `(2% of dough ❓)`, excluded from `amount`.
+- Converts volumes to grams when densities are known, merges synonyms via database aliases (e.g. `butter` / `beurre`), groups by `category`, and aggregates small units (`pinch`, `dash`, `drop`) and unmeasured items (`@salt{}`).
+- `--scale <factor>` applies a numeric multiplier across all files (reference scaling is not supported for batches). Imported `@use` modules are excluded in multi-file batches unless `--include-modules` is passed.
+- Options: `--format terminal|md|json`, `--output/-o <file>`, `--scale <factor>`, `--db`, `--skip-db`, `--include-modules`, plus analyzer [settings flags](#settings-flags).
+
+With `--format json`, each item includes `qty` (human-readable) alongside structured numeric fields:
+- `amount`: numeric value in `unit` (dot decimal), or `null` if unmeasured or mixed incompatible units.
+- `unit`: canonical unit (`tbsp`, `g`, …) or `null` for counts (`@eggs{4}`); compatible units sum in the smallest written unit (`2 cup + 3 tbsp` → `35 tbsp`).
+- `range`: `{ min, max }` for ranges (`amount` holds the midpoint).
+- `parts`: `[{ amount, unit }]` when incompatible units cannot be summed (`1 1/2 cups + 70 g`).
+- `unresolved`: unresolvable expressions such as `(2% of dough ❓)`, excluded from `amount`.
 
 ```json
 { "id": "salt", "name": "salt", "qty": "3 g + (2% of dough ❓)", "amount": 3, "unit": "g", "unresolved": ["(2% of dough ❓)"], "isEstimate": false, "category": "Spices", "recipes": ["brioche"] }
 ```
 
 #### `gram cook <file>`
-Launches an interactive step-by-step cooking guide directly in the terminal.
+Interactive step-by-step cooking mode in the terminal. Respects `--mise-en-place`, `--rests`, and analyzer [settings flags](#settings-flags).
+
 ```bash
 gram cook brioche.gram
 gram cook carbonara.gram --skip-db
 ```
-The total time displayed on the summary screen, and the duration of each timer, respect `--mise-en-place` and `--rests` just like `gram view`, and the analyzer's [settings flags](#settings-flags) apply to displayed masses.
 
-**Flow:**
-<Steps>
-1. **Mise en place**: comprehensive aggregated ingredient list for the entire recipe (Space to start).
-
-2. **Section intro**: ingredient summary for the upcoming section (shown before each section begins).
-
-3. **Cooking steps**: progressive one-step-at-a-time view in a two-column layout: required ingredients on the left, instructions on the right.
-
-4. **Summary screen**: total elapsed time spent cooking.
-</Steps>
-
-Ingredients are **aggregated per section**: repeated uses of the same ingredient within a single section are combined into one entry preserving individual amounts (e.g. `200g butter` followed by `50g butter` is displayed as `200g + 50g butter`, rather than arithmetically summed). The ingredient panel provides all necessary quantities for that section at a single glance.
-
-**Timers** — timers declared in the recipe (`~label{30min}`) appear in the step view:
-- Press `T` to start a timer; if multiple timers are available, a selection menu appears.
-- Timers run in the background and remain visible as you advance through steps.
-- A terminal bell rings and the timer display switches to a static "done" state when it reaches zero.
-- `Q` or `Esc` triggers a quit-confirmation prompt to avoid accidentally interrupting an active timer.
-
-**Keyboard shortcuts:**
-| Key | Action |
-|---|---|
-| `Space` / `Enter` | Next step |
-| `B` | Previous step |
-| `T` | Start a timer |
-| `Q` / `Esc` | Quit (asks for confirmation if a timer is running) |
-
+- **Flow**: full mise en place → per-section ingredient intro (aggregating repeated uses as `200g + 50g`) → two-column step view (ingredients left, instructions right) → total elapsed time summary.
+- **Background timers**: press `T` to start a recipe timer; runs across steps and rings the terminal bell at zero.
+- **Keys**: `Space`/`Enter` (next), `B` (previous), `T` (timer), `Q`/`Esc` (quit, with confirmation if a timer is running).
 - Options: `--scale <factor|ref>`, `--skip-db`, `--db`.
 
 #### `gram diff <file> [file-b]`
-Displays a semantic diff of a recipe — comparing the logical structure of ingredients, timings, sections, and temperatures rather than raw text differences.
-```bash
-gram diff brioche.gram                        # Working tree vs HEAD (most common)
-gram diff brioche.gram --ref HEAD~2           # Compare against a specific commit
-gram diff brioche.gram --ref v1.2             # Compare against a git tag
-gram diff brioche-v1.gram brioche-v2.gram     # Compare two explicit files (no git dependency)
-```
-The diff spans **seven distinct axes**:
-- **Ingredients** — added, removed, or modified quantities, with `percentChange` calculated when units match.
-- **Timings** — `totalTime`, `idleTime`, `activeTime`, `preparationTime` in minutes. Total and passive times reflect the default schedule (mise en place immediately before each section), matching `gram view`.
-- **Sections** — added or removed sections and step-count changes.
-- **Frontmatter** — changes to `portions`, `description`, and other metadata fields. A `title` change is tracked separately and displayed above the frontmatter block.
-- **Preparations** — modified preparation methods per ingredient (e.g. "diced" → "sliced").
-- **Temperatures & timers** — temperature targets and timer durations added, removed, or modified per section.
-- **Modules** — `@use` imports added, removed, re-bound to a different name, or rescaled to a different factor.
+Semantic diff comparing compiled recipe structure across **seven axes** (ingredients with `percentChange`, timings, sections, frontmatter + title, preparations, temperatures/timers, and `@use` modules). Pure formatting changes produce no diff.
 
-- Operates on compiled objects produced by the Kitchen compiler. Syntactic reformatting (whitespace, line breaks) produces no semantic diff.
-- Git mode requires the file to be tracked. An explicit error is returned if `git` is unavailable on the system.
-- A section spliced in from an `@use` import never counts toward the Sections/Preparations/Temperatures/Timers axes of the host recipe — otherwise adding one import would give the false impression that every other section had moved. The Modules axis reports the import itself. `gram diff` does not resolve `@use` recursively: each side is compiled standalone, so a change *inside* an imported base will not appear here — diff the base file directly for that.
+```bash
+gram diff brioche.gram                        # Working tree vs HEAD
+gram diff brioche.gram --ref HEAD~2           # Against a commit or tag
+gram diff brioche-v1.gram brioche-v2.gram     # Two files (no git required)
+```
+
+- Each side is compiled standalone: spliced `@use` sections do not pollute the host's section axes (the Modules axis tracks the import itself; diff the base file directly to inspect changes inside it).
 - Options: `--ref <git-ref>`.
 
 #### `gram scale <file>`
-Displays a before/after comparison table of ingredient quantities for a given scaling target.
+Prints a before/after table of scaled quantities (with non-scalable items listed separately, warnings below ×0.1 or above ×20, and a reminder that cooking times never scale arithmetically).
+
 ```bash
-gram scale brioche.gram --scale 2            # Double all quantities
-gram scale brioche.gram --scale 0.5          # Halve all quantities
-gram scale brioche.gram --scale flour=300g   # Scale so that flour = 300g
-gram scale brioche.gram --scale eggs=3       # Scale so that eggs = 3
+gram scale brioche.gram --scale 2            # Double quantities
+gram scale brioche.gram --scale 0.5          # Halve quantities
+gram scale brioche.gram --scale flour=300g   # Scale to flour = 300g
+gram scale brioche.gram --scale eggs=3       # Scale to 3 eggs
 ```
-- Displays a comparison table: original quantities (dimmed) versus recalculated quantities (highlighted).
-- Quantities that cannot be scaled (qualitative values like "1 pinch") are listed separately.
-- Warns on extreme factors (below ×0.1 or above ×20) and reminds that cooking times are never adjusted arithmetically.
-- Reference mode (`id=value`) computes the factor from the nominal quantity of the targeted ingredient (the ID must match the ingredient's canonical key). Units in the same family convert automatically (e.g. `flour=1kg` against a recipe written in `500g`). Crossing mass ↔ volume (e.g. `water=150g` against a recipe in `ml`) is supported whenever a density is known (via `gram db enrich` or a `densities: ["water:1.0"]` frontmatter override).
-- Not every ingredient can be used as a reference target: fixed (`@=`) ingredients, relative proportions (`70% @&flour`), ingredients used exclusively inside a sub-recipe (their composite parent is the valid reference instead), ingredients inside alternative groups, and ingredients split across incompatible units are rejected with a clear explanation. See [Deep Dive: Scaling](/docs/explanation/scaling) for the full list of constraints.
+
+- Reference mode (`id=value`) converts units within the same family, and across mass ↔ volume when a density is known. Fixed (`@=`), relative (`70% @&flour`), sub-recipe-only, alternative, and incompatible-unit ingredients cannot be used as targets (see [Deep dive: scaling](/docs/explanation/scaling)).
 - Options: `--scale <factor|ref>`, `--skip-db`, `--db`.
 
 #### `gram watch [dir]`
-Watches a directory for `.gram` file modifications and automatically re-runs `gram check` upon saving.
+Watches a directory and re-runs `gram check` on save (150 ms debounce, never exits on validation errors). Editing an `@use` base automatically re-checks all dependent recipes in the watched folder.
+
 ```bash
 gram watch                              # Watch project root
-gram watch recipes/                     # Watch a specific directory
+gram watch recipes/                     # Watch a specific folder
 gram watch --build --output ./dist      # Also compile changed files to JSON
 ```
-- Displays a timestamped result line per event: `[12:34:01] ✓ brioche.gram` or `✗ brioche.gram — 1 error`.
-- Errors are displayed inline directly below the filename. The watch process never terminates upon a validation error.
-- A 150 ms debounce delay prevents redundant executions when editors save files in multiple chunks.
-- Saving an imported base recipe also re-checks every file under the watched directory that imports it via `@use` (directly or transitively). A `→ rechecking N dependent file(s)` message indicates how many files were affected.
-- Options: `--build`, `--output/-o <dir>`, `--skip-db`, `--db`, and the analyzer's [settings flags](#settings-flags).
+
+- Options: `--build`, `--output/-o <dir>`, `--skip-db`, `--db`, plus analyzer [settings flags](#settings-flags).
 
 #### `gram suggest`
-Finds recipes across your project that can be prepared with a given set of ingredients.
+Finds recipes matching available ingredients using fast parallel parsing (no full compilation) and alias-aware database matching.
+
 ```bash
 gram suggest --with "butter, eggs"
 gram suggest --with "chicken" --without "cream"
 gram suggest --with "lemon, garlic" --top 5 --min-match 50
 gram suggest --with "beurre" --json           # Alias-aware: beurre → butter
 ```
-- Scans all `.gram` files in parallel using only the parser (without full pipeline compilation), providing fast results across large collections.
-- **Alias-aware matching**: if a database is configured, ingredient names are resolved through the alias index. Searching for `"beurre"` will match recipes containing `@butter`.
-- Scores each recipe by match percentage (`matched / total with-terms`). Use `--min-match` to filter out low-scoring matches.
-- `--without` immediately excludes any recipe containing one of those ingredients.
-- Options: `--with/-w <csv>`, `--without <csv>`, `--top/-n <n>` (default 10), `--min-match <0–100>` (default 1), `--pattern <glob>`, `--db`, `--skip-db`, `--json`.
+
+- Scores recipes by `matched / total with-terms`; `--without` excludes any recipe containing those ingredients.
+- Options: `--with/-w <csv>`, `--without <csv>`, `--top/-n <n>` (default `10`), `--min-match <0–100>` (default `1`), `--pattern <glob>`, `--db`, `--skip-db`, `--json`.
 
 #### `gram print <file>`
-Generates a print-ready HTML document and opens it in the default web browser.
+Writes a standalone A4 print-ready HTML document (`gram_print_<timestamp>.html` in the OS temp directory) and opens it in your default browser.
+
 ```bash
 gram print brioche.gram                   # Generate and open
 gram print brioche.gram --scale 2         # Print at double quantities
-gram print brioche.gram --no-open         # Generate only, print file path to stdout
+gram print brioche.gram --no-open         # Print path to stdout only
 ```
-- The HTML document is written to a temporary file (`gram_print_<timestamp>.html` in the OS temp directory) and opened via the system default handler (`open` on macOS, `xdg-open` on Linux, `cmd /c start` on Windows).
-- Output matches `gram export --format html` — designed for browser print dialogs (`Ctrl+P` / `Cmd+P`) to produce an A4 PDF.
-- `--view <recipe|run-sheet>` selects the view to print: the recipe (default) or its [run sheet](/docs/how-to/plan-a-meal/) (formatted one day per page with checkboxes). In run sheet mode, scheduling options (`--serve`, `--tz`, `--available`, `--now`) work just like `gram plan`; without `--serve`, the plan uses relative countdown days (`D-2`, `D-1`, `Day D`).
+
+- Matches `gram export --format html`. Pass `--view run-sheet` to print the [run sheet](/docs/how-to/plan-a-meal/) (one day per page; accepts `--serve`, `--tz`, `--available`, `--now`).
 - Options: `--no-open`, `--view <recipe|run-sheet>`, `--scale <factor|ref>`, `--skip-db`, `--db`, `--bakers-reference <id>`, plus all [settings flags](#settings-flags).
 
 #### `gram export <file>`
-Exports a recipe to Markdown, print-ready HTML or plain text.
+Exports a recipe (or its [run sheet](/docs/how-to/plan-a-meal/) with `--view run-sheet`) to Markdown (`md`), standalone A4 print HTML (`html`, with inline Lucide SVGs and Google Fonts), or plain text (`text`).
+
 ```bash
-gram export brioche.gram --format md                   # Generates brioche.md alongside the source
-gram export brioche.gram --format html -o ~/print.html # Explicit destination path
-gram export brioche.gram --format html --scale 2       # Export at double quantities
-gram export brioche.gram --format text                 # Generates brioche.txt
+gram export brioche.gram --format md                   # Writes brioche.md
+gram export brioche.gram --format html -o ~/print.html # Explicit destination
+gram export brioche.gram --format text                 # Writes brioche.txt
 ```
-- `--format md` — standard Markdown formatted with a shopping list, equipment inventory, and numbered steps.
-- `--format html` — standalone A4-ready HTML document with embedded CSS for printing and inline Lucide SVG icons (imports Courier Prime and Inter from Google Fonts via CSS `@import`).
-- `--format text` — plain text matching `gram view` (or `gram plan` for the run sheet). Each view offers only the formats it supports; asking for another lists the valid ones.
-- `--view <recipe|run-sheet>` selects the view to export: the recipe (default, written alongside the source with `.md`, `.html`, or `.txt`) or its [run sheet](/docs/how-to/plan-a-meal/) (default filename `<recipe>.run-sheet.md` / `.html` / `.txt`, accepting the same `--serve`, `--tz`, `--available`, and `--now` options as `gram plan`).
-- Options: `--format md|html|text`, `--view <recipe|run-sheet>`, `--output <path>`, `--scale <factor|ref>`, `--skip-db`, `--db`, `--bakers-reference <id>`, plus all [settings flags](#settings-flags).
+
+- Default output is written alongside the source (`<recipe>.<ext>`, or `<recipe>.run-sheet.<ext>` for run sheets).
+- Options: `--format md|html|text`, `--view <recipe|run-sheet>`, `--output <path>`, `--scale <factor|ref>`, `--skip-db`, `--db`, `--bakers-reference <id>`, plus all [settings flags](#settings-flags) (and `gram plan` flags for `--view run-sheet`).
 
 #### `gram plan <file>`
-Computes the operational schedule of a recipe: daily breakdown, active kitchen visits, items to take out, and tasks to perform. With `--serve`, the backward schedule is calculated from meal time against your availability. Without a serving time, the schedule is presented in relative days (`D-2`, `D-1`, `Day D`) and indicates the earliest possible serving time starting immediately.
+Computes the backward (ALAP) operational schedule of a recipe: daily breakdown, kitchen visits, items to take out, and tasks. Elastic passive rests (`~_{8-16h}`) adjust automatically to fit your availability ([Planning and run sheets](/docs/explanation/planning/)).
+
 ```bash
 gram plan bread.gram --serve "2026-10-11 13:00" --tz Europe/Paris --available 08:00-22:00
 gram plan bread.gram --serve "2026-10-11 13:00" --available 08:00-22:00 --available sat=09:00-23:00 --available 2026-10-09=none
-gram plan bread.gram --serve "2026-10-11 13:00" --format md        # Markdown output instead of text
-gram plan bread.gram --serve "2026-10-11 13:00" --ics bread.ics    # Also generates an iCalendar file
-gram plan bread.gram                                                # Relative schedule and earliest serving time
-gram plan bread.gram --find 2026-10-10/2026-10-14 --available 08:00-22:00   # Find viable serving times
+gram plan bread.gram --serve "2026-10-11 13:00" --format md --ics bread.ics
+gram plan bread.gram                                                # Relative days + earliest serving time
+gram plan bread.gram --find 2026-10-10/2026-10-14 --available 08:00-22:00
 ```
-- `--serve "<date> <time>"`: target serving time in the configured time zone, in 24 or 12 hours (`"2026-10-11 13:00"` or `"2026-10-11 1:00 pm"`) <Since v="1.5.0" />. Optional: without it, the schedule is displayed in relative days (`D-2`, `D-1`, `Day D`) without calendar dates, concluding with the earliest serving time calculated across a 14-day window from `--now`.
-- `--tz <zone>`: an IANA time zone identifier (e.g. `Europe/Paris`). Default: the `timezone` setting of your project (or global config), falling back to the system time zone. Used to interpret serving times, evaluate availability intervals, and handle daylight saving shifts.
-- `--available <range>`, repeatable: defines working availability windows for active kitchen tasks. `08:00-22:00` (or `8am-10pm` <Since v="1.5.0" />) applies to all days; a day-of-week prefix (`fri=18:00-22:00`, from `mon` to `sun`) restricts the rule to that day; a specific date prefix (`2026-10-09=none`) overrides a calendar date (`none` indicating complete unavailability). Multiple intervals can follow a single key separated by commas (`sat=08:00-09:00,18:00-22:00`), and an interval whose end time precedes its start time spans across midnight. Times can be written in 24 hours or in 12 hours with `am`/`pm`, in any case and with or without spaces (`8:30 am - 10:00 pm`, `fri=6PM-11PM`); `12am` is midnight and `12pm` noon, and `12am` at the end of an interval is the end of the day (`6pm-12am` is `18:00-24:00`). A bare hour (`8`) is refused. Without the flag, the `availability` setting of your project (or global config) applies in the same syntax; without either, availability is treated as continuous (24/7). A flag replaces the setting rather than adding to it.
-- `--find <from>/<to>`: scans a time range (e.g. `2026-10-12/2026-10-15`, dates or full timestamps, a time in 24 or 12 hours: `2026-10-12 6pm/2026-10-15`) to identify viable meal times, ranked by preference (best options first), explaining the blocking constraints for each rejected slot. Formats: `text`, `md`, `json`. Incompatible with `--serve`.
-- `--meal-times <HH:MM,HH:MM>`: candidate meal times evaluated by `--find`, in 24 or 12 hours (`12:30,20:00` or `12:30pm,8pm`) (default: value from `mealTimes` config, otherwise `12:30,20:00`).
-- Range-based passive timers (`~_{8-16h}`) are automatically adjusted (extended or shortened) by the scheduler to align active tasks within your availability windows; the schedule documents all adjustments made and lists any unresolved constraints. See [Planning and run sheets](/docs/explanation/planning/).
-- `--format text|md|html|json`: output format (default `text`). `json` outputs the structured `{ plan, runSheet }` object (or `runSheet` only alongside the `earliest` field when no serving time is given, or candidate and rejection lists with `--find`). See [the run sheet](/docs/reference/api/data-formats/#5-the-run-sheet).
-- `--ics <file>`: generates an iCalendar (`.ics`) file with one event per kitchen visit (timestamped in UTC and automatically displayed in your local time zone by your calendar client), a 10-minute reminder alarm, and the checklists in its description. Requires `--serve`. The confirmation message is printed to `stderr`, keeping piping via `--format json --ics …` fully usable.
-- `--now <instant>` sets the reference time (default: current execution time) used to raise a warning if the initial visit should already have started in the past.
-- Also accepts `--scale`, `--stock`, and the relevant [settings flags](#settings-flags) (`--mise-en-place`, `--rests`, `--comments`).
+
+- **`--serve "<date> <time>"`**: target serving time in 24h or 12h (`"2026-10-11 1:00 pm"`). Without it, displays relative days (`D-2`, `D-1`, `Day D`) and the earliest viable serving time within 14 days of `--now`.
+- **`--tz <zone>`**: IANA time zone (default: project/global `timezone`, else system time zone).
+- **`--available <range>`** *(repeatable; replaces config `availability`; default: 24/7)*:
+  - Daily rule (`08:00-22:00` or `8am-10pm`), weekday override (`fri=18:00-22:00`, `mon`–`sun`), or date override (`2026-10-09=none`).
+  - Comma-separated intervals per key (`sat=08:00-09:00,18:00-22:00`); end before start spans midnight. Supports 24h and 12h (`am`/`pm`, `12am` = midnight or end of day when at interval end); bare hours (`8`) are rejected.
+- **`--find <from>/<to>`**: scans a date/timestamp range against `--meal-times` (default: config `mealTimes` or `12:30,20:00`) and ranks viable serving times with rejection reasons. Formats: `text`, `md`, `json`. Incompatible with `--serve`.
+- **`--format text|md|html|json`**: `json` emits `{ plan, runSheet }` (or `{ runSheet, earliest }` without `--serve`, or candidates/rejections with `--find`; see [the run sheet](/docs/reference/api/data-formats/#5-the-run-sheet)).
+- **`--ics <file>`**: writes an iCalendar file (one UTC event per kitchen visit, 10-min reminder, checklists in description; requires `--serve`; confirmation goes to `stderr`).
+- **`--now <instant>`**: reference time for detecting visits already in the past.
+- Also accepts `--scale`, `--stock`, `--mise-en-place`, `--rests`, `--comments`, `--clock`.
 
 #### `gram format [pattern]`
-Auto-formats `.gram` files in-place applying 13 canonical rules from `@gram-lang/format`.
+Idempotently formats `.gram` files in place using the 13 canonical rules of [`@gram-lang/format`](/docs/reference/api/format/).
+
 ```bash
 gram format                              # Format all *.gram files
 gram format brioche.gram                 # Format a single file
-gram format "recipes/**/*.gram" --check  # CI check — exit code 1 if any file requires formatting
+gram format "recipes/**/*.gram" --check  # CI check (exit code 1 if changes needed)
 ```
-**13 canonical rules applied:**
-1. **Frontmatter formatting** — delimiter normalization and whitespace cleanup
-2. **Section header titles** — single space after `##`
-3. **Step indexing** — normalized step prefixes (`1. `)
-4. **Action blocks** — normalized action prefixes (`[Mix]`)
-5. **Ingredient tokens** — `@ingredient{qty}` spacing and bracket syntax
-6. **Cookware tokens** — `#cookware{qty}` spacing and bracket syntax
-7. **Timer tokens** — `~timer{duration}` active and `~_timer{duration}` passive spacing
-8. **Temperature tokens** — `^temp{value}` formatting
-9. **Intermediate declarations & references** — `->&dough` and `&dough` canonical spacing
-10. **Composite syntax** — `<@parent` composite ingredient syntax
-11. **Trailing decimal zeros** — numerical cleanup `{500.0g}` → `{500g}`, `{1.50g}` → `{1.5g}`
-12. **Comment formatting** — clean spacing after comment sigils (`//`)
-13. **Whitespace cleanup & single trailing EOF newline**
 
-Output per file: `✔ brioche.gram  2 IDs lowercased · 1 trailing zero removed`
-The formatter is strictly idempotent: running it repeatedly produces no further alterations after the first run.
 - Options: `--check`.
 
 #### `gram lsp` <Since v="1.6.0" />
-Starts the [Gram language server](/docs/reference/tooling/language-server/) over stdio, for an editor to launch.
+Starts the [Gram language server](/docs/reference/tooling/language-server/) over stdio in the CLI process (no separate `@gram-lang/language-server` install needed).
+
 ```bash
 gram lsp
-gram lsp --stdio                         # Same: stdio is the only transport
+gram lsp --stdio   # Accepted for editors that pass it; stdio is the only transport
 ```
-- Runs the same server as the `gram-language-server` binary of `@gram-lang/language-server`, in the CLI's own process: no separate install once the CLI is there.
-- Stdout carries the LSP stream only: the update check never prints anything for this command.
-- `--stdio` is accepted for editors that always pass it, and changes nothing.
-- Editors without view panels should send `initializationOptions: { views: false }`: see [Use the server in any editor](/docs/reference/tooling/language-server/#use-the-server-in-any-editor).
+
+- Keeps `stdout` strictly for LSP traffic (update check is silenced). Editors without view panels should send `initializationOptions: { views: false }` ([Use the server in any editor](/docs/reference/tooling/language-server/#use-the-server-in-any-editor)).
 
 ### Configuration
 
-Commands nested under `gram config` to inspect and modify local project settings or global user configuration.
+Inspect and edit `.gram/config.yaml` (project) or `~/.config/gram/config.yaml` (`--global`):
 
-#### `gram config list`
-Displays all configuration values from both the local project config and the global config.
 ```bash
 gram config list
-```
-
-#### `gram config get <key>`
-Prints a single configuration value to standard output.
-```bash
-gram config get ai.provider      # → google
-gram config get database         # → .gram/ingredients.yaml
-gram config get ai.provider --global
-```
-
-#### `gram config set <key> <value>`
-Sets a configuration parameter value.
-```bash
-gram config set database ./my-db.yaml
-gram config set ai.provider google
-gram config set ai.apiKey AIza...           # Writes GEMINI_API_KEY to .env
-gram config set database ./global-db.yaml --global
-```
-- Values are written to `.gram/config.yaml` by default; pass `--global` to target `~/.config/gram/config.yaml`.
-- Sensitive keys (`ai.apiKey`) are always written to the project `.env` file. The environment variable name is derived from the active provider (e.g. `google` → `GEMINI_API_KEY`).
-- Numeric and boolean strings are coerced automatically (`"2"` → `2`, `"true"` → `true`).
-
-#### `gram config unset <key>`
-Removes a configuration parameter.
-```bash
+gram config get ai.provider [--global]
+gram config set database ./my-db.yaml [--global]
+gram config set ai.apiKey AIza...      # Always writes provider env var to .env
 gram config unset ai.model
-gram config unset ai.apiKey         # Removes the API key environment variable from .env
 ```
+
+Numeric and boolean strings are coerced automatically (`"2"` → `2`, `"true"` → `true`).
 
 ### Database management
 
-Commands nested under `gram db` to manage your `ingredients.yaml` repository.
-
-:::tip[Recommended Workflow]
-Always follow this execution sequence:
-```
-gram db sync → gram db lint → gram db enrich
-```
-Running `lint` before `enrich` prevents wasting AI tokens enriching duplicate entries destined to be merged.
-Use `gram db search` at any time to audit completeness, and `gram db merge` to incorporate an external database.
-:::
+Manage your `ingredients.yaml` database under `gram db`. Recommended workflow: `gram db sync` → `gram db lint` → `gram db enrich` (linting before enriching avoids spending AI tokens on duplicates).
 
 <Steps>
 1. #### `gram db sync [pattern]`
-   Scans your recipes to identify undocumented ingredients and adds them to the database.
-   - Interactive fuzzy matching (Levenshtein distance) helps prevent duplicates from typos and plural forms.
-   - Options: `--dry-run/-n` (preview without writing), `--db <path>`.
+   Scans recipes for undocumented ingredients and adds them with interactive Levenshtein fuzzy matching.
+   - Options: `--dry-run/-n`, `--db <path>`.
 
 2. #### `gram db lint`
-   Uses AI to detect and resolve semantic duplicates and plural forms in your database.
-   - Detects cross-language duplicates (e.g. `sucre` / `sugar`) and plural forms (e.g. `eggs` → `egg`).
-   - For each conflict, you decide which canonical key to keep. The discarded term is automatically retained as an alias.
-   - Displays a targeted nutrition diff (only differing fields) when conflicting nutritional data exists, enabling informed arbitration.
-   - Flags ingredients whose names or aliases would collide once normalized (e.g. `Huile d'olive` and `huile-dolive`), ensuring no recipe silently resolves to the wrong entry.
-   - Options: `--report/-r` (display issues without writing fixes), `--db <path>`, plus the [shared AI options](#choosing-the-ai-model).
+   Uses AI (optional, BYOK) to detect cross-language duplicates (`sucre`/`sugar`), plurals (`eggs` → `egg`), and normalized-key collisions, keeping discarded terms as aliases and showing targeted nutrition diffs on conflicts.
+   - Options: `--report/-r`, `--db <path>`, plus [shared AI options](#choosing-the-ai-model).
 
 3. #### `gram db enrich`
-   Uses AI to propose missing data across your database, walking you through an interactive review before writing changes to disk.
-   - Proposes `density`, `unit_weight`, `nutrition`, `category`, and `tags` fields in batches (`unit_weight` is filled alongside `density`). `category` denotes a culinary family (e.g. Vegetables, Dairy, Grains) — distinct from free-form `tags`.
-   - `nutrition` covers every nutrient accepted by the database schema, including fat subtypes (`sat_fat`, `mono_fat`, `poly_fat`) and `alcohol`.
-   - `category` and `tags` are applied automatically; `density`, `unit_weight`, and `nutrition` are reviewed entry-by-entry (accept, edit, or skip) because they depend on the specific physical products in your kitchen.
-   - Values accepted without edits are tagged `# [LLM]` in `ingredients.yaml`, distinguishing unreviewed AI estimates from human-verified entries.
-   - Safely re-runnable: only fields that remain vacant are submitted for enrichment.
-   - Options: `--ingredient <slug>` (enrich a single entry), `--field density|nutrition|tags|category|all` (default `all`), `--yes/-y` (skip manual review and accept all — for automated scripts), `--report/-r` (preview proposals without writing), `--db <path>`, plus the [shared AI options](#choosing-the-ai-model).
+   Uses AI (optional, BYOK) to propose missing `density`, `unit_weight`, `nutrition` (including `sat_fat`, `mono_fat`, `poly_fat`, `alcohol`), `category`, and `tags` in batches. `category` and `tags` apply automatically; physical and nutritional values are reviewed entry by entry. Unedited AI values are tagged `# [LLM]` in `ingredients.yaml`. Re-runnable (only empty fields are sent).
+   - Options: `--ingredient <slug>`, `--field density|nutrition|tags|category|all`, `--yes/-y`, `--report/-r`, `--db <path>`, plus [shared AI options](#choosing-the-ai-model).
 </Steps>
 
 #### `gram db validate`
-
-Validates the structural integrity of your `ingredients.yaml` file.
-- Checks for schema errors, duplicate aliases, and incoherent values (e.g. density > 2.5).
-- A malformed entry does not stop validation: every record is evaluated independently, and the final report summarizes all issues in a single pass.
-- Options: `--strict` (exit code 1 on warnings, suited for CI).
+Checks `ingredients.yaml` for schema errors, duplicate aliases, and incoherent values (e.g. density > 2.5), evaluating every entry in a single pass.
+- Options: `--strict` (exit code 1 on warnings).
 
 #### `gram db search [query]`
-Searches and displays ingredient entries in full detail.
+Searches entries and displays all fields (aliases, tags, category, complete nutrition per 100g, density, yield, unit weight).
 ```bash
-gram db search butter            # Partial match on id, name, or alias
-gram db search --tag dairy       # Ingredients tagged 'dairy'
-gram db search --category Grains # Ingredients in the Grains category
-gram db search --missing nutrition  # Entries lacking nutritional data
-gram db search --exact butter --count  # Print only the match count
+gram db search butter
+gram db search --tag dairy --missing nutrition
+gram db search --category Grains --count
 ```
-Every field is displayed for each match: name, aliases, tags, category, complete nutrition (calories, protein, carbohydrates, fats, saturated/monounsaturated/polyunsaturated fats, sugar, fiber, sodium, alcohol per 100g) and physical metrics (density, yield, unit weight).
 - Options: `--tag <tag>`, `--category/-c <category>`, `--missing nutrition|physical|aliases`, `--exact`, `--count`, `--json`, `--db <path>`.
 
 #### `gram db merge <source.yaml>`
-Merges an external ingredient database into your local repository.
+Merges an external database into your local one with alias-aware conflict detection (`butter` ↔ `beurre`).
 ```bash
 gram db merge ~/shared-ingredients.yaml          # Interactive conflict resolution
-gram db merge community.yaml --prefer remote     # Always prefer remote values upon conflict
-gram db merge community.yaml --only-new          # Add new entries only, skip conflict resolution
+gram db merge community.yaml --prefer remote     # Always prefer remote values
+gram db merge community.yaml --only-new          # Add new entries only
 ```
-The merge is **alias-aware**: if your database contains `butter` with alias `beurre`, and the source file contains `beurre`, they are recognized as referring to the same ingredient.
 - Options: `--prefer local|remote` (default `local`), `--dry-run`, `--only-new`, `--db <path>`.
 
 ## Configuration file details
 
-The CLI merges configuration from `~/.config/gram/config.yaml` (global level) and `.gram/config.yaml` (project level).
+The CLI merges `~/.config/gram/config.yaml` (global) and `.gram/config.yaml` (project).
 
 ### Choosing the AI model
 
-Every AI-backed command — `gram import`, `gram db lint`, and `gram db enrich` — accepts the same options and prints the targeted model before running, ensuring that no unexpected token consumption occurs:
+The three optional AI commands (`gram import`, `gram db lint`, `gram db enrich`) share these overrides and print the active model before running:
 
 ```bash
-gram import recipe.json --model gemini-3.1-pro   # This run only
-gram db enrich --provider anthropic              # This run only
-gram db lint --pick-model                        # Interactive menu
+gram import recipe.json --model gemini-3.1-pro
+gram db enrich --provider anthropic
+gram db lint --pick-model
 ```
 
-- `--model <name>` — use a specific model for this execution without altering the provider.
-- `--provider <google|openai|anthropic|ollama>` — select a specific provider for this execution. The provider is never guessed from the model name.
-- `--pick-model` — pick provider and model from an interactive menu. Requires a terminal; in automated scripts, use `--provider`/`--model` instead.
+- `--model <name>`: override model for this run only.
+- `--provider <google|openai|anthropic|ollama>`: override provider for this run only (never inferred from model name).
+- `--pick-model`: interactive provider/model picker (requires a terminal).
 
-Neither flag writes anything to your configuration files. To change defaults permanently, use `gram config set ai.model <name>` or re-run `gram init`.
-
-When `--provider` (or `--pick-model`) selects a provider not declared in your configuration, the `model`, `apiKey`, and `baseUrl` parameters under `ai:` are **not** carried over: they belong strictly to the provider they were written for. Gram will request the new provider's dedicated environment variable. This holds whether your `ai:` block names a different provider or none at all: a block without `provider:` belongs to whichever provider Gram would have auto-detected, not to the one specified manually via CLI flags.
+Overrides never modify config files. When `--provider` selects a provider other than the one configured under `ai:`, `model`, `apiKey`, and `baseUrl` from `config.yaml` are not carried over.
 
 ### Cascading AI configuration
-Gram uses a cascading fallback hierarchy for sensitive API credentials:
-1. **Environment Variables**: The variable assigned to the active provider — `GEMINI_API_KEY`, `OPENAI_API_KEY`, or `ANTHROPIC_API_KEY` (from the system environment or a `.env` file) — takes absolute precedence. This is the **recommended** way to store secrets locally and in CI/CD pipelines.
-2. **`config.yaml` Fallback**: If that variable is missing, Gram falls back to the `ai.apiKey` field in `config.yaml` — but only when it was defined for the provider being called.
+1. **Environment variables** *(recommended)*: `GEMINI_API_KEY`, `OPENAI_API_KEY`, or `ANTHROPIC_API_KEY` (system env or `.env`) always take precedence.
+2. **`config.yaml` fallback**: `ai.apiKey`, used only when defined for the active provider.
 
-An API key is never forwarded across different providers. If you configured `provider: openai` and only `GEMINI_API_KEY` is present, Gram stops and requests `OPENAI_API_KEY` rather than sending your Google key to OpenAI. The same isolation applies across configuration layers: a global `ai:` block is ignored entirely if the local project selects a different provider.
+Keys are never forwarded across providers, and a global `ai:` block is ignored if the project declares a different provider.
 
-:::caution[Protect your Keys!]
-Storing your `apiKey` in plaintext inside `config.yaml` is strongly discouraged if your `.gram` directory is version-controlled with Git, as it exposes your secret key.
+:::caution[Protect your keys]
+Never commit plaintext API keys in `.gram/config.yaml`; keep them in environment variables or a gitignored `.env` file.
 :::
 
 ### `config.yaml` settings
 
-Here is the complete reference of all available settings in `config.yaml`:
-
 ```yaml
-version: 1                     # Reserved for future config schema migrations — currently unused
-database: ".gram/ingredients.yaml" # Relative or absolute path to the database file
-language: "en"                 # Target language for all AI-generated content (categories, tags, imported recipes)
-                               # Supported: en, fr, de, es, it, pt, nl, ja, zh — default: en
-timezone: "Europe/Paris"       # IANA time zone of your kitchen: default for `gram plan --tz` (default: machine time zone)
-                               # Only read by `gram plan`, and by `export` and `print` with --view run-sheet. Update via: `gram config set timezone <zone>`
-availability: ["08:00-22:00", "sat=09:00-23:00"] # When you can cook, in the syntax of `--available`: default for `gram plan --available` (default: all day)
-                               # One entry or a list. Read by `gram plan`, `export` and `print` with --view run-sheet, and the language server. Update via: `gram config set availability 08:00-22:00`
-mealTimes: ["12:30", "20:00"]  # Candidate meal times evaluated by `gram plan --find` (default: 12:30 and 20:00)
-                               # Times in 24 or 12 hours, here and in availability: ["12:30pm", "8pm"], "8am-10pm"
-clock: "auto"                  # How the run sheet writes the time: auto (your system's region), 12h (1:00 PM) or 24h (13:00)
-                               # Default for `--clock`; also used by the language server when `gram.clock` is auto. Update via: `gram config set clock 12h`
-updateCheck: true             # Set to false to silence the update notice printed after each command
+version: 1                     # Reserved for future config migrations
+database: ".gram/ingredients.yaml"
+language: "en"                 # Target language for AI output (en, fr, de, es, it, pt, nl, ja, zh)
+timezone: "Europe/Paris"       # Default for `gram plan --tz` (also `export`/`print --view run-sheet`)
+availability: ["08:00-22:00", "sat=09:00-23:00"] # Default for `--available` (also LSP run sheet)
+mealTimes: ["12:30", "20:00"]  # Default for `gram plan --find` (24h or 12h)
+clock: "auto"                  # auto | 12h | 24h (default for `--clock` and LSP `gram.clock: auto`)
+updateCheck: true              # Set to false to disable update notices
 
-# Named `@use` specifier aliases — `@use "@bases/shortcrust.gram"` resolves to
-# "<project root>/shared/bases/shortcrust.gram". See the Module Imports reference.
+# Named `@use` aliases (`@use "@bases/shortcrust.gram"` → `<root>/shared/bases/shortcrust.gram`)
 paths:
   bases: "./shared/bases"
 
-# AI settings for `gram import`, `gram db enrich` and `gram db lint`
+# Optional AI settings (`gram import`, `gram db enrich`, `gram db lint`)
 ai:
-  # Supported providers: "google", "openai", "anthropic", "ollama"
-  provider: "google"
-
-  # Specific model identifier (defaults to 'gemini-3.5-flash' for google,
-  # 'gpt-4.1-nano' for openai, 'claude-haiku-4-5-20251001' for anthropic, 'llama4' for ollama)
-  model: "gemini-3.5-flash"
-
-  # API key. Always prefer the dedicated environment variable:
-  # GEMINI_API_KEY (google), OPENAI_API_KEY (openai), ANTHROPIC_API_KEY (anthropic).
-  # This field is only read for the provider declared above — it is ignored under
-  # the --provider flag or when another provider is selected. Ollama requires no key.
-  # WARNING: Prefer using a .env file instead of committing keys in this file.
-  apiKey: "YOUR_API_KEY"
-
-  # Custom base URL — read exclusively for the "ollama" provider.
-  # Defaults to "http://localhost:11434/v1" (or the OLLAMA_BASE_URL env var) when unset.
-  baseUrl: "http://localhost:11434/v1"
+  provider: "google"           # google | openai | anthropic | ollama
+  model: "gemini-3.5-flash"    # Defaults: gemini-3.5-flash | gpt-4.1-nano | claude-haiku-4-5-20251001 | llama4
+  apiKey: "YOUR_API_KEY"       # Prefer env vars (GEMINI_API_KEY, OPENAI_API_KEY, ANTHROPIC_API_KEY)
+  baseUrl: "http://localhost:11434/v1" # Used for ollama only (or OLLAMA_BASE_URL)
 ```
 
 ## Related resources
@@ -664,12 +496,12 @@ ai:
 <CardGrid>
   <LinkCard
     title="Configure AI for the CLI"
-    description="Set up API keys, LLM models, and providers to power gram import and db enrich."
+    description="Set up API keys, providers, and models for the optional AI commands (gram import, db enrich, db lint)."
     href="/docs/how-to/configure-ai/"
   />
   <LinkCard
     title="Plan a meal"
-    description="Tutorial on orchestrating multi-recipe prep timelines using gram plan."
+    description="Guide to orchestrating multi-recipe prep timelines with gram plan."
     href="/docs/how-to/plan-a-meal/"
   />
   <LinkCard
@@ -683,4 +515,3 @@ ai:
     href="/docs/reference/tooling/language-server/"
   />
 </CardGrid>
-

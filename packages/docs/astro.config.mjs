@@ -135,7 +135,7 @@ export default defineConfig({
                 { label: 'Cookware', translations: { fr: 'Matériel' }, slug: 'docs/reference/syntax/cookware' },
                 { label: 'Times & scheduling', translations: { fr: 'Temps & planification' }, slug: 'docs/reference/syntax/times' },
                 { label: 'Temperatures', translations: { fr: 'Températures' }, slug: 'docs/reference/syntax/temperatures' },
-                { label: 'Target states', translations: { fr: 'États attendus' }, slug: 'docs/reference/syntax/target-states', badge: { text: 'v1.5.0', variant: 'default' } }
+                { label: 'Target states', translations: { fr: 'États attendus' }, slug: 'docs/reference/syntax/target-states' }
               ]
             },
             {
@@ -161,9 +161,8 @@ export default defineConfig({
               collapsed: false,
               items: [
                 { label: 'CLI commands', translations: { fr: 'Commandes CLI' }, slug: 'docs/reference/tooling/cli' },
-                { label: 'VS Code extension', translations: { fr: 'Extension VS Code' }, slug: 'docs/reference/tooling/vscode-extension' },
-                { label: 'Language server', translations: { fr: 'Serveur de langage' }, slug: 'docs/reference/tooling/language-server' },
-                { label: 'Supported editors', translations: { fr: 'Éditeurs pris en charge' }, slug: 'docs/reference/tooling/editors', badge: { text: 'v1.6.0', variant: 'default' } }
+                { label: 'Editors', translations: { fr: 'Éditeurs' }, slug: 'docs/reference/tooling/editors', badge: { text: 'v1.6.0', variant: 'default' } },
+                { label: 'Language server', translations: { fr: 'Serveur de langage' }, slug: 'docs/reference/tooling/language-server' }
               ]
             },
             {

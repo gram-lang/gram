@@ -1,23 +1,22 @@
 ---
 title: "VS Code extension"
-description: "Overview of the Gram VS Code extension: live preview, nutrition panel, run sheet view, and smart ingredient matching."
+description: "Overview of the Gram VS Code extension: live preview, nutrition panel, run sheet view, and ingredient database matching."
 ---
 
 import { LinkCard, CardGrid } from '@astrojs/starlight/components';
 import Term from '../../../../../components/Term.astro';
-import Since from '../../../../../components/Since.astro';
 
-The official Gram VS Code extension turns your editor into a dedicated recipe development environment. Powered by `@gram-lang/language-server`, it provides real-time diagnostics, advanced editing assistance, and dynamic live rendering.
+The official Gram extension for VS Code bundles `@gram-lang/language-server` and adds syntax highlighting, live recipe and <Term id="runSheet" /> previews, and editor diagnostics.
 
 ## Core capabilities
 
-### 1. Dynamic live preview & nutrition
-- **Side-by-side rendering**: As you type, the extension compiles your `.gram` file into HTML within a dedicated WebView panel. It uses the official Playground styles, ensuring a 1:1 match with production output. You can open it from the `▶ Preview` CodeLens at the top of the file, the editor toolbar icon, or `Gram: Live Preview`.
+### 1. Live preview and nutrition
+- **Side-by-side rendering**: As you type, the extension compiles your `.gram` file into HTML within a dedicated WebView panel. It uses the same styles as the Playground and HTML export. You can open it from the `▶ Preview` CodeLens at the top of the file, the editor toolbar icon, or `Gram: Live Preview`.
 - **Always-on nutrition summary**: The live preview displays the recipe's nutritional summary automatically (matching the Playground), with an energy badge in the header linking to the nutrition table at the bottom (calories, protein, carbohydrates, fat, etc.), database coverage, and notices for ingredients missing nutritional data. Running `Gram: Macros` from the Command Palette opens the preview and scrolls straight to this table.
-- **Paused on errors**: When compilation errors prevent view updates, active panels retain their last valid rendered content (dimmed under a subtle banner) rather than being wiped. A **Show the error** action immediately navigates to the error location in the editor, while comprehensive diagnostics appear in the Problems panel. Views automatically resume as soon as errors are resolved, preventing transient typos from blanking panels.
+- **Paused on errors**: When compilation errors prevent view updates, active panels retain their last valid rendered content (dimmed under a subtle banner) rather than being wiped. A **Show the error** action immediately navigates to the error location in the editor, while full diagnostics appear in the Problems panel. Views automatically resume as soon as errors are resolved, preventing transient typos from blanking panels.
 
 ### 2. All views and inspectors
-- **`Gram: Show View...`**: Displays a quick-pick menu of all available outputs provided by the language server and opens the selected view in a dedicated panel: recipe presentation, operational <Term id="runSheet" />, and developer inspectors (composed AST and compiled JSON, formatted as source text or an interactive collapsible tree). Inspectors update live as you type, offering immediate visibility into how the compiler understands your recipe.
+- **`Gram: Show View...`**: Displays a quick-pick menu of all available outputs provided by the language server and opens the selected view in a dedicated panel: recipe presentation, operational run sheet, and developer inspectors (composed AST and compiled JSON, formatted as source text or an interactive collapsible tree). Inspectors update live as you type, offering immediate visibility into how the compiler understands your recipe.
 - **Active editor synchronization**: All open panels automatically track the active `.gram` editor tab. The language server evaluates only views that are currently visible, eliminating background compute overhead.
 - **Direct shortcuts**: Dedicated commands `Gram: Live Preview`, `Gram: Run Sheet`, and `Gram: Macros` quickly open the recipe view, the operational run sheet, and the recipe anchored directly to its nutrition summary.
 - **Scale and stock**: The **Scale and stock** section at the top of the recipe and run sheet panels adjusts this sitting, as the CLI's `--scale`, `--stock` and `--bakers-reference` do: a scale in percent (`200` for twice the recipe), a number of portions when the recipe states them (the scale follows), or a target quantity of one ingredient (the rest follows); the baker's reference when `gram.bakersMath` is on; and the `@use` imports already made, whose steps then leave the plan. Its summary says what is active, and a scale that cannot be applied (an ingredient the recipe does not have, a unit that does not convert) is said there, the recipe staying at its written size. Like the serving time, these choices are shared by every panel of the recipe, kept while VS Code is open, and never saved; diagnostics, hover and inlay hints stay on the recipe as written.
@@ -63,7 +62,7 @@ This setting applies immediately to all open files (any unrecognized value defau
 | Setting | Values | Effect |
 |---|---|---|
 | `gram.stepQuantities` | `show` (default), `hide` | Controls whether ingredient quantities appear directly within step instructions, after each ingredient name, alongside standardized mass in grams: `flour (250 ml, ~148 g)`. Section ingredient lists always display them. |
-| `gram.clock` <Since v="1.5.0" /> | `auto` (default), `12h`, `24h` | How the run sheet and the serving time suggestions write the time of day: `1:00 PM` or `13:00`. `auto` uses the `clock` setting of the project's `.gram/config.yaml` when it sets one, else the region of your system's locale. |
+| `gram.clock` | `auto` (default), `12h`, `24h` | How the run sheet and the serving time suggestions write the time of day: `1:00 PM` or `13:00`. `auto` uses the `clock` setting of the project's `.gram/config.yaml` when it sets one, else the region of your system's locale. |
 | `gram.nutritionBasis` | `auto` (default), `total`, `perPortion`, `per100g` | Calculation basis for the nutrition panel. In `auto` mode, the preview shows every basis side by side (per 100 g, per portion); any other value narrows the table to that basis. |
 | `gram.bakersMathOnly` | `false` (default), `true` | Displays only baker's percentages, omitting absolute weights. |
 
@@ -80,7 +79,7 @@ All of these settings are available with identical values in the [CLI](/docs/ref
 
 A working day pushed beyond 24 hours by a prolonged passive phase triggers an explicit warning on its section (`DAY_OVERFLOW`), matching compiler diagnostics.
 
-### 4. Smart ingredient management
+### 4. Ingredient database and matching
 - **Same verdict as the nutrition**: An ingredient is flagged as unknown exactly when the nutrition estimate cannot find it in your database. Case, accents, hyphens and apostrophes don't matter (`@Olive-Oil` finds `olive oil`), but a plural is a different name: write `@carrot`, or add `carrots` to the entry's `aliases` (see [Manage an ingredient database](/docs/how-to/manage-database/)).
 - **Fuzzy matching**: If you misspell an ingredient, a Levenshtein distance algorithm suggests the closest known match via Code Actions (Quick Fixes).
 - **Hover insights**: Hover over any ingredient to inspect its nutritional profile and automatic volume-to-mass conversions (`1 tbsp → 15g`). Hover over a timer to see the parsed duration (`~{1:30 h}` → `1 h 30 min`), over a section anchor to see its lead time, or over a sum/ratio to inspect its resolved value.
@@ -92,7 +91,7 @@ The extension finds the database the way `gram` does: the file named by `databas
 ### 5. Editing assistance & navigation
 - **Semantic tokens**: Highlighting is driven directly by the compiler AST rather than regular expressions. Modifiers, nested units, ratio operators, and composite ingredients (`<@`) are colored accurately according to their syntactic role.
 - **Inlay hints**: Displays total recipe duration at the end of the `title:` line (updating dynamically with `gram.miseEnPlace` and `gram.rests`) and resolved values inline after unit ratios and proportional times (`= 5`, `= 24 min`).
-- **Intelligent autocomplete**:
+- **Contextual autocomplete**:
   - `@` suggests ingredients declared in your database, automatically enclosing multi-word names in `{}` brackets.
   - `&` suggests available intermediate declarations (e.g. `->&dough`).
   - `{}` contextually suggests canonical units (mass, volume) and their aliases as soon as a digit is typed; inside a timer (`~{}`), only time units are offered.
@@ -107,7 +106,7 @@ The extension finds the database the way `gram` does: the file named by `databas
 
 ### 6. Diagnostics & refactoring
 - **Real-time validation**: The language server immediately flags orphaned references, unused declarations, and scheduling conflicts.
-- **Code Actions 💡**:
+- **Code actions**:
   - Add missing `title:` frontmatter property.
   - Remove unused intermediate declarations.
   - Declare a missing intermediate for an orphaned reference.
@@ -126,7 +125,7 @@ Trigger document formatting (`Alt+Shift+F` or `Shift+Option+F` on macOS) to inst
 ## Editor UI enhancements
 - **Outline view**: The native VS Code Outline panel populates with a clean hierarchy of sections and intermediate variables, making large recipes easy to navigate.
 - **Gutter folding**: Frontmatter blocks and section bodies can be folded to maximize screen space.
-- **Rich snippets**: Use trigger prefixes like `recipe`, `##`, `step`, `@ing`, or `#cw` to rapidly scaffold complete recipe structures.
+- **Snippets**: Use trigger prefixes like `recipe`, `##`, `step`, `@ing`, or `#cw` to insert recipe templates and common tokens.
 
 ## Related resources
 
@@ -138,7 +137,7 @@ Trigger document formatting (`Alt+Shift+F` or `Shift+Option+F` on macOS) to inst
   />
   <LinkCard
     title="Language server"
-    description="Learn how the underlying LSP process powers completions, diagnostics, and hover."
+    description="Learn how the underlying LSP process provides completions, diagnostics, and hover."
     href="/docs/reference/tooling/language-server/"
   />
   <LinkCard

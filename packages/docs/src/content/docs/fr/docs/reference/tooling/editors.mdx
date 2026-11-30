@@ -23,7 +23,7 @@ Gram fonctionne dans tout éditeur qui parle le Language Server Protocol, avec d
 ## Deux niveaux de prise en charge
 
 - **Support officiel** : [VS Code et ses dérivés](#vs-code-et-ses-dérivés), avec l'extension publiée sur le VS Code Marketplace et sur Open VSX. L'extension pour [Zed](#zed) va bientôt s'y ajouter. Ces intégrations sont maintenues et vérifiées par le projet.
-- **Configurations LSP communautaires** : [Neovim](#neovim), [Helix](#helix), [Emacs](#emacs), [Sublime Text](#sublime-text) et les [IDE JetBrains](#ide-jetbrains). Elles ne reposent que sur le protocole standard : l'éditeur lance `gram-language-server --stdio` et envoie `views: false`. Chacune est une base qui fonctionne, d'où partir, sans maintenance propre à chaque éditeur. Retours et pull requests de celles et ceux qui utilisent ces éditeurs sont les bienvenus, sur le [suivi des tickets](https://git.gram-lang.org/gram-lang/gram/issues) ou directement dans le dossier `editors/` du dépôt.
+- **Configurations LSP communautaires** : [Neovim](#neovim), [Helix](#helix), [Emacs](#emacs), [Sublime Text](#sublime-text) et les [IDE JetBrains](#ide-jetbrains). Elles ne reposent que sur le protocole standard : l'éditeur lance `gram-language-server --stdio` et envoie `views: false`. Chacune fournit une base fonctionnelle de départ, sans maintenance dédiée par éditeur. Retours et pull requests de celles et ceux qui utilisent ces éditeurs sont les bienvenus, sur le [suivi des tickets](https://git.gram-lang.org/gram-lang/gram/issues) ou directement dans le dossier `editors/` du dépôt.
 
 Les configurations communautaires ne sont pas toutes vérifiées de la même façon :
 
@@ -43,9 +43,9 @@ Les configurations communautaires ne sont pas toutes vérifiées de la même fa�
 | [Sublime Text](#sublime-text) | Communautaire, telle quelle | Complète (grammaire TextMate) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | Dans le navigateur (`gram view --serve`) |
 | [IDE JetBrains](#ide-jetbrains) | Communautaire, telle quelle | Partielle (jetons sémantiques), complète avec le bundle TextMate | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | Dans le navigateur (`gram view --serve`) |
 
-Les colonnes de fonctionnalités disent ce que le serveur envoie ; pour Sublime Text et les IDE JetBrains, elles ne sont pas vérifiées dans l'éditeur.
+Les colonnes de fonctionnalités indiquent ce que le serveur envoie ; pour Sublime Text et les IDE JetBrains, elles ne sont pas vérifiées dans l'éditeur.
 
-- **La coloration partielle** vient des jetons sémantiques du serveur : sigles et noms (`@farine`, `#bol`, `&pâte`), accolades, modificateurs, actions et commentaires prennent une couleur, mais pas le contenu des accolades (quantités, durées, températures). Elle attend aussi la réponse du serveur, un instant après l'ouverture du fichier.
+- **La coloration partielle** vient des jetons sémantiques du serveur : préfixes et noms (`@farine`, `#bol`, `&pâte`), accolades, modificateurs, actions et commentaires prennent une couleur, mais pas le contenu des accolades (quantités, durées, températures). Elle attend aussi la réponse du serveur, un instant après l'ouverture du fichier.
 - **La coloration Tree-sitter** vient de [tree-sitter-gram](https://github.com/gram-lang/tree-sitter-gram), une grammaire qu'on compile une fois sur sa machine : tout prend une couleur, l'intérieur des accolades compris, dès l'ouverture du fichier. Chaque élément y joue le même rôle que dans la grammaire de VS Code : avec un thème proche, les couleurs sont les mêmes.
 - **La navigation** regroupe les fonctions standard qui aident à se repérer dans une recette : aller à la déclaration d'une `&ref`, en trouver les références, suivre le chemin d'un `@use` jusqu'à son module (`Ctrl+Clic`) et mettre en évidence toutes les occurrences du nom sous le curseur.
 - **L'aperçu** de la recette et du <Term id="runSheet" /> s'affiche à côté du code dans VS Code. Dans tous les autres éditeurs, [`gram view --serve`](/fr/docs/reference/tooling/cli/#aperçu-en-direct-dans-le-navigateur) l'ouvre dans le navigateur et le rafraîchit à chaque sauvegarde, avec les mêmes infobulles et la même mise en page à l'impression.
@@ -54,7 +54,7 @@ Les colonnes de fonctionnalités disent ce que le serveur envoie ; pour Sublime 
 
 ### VS Code et ses dérivés
 
-Installez l'extension **Gram - Recipe Language** depuis le [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=gram-lang.gram-lang), ou depuis [Open VSX](https://open-vsx.org/extension/gram-lang/gram-lang) pour VSCodium, Cursor, Windsurf ou Positron. Elle embarque le serveur : rien d'autre à installer. Voir [Extension VS Code](/fr/docs/reference/tooling/vscode-extension/).
+Installez l'extension **Gram - Recipe Language** depuis le [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=gram-lang.gram-lang), ou depuis [Open VSX](https://open-vsx.org/extension/gram-lang/gram-lang) pour VSCodium, Cursor, Windsurf ou Positron. Elle embarque le serveur : rien d'autre à installer. Voir la [référence de l'extension VS Code](/fr/docs/reference/tooling/vscode-extension/) pour les commandes, les panneaux d'aperçu en direct et les réglages `gram.*`.
 
 ### Zed
 
@@ -155,7 +155,7 @@ Testé avec Emacs 30.2.
 
 ### Sublime Text
 
-Fourni tel quel, sans test dans l'éditeur. Il faut trois choses à Sublime Text : la syntaxe Gram, les réglages de commentaires et le paquet [LSP](https://packagecontrol.io/packages/LSP).
+Configuration fournie telle quelle, sans test dans l'éditeur. Il faut trois choses à Sublime Text : la syntaxe Gram, les réglages de commentaires et le paquet [LSP](https://packagecontrol.io/packages/LSP).
 
 1. Installez le paquet **LSP** avec Package Control.
 2. Ouvrez votre dossier `User` (**Preferences › Browse Packages…**, puis `User`) et enregistrez-y :
@@ -170,7 +170,7 @@ Fourni tel quel, sans test dans l'éditeur. Il faut trois choses à Sublime Text
 
 ### IDE JetBrains
 
-Fourni tel quel, sans test dans l'IDE. IntelliJ IDEA, WebStorm, PyCharm et les autres IDE JetBrains peuvent faire tourner le serveur grâce au plugin [LSP4IJ](https://plugins.jetbrains.com/plugin/23257-lsp4ij).
+Configuration fournie telle quelle, sans test dans l'IDE. IntelliJ IDEA, WebStorm, PyCharm et les autres IDE JetBrains peuvent faire tourner le serveur grâce au plugin [LSP4IJ](https://plugins.jetbrains.com/plugin/23257-lsp4ij).
 
 1. Installez **LSP4IJ** depuis le catalogue de plugins JetBrains.
 2. Déclarez dans LSP4IJ un serveur de langage défini par l'utilisateur (sa [documentation](https://github.com/redhat-developer/lsp4ij/blob/main/docs/UserDefinedLanguageServer.md) montre où se trouve chaque champ), avec :
