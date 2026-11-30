@@ -8,16 +8,16 @@ import Term from '../../../../../components/Term.astro';
 
 Gram ne se contente pas d'interpréter les recettes de haut en bas : il calcule activement leur ordonnancement optimal pour vous faire gagner un temps précieux en cuisine.
 
-Pour y parvenir, le moteur s'appuie sur un algorithme d'ordonnancement rétrograde nommé **ALAP (*As Late As Possible* — au plus tard possible)**. Ce principe garantit que chaque ingrédient ou préparation intermédiaire est achevé exactement au moment où l'étape suivante en a besoin, évitant qu'un composant ne patiente et ne s'altère inutilement sur le plan de travail.
+Pour y parvenir, le moteur s'appuie sur un algorithme d'ordonnancement rétrograde nommé **ALAP (*As Late As Possible*, au plus tard possible)**. Ce principe garantit que chaque ingrédient ou préparation intermédiaire est achevé exactement au moment où l'étape suivante en a besoin, évitant qu'un composant ne patiente et ne s'altère inutilement sur le plan de travail.
 
 ## Le problème : l'ordonnancement au plus tôt
 
-Considérons une recette classique associant une pâte nécessitant 1 heure de levée, une sauce rapide demandant 10 minutes de préparation active, et une cuisson finale de l'ensemble :
+Voici une recette classique associant une pâte nécessitant 1 heure de levée, une sauce rapide demandant 10 minutes de préparation active, et une cuisson finale de l'ensemble :
 
 ```gram
 [Pétrir] La @farine avec l'@eau et laisser lever ~_{1h}. ->&pâte
 
-[Mélanger] Les la @purée de tomate{} et le @basilic ~{10min}. ->&sauce
+[Mélanger] La @purée de tomate{} et le @basilic ~{10min}. ->&sauce
 
 [Cuire] La &pâte avec la &sauce au four pendant ~_{30min}.
 ```
@@ -111,7 +111,7 @@ L'algorithme ALAP répercute cet ancrage vers l'amont à travers l'ensemble du s
 
 ## Bonnes pratiques pour une chronologie fluide
 
-Pour exploiter toute la puissance de l'ordonnancement ALAP de Gram, appliquez ces recommandations opérationnelles :
+Pour tirer parti de l'ordonnancement ALAP de Gram, appliquez ces recommandations opérationnelles :
 
 <Steps>
 1. **Distinguez soigneusement travail actif et temps passif (`~_`)**  

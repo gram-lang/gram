@@ -3,75 +3,75 @@ title: "Deep dive: mass standardization & yield"
 description: "How Gram converts volumes and counts into grams, and calculates purchasing weight from ingredient yield."
 ---
 
-Gram is deeply rooted in physical reality. Unlike basic markdown parsers that just bold text, the `@gram-lang/analyzer` understands that a "cup of flour" and a "cup of water" have completely different weights.
+import { Steps, LinkCard, CardGrid } from '@astrojs/starlight/components';
+
+Gram is deeply rooted in physical reality. Unlike basic markdown parsers that just bold text, `@gram-lang/analyzer` understands that a "cup of flour" and a "cup of water" have completely different weights.
 
 This page explains the physics engine behind Gram's mass and yield calculations.
 
-import { Steps, LinkCard, CardGrid } from '@astrojs/starlight/components';
-
 ## The three pillars of physics
 
-Gram separates the physical properties of ingredients into three distinct concepts within your database. This strict separation ensures the math is always perfect, whether you write in volumes, counts, or weights.
+Gram separates the physical properties of ingredients into three distinct concepts within your database. This strict separation keeps the math consistent, whether you write in volumes, counts, or weights.
 
-1. **Density (`density`)**: Used strictly to convert **Volumes** to **Mass**.
+1. **Density (`density`)**: Used strictly to convert **volumes** to **mass**.
     * *Example*: `1 cup milk -> 240g` (using a density of 1.03 g/ml).
-2. **Unit Weight (`unit_weight`)**: Used strictly to convert **Counts** to **Mass**.
+2. **Unit weight (`unit_weight`)**: Used strictly to convert **counts** to **mass**.
     * *Example*: `1 avocado -> 150g` (the average weight of one whole avocado).
-3. **Yield (`yield`)**: The **Waste Factor**. Used strictly to calculate the ratio of edible **Net Mass** to purchasing **Gross Mass** (due to peels, seeds, bones).
+3. **Yield (`yield`)**: The **waste factor**. Used strictly to calculate the ratio of edible **net mass** to purchasing **gross mass** (due to peels, seeds, bones).
     * *Example*: An avocado has a yield of 0.70 (30% is the pit and skin).
 
 ## The goal of mass standardization
 
-The primary goal of the Analyzer is to calculate the **Total Mass** of a recipe. This is essential for nutritional estimation, cost calculation, and baking ratios.
+The primary goal of the analyzer is to calculate the **total mass** of a recipe. This is essential for nutritional estimation, cost calculation, and baking ratios.
 
-To do this, the Analyzer must convert every ingredient quantity into a unified baseline: **grams (g)**.
+To do this, the analyzer must convert every ingredient quantity into a unified baseline: **grams (g)**.
 
 ### The conversion algorithm
 
-When the Analyzer encounters an ingredient, it runs it through a strict priority algorithm to find its mass:
+When the analyzer encounters an ingredient, it runs it through a strict priority algorithm to find its mass:
 
 <Steps>
-1. **Precise Mass**: If you wrote `@flour{200g}` or `@beef{1kg}`, the Analyzer does no work. It simply converts it to grams.
-2. **User Override**: If you provided a specific density override in the recipe's YAML frontmatter (e.g., `densities: [flour:0.55]`), it uses this explicit value to convert the volume you requested into mass.
-3. **Database Density**: If you requested a known volume (`ml`, `cup`, `tbsp`, `tsp`) and your `ingredients.yaml` has a `density` field for that ingredient, it calculates `Volume * Density = Mass`.
-4. **Database Unit Weight**: If you requested a count (`@egg{3}` or `@garlic{2 cloves}`) and your database has a `unit_weight` field, it calculates `Count * Unit Weight = Mass`. Not when the unit holds a quantity of its own, as in `@tomatoes{1 tin of 400 g}` or `@tomatoes{2 8oz tins}`: a tin is not one tomato, and the unit weight gave a wrong mass. Gram does not read the quantity inside a unit yet, so the mass stays incomplete (next step) rather than wrong.
-5. **Incomplete**: If a volume has no density available (no override, no database entry) or a count has no `unit_weight`, the Analyzer refuses to guess. It will **not** assume a default density (e.g. treating everything as water) — doing so would silently corrupt shopping-list totals. The mass calculation fails, the ingredient is marked as "incomplete", and it is listed in its raw, unconverted unit.
+1. **Precise mass**: If you wrote `@flour{200g}` or `@beef{1kg}`, the analyzer does no work. It simply converts it to grams.
+2. **User override**: If you provided a specific density override in the recipe's YAML frontmatter (e.g., `densities: [flour:0.55]`), it uses this explicit value to convert the volume you requested into mass.
+3. **Database density**: If you requested a known volume (`ml`, `cup`, `tbsp`, `tsp`) and your `ingredients.yaml` has a `density` field for that ingredient, it calculates `Volume * Density = Mass`.
+4. **Database unit weight**: If you requested a count (`@egg{3}` or `@garlic{2 cloves}`) and your database has a `unit_weight` field, it calculates `Count * Unit Weight = Mass`. Not when the unit holds a quantity of its own, as in `@tomatoes{1 tin of 400 g}` or `@tomatoes{2 8oz tins}`: a tin is not one tomato, and the unit weight gave a wrong mass. Gram does not read the quantity inside a unit yet, so the mass stays incomplete (next step) rather than wrong.
+5. **Incomplete**: If a volume has no density available (no override, no database entry) or a count has no `unit_weight`, the analyzer refuses to guess. It will **not** assume a default density (e.g. treating everything as water), as doing so would silently corrupt shopping-list totals. The mass calculation fails, the ingredient is marked as "incomplete", and it is listed in its raw, unconverted unit.
 </Steps>
 
 ### Weighing a sum of quantities
 
 A [sum of quantities](/docs/reference/syntax/ingredients/#sums-of-quantities) is weighed by unit family. Terms in the same family are summed first, then converted using the priority order above: `@sugar{1 cup - 2 tbsp}` weighs the same as `@sugar{14 tbsp}`, while `@butter{1 cup + 30 g}` adds the converted cup weight to 30 g. Yield applies per family as well, since a `unit_weight` reflects gross mass whereas explicit grams are net.
 
-If any family cannot be weighed (such as `@rice{1 cup + 20 g}` without a density for rice), the sum receives **no** total mass rather than a partial one—otherwise shopping-list merging could keep the 20 g and lose the cup. The gram term still appears in its own shopping-list entry, while invalid sums (`INVALID_QUANTITY`) are excluded from nutrition totals.
+If any family cannot be weighed (such as `@rice{1 cup + 20 g}` without a density for rice), the sum receives **no** total mass rather than a partial one; otherwise shopping-list merging could keep the 20 g and lose the cup. The gram term still appears in its own shopping-list entry, while invalid sums (`INVALID_QUANTITY`) are excluded from nutrition totals.
 
 ## Yield calculation (the waste factor)
 
 In professional kitchens, there is a fundamental difference between what goes *into the pot* and what you *buy at the store*.
 
-- **Net Mass (Edible Portion)**: The weight of the ingredient after peeling, coring, or trimming.
-- **Gross Mass (Purchasing Weight)**: The weight of the ingredient as purchased.
+- **Net mass (edible portion)**: The weight of the ingredient after peeling, coring, or trimming.
+- **Gross mass (purchasing weight)**: The weight of the ingredient as purchased.
 
-The ratio between these two is the **Yield Factor**. 
+The ratio between these two is the **yield factor**.
 
 ### How Gram handles yield
 
-By default, Gram assumes that any ingredient written in your recipe refers to the **Net Mass**. The shopping list generator then works backwards using the `yield` and `unit_weight` to tell you exactly how much to buy.
+By default, Gram assumes that any ingredient written in your recipe refers to the **net mass**. The shopping list generator then works backwards using the `yield` and `unit_weight` to tell you exactly how much to buy.
 
 ## Concrete example: the complete flow
 
-Let's look at two scenarios for an avocado (`unit_weight: 150g`, `yield: 0.70`):
+Look at two scenarios for an avocado (`unit_weight: 150g`, `yield: 0.70`):
 
-**Scenario A: Writing in Counts (`@avocado{1}`)**
+**Scenario A: writing in counts (`@avocado{1}`)**
 <Steps>
-1. The Analyzer reads "1 unit".
-2. It applies the `unit_weight`: `1 * 150g = 150g`. This is the **Gross Mass** (the whole purchased avocado) — stored as the ingredient's `purchasingMass`.
-3. It applies the `yield` forward to find what actually goes into the recipe: `150g * 0.70 = 105g`. This is the **Net Mass** — the value used for the recipe's total mass and nutrition calculation.
+1. The analyzer reads "1 unit".
+2. It applies the `unit_weight`: `1 * 150g = 150g`. This is the **gross mass** (the whole purchased avocado), stored as the ingredient's `purchasingMass`.
+3. It applies the `yield` forward to find what actually goes into the recipe: `150g * 0.70 = 105g`. This is the **net mass**, used for the recipe's total mass and nutrition calculation.
 </Steps>
 
-**Scenario B: Writing in Mass (`@avocado{200g}`)**
+**Scenario B: writing in mass (`@avocado{200g}`)**
 <Steps>
-1. The Analyzer reads "200g". It assumes this is the **Net Mass** you need in the bowl.
-2. It applies the `yield` backwards to find the shopping list weight: `200g / 0.70 = 285g`. This is the **Gross Mass**.
+1. The analyzer reads "200g". It assumes this is the **net mass** you need in the bowl.
+2. It applies the `yield` backwards to find the shopping list weight: `200g / 0.70 = 285g`. This is the **gross mass**.
 3. It can use the `unit_weight` to tell you how many to buy: `285g / 150g = 1.9 avocados` (so, buy 2).
 </Steps>
 

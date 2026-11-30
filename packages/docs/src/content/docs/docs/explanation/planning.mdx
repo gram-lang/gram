@@ -97,7 +97,7 @@ Dough and filling prep occur together at 00:00. Total duration increases to **1 
 
 ### 3. Per working day (`perDay`)
 
-Preparation is consolidated at the start of each working day. For single-day recipes, this produces the exact same layout as upfront preparation. Its true power shines in multi-day recipes.
+Preparation is consolidated at the start of each working day. For single-day recipes, this produces the exact same layout as upfront preparation. It becomes most useful in multi-day recipes.
 
 :::note[Handling intermediate preparations]
 An intermediate ingredient (`&dough`) does not exist at the start of a recipe: it cannot be prepared before being produced. Regardless of the chosen mode, fetching or measuring an intermediate is always attributed to the section that **consumes** it, scheduled right when that step begins.
@@ -163,7 +163,7 @@ title: Layered tart
 Structuring multi-day recipes relies on two straightforward principles:
 
 1. **Only day anchors (`~{-Nd}`) open working days.** Anchors such as `~{-1d}` or `~{-2d}` state clear intent (*"prep done the day before (D-1)"* or *"two days ahead (D-2)"*). In contrast, hour anchors (`~{-18h}`) or standalone long timers (`~_{24h}`) push tasks upstream along the timeline, but never open autonomous calendar days.
-2. **Unanchored sections attach to the next anchor.** Because scheduling works backward from serving time, an unanchored section is placed as late as possible—sharing the same working day as the anchored section following it. In the example above, the crust has no anchor, so it is made on **D-1**, immediately before the tart.
+2. **Unanchored sections attach to the next anchor.** Because scheduling works backward from serving time, an unanchored section is placed as late as possible, sharing the same working day as the anchored section following it. In the example above, the crust has no anchor, so it is made on **D-1**, immediately before the tart.
 
 For this recipe, Gram outputs:
 
