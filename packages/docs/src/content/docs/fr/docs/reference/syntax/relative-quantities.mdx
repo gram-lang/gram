@@ -48,7 +48,7 @@ Lors de l'évaluation d'une quantité relative, le compilateur observe quatre r�
 | :--- | :--- | :--- |
 | **Portée de section** | Section courante uniquement | Il n'est pas possible de cibler directement un ingrédient brut déclaré dans une autre section. Pour traverser les sections, capturez le résultat dans une `&variable` intermédiaire globale. |
 | **Accumulation** | Somme des occurrences | Si le même `@ingrédient` cible apparaît plusieurs fois dans la section, le pourcentage est appliqué sur la **somme totale cumulée** de ces quantités. |
-| **Calcul en masse** | Évalué en grammes | Les calculs reposent invariablement sur la **masse physique en grammes**. Par exemple, 50% de « 2 œufs » (calibrés à 50g l'unité) produira **50g**, et non 1 œuf. |
+| **Calcul en masse** | Évalué en grammes | Un pourcentage porte toujours sur la **masse physique** de la cible, et son résultat est toujours une masse en grammes, même si la cible est écrite en `ml` ou en pièces : 50 % de `@eau{150 ml}` donnent **75 g**, et 50 % de « 2 œufs » (50 g pièce) donnent **50 g**, pas 1 œuf. Pour un résultat dans une autre unité, passez par une [proportion](#proportions-avec-unités) (`@beurre{50 ml / 100 ml @&eau}` donne 75 ml). |
 | **Alternatives** | Une option à la fois | Chaque option d'un groupe d'alternatives est calculée indépendamment (`@beurre{10% @&farine}\|@huile{8% @&farine}` donne 20 g de beurre ou 16 g d'huile pour 200 g de farine). Une option peut aussi cibler une option précédente du même groupe (`@beurre{100g}\|@huile{80% @&beurre}`). |
 
 ## Proportions avec unités
@@ -92,14 +92,20 @@ Si une proportion ne peut pas être résolue, elle conserve son écriture dans l
 
 ## Règles de calcul des masses
 
-Puisque les pourcentages s'appliquent sur des masses physiques, l'analyseur (`@gram-lang/analyzer`) standardise les quantités cibles avant de procéder au calcul :
+Un pourcentage a besoin de la masse de sa cible en grammes. L'analyseur (`@gram-lang/analyzer`) la déduit de la façon dont la cible est écrite, sans jamais l'inventer (un liquide inconnu n'est pas traité comme de l'eau) :
 
-| Type d'unité cible | Méthode | Logique de normalisation | Exemple |
+| Cible écrite en | Méthode | Ce qu'il faut | Exemple |
 | :--- | :--- | :--- | :--- |
-| **Masse explicite** | <Badge text="Direct" variant="tip" /> | Calcul direct sans conversion intermédiaire. | `50%` de `500g` = **250g** |
-| **Volume** | <Badge text="Densité" variant="note" /> | Convertit le volume en grammes selon la densité (`physical.density`) de l'ingrédient en base. | `500ml` d'eau ➔ 500g.<br/>`50%` = **250g** |
-| **Comptage** | <Badge text="Poids unitaire" variant="note" /> | Multiplie le nombre par le poids unitaire moyen (`physical.unit_weight`). | 2 œufs (50g pièce) ➔ 100g.<br/>`50%` = **50g** |
-| **Unité inconnue** | <Badge text="Non résolu" variant="caution" /> | Impossible d'estimer la masse. Déclenche l'avertissement `RELATIVE_QUANTITY_UNKNOWN_MASS`. | Conserve la formule brute en repli. |
+| **Unité de masse** (`g`, `kg`, `oz`, `lb`) | <Badge text="Direct" variant="tip" /> | Rien : simple conversion entre unités de masse, même quand la standardisation des masses est désactivée. | `50%` de `500g` = **250g** |
+| **Volume** (`ml`, `tasse`, `c.à.s`) | <Badge text="Densité" variant="note" /> | Une densité, donnée dans le frontmatter de la recette (`densities: [farine:0.55]`) ou par `physical.density` dans la base d'ingrédients, avec la standardisation des masses activée. | `500ml` d'eau ➔ 500g.<br/>`50%` = **250g** |
+| **Comptage** (`3`, `2 gousses`) | <Badge text="Poids unitaire" variant="note" /> | Le poids unitaire (`physical.unit_weight`) dans la base d'ingrédients, avec la standardisation des masses activée. | 2 œufs (50g pièce) ➔ 100g.<br/>`50%` = **50g** |
+| **Rien de pesable** | <Badge text="Non résolu" variant="caution" /> | Déclenche l'avertissement `RELATIVE_QUANTITY_UNKNOWN_MASS`. | La formule reste telle quelle. |
+
+Une préparation intermédiaire utilisée en entier pèse la section qui la produit (voir [Portée, préparations intermédiaires et mise à l'échelle](#portée-préparations-intermédiaires-et-mise-à-léchelle)).
+
+:::tip[Pas de base d'ingrédients ?]
+Écrivez la cible dans une unité de masse (`@*farine{500 g}`) : ses pourcentages se calculent partout, playground compris. Si vous raisonnez en volumes, écrivez plutôt une proportion dans l'unité de la cible (`@beurre{50 ml / 100 ml @&eau}`) : elle garde cette unité et se passe de densité.
+:::
 
 ## Comportement de la liste de courses
 
@@ -107,14 +113,14 @@ Puisque les pourcentages s'appliquent sur des masses physiques, l'analyseur (`@g
 
 <Tabs>
   <TabItem label="Résolution complète (standard)">
-Lorsque la masse physique de la cible est connue, la formule est évaluée à la compilation. Le poids résultant s'agrège de façon transparente avec les autres achats du même ingrédient :
+Lorsque la masse de la cible est connue (voir [Règles de calcul des masses](#règles-de-calcul-des-masses)), la formule est évaluée. Le poids résultant s'agrège de façon transparente avec les autres achats du même ingrédient :
 
 ```text
 - Sucre : 156g
 ```
   </TabItem>
   <TabItem label="Sortie hybride de repli">
-Si la standardisation est désactivée ou si l'ingrédient cible ne peut être converti (absence dans `ingredients.yaml`), Gram génère une présentation hybride associant les quantités fixes connues et la formule brute :
+Si la masse de la cible reste introuvable (un volume ou un comptage sans densité ni poids unitaire, ou avec la standardisation des masses désactivée), Gram génère une présentation hybride associant les quantités fixes connues et la formule brute :
 
 ```text
 - Sucre : 20g + (125% du jus de citron)
