@@ -16,9 +16,9 @@ Gram convertit les quantités d'ingrédients afin d'établir la masse totale ré
 L'algorithme de standardisation des masses applique un ordre de priorité déterministe :
 
 <Steps>
-1. **Masse physique** : Si l'unité exprime directement une masse (`g`, `kg`, `oz`, `mg`, `lb`), elle est immédiatement convertie en grammes.
-2. **Volume vers densité** : Si l'unité exprime un volume (`tasse`, `c.à.s`, `ml`), l'analyseur recherche en priorité une surcharge locale dans le bloc `densities` du frontmatter. En son absence, il applique la densité (`g/ml`) déclarée dans `ingredients.yaml`.
-3. **Comptage vers poids unitaire** : Si l'ingrédient est exprimé en unités dénombrables (ex. `@ail{3 gousses}`), l'analyseur consulte le champ `unit_weight` de la base de données.
+1. **Masse physique** : si l'unité exprime directement une masse (`g`, `kg`, `oz`, `mg`, `lb`), elle est immédiatement convertie en grammes.
+2. **Volume vers densité** : si l'unité exprime un volume (`tasse`, `c.à.s`, `ml`), l'analyseur recherche en priorité une surcharge locale dans le bloc `densities` du frontmatter. En son absence, il applique la densité (`g/ml`) déclarée dans `ingredients.yaml`.
+3. **Comptage vers poids unitaire** : si l'ingrédient est exprimé en unités dénombrables (ex. : `@ail{3 gousses}`), l'analyseur consulte le champ `unit_weight` de la base de données.
 </Steps>
 
 :::caution[Refus des approximations implicites]
@@ -30,9 +30,9 @@ De nombreux ingrédients bruts comportent des pertes après épluchage ou parage
 - Pour un ingrédient avec un rendement de `0.65` (35 % de pertes) :
   - **Recette** : `@banane{100 g}` (100 g de chair comestible).
   - **Calcul de l'analyseur** : `100 g / 0.65 ≈ 154 g`.
-  - **Liste de courses** : Indique d'acheter environ **154 g** de bananes entières.
+  - **Liste de courses** : indique d'acheter environ **154 g** de bananes entières.
 
-Une quantité massique ou volumique explicite est considérée par défaut comme une masse **nette** (la masse d'achat brute étant obtenue par division : `Nette ÷ rendement`). À l'inverse, un décompte unitaire (ex. `@avocat{1}`) désigne un article entier avant préparation, donc une masse **brute** (la masse nette utile s'obtenant par multiplication : `Brute × rendement`).
+Une quantité massique ou volumique explicite est considérée par défaut comme une masse **nette** (la masse d'achat brute étant obtenue par division : `Nette ÷ rendement`). À l'inverse, un décompte unitaire (ex. : `@avocat{1}`) désigne un article entier avant préparation, donc une masse **brute** (la masse nette utile s'obtenant par multiplication : `Brute × rendement`).
 
 Consultez le guide [Standardisation des masses et rendements](/fr/docs/explanation/mass-and-yield) pour une étude détaillée de ces mécanismes.
 
@@ -45,8 +45,8 @@ En complément du calcul des masses individuelles, l'analyseur consolide la list
 - Si une unité ne peut être convertie, il préserve prudemment des entrées distinctes sous l'identifiant canonique (avec l'attribut `multiUnit: true`).
 
 L'identifiant interne (`id`) est unifié pour le regroupement, tandis que le libellé affiché (`name`) respecte la langue et les formulations d'origine :
-- Une correspondance directe adopte le nom enrichi de la base (ex. `@flour` ➔ "Wheat Flour").
-- Une correspondance via un alias préserve le terme de la recette (ex. `@farine` ➔ "farine").
+- Une correspondance directe adopte le nom enrichi de la base (ex. : `@flour` → « Wheat Flour »).
+- Une correspondance via un alias préserve le terme de la recette (ex. : `@farine` → « farine »).
 - Un ingrédient absent de la base conserve fidèlement sa formulation d'origine.
 
 <LinkCard
@@ -57,7 +57,7 @@ L'identifiant interne (`id`) est unifié pour le regroupement, tandis que le lib
 
 ## Passe 2.5 : pourcentages de boulanger
 
-Si la recette (ou l'appelant via l'option `bakersReference`) désigne un ingrédient de référence — généralement la farine, identifiée par le modificateur `*` —, l'analyseur calcule la proportion de chaque autre ingrédient en pourcentage de cette base de référence, aussi bien pour la liste de courses que pour les étapes de réalisation.
+Si la recette (ou l'appelant via l'option `bakersReference`) désigne un ingrédient de référence (généralement la farine, identifiée par le modificateur `*`), l'analyseur calcule la proportion de chaque autre ingrédient en pourcentage de cette base de référence, aussi bien pour la liste de courses que pour les étapes de réalisation.
 
 ## Passe 3 : estimation nutritionnelle
 

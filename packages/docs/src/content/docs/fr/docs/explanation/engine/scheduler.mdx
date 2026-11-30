@@ -6,7 +6,7 @@ description: "Comment @gram-lang/scheduler ordonnance un graphe de tâches sur u
 import { Steps, LinkCard, CardGrid } from '@astrojs/starlight/components';
 import Term from '../../../../../../components/Term.astro';
 
-`@gram-lang/scheduler` est le composant de Gram qui gère la dimension temporelle : il détermine **à quel moment précis** chaque tâche doit s'exécuter. Isolé dans son propre paquet, il permet au même moteur de servir le compilateur, le moteur de rendu, le CLI, le serveur de langage (LSP) et vos propres intégrations.
+`@gram-lang/scheduler` est le composant de Gram qui gère la dimension temporelle : il détermine **à quel moment précis** chaque tâche doit s'exécuter. Isolé dans son propre paquet, il permet au même moteur de servir le compilateur, le moteur de rendu, la CLI, le serveur de langage (LSP) et vos propres intégrations.
 
 Le scheduler se situe **en dessous** de Kitchen : `@gram-lang/kitchen` dépend de lui, jamais l'inverse. Il n'a aucune connaissance de l'AST, de la syntaxe `.gram` ou de la recette compilée. Son unique point d'entrée est un **graphe de tâches** agnostique ; des tests d'architecture garantissent l'absence absolue de dépendance envers les autres paquets du monorepo.
 
@@ -43,7 +43,7 @@ Le moteur applique l'algorithme au plus tard décrit dans l'[ordonnancement ALAP
    En parcourant les sections de la dernière à la première, chaque étape reçoit l'instant de démarrage le plus tardif possible, calculé d'après les ancres temporelles et les étapes consommatrices de ses préparations.
 
 2. **Résolution des pistes nommées**  
-   Deux minuteurs affectés à une même ressource (ex. `~_four{}`) ne peuvent pas se chevaucher. Le plus en amont est automatiquement décalé pour libérer la piste, et une contention (`TRACK_CONTENTION`) est signalée.
+   Deux minuteurs affectés à une même ressource (ex. : `~_four{}`) ne peuvent pas se chevaucher. Le plus en amont est automatiquement décalé pour libérer la piste, et une contention (`TRACK_CONTENTION`) est signalée.
 
 3. **Recalage à l'origine**  
    L'ensemble de la chronologie est translaté pour que l'instant initial corresponde exactement à zéro.
@@ -91,9 +91,9 @@ Le choix de la restitution relève entièrement de la vue. Le [plan de marche](/
 
 ### Ce que le moteur ne prend pas en charge
 
-- **Une seule recette à la fois** : La planification coordonnée d'un menu multi-recettes partageant des ressources fera l'objet d'une évolution ultérieure (`MULTI_RECIPE_UNSUPPORTED`).
-- **Pas de suivi d'état en direct** : Le moteur est une fonction déterministe pure. En cas de retard imprévu en cuisine, une nouvelle projection doit être invoquée.
-- **Aucune décision arbitraire** : Le moteur teste les créneaux soumis (`findServeTimes()` sur vos heures de repas, ou `earliestServe()` calculé dès maintenant) et détaille les motifs d'incompatibilité pour les créneaux rejetés.
+- **Une seule recette à la fois** : la planification coordonnée d'un menu multi-recettes partageant des ressources fera l'objet d'une évolution ultérieure (`MULTI_RECIPE_UNSUPPORTED`).
+- **Pas de suivi d'état en direct** : le moteur est une fonction déterministe pure. En cas de retard imprévu en cuisine, une nouvelle projection doit être invoquée.
+- **Aucune décision arbitraire** : le moteur teste les créneaux soumis (`findServeTimes()` sur vos heures de repas, ou `earliestServe()` calculé dès maintenant) et détaille les motifs d'incompatibilité pour les créneaux rejetés.
 
 ## Deux familles de diagnostics
 

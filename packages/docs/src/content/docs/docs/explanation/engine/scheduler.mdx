@@ -6,7 +6,7 @@ description: "How @gram-lang/scheduler lays a task graph out on a timeline and p
 import { Steps, LinkCard, CardGrid } from '@astrojs/starlight/components';
 import Term from '../../../../../components/Term.astro';
 
-`@gram-lang/scheduler` is the component in Gram responsible for the temporal dimension: it determines **precisely when** each task must be executed. Isolated in its own package, it allows the same engine to serve the compiler, renderer, CLI, Language Server (LSP), and custom integrations.
+`@gram-lang/scheduler` is the component in Gram responsible for the temporal dimension: it determines **precisely when** each task must be executed. Isolated in its own package, it allows the same engine to serve the compiler, renderer, CLI, language server (LSP), and custom integrations.
 
 The scheduler sits **beneath** the Kitchen: `@gram-lang/kitchen` depends on it, never the other way around. It has no knowledge of the AST, the `.gram` syntax, or the compiled recipe. Its only input is an agnostic **task graph**, and architecture tests strictly forbid importing any other Gram package into it.
 

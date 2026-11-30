@@ -18,7 +18,7 @@ Le moteur de rendu propose cinq cibles d'export :
 Génère un document Markdown conforme à la spécification GitHub Flavored Markdown (GFM), comprenant la liste des ingrédients, le matériel requis, les étapes numérotées, les notes de bas de page (`[^1]`), les étiquettes de masse brute et le bloc nutritionnel (`## Nutrition`). Ce format est idéal pour alimenter des générateurs de sites statiques (Astro, VitePress, Hugo) ou des applications de prise de notes (Obsidian).
 
 ### 2. HTML sémantique (`toHTML`)
-Produit un balisage HTML sémantique et accessible. L'export HTML repose sur un principe d'**inversion de contrôle** : vous pouvez injecter vos propres classes CSS (ex. Tailwind CSS) et vos jeux d'icônes SVG pour adapter le rendu à l'identité visuelle de votre application hôte.
+Produit un balisage HTML sémantique et accessible. L'export HTML repose sur un principe d'**inversion de contrôle** : vous pouvez injecter vos propres classes CSS (ex. : Tailwind CSS) et vos jeux d'icônes SVG pour adapter le rendu à l'identité visuelle de votre application hôte.
 
 ### 3. HTML pour impression (`toPrintHTML`)
 Génère un document HTML complet (`<!DOCTYPE html>`) autonome, intégrant sa propre feuille de style CSS optimisée pour l'impression (format A4, contrôle des sauts de page) et ses icônes SVG vectorielles. Conçu pour être ouvert dans un navigateur et imprimé directement sans aucune dépendance réseau externe. Contrairement à `toHTML`, les classes CSS et icônes sont verrouillées, mais les filtres de mise en forme (`formatDuration`, `formatFraction`, `hideStepQty`) restent entièrement configurables.
@@ -97,17 +97,17 @@ const html = toHTML(recipe, {
 });
 ```
 
-L'objet `RendererOptions` propose également les options `bakersMathOnly` (affichage des seuls pourcentages du boulanger sans les quantités absolues), `hideStepQty` (masquage des quantités au sein du texte des étapes) et `renderId`. Cette dernière option préfixe les identifiants d'ancres (ex. `"note-1"`) pour prévenir les collisions d'ID HTML lorsque plusieurs recettes coexistent sur la même page.
+L'objet `RendererOptions` propose également les options `bakersMathOnly` (affichage des seuls pourcentages du boulanger sans les quantités absolues), `hideStepQty` (masquage des quantités au sein du texte des étapes) et `renderId`. Cette dernière option préfixe les identifiants d'ancres (ex. : `"note-1"`) pour prévenir les collisions d'ID HTML lorsque plusieurs recettes coexistent sur la même page.
 
 ## Fonctionnalités transversales
 
-- **Formatage des fractions** : Convertit les valeurs décimales en fractions culinaires usuelles (`0.5` → `"1/2"`, `0.33` → `"1/3"`). Il s'agit de chaînes de caractères ASCII standards (`1/2`) et non de glyphes Unicode isolés.
-- **Échappement et sécurité** : Tous les contenus saisis par l'utilisateur sont échappés. Les sorties de `toHTML` et `toPrintHTML` sont sécurisées pour une injection directe dans le DOM. Le formateur `toMarkdown` neutralise spécifiquement les caractères `<` et `&` (en `&lt;` et `&amp;`), évitant qu'une charge HTML malveillante ne soit interprétée lors de la conversion ultérieure du Markdown.
+- **Formatage des fractions** : convertit les valeurs décimales en fractions culinaires usuelles (`0.5` → `"1/2"`, `0.33` → `"1/3"`). Il s'agit de chaînes de caractères ASCII standards (`1/2`) et non de glyphes Unicode isolés.
+- **Échappement et sécurité** : tous les contenus saisis par l'utilisateur sont échappés. Les sorties de `toHTML` et `toPrintHTML` sont sécurisées pour une injection directe dans le DOM. Le formateur `toMarkdown` neutralise spécifiquement les caractères `<` et `&` (en `&lt;` et `&amp;`), évitant qu'une charge HTML malveillante ne soit interprétée lors de la conversion ultérieure du Markdown.
   :::caution[Sécurité du contenu externe]
-  Bien que cet échappement neutralise les injections HTML brutes, `toMarkdown` n'effectue pas d'assainissement complet sur les schémas d'URL (ex. liens `javascript:`). Si vous affichez des recettes issues de sources non fiables, appliquez un assainisseur dédié (`DOMPurify` ou `rehype-sanitize`) sur le balisage final.
+  Bien que cet échappement neutralise les injections HTML brutes, `toMarkdown` n'effectue pas d'assainissement complet sur les schémas d'URL (ex. : liens `javascript:`). Si vous affichez des recettes issues de sources non fiables, appliquez un assainisseur dédié (`DOMPurify` ou `rehype-sanitize`) sur le balisage final.
   :::
-- **Formatage des durées** : Convertit les durées brutes exprimées en minutes en libellés temporels fluides dans la langue d'affichage, avec un arrondi qui s'élargit avec la durée : à la seconde sous l'heure, à la minute jusqu'à un jour, à l'heure au-delà (`90` → `1 h 30 min`, `1506` → `1 j 1 h`, avec une espace insécable entre le nombre et l'unité).
-- **Styles CSS intégrés** : Le paquet fournit `@gram-lang/renderer/gram.css`. On y trouve les tokens clairs et sombres communs à toutes les vues, puis les styles propres à chacune, cantonnés à son élément racine (`<article class="gram-recipe">`, `<section class="gram-run-sheet">`) : une règle écrite pour une vue ne déborde jamais sur une autre. Jusqu'à la version 2.0.0, il fournit aussi `gantt.css` pour le diagramme de Gantt déprécié. L'export pour impression intègre directement ses styles dans l'en-tête HTML, sans feuille de style externe requise.
+- **Formatage des durées** : convertit les durées brutes exprimées en minutes en libellés temporels fluides dans la langue d'affichage, avec un arrondi qui s'élargit avec la durée : à la seconde sous l'heure, à la minute jusqu'à un jour, à l'heure au-delà (`90` → `1 h 30 min`, `1506` → `1 j 1 h`, avec une espace insécable entre le nombre et l'unité).
+- **Styles CSS intégrés** : le paquet fournit `@gram-lang/renderer/gram.css`. On y trouve les tokens clairs et sombres communs à toutes les vues, puis les styles propres à chacune, cantonnés à son élément racine (`<article class="gram-recipe">`, `<section class="gram-run-sheet">`) : une règle écrite pour une vue ne déborde jamais sur une autre. Jusqu'à la version 2.0.0, il fournit aussi `gantt.css` pour le diagramme de Gantt déprécié. L'export pour impression intègre directement ses styles dans l'en-tête HTML, sans feuille de style externe requise.
 
 ## Consommation directe du JSON
 
@@ -130,7 +130,7 @@ Le JSON produit par `@gram-lang/analyzer` est typé et directement itérable : p
   />
   <LinkCard
     title="Formats de données"
-    description="Structure détaillée et annotée du JSON produit par Kitchen et l'Analyseur."
+    description="Structure détaillée et annotée du JSON produit par Kitchen et l'analyseur."
     href="/fr/docs/reference/api/data-formats/"
   />
 </CardGrid>
