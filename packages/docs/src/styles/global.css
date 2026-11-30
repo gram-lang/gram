@@ -262,12 +262,15 @@ pre[data-language="markdown"] code {
 /*
  * @gram-lang/renderer's gram.css derives its dark-mode preview palette from
  * --bg-dark-anchor: var(--vp-c-bg, #1a1a1a) — a generic host-site theming hook,
- * not VitePress-specific. Feed it Starlight's own background so the recipe
- * preview and the run sheet track the site's dark theme instead of its hardcoded
+ * not VitePress-specific — and takes its strongest text (headings, quantities)
+ * from --vp-c-text-1, pure white when unset. Feed both from Starlight's tokens
+ * so the recipe preview and the run sheet track the site's dark theme (chalk
+ * headings, no glare); VS Code and `gram view` set neither and keep their look.
  * fallback.
  */
 :root {
 	--vp-c-bg: var(--sl-color-bg);
+	--vp-c-text-1: var(--sl-color-white);
 }
 
 /*

@@ -87,6 +87,12 @@ const PAIRS: [string, string, string][] = [
 	["primary button text on hover", "--gram-on-accent", "--gram-orange-light"],
 	["inline code", "--sl-color-text", "--sl-color-bg-inline-code"],
 	["text in code blocks", "--sl-color-text", "--gram-code-bg"],
+	[
+		"line numbers of the playground editor",
+		"--sl-color-gray-3",
+		"--gram-code-chrome",
+	],
+	["strong text of the renderer's views", "--vp-c-text-1", "--vp-c-bg"],
 ];
 
 // Pairs known to fail, each tied to an issue. `test.failing` turns red once
@@ -114,6 +120,7 @@ describe("dark theme", () => {
 	test.each([
 		["headings", "--sl-color-white"],
 		["body text", "--sl-color-text"],
+		["strong text of the renderer's views", "--vp-c-text-1"],
 	])("%s stay under 15:1", (_label, fg) => {
 		expect(
 			ratio(resolve(dark, fg), resolve(dark, "--sl-color-bg")),

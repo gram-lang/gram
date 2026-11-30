@@ -61,7 +61,8 @@ function currentTheme(): string {
 const editorTheme = EditorView.theme({
 	"&": {
 		height: "100%",
-		backgroundColor: "var(--sl-color-bg)",
+		// The code ground of the docs' code blocks: a step below the page in dark.
+		backgroundColor: "var(--gram-code-bg)",
 		fontSize: "14px",
 	},
 	".cm-scroller": {
@@ -73,9 +74,9 @@ const editorTheme = EditorView.theme({
 		padding: "16px 0",
 	},
 	".cm-gutters": {
-		backgroundColor: "var(--sl-color-bg)",
-		// gray-4 fails WCAG AA (2.65:1 dark / 3.19:1 light) against
-		// --sl-color-bg; gray-3 clears 4.5:1 in both themes.
+		backgroundColor: "var(--gram-code-chrome)",
+		// gray-4 fails WCAG AA against the gutter; gray-3 clears 4.5:1 in both
+		// themes (checked by src/styles/contrast.test.ts).
 		color: "var(--sl-color-gray-3)",
 		border: "none",
 	},
@@ -272,7 +273,7 @@ defineExpose({
   display: flex;
   flex-direction: column;
   height: 100%;
-  background-color: var(--sl-color-bg);
+  background-color: var(--gram-code-bg);
   overflow: hidden;
 }
 
