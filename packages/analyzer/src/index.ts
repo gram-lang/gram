@@ -31,6 +31,7 @@ import {
 	isTermValue,
 	mergeKey,
 	termsTotal,
+	termValueNumber,
 } from "@gram-lang/i18n";
 import {
 	termsOfUsage,
@@ -435,7 +436,7 @@ function resolveRelativeQuantities(
 			progress = false;
 			const waiting: RelativeEntry[] = [];
 			for (const entry of shares) {
-				const outcome = resolveShare(entry, sec, sections, warnings);
+				const outcome = resolveShare(entry, sec, sections, warnings, opts);
 				if (outcome === "wait") waiting.push(entry);
 				else progress = true;
 			}
@@ -546,6 +547,20 @@ function warnUnknownMass(
 }
 
 /**
+ * The grams of a usage written in a unit of mass (`500 g`, `8 oz`, `1 kg +
+ * 200 g`), converted within the mass family alone; `undefined` for a volume,
+ * a count or no quantity, which need the database.
+ */
+function writtenMass(usage: AnalyzedUsage, lang?: string): number | undefined {
+	const total = termsTotal(termsOfUsage(usage));
+	if (!total) return undefined;
+	const value = termValueNumber(total.qty);
+	if (value === null || !total.unit) return undefined;
+	const grams = convertUnitInFamily(value, total.unit, "g", lang);
+	return grams === null ? undefined : grams;
+}
+
+/**
  * Resolves one share (`10% @&flour`) against the mentions it may target, in
  * grams: `wait` while a target is itself pending.
  */
@@ -554,6 +569,7 @@ function resolveShare(
 	sec: AnalyzedSection,
 	sections: AnalyzedSection[],
 	warnings: CompilationResult["warnings"],
+	opts: AnalyzerOptions,
 ): "wait" | "done" {
 	const item = entry.usage;
 	const formula = item.formula as PercentFormula;
@@ -566,11 +582,22 @@ function resolveShare(
 
 	let targetMass = 0;
 	let estimate = false;
+	let massless = false;
 	for (const other of targets) {
-		if (other.normalizedMass === undefined) continue;
-		targetMass += other.normalizedMass;
+		// With mass standardization off, no target carries a `normalizedMass`:
+		// a mention already written in a unit of mass (`500 g`, `1 lb`) still
+		// gives its grams with no database. A volume or a count does not.
+		const mass = other.normalizedMass ?? writtenMass(other, opts.lang);
+		if (mass === undefined) {
+			massless = true;
+			continue;
+		}
+		targetMass += mass;
 		if (other.isEstimate) estimate = true;
 	}
+	// Off, a mention with no mass would leave a share of only part of its
+	// target: unknown rather than wrong.
+	if (massless && opts.enableMassStandardization === false) targetMass = 0;
 
 	// An intermediate used whole: the mass of the section that makes it.
 	if (!(targetMass > 0) && targetId) {
