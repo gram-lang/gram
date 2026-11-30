@@ -1,13 +1,13 @@
 ---
 title: "How to manage an ingredient database"
-description: "Sync, lint, and enrich your ingredients.yaml database with the Gram CLI to power nutrition and mass calculations."
+description: "Sync, lint, and enrich your ingredients.yaml database with the Gram CLI for nutrition and mass calculations."
 ---
+
+import { Steps, LinkCard, CardGrid } from '@astrojs/starlight/components';
 
 Gram uses a local `ingredients.yaml` file (created when you run `gram init`) to store physical and nutritional data about the ingredients you use in your recipes. Maintaining this database ensures that features like mass standardization, yield calculation, and nutritional estimation work accurately.
 
 This guide explains the standard workflow for maintaining your database using the Gram CLI.
-
-import { Steps, LinkCard, CardGrid } from '@astrojs/starlight/components';
 
 ## The database workflow
 
@@ -36,30 +36,30 @@ The recommended workflow consists of three steps, to be run in this exact order:
    gram db lint
    ```
    
-   This command uses the configured AI (see [Configure AI Provider](/docs/how-to/configure-ai)) to detect semantic duplicates in your database. 
+   This command uses the configured AI (see [Configure AI provider](/docs/how-to/configure-ai)) to detect semantic duplicates in your database. 
    If it finds `egg` and `eggs`, it will ask you which one to keep as the primary key. It will then merge the other into the primary key's `aliases` list.
    
    :::tip
-   The AI respects the default language defined in your `config.yaml`. If it merges English and French terms, it will intelligently propose the term in your preferred language as the primary key!
+   The AI respects the default language defined in your `config.yaml`. If it merges English and French terms, it proposes the term in your preferred language as the primary key.
    :::
    
    From now on, writing `@eggs` will automatically point to the `egg` database entry.
    
    :::tip[Not the same as the recipe's `:` alias syntax]
-   This `aliases` list is what shopping-list aggregation uses to group ingredients across recipes. It's unrelated to the recipe-level `@Real Name:Display Name` renaming syntax (see [Ingredients syntax](/docs/reference/syntax/ingredients#component-alias-renaming)), which only changes how an ingredient is displayed inline in the recipe steps — it never affects grouping or the shopping list.
+   This `aliases` list is what shopping-list aggregation uses to group ingredients across recipes. It's unrelated to the recipe-level `@Real Name:Display Name` renaming syntax (see [Ingredients syntax](/docs/reference/syntax/ingredients#component-alias-renaming)), which only changes how an ingredient is displayed inline in the recipe steps and never affects grouping or the shopping list.
    :::
 
 3. ### Enriching data
    
    Now that your database has clean, deduplicated entries, you need to fill in their physical (density, unit weight, yield) and nutritional (calories, macros) data. 
    
-   Doing this manually is tedious. Gram can use AI to propose values for you in batches (see [Configure AI Provider](/docs/how-to/configure-ai)):
+   Doing this manually is tedious. Gram can use AI to propose values for you in batches (see [Configure AI provider](/docs/how-to/configure-ai)):
    
    ```bash
    gram db enrich
    ```
    
-   The CLI will fetch standard nutritional data and densities for all incomplete entries, then walk you through them one by one so you can accept, edit, or skip each proposal — density and nutrition values are product-specific (a French AOP butter isn't the same as a US one), so only you can really validate them. `category`/`tags` are low-stakes and get written automatically.
+   The CLI will fetch standard nutritional data and densities for all incomplete entries, then walk you through them one by one so you can accept, edit, or skip each proposal. Density and nutrition values are product-specific (a French AOP butter isn't the same as a US one), so only you can really validate them. `category`/`tags` are low-stakes and get written automatically.
    
    It only ever fills in missing fields, never overwrites data you've manually entered, and is safe to re-run. Values you accept as-is are tagged `# [LLM]` in `ingredients.yaml`, marking them as AI estimates not yet reviewed by a human.
    

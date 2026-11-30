@@ -6,7 +6,7 @@ description: "A practical guide to splitting recipes into reusable modules, orga
 import { Steps, Tabs, TabItem, FileTree, CardGrid, LinkCard } from '@astrojs/starlight/components';
 import Term from '../../../../components/Term.astro';
 
-As your collection of `.gram` recipes grows, decomposing complex dishes into reusable components — pastries, sauces, stocks, infusions — saves time and ensures consistency across your culinary repertoire. Extracting these core components into their own dedicated files eliminates repetitive copy-pasting: whenever you refine your dough (a dialed-in resting time, a tweaked flour ratio), every recipe in your collection immediately benefits from the improvement.
+As your collection of `.gram` recipes grows, decomposing complex dishes into reusable components (pastries, sauces, stocks, infusions) saves time and keeps your culinary repertoire consistent. Extracting these core components into their own dedicated files eliminates repetitive copy-pasting: whenever you refine your dough (a dialed-in resting time, a tweaked flour ratio), every recipe in your collection benefits from the improvement.
 
 This guide walks you through practical patterns for structuring, organizing, and executing modular Gram projects with `@use`.
 
@@ -16,7 +16,7 @@ This guide walks you through practical patterns for structuring, organizing, and
 
 1.  **Extract the base into its own file**
 
-    If you followed [Your First Recipe](/docs/tutorials/first-recipe), the **Lemon Tart** was written from start to finish in a single `.gram` file. Here is how to extract the sweet pastry dough into a reusable component and import it with `@use`.
+    If you followed [Your first recipe](/docs/tutorials/first-recipe), the **lemon tart** was written from start to finish in a single `.gram` file. Here is how to extract the sweet pastry dough into a reusable component and import it with `@use`.
 
     Start from the dough section in your recipe:
 
@@ -84,7 +84,7 @@ This guide walks you through practical patterns for structuring, organizing, and
     [Pour] The &curd into the &baked shell{}. Chill in the fridge for ~_{2h}.
     ```
 
-    Downstream tools — the <Term id="runSheet" />, shopping list, and nutritional analysis — work seamlessly. The dough's `~_{1h}` passive rest interleaves with making the lemon curd because `@use` inlines the steps into the global schedule. The same goes for the mise en place: the base's own preparations are planned with its sections, so they can fall while something else is resting.
+    Downstream tools (the <Term id="runSheet" />, shopping list, and nutritional analysis) keep working out of the box. The dough's `~_{1h}` passive rest interleaves with making the lemon curd because `@use` inlines the steps into the global schedule. The same goes for the mise en place: the base's own preparations are planned with its sections, so they can fall while something else is resting.
 
 3.  **Reuse the base across multiple recipes**
 
@@ -214,7 +214,7 @@ If a module's export names clash with variables in your own recipe, rename them 
 
 ## Chaining imports and diamond dependencies
 
-### Chained imports (Transitivity)
+### Chained imports (transitivity)
 Recipes can import sub-recipes that themselves import other bases:
 
 ```mermaid
@@ -242,7 +242,7 @@ graph TD
 * Base ingredients (flour, butter) are consolidated automatically on your shopping list.
 
 ### Circular imports
-If Recipe A imports B which imports A, Gram detects the loop and reports a `MODULE_CYCLE` error diagnostic showing the full dependency chain (`A -> B -> A`). Only that import branch is cut off — the rest of the recipe still compiles — but `gram check` (and any `--strict` run) fails on it, since `MODULE_CYCLE` is error-severity.
+If Recipe A imports B which imports A, Gram detects the loop and reports a `MODULE_CYCLE` error diagnostic showing the full dependency chain (`A -> B -> A`). Only that import branch is cut off (the rest of the recipe still compiles), but `gram check` (and any `--strict` run) fails on it, since `MODULE_CYCLE` is error-severity.
 
 ## Scheduling multi-day preparations (`~{-2d}`)
 
@@ -252,6 +252,7 @@ When a preparation must begin days before cooking (such as a sourdough starter, 
 @use "@/components/bases/sourdough-starter.gram" as &starter ~{-2d}
 
 ## Main Dough
+
 [Knead] @bread flour{500g}, @water{350g}, and @salt{10g} with &starter{150g}.
 ```
 

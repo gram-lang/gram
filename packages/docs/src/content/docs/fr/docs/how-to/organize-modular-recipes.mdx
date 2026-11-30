@@ -12,13 +12,13 @@ Ce guide vous présente les meilleures pratiques pour structurer, découper et o
 
 ## Atelier pas à pas : extraire et importer son premier module
 
-Si vous avez suivi le guide [Votre première recette](/fr/docs/tutorials/first-recipe), la **Tarte au citron** y était rédigée d'un seul tenant. Voyons comment extraire sa pâte sucrée dans un module réutilisable et l'importer avec `@use`.
+Si vous avez suivi le guide [Votre première recette](/fr/docs/tutorials/first-recipe), la **tarte au citron** y était rédigée d'un seul tenant. Voici comment extraire sa pâte sucrée dans un module réutilisable et l'importer avec `@use`.
 
 <Steps>
 
 1.  **Isoler la base dans son propre fichier**
 
-    Reprenons la section consacrée à la pâte dans la recette d'origine :
+    Reprenez la section consacrée à la pâte dans la recette d'origine :
 
     ```gram title="Section d'origine"
     ## Pâte sucrée ->&pâte sucrée{}
@@ -32,7 +32,7 @@ Si vous avez suivi le guide [Votre première recette](/fr/docs/tutorials/first-r
     [Repos] Envelopper de #film alimentaire{} et laisser reposer au réfrigérateur pendant ~_{1 h}.
     ```
 
-    Déplaçons cette préparation dans un fichier dédié, par exemple `bases/pate-sucree.gram` :
+    Déplacez cette préparation dans un fichier dédié, par exemple `bases/pate-sucree.gram` :
 
     ```gram title="bases/pate-sucree.gram"
     ---
@@ -84,7 +84,7 @@ Si vous avez suivi le guide [Votre première recette](/fr/docs/tutorials/first-r
     [Verser] Le &crémeux dans le &fond cuit{}. Réfrigérer pendant ~_{2 h}.
     ```
 
-    Tous les outils de l'écosystème Gram (<Term id="runSheet" />, liste de courses, analyse nutritionnelle) continuent de fonctionner harmonieusement. Le temps de repos passif `~_{1 h}` de la pâte s'imbrique naturellement avec la cuisson du crémeux : `@use` intègre les étapes importées directement dans la planification globale. Il en va de même pour la mise en place : les préparations de la base sont planifiées avec ses sections, elles peuvent donc tomber pendant qu'autre chose repose.
+    Les outils en aval (<Term id="runSheet" />, liste de courses, analyse nutritionnelle) continuent de fonctionner sans rien changer. Le temps de repos passif `~_{1 h}` de la pâte s'imbrique naturellement avec la cuisson du crémeux : `@use` intègre les étapes importées directement dans la planification globale. Il en va de même pour la mise en place : les préparations de la base sont planifiées avec ses sections, elles peuvent donc tomber pendant qu'autre chose repose.
 
 3.  **Partager la base entre plusieurs recettes**
 
@@ -244,7 +244,7 @@ graph TD
 * Les ingrédients de base (farine, beurre) sont automatiquement regroupés et sommés sur votre liste de courses.
 
 ### Détection des dépendances circulaires
-Si la recette A importe B et que B tente d'importer A, Gram détecte la boucle et signale une erreur `MODULE_CYCLE` affichant la chaîne en cause (`A -> B -> A`). Seule cette branche d'import est interrompue — le reste de la recette continue de se compiler — mais `gram check` (et tout run `--strict`) échoue dessus, `MODULE_CYCLE` étant de sévérité "erreur".
+Si la recette A importe B et que B tente d'importer A, Gram détecte la boucle et signale une erreur `MODULE_CYCLE` affichant la chaîne en cause (`A -> B -> A`). Seule cette branche d'import est interrompue (le reste de la recette continue de se compiler), mais `gram check` (et tout run `--strict`) échoue dessus, `MODULE_CYCLE` étant de sévérité « erreur ».
 
 ## Planifier des préparations sur plusieurs jours (`~{-2d}`)
 
@@ -276,7 +276,7 @@ gram cook diner.gram --stock @bases/pate-sablee.gram,@sauces/bechamel.gram
 ```
 
 * **Chronologie épurée :** les étapes de préparation des éléments en stock sont automatiquement masquées du guide pas à pas et du plan de marche, et rien n'est préparé dans le module. Le seul coût restant est une minute de mise en place, là où votre recette sort l'élément du placard.
-* **Liste de courses simplifiée :** le composant apparaît sous forme d'un produit fini à acheter (ex. `1 pâte sablée`) au lieu de détailler ses ingrédients bruts (farine, beurre).
+* **Liste de courses simplifiée :** le composant apparaît sous forme d'un produit fini à acheter (ex. : `1 pâte sablée`) au lieu de détailler ses ingrédients bruts (farine, beurre).
 * **Valeurs nutritionnelles exactes :** le calcul des calories et des macronutriments reste complet et fidèle, basé sur la composition réelle de la sous-recette.
 
 ## Encapsulation et isolation des calculs
@@ -287,7 +287,7 @@ Cette isolation stricte par section garantit que découper vos recettes en modul
 
 ## Tester dans le playground
 
-Le [Playground](/fr/play) en ligne prend en charge l'édition de recettes multi-fichiers : ouvrez l'exemple **Tarte au Citron (multi-fichiers, @use)** dans le sélecteur pour visualiser et modifier la recette principale et sa base côte à côte dans deux onglets distincts.
+Le [Playground](/fr/play) en ligne prend en charge l'édition de recettes multi-fichiers : ouvrez l'exemple **Tarte au citron (multi-fichiers, @use)** dans le sélecteur pour visualiser et modifier la recette principale et sa base côte à côte dans deux onglets distincts.
 
 ## Planifier avec des imports
 
@@ -297,13 +297,13 @@ Lors de la génération d'un [plan de marche](/fr/docs/how-to/plan-a-meal/), cha
 
 <CardGrid>
   <LinkCard 
-    title="Référence : Imports de modules" 
+    title="Référence : imports de modules" 
     description="Spécification détaillée de la syntaxe, de l'adaptation des proportions et de l'encapsulation." 
     href="/fr/docs/reference/syntax/modules" 
   />
   <LinkCard 
-    title="Référence CLI" 
-    description="Documentation exhaustive de gram build, gram shop, --stock et des options globales." 
+    title="Référence de la CLI" 
+    description="Documentation complète de gram build, gram shop, --stock et des options globales." 
     href="/fr/docs/reference/tooling/cli" 
   />
 </CardGrid>

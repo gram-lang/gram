@@ -58,8 +58,8 @@ While the parser initially produces a raw Abstract Syntax Tree (AST), `@gram-lan
 
    The resulting JSON object encapsulates the entire recipe deterministically:
 
-   - `title` *(string)*: The recipe name (defined by `# Title`).
-   - `meta` *(object)*: Key-value metadata (e.g. `author`, `portions`, `yield`).
+   - `title` *(string)*: The recipe name (defined by `title:` in the frontmatter).
+   - `meta` *(object)*: Key-value metadata (e.g. `author`, `portions`, `makes`).
    - `shopping_list` *(array)*: Aggregated list of all ingredients, ready for procurement.
    - `sections` *(array)*: Cooking instructions divided into self-contained sections.
    - `metrics` *(object)*: Overall metrics (`preparationTime`, `activeTime` in minutes, as well as mass and nutrition when analyzed).
@@ -161,7 +161,7 @@ While the parser initially produces a raw Abstract Syntax Tree (AST), `@gram-lan
          return <span className="bg-yellow-100 px-1 rounded">{token.quantity?.value}{token.unit}</span>;
        case 'temperature':
          return <span className="text-red-600">{token.quantity?.value}{token.unit}</span>;
-       case 'checkpoint': // A target state (`={ribbon stage}`, 1.5)
+       case 'checkpoint': // A target state (`={ribbon stage}`)
          return <strong>{token.state}{token.note && ` (${token.note})`}</strong>;
        default:
          return null;
@@ -211,7 +211,7 @@ While the parser initially produces a raw Abstract Syntax Tree (AST), `@gram-lan
    <span id="build-your-own-planning-view"></span>
    #### Option B: Real-world calendar schedule (dates and clock times)
 
-   When you have a target serving time and cooking availability (such as cooking only between 8 a.m. and 10 p.m.), the engine projects the recipe onto a real-world calendar using `project()`, then organizes visits by day and visit using `runSheet()` :
+   When you have a target serving time and cooking availability (such as cooking only between 8 a.m. and 10 p.m.), the engine projects the recipe onto a real-world calendar using `project()`, then organizes visits by day and visit using `runSheet()`:
 
    ```typescript
    import { project, runSheet } from '@gram-lang/scheduler';

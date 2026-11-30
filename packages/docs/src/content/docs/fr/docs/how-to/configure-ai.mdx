@@ -1,21 +1,21 @@
 ---
-title: "Configurer l'IA pour le CLI Gram"
-description: "Découvrez comment configurer les fournisseurs d'IA (Google Gemini, OpenAI, Anthropic, Ollama) pour importer des recettes, nettoyer la base d'ingrédients et enrichir les données (avec revue humaine) dans le CLI Gram."
+title: "Configurer l'IA pour la CLI Gram"
+description: "Découvrez comment configurer les fournisseurs d'IA (Google Gemini, OpenAI, Anthropic, Ollama) pour importer des recettes, nettoyer la base d'ingrédients et enrichir les données (avec revue humaine) dans la CLI Gram."
 ---
-
-Le CLI de Gram (`@gram-lang/cli`) peut s'appuyer sur des modèles de langage (LLM) pour automatiser des tâches fastidieuses comme la conversion de recettes web en fichiers `.gram`, la détection des doublons d'ingrédients dans votre base et le remplissage des métadonnées nutritionnelles et physiques.
-
-Ce guide explique pas à pas comment configurer votre fournisseur d'IA préféré.
 
 import { Steps, LinkCard, CardGrid } from '@astrojs/starlight/components';
 
-## Ce que permet l'IA dans le CLI Gram
+Le cœur de Gram (compilateur, mise à l'échelle, ordonnanceur, analyseur) est 100 % hors-ligne et déterministe : aucune IA n'est requise pour écrire ou compiler des recettes. En option, la CLI Gram (`@gram-lang/cli`) peut s'appuyer sur un modèle de langage (LLM) avec votre propre clé API (BYOK) ou une instance Ollama locale pour convertir des recettes web en fichiers `.gram`, détecter les doublons d'ingrédients et proposer les métadonnées nutritionnelles et physiques manquantes.
 
-Configurer un fournisseur d'IA débloque trois fonctionnalités majeures du CLI :
+Ce guide explique pas à pas comment configurer votre fournisseur d'IA préféré.
 
-1. **Importation de recettes (`gram import <source>`)** : Convertit automatiquement des pages web (en extrayant les données structurées JSON-LD) ou des fichiers JSON-LD locaux en syntaxe `.gram` valide dans votre langue cible.
-2. **Nettoyage et déduplication (`gram db lint`)** : Détecte les doublons sémantiques, les variations singulier/pluriel et les termes multilingues dans `ingredients.yaml`, et vous propose de les fusionner sous une clé principale avec des alias.
-3. **Enrichissement (`gram db enrich`)** : Recherche des valeurs nutritionnelles (calories, macros, micronutriments) et des caractéristiques physiques (densité, rendement, poids unitaire) à proposer pour les ingrédients incomplets de votre base — les propositions de densité/nutrition passent par une revue interactive avant d'être écrites, car ce sont des données propres à un produit précis (voir [D'où viennent les valeurs](/fr/docs/explanation/nutrition#doù-viennent-les-valeurs) pour comprendre pourquoi Gram ne fournit pas de base de référence à la place).
+## Ce que permet l'IA dans la CLI Gram
+
+Configurer un fournisseur d'IA active trois commandes optionnelles de la CLI :
+
+1. **Importation de recettes (`gram import <source>`)** : convertit automatiquement des pages web (en extrayant les données structurées JSON-LD) ou des fichiers JSON-LD locaux en syntaxe `.gram` valide dans votre langue cible.
+2. **Nettoyage et déduplication (`gram db lint`)** : détecte les doublons sémantiques, les variations singulier/pluriel et les termes multilingues dans `ingredients.yaml`, et vous propose de les fusionner sous une clé principale avec des alias.
+3. **Enrichissement (`gram db enrich`)** : recherche des valeurs nutritionnelles (calories, macros, micronutriments) et des caractéristiques physiques (densité, rendement, poids unitaire) à proposer pour les ingrédients incomplets de votre base. Les propositions de densité et de nutrition passent par une revue interactive avant d'être écrites, car ce sont des données propres à un produit précis (voir [D'où viennent les valeurs](/fr/docs/explanation/nutrition#doù-viennent-les-valeurs) pour comprendre pourquoi Gram ne fournit pas de base de référence à la place).
 
 
 ## Pourquoi l'IA ? Restructuration vs transcription mécanique
@@ -23,17 +23,17 @@ Configurer un fournisseur d'IA débloque trois fonctionnalités majeures du CLI 
 Gram n'est pas un simple format de balisage texte ; c'est un modèle sémantique structuré pour le domaine de la cuisine. Convertir une recette traditionnelle (depuis une page web ou un JSON-LD) vers le format `.gram` **ne peut pas se faire par un simple copier-coller ou une conversion mécanique de chaînes de caractères**.
 
 Les recettes traditionnelles contiennent de nombreuses étapes qui n'existent que parce que le texte brut n'a pas d'autre moyen d'exprimer l'information :
-- *"Couper 1 citron en deux"* → Dans Gram, cette étape s'efface au profit d'une annotation de préparation intégrée directement à la déclaration de l'ingrédient : `@citron{1}(coupé en deux)`.
-- *"Dans un ramequin, mélanger le sel et le poivre et réserver"* → Dans Gram, cela devient une référence à une variable intermédiaire (`&assaisonnement`).
-- *"Retirer du feu et laisser reposer 30 minutes"* → Dans Gram, c'est une annotation de minuteur passif (`~_{30min}`).
+- *« Couper 1 citron en deux »* → dans Gram, cette étape s'efface au profit d'une annotation de préparation intégrée directement à la déclaration de l'ingrédient : `@citron{1}(coupé en deux)`.
+- *« Dans un ramequin, mélanger le sel et le poivre et réserver »* → dans Gram, cela devient une référence à une variable intermédiaire (`&assaisonnement`).
+- *« Retirer du feu et laisser reposer 30 minutes »* → dans Gram, c'est une annotation de minuteur passif (`~_{30min}`).
 
-Un script d'importation classique ou un convertisseur JSON rigide est incapable d'effectuer cette restructuration culinaire. Il générerait des étapes verbeuses sans profiter de la puissance de Gram (standardisation des masses, ajustement dynamique des proportions, réutilisation d'ingrédients avec `@&`, ingrédients composites comme `@jus de citron{}<@citron{1}`).
+Un script d'importation classique ou un convertisseur JSON rigide est incapable d'effectuer cette restructuration culinaire. Il générerait des étapes verbeuses sans profiter des fonctionnalités de Gram (standardisation des masses, ajustement dynamique des proportions, réutilisation d'ingrédients avec `@&`, ingrédients composites comme `@jus de citron{}<@citron{1}`).
 
-**L'IA agit comme un compilateur de recettes intelligent.** Elle lit le texte non structuré, extrait la logique culinaire sous-jacente, absorbe les étapes de préparation dans les déclarations d'ingrédients, réorganise le flux en sections logiques et produit un fichier `.gram` propre et idiomatique, exactement comme le rédigerait un auteur de recettes humain.
+**L'IA agit comme un restructurateur de recettes.** Elle lit le texte non structuré, extrait la logique culinaire sous-jacente, absorbe les étapes de préparation dans les déclarations d'ingrédients, réorganise le flux en sections logiques et produit un fichier `.gram` propre et idiomatique, comme le rédigerait un auteur humain.
 
 De la même manière pour la gestion de votre base d'ingrédients :
-- **`gram db lint`** : L'IA détecte les équivalences sémantiques entre tournures et langues (ex : comprendre que `beurre ramolli`, `beurre doux` et `butter` font référence à la même entité).
-- **`gram db enrich`** : L'IA propose les densités physiques (conversion volume/masse) et les valeurs nutritionnelles standards sans recherche manuelle fastidieuse — mais vous validez chaque proposition avant qu'elle soit écrite.
+- **`gram db lint`** : l'IA détecte les équivalences sémantiques entre tournures et langues (ex. : comprendre que `beurre ramolli`, `beurre doux` et `butter` font référence à la même entité).
+- **`gram db enrich`** : l'IA propose les densités physiques (conversion volume/masse) et les valeurs nutritionnelles standards sans recherche manuelle fastidieuse, tout en vous laissant valider chaque proposition avant écriture.
 
 
 ## Méthodes de configuration
@@ -48,18 +48,18 @@ Si vous initialisez un nouveau projet ou souhaitez un assistant guidé, lancez :
 gram init
 ```
 
-Pendant l'initialisation, le CLI vous demandera :
+Pendant l'initialisation, la CLI vous demandera :
 <Steps>
-1. **Configurer un fournisseur d'IA maintenant ?** : Sélectionnez **Oui**.
-2. **Sélectionner un fournisseur d'IA** : Choisissez entre **Google (Gemini)**, **OpenAI (ChatGPT)**, **Anthropic (Claude)** ou **Ollama (Local)**.
-3. **Sélectionner un modèle** : Choisissez un modèle recommandé ou saisissez-en un sur mesure.
-4. **Enregistrer la clé d'API dans un fichier `.env` ?** : Confirmez pour sauvegarder la clé en toute sécurité. Le CLI créera/mettra à jour automatiquement votre fichier `.env` et ajoutera `.env` au fichier `.gitignore` de votre projet pour éviter toute fuite accidentelle.
+1. **Configurer un fournisseur d'IA maintenant ?** : sélectionnez **Oui**.
+2. **Sélectionner un fournisseur d'IA** : choisissez entre **Google (Gemini)**, **OpenAI (ChatGPT)**, **Anthropic (Claude)** ou **Ollama (Local)**.
+3. **Sélectionner un modèle** : choisissez un modèle recommandé ou saisissez-en un sur mesure.
+4. **Enregistrer la clé d'API dans un fichier `.env` ?** : confirmez pour sauvegarder la clé en toute sécurité. La CLI créera ou mettra à jour automatiquement votre fichier `.env` et l'ajoutera au `.gitignore` de votre projet pour éviter toute fuite accidentelle.
 </Steps>
 
 
 ### Méthode 2 : variables d'environnement (recommandé)
 
-Le CLI Gram vérifie automatiquement les variables d'environnement pour trouver vos identifiants. Sous Node.js (>=22) et sous [Bun](https://bun.sh/), les fichiers `.env` situés à la racine de votre projet sont automatiquement chargés.
+La CLI Gram vérifie automatiquement les variables d'environnement pour trouver vos identifiants. Sous Node.js (>=22) et sous [Bun](https://bun.sh/), les fichiers `.env` situés à la racine de votre projet sont automatiquement chargés.
 
 #### 1. Noms des variables d'environnement
 
@@ -73,7 +73,7 @@ Exportez la variable d'environnement correspondant à votre fournisseur :
 | **Ollama (Local)** | `OLLAMA_BASE_URL` *(optionnel)* |
 
 :::note[Quel modèle choisir ?]
-Si vous ne définissez pas `ai.model`, chaque fournisseur utilise par défaut un petit modèle économique (voir l'encart de détection automatique ci-dessous). Pour une liste à jour des modèles recommandés de meilleure qualité par fournisseur, lancez `gram init` — elle reflète toujours ce qui est actuel dans le CLI, contrairement à une liste figée ici.
+Si vous ne définissez pas `ai.model`, chaque fournisseur utilise par défaut un petit modèle économique (voir l'encart de détection automatique ci-dessous). Pour une liste à jour des modèles recommandés de meilleure qualité par fournisseur, lancez `gram init` : elle reflète toujours ce qui est actuel dans la CLI, contrairement à une liste figée ici.
 :::
 
 #### 2. Créer un fichier `.env`
@@ -92,7 +92,7 @@ GEMINI_API_KEY=votre_cle_gemini_ici
 ```
 
 :::tip[Détection automatique du fournisseur]
-Si aucun `ai.provider` n'est défini explicitement dans `.gram/config.yaml`, le CLI détecte automatiquement le fournisseur à utiliser en vérifiant la présence des variables d'environnement dans cet ordre de priorité, puis utilise le modèle par défaut de ce fournisseur :
+Si aucun `ai.provider` n'est défini explicitement dans `.gram/config.yaml`, la CLI détecte automatiquement le fournisseur à utiliser en vérifiant la présence des variables d'environnement dans cet ordre de priorité, puis utilise le modèle par défaut de ce fournisseur :
 1. `GEMINI_API_KEY` → Google Gemini
 2. `OPENAI_API_KEY` → OpenAI
 3. `ANTHROPIC_API_KEY` → Anthropic
@@ -120,8 +120,8 @@ ai:
 
 #### Configuration globale vs projet
 
-- **Configuration globale (`~/.config/gram/config.yaml`)** : S'applique à l'ensemble des projets Gram sur votre machine.
-- **Configuration projet (`.gram/config.yaml`)** : Remplace les paramètres globaux pour le projet courant.
+- **Configuration globale (`~/.config/gram/config.yaml`)** : s'applique à l'ensemble des projets Gram sur votre machine.
+- **Configuration projet (`.gram/config.yaml`)** : remplace les paramètres globaux pour le projet courant.
 
 
 ### Méthode 4 : utiliser une IA locale avec Ollama
@@ -200,7 +200,7 @@ Export an environment variable:
 
 <CardGrid>
   <LinkCard
-    title="Référence du CLI"
+    title="Référence de la CLI"
     description="Documentation complète pour gram import, les commandes gram db et les options IA."
     href="/fr/docs/reference/tooling/cli/"
   />
