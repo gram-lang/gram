@@ -43,6 +43,12 @@
 // It went from 1060 KB to 1065 KB in 1.6.0: the compiler's writing hints
 // (`&flour` on a raw ingredient, Cooklang's `%` separator, a temperature in
 // cookware braces) brought their checks and messages (1059.1 KB to 1060.6 KB).
+// It went from 1065 KB to 1100 KB, still in 1.6.0: the Neapolitan pizza
+// became the playground's default preset, its ingredients joining the
+// database parsed at build time (1064.96 KB to 1066.4 KB), then the analyzer
+// resolved shares of a target written in grams with mass standardization off
+// (1066.6 KB). The margin is wider this time, so that the alarm rings on a
+// bundle that balloons rather than on each small step.
 
 import { readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
@@ -52,7 +58,7 @@ const ASSETS_DIR = join(import.meta.dirname, "..", "dist", "_astro");
 const BUDGETS_KB = {
 	"playground chunk (client:only, but should not balloon)": {
 		pattern: /^GramPlayground\..*\.js$/,
-		maxKb: 1065,
+		maxKb: 1100,
 	},
 };
 
