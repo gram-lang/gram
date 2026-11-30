@@ -8,11 +8,12 @@ export interface SatoriElement {
 }
 
 // Colors derived directly from packages/docs/src/styles/global.css tokens.
-const SITE_BG = "#1c1916"; // hsl(30, 12%, 10%) --sl-color-bg
-const SITE_SURFACE = "#14110e"; // hsl(30, 16%, 7%) --sl-color-black
-const SITE_BORDER = "#3f3831"; // hsl(30, 12%, 22%) --sl-color-gray-5
-const SITE_TEXT = "#c9c4be"; // hsl(30, 8%, 77%) --sl-color-text
-const SITE_MUTED = "#988f86"; // hsl(30, 8%, 56%) --sl-color-gray-3
+const SITE_BG = "#1c1c1b"; // --sl-color-bg
+const SITE_SURFACE = "#151514"; // --sl-color-black
+const SITE_BORDER = "#3a3836"; // --sl-color-gray-5
+const SITE_TEXT = "#dcd8d0"; // --sl-color-text
+const SITE_MUTED = "#a8a49d"; // --sl-color-gray-3
+const SITE_HEADING = "#f2efe8"; // --sl-color-white (dark): never pure white
 
 const ACCENT_PALETTE: Record<
 	OgAccent,
@@ -167,7 +168,7 @@ function renderHeader(
 						display: "flex",
 						fontSize: 48,
 						fontWeight: 700,
-						color: "#ffffff",
+						color: SITE_HEADING,
 						letterSpacing: "-0.02em",
 					},
 					"Gram",
@@ -360,7 +361,7 @@ function renderHomeCard(
 									fontSize: 66,
 									fontWeight: 700,
 									lineHeight: 1.06,
-									color: "#ffffff",
+									color: SITE_HEADING,
 									letterSpacing: "-0.03em",
 									textWrap: "balance",
 								},
@@ -437,7 +438,7 @@ function renderBlogCard(
 							fontSize: titleFontSize(card.title, 70),
 							fontWeight: 700,
 							lineHeight: 1.1,
-							color: "#ffffff",
+							color: SITE_HEADING,
 							letterSpacing: "-0.03em",
 							textWrap: "balance",
 						},
@@ -497,7 +498,7 @@ function renderDocsCard(
 							fontSize: titleFontSize(card.title, 72),
 							fontWeight: 700,
 							lineHeight: 1.1,
-							color: "#ffffff",
+							color: SITE_HEADING,
 							letterSpacing: "-0.03em",
 							textWrap: "balance",
 						},
@@ -569,7 +570,7 @@ function renderSurfaceCard(
 							fontSize: 72,
 							fontWeight: 700,
 							lineHeight: 1.08,
-							color: "#ffffff",
+							color: SITE_HEADING,
 							letterSpacing: "-0.03em",
 							textWrap: "balance",
 						},
@@ -635,7 +636,7 @@ export function buildOgElement(
 			height: 630,
 			backgroundColor: SITE_BG,
 			fontFamily: "Inter",
-			color: "#ffffff",
+			color: SITE_HEADING,
 		},
 		[
 			h(

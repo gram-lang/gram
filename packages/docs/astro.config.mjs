@@ -12,6 +12,8 @@ import { remarkMermaid } from './src/plugins/remark-mermaid.ts';
 import { remarkFrenchTypography } from './src/plugins/remark-french-typography.ts';
 import gramGrammar from '@gram-lang/parser/textmate';
 import { parse as parseYaml } from 'yaml';
+import githubDark from 'shiki/themes/github-dark.mjs';
+import { withReadableComments } from './src/lib/shiki-themes.ts';
 import { UMAMI_WEBSITE_ID, UMAMI_SCRIPT_SRC, FR_REDIRECT_SCRIPT, GLOBAL_TRACKING_SCRIPT } from './src/lib/head-scripts.ts';
 
 const isProd = process.env.NODE_ENV === 'production';
@@ -274,7 +276,8 @@ export default defineConfig({
               shikiConfig: {
                 themes: {
                   light: 'github-light',
-                  dark: 'github-dark'
+                  // Same readable comments as the playground (see src/lib/shiki-themes.ts).
+                  dark: withReadableComments(githubDark)
                 }
               }
             }

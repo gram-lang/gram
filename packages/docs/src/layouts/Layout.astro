@@ -15,6 +15,7 @@ import {
 	FR_REDIRECT_SCRIPT,
 	GLOBAL_TRACKING_SCRIPT,
 } from "../lib/head-scripts";
+import { THEME_INIT_SCRIPT } from "../lib/theme";
 
 export interface Props {
 	title: string;
@@ -68,24 +69,7 @@ const ogImageUrl = new URL(ogImage, Astro.site);
     }
     <script is:inline set:html={FR_REDIRECT_SCRIPT} />
     {import.meta.env.PROD && <script is:inline set:html={GLOBAL_TRACKING_SCRIPT} />}
-    <script is:inline>
-      /* Initialize theme to avoid FOUC and restore user preference */
-      (() => {
-        const theme =
-          typeof localStorage !== "undefined"
-            ? localStorage.getItem("starlight-theme")
-            : null;
-        if (theme === "light" || theme === "dark") {
-          document.documentElement.dataset.theme = theme;
-        } else {
-          document.documentElement.dataset.theme = window.matchMedia(
-            "(prefers-color-scheme: light)",
-          ).matches
-            ? "light"
-            : "dark";
-        }
-      })();
-    </script>
+    <script is:inline set:html={THEME_INIT_SCRIPT} />
   </head>
   <body>
     <Header currentLang={currentLang} />
