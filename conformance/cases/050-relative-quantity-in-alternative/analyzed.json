@@ -60,8 +60,8 @@
             "percent": 10,
             "isGhost": false
           },
-          "unit": "g",
           "normalizedMass": 20,
+          "unit": "g",
           "conversionMethod": "relative"
         },
         {
@@ -80,8 +80,8 @@
             "percent": 8,
             "isGhost": false
           },
-          "unit": "g",
           "normalizedMass": 16,
+          "unit": "g",
           "conversionMethod": "relative"
         }
       ]
@@ -115,8 +115,8 @@
             "percent": 90,
             "isGhost": false
           },
-          "unit": "g",
           "normalizedMass": 90,
+          "unit": "g",
           "conversionMethod": "relative"
         }
       ]

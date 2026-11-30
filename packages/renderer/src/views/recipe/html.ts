@@ -185,7 +185,7 @@ function kitQtyHtml(
 	}
 	if (!withBadges) return html;
 	if (item.bakersPercentage !== undefined) {
-		html += ` <span class="bakers-badge">${formatNumber(item.bakersPercentage, lang, 1)}%</span>`;
+		html += ` <span class="bakers-badge" data-tooltip="${escapeHtml(t.renderer.bakersPercentage)}">${formatNumber(item.bakersPercentage, lang, 1)}%</span>`;
 	}
 	if (item.purchasingMass && item.purchasingMass !== item.normalizedMass) {
 		const gross = grams(item.purchasingMass).replace(" ", "");

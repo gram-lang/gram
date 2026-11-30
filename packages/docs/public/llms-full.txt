@@ -1624,7 +1624,7 @@ When the compiler resolves a relative quantity, it follows four strict scoping a
 | :--- | :--- | :--- |
 | **Section scoping** | Current section only | You cannot directly target a base `@ingredient` declared in a different section. To bridge sections, capture the result into a globally scoped `&variable`. |
 | **Accumulation** | Sums all occurrences | If the target `@ingredient` appears multiple times within the same section, the percentage applies to their **cumulative total**. |
-| **Mass-based** | Evaluated in grams | Calculations are always performed against **physical mass in grams**. For example, 50% of "2 eggs" (each standardized at 50g) produces **50g**, not 1 egg. |
+| **Mass-based** | Evaluated in grams | A percentage is always a share of the target's **physical mass**, and its result is always a mass in grams, even when the target is written in `ml` or in pieces: 50% of `@water{150 ml}` gives **75 g**, and 50% of "2 eggs" (50 g each) gives **50 g**, not 1 egg. For a result in another unit, write a [ratio](#ratios-with-units) (`@milk{50 ml / 100 ml @&water}` gives 75 ml). |
 | **Alternatives** | One option at a time | Each option in an alternative group computes independently (`@butter{10% @&flour}\|@oil{8% @&flour}` gives 20 g of butter or 16 g of oil for 200 g of flour). An option may also target an earlier option in the same group (`@butter{100g}\|@oil{80% @&butter}`). |
 
 ## Ratios with units
@@ -1667,14 +1667,20 @@ If a ratio cannot be resolved, it remains as written in views and shopping lists
 
 ## Mass calculation rules
 
-Because relative percentages compute ratios of physical mass, the analyzer (`@gram-lang/analyzer`) standardizes target quantities before applying the percentage:
+A percentage needs the mass of its target in grams. The analyzer (`@gram-lang/analyzer`) finds it from the way the target is written, and never guesses one (it does not treat an unknown liquid as water):
 
-| Target unit type | Classification | Pre-calculation logic | Example |
+| Target written in | Classification | What it needs | Example |
 | :--- | :--- | :--- | :--- |
-| **Explicit mass** | [Direct] | Direct computation without conversion. | `50%` of `500g` = **250g** |
-| **Volume** | [Density] | Converts volume to grams using `physical.density` from the ingredient database. | `500ml` water ➔ 500g.<br/>`50%` = **250g** |
-| **Count** | [Unit weight] | Multiplies count by average `physical.unit_weight` from the ingredient database. | 2 eggs (50g ea) ➔ 100g.<br/>`50%` = **50g** |
-| **Unknown unit** | [Unresolved] | Cannot infer mass. Emits a `RELATIVE_QUANTITY_UNKNOWN_MASS` warning. | Preserves formula as fallback. |
+| **A unit of mass** (`g`, `kg`, `oz`, `lb`) | [Direct] | Nothing: converted within the units of mass, even with mass standardization turned off. | `50%` of `500g` = **250g** |
+| **A volume** (`ml`, `cup`, `tbsp`) | [Density] | A density, from the recipe's frontmatter (`densities: [flour:0.55]`) or `physical.density` in the ingredient database, with mass standardization turned on. | `500ml` water ➔ 500g.<br/>`50%` = **250g** |
+| **A count** (`3`, `2 cloves`) | [Unit weight] | `physical.unit_weight` in the ingredient database, with mass standardization turned on. | 2 eggs (50g ea) ➔ 100g.<br/>`50%` = **50g** |
+| **An unweighable unit** | [Unresolved] | Emits a `RELATIVE_QUANTITY_UNKNOWN_MASS` warning. | The formula stays as written. |
+
+An intermediate used whole has the mass of the section that makes it (see [Scope, intermediates & scaling](#scope-intermediates--scaling)).
+
+:::tip[No ingredient database?]
+Write the target in a unit of mass (`@flour{500 g}`): its percentages resolve everywhere, the playground included. If you think in volumes, write a ratio in the target's unit instead (`@milk{50 ml / 100 ml @&water}`): it keeps that unit and needs no density.
+:::
 
 ## Shopping list behavior
 
@@ -1682,14 +1688,14 @@ Because relative quantities are mathematical expressions (e.g. `125% of lemon ju
 
 **Fully resolved (standard)**
 
-When the physical mass of the target is known, the formula is evaluated completely. The resulting weight is merged automatically with other purchases of the same ingredient:
+When the mass of the target is known (see [Mass calculation rules](#mass-calculation-rules)), the formula is evaluated completely. The resulting weight is merged automatically with other purchases of the same ingredient:
 
 ```text
 - Sugar: 156g
 ```
   **Unresolved fallback (hybrid)**
 
-If mass standardization is disabled or the target item cannot be converted (e.g. missing from `ingredients.yaml`), Gram outputs a hybrid representation combining any fixed amounts with the unresolved formula:
+If the mass of the target cannot be found (a volume or a count with no density or unit weight, or with mass standardization turned off), Gram outputs a hybrid representation combining any fixed amounts with the unresolved formula:
 
 ```text
 - Sugar: 20g + (125% of lemon juice)

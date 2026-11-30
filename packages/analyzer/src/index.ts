@@ -41,9 +41,8 @@ import {
 	isPurchasableReference,
 	pushRatioWarnings,
 	pushWarning,
-	shoppingAmount,
-	variablePartsOf,
-	formulaText,
+	cleanObject,
+	generateShoppingList,
 	recomputeSchedule,
 	resolveRatios,
 	slugify,
@@ -404,7 +403,8 @@ function wholeUseMass(
  * @&butter}`), which then wins over the section's own mentions.
  *
  * Returns whether a proportional time changed (the schedule is laid out
- * again) and the usages it resolved that kitchen had left waiting.
+ * again) and the `_usageId` of each usage it resolved that kitchen had
+ * left waiting (`withResolvedEntries` builds their shopping entries again).
  */
 function resolveRelativeQuantities(
 	sections: AnalyzedSection[],
@@ -412,12 +412,14 @@ function resolveRelativeQuantities(
 	database: Record<string, IngredientData>,
 	overrides: Record<string, number>,
 	opts: AnalyzerOptions,
-): { timersChanged: boolean } {
+): { timersChanged: boolean; resolved: Set<string> } {
 	const convertFor = analyzerConverter(database, overrides, opts.lang);
 	let timersChanged = false;
+	const resolved = new Set<string>();
 
 	for (const sec of producersFirst(sections)) {
 		const entries = relativeEntries(sec);
+		const pending = entries.filter((e) => isPendingUsage(e.usage));
 		const ratios = entries.filter(
 			(e) => e.usage.formula && "ratio" in e.usage.formula,
 		);
@@ -493,10 +495,14 @@ function resolveRelativeQuantities(
 			problems.filter((p) => !said(p)),
 		);
 
+		for (const { usage } of pending) {
+			if (usage._usageId && !isPendingUsage(usage))
+				resolved.add(usage._usageId);
+		}
 		sec.metrics = calculateMassMetrics(sec.ingredients);
 	}
 
-	return { timersChanged };
+	return { timersChanged, resolved };
 }
 
 /**
@@ -757,6 +763,79 @@ function shareOfEntry(
 }
 
 /**
+ * What a shopping entry stands for across two builds of the list: an
+ * ingredient (all its entries, one per unit, together), a composite parent,
+ * or an alternative group, known by its options.
+ */
+function entryKey(entry: CompilationResult["shopping_list"][number]): string {
+	if (entry.type === "alternative" && "options" in entry) {
+		const ids = (entry.options ?? []).map((o) =>
+			typeof o === "object" && "_usageId" in o ? o._usageId : "",
+		);
+		return `alternative:${ids.join(",")}`;
+	}
+	if (entry.type === "composite") return `composite:${entry.id}`;
+	return `ingredient:${entry.id}`;
+}
+
+/** The `_usageId`s an entry adds up: its usages, or its options. */
+function usageIdsOf(
+	entry: CompilationResult["shopping_list"][number],
+): string[] {
+	if (entry.type === "alternative" && "options" in entry) {
+		return (entry.options ?? []).flatMap((o) =>
+			typeof o === "object" && "_usageId" in o && o._usageId
+				? [o._usageId]
+				: [],
+		);
+	}
+	if ("_usageIds" in entry && entry._usageIds) return entry._usageIds;
+	return "_usageId" in entry && entry._usageId ? [entry._usageId] : [];
+}
+
+/**
+ * Kitchen builds its shopping list before a share (`65% @&flour`) or a
+ * ratio it leaves waiting has an amount: each sits in an entry of its own,
+ * as written. The entries holding a usage pass 1.5 resolved are built again
+ * from the sections, by kitchen's own `generateShoppingList` (as the scale
+ * engine does after its ratios), so the amount adds up with the other
+ * mentions of its ingredient (`100 g` and `65% @&flour` make one entry of
+ * 425 g), whether masses are standardized or not.
+ *
+ * Only those entries: the others stay as given, since a scaled result's
+ * list is scaled on its own (a composite's count, its rounding) and building
+ * it again from the sections would lose that.
+ */
+function withResolvedEntries(
+	list: CompilationResult["shopping_list"],
+	sections: AnalyzedSection[],
+	registry: CompilationResult["registry"],
+	resolved: Set<string>,
+): CompilationResult["shopping_list"] {
+	if (resolved.size === 0) return list;
+	const rebuilt = cleanObject(
+		generateShoppingList(sections, {
+			ingredients: new Map(Object.entries(registry.ingredients)),
+			cookware: new Map(),
+			warnings: [],
+		}),
+	) as CompilationResult["shopping_list"];
+	const affected = new Set(
+		rebuilt
+			.filter((entry) => usageIdsOf(entry).some((id) => resolved.has(id)))
+			.map(entryKey),
+	);
+	const placed = new Set<string>();
+	return list.flatMap((entry) => {
+		const key = entryKey(entry);
+		if (!affected.has(key)) return [entry];
+		if (placed.has(key)) return [];
+		placed.add(key);
+		return rebuilt.filter((other) => entryKey(other) === key);
+	});
+}
+
+/**
  * Pass 2: enriches the master Shopping List with the same physical masses
  * computed per-section in pass 1 (composites/alternatives/plain items each
  * need their own aggregation rule), then resolves database aliases and
@@ -770,20 +849,6 @@ function enrichShoppingList(
 	overrides: Record<string, number>,
 	opts: AnalyzerOptions,
 ): CompilationResult["shopping_list"] {
-	// The options of an alternative whose percentage pass 1.5 resolved, by
-	// `_usageId`: the shopping list holds its own copy of each option.
-	const resolvedOptions = new Map<string, AnalyzedUsage>();
-	allRawIngredients.forEach((usage) => {
-		if (usage.type !== "alternative" || !Array.isArray(usage.options)) return;
-		usage.options.forEach((opt) => {
-			if (typeof opt === "string" || !("_usageId" in opt)) return;
-			const option = opt as AnalyzedUsage;
-			if (option._usageId && option.conversionMethod === "relative") {
-				resolvedOptions.set(option._usageId, option);
-			}
-		});
-	});
-
 	shoppingList.forEach((item) => {
 		if (opts.enableMassStandardization !== false) {
 			if (
@@ -838,19 +903,10 @@ function enrichShoppingList(
 				// standardizeUsageMass needs an object with an `id`.
 				item.options.forEach((opt) => {
 					if (typeof opt === "string" || !("id" in opt) || !opt.id) return;
-					// A percentage option was resolved on the section's copy
-					// (pass 1.5): the shopping list buys that amount.
-					const option = opt as Usage;
-					const resolved = option._usageId
-						? resolvedOptions.get(option._usageId)
-						: undefined;
-					if (resolved) {
-						option.qty = resolved.qty;
-						option.unit = resolved.unit;
-						option.normalizedMass = resolved.normalizedMass;
-						option.conversionMethod = resolved.conversionMethod;
-						return;
-					}
+					// A share resolved by pass 1.5 already carries its mass,
+					// copied from the section by `withResolvedEntries`: weighed
+					// again, it would lose its `relative` provenance.
+					if ((opt as AnalyzedUsage).conversionMethod === "relative") return;
 					standardizeUsageMass(
 						opt,
 						database,
@@ -892,27 +948,9 @@ function enrichShoppingList(
 					}
 				});
 
-				// A ratio kitchen left waiting and resolved here: the entry's
-				// amount is written again from its usages' terms (in the
-				// ratio's own unit, not in grams like a share), and what is
-				// still not counted stays as written.
-				const resolvedHere = usages.some(
-					(u) =>
-						u.formula &&
-						"ratio" in u.formula &&
-						isTermValue(u.qty) &&
-						stdItem.variable_entries?.includes(formulaText(u.formula)),
-				);
-				if (resolvedHere && !hasRelativeResolved) {
-					const total = termsTotal(usages.flatMap((u) => termsOfUsage(u)));
-					if (total) Object.assign(stdItem, shoppingAmount(total));
-					const parts = usages
-						.filter((u) => termsOfUsage(u).length === 0)
-						.flatMap((u) => variablePartsOf(u));
-					if (parts.length > 0) stdItem.variable_entries = parts;
-					else delete stdItem.variable_entries;
-				}
-
+				// The amount of a share or a ratio pass 1.5 resolved is
+				// already in the entry (`withResolvedEntries`): only its mass
+				// is added here.
 				if (totalMass > 0) {
 					stdItem.normalizedMass = roundQuantity(totalMass);
 					stdItem.isEstimate = hasEstimate;
@@ -927,20 +965,6 @@ function enrichShoppingList(
 							: "physical";
 					if (Math.abs(totalPurchasing - totalMass) > 0.001) {
 						stdItem.purchasingMass = roundQuantity(totalPurchasing);
-					}
-
-					if (hasRelativeResolved) {
-						stdItem.qty = stdItem.normalizedMass;
-						stdItem.unit = "g";
-						// What is still not counted (a quantity in words, a
-						// share or ratio not resolved) stays as written.
-						stdItem.variable_entries = usages
-							.filter(
-								(u) =>
-									u.conversionMethod !== "relative" &&
-									termsOfUsage(u).length === 0,
-							)
-							.flatMap((u) => variablePartsOf(u));
 					}
 				}
 			}
@@ -1151,7 +1175,7 @@ export function analyze(
 	// the same warnings.
 	const warnings = [...result.warnings];
 
-	const { timersChanged } = resolveRelativeQuantities(
+	const { timersChanged, resolved } = resolveRelativeQuantities(
 		sections,
 		warnings,
 		database,
@@ -1172,9 +1196,12 @@ export function analyze(
 
 	syncEnrichedFieldsIntoSteps(sections);
 
-	let shopping_list: CompilationResult["shopping_list"] = result.shopping_list
-		? structuredClone(result.shopping_list)
-		: [];
+	let shopping_list = withResolvedEntries(
+		result.shopping_list ? structuredClone(result.shopping_list) : [],
+		sections,
+		result.registry,
+		resolved,
+	);
 	shopping_list = enrichShoppingList(
 		shopping_list,
 		allRawIngredients,

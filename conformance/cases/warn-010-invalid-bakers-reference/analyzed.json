@@ -41,12 +41,11 @@
       "modifiers": [
         "bakers_percentage"
       ],
-      "variable_entries": [],
+      "qty": 100,
+      "unit": "g",
       "normalizedMass": 100,
       "isEstimate": false,
-      "conversionMethod": "relative",
-      "qty": 100,
-      "unit": "g"
+      "conversionMethod": "relative"
     }
   ],
   "cookware": [],

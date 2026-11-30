@@ -645,8 +645,7 @@
 	font-size: 0.85em;
 }
 
-.gram-recipe .mass-badge,
-.gram-recipe .bakers-badge {
+.gram-recipe .mass-badge {
 	font-family: var(--gram-font-mono);
 	font-size: 0.85em;
 	padding: 0 3pt;
@@ -655,10 +654,11 @@
 	color: var(--grey);
 }
 
+/* Plain grey figures: on paper there is no tooltip to point at. */
 .gram-recipe .bakers-badge {
-	font-weight: 600;
-	color: var(--black);
-	border: 0.75pt dashed var(--grey);
+	font-family: var(--gram-font-mono);
+	font-size: 0.85em;
+	color: var(--grey);
 }
 
 .gram-recipe .gross-mass,
