@@ -12,6 +12,9 @@
 	--gram-orange-light: #ffb347;
 	--gram-orange-dark: #cc6600;
 	--gram-orange-soft: rgba(255, 127, 0, 0.1);
+	/* Text on an orange fill (primary buttons), in both themes: the orange is
+	 * bright, so only dark text reads on it (light text falls near 2.4:1). */
+	--gram-on-accent: #1a0d00;
 
 	/* Fonts
 	 * Inter is bundled with the site (@fontsource-variable/inter registers it as
@@ -64,8 +67,10 @@ samp {
 	--sl-color-bg: #1c1c1b;
 	--sl-color-bg-nav: var(--sl-color-gray-6);
 	--sl-color-bg-sidebar: var(--sl-color-bg);
-	--sl-color-bg-inline-code: var(--sl-color-gray-5);
-	--sl-color-border-inline-code: var(--sl-color-gray-4);
+	/* Inline code: a chip barely lighter than the page, outlined, so the text
+	 * keeps most of its contrast instead of sitting on a bright patch. */
+	--sl-color-bg-inline-code: #2a2927;
+	--sl-color-border-inline-code: var(--sl-color-gray-5);
 	--sl-color-hairline: var(--sl-color-gray-6);
 	--sl-color-hairline-light: var(--sl-color-gray-5);
 	--sl-color-hairline-shade: var(--sl-color-bg);
@@ -152,7 +157,8 @@ samp {
 	--sl-color-hairline-light: var(--sl-color-gray-6);
 	--sl-color-hairline-shade: var(--sl-color-gray-6);
 	--sl-color-text: hsl(30, 12%, 23%);
-	--sl-color-text-accent: var(--sl-color-accent);
+	/* The bright orange only fills; as text, or under white text, it needs a darker shade (5.1:1 on white). */
+	--sl-color-text-accent: #ad5600;
 	--sl-color-text-invert: hsl(0, 0%, 100%);
 	--sl-color-orange: hsl(32, 100%, 42%);
 	--sl-color-orange-high: hsl(32, 80%, 25%);
@@ -484,7 +490,7 @@ div[data-nova-code-container] > div:first-child:not(pre) {
 }
 
 .sl-markdown-content a:not(:where(.not-content *)):hover {
-	color: var(--sl-color-accent);
+	color: var(--sl-color-text-accent);
 }
 
 /*

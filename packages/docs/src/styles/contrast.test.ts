@@ -83,17 +83,15 @@ const PAIRS: [string, string, string][] = [
 	["secondary text on code chrome", "--sl-color-gray-3", "--gram-code-chrome"],
 	["accent text and links", "--sl-color-text-accent", "--sl-color-bg"],
 	["current sidebar entry", "--sl-color-text-invert", "--sl-color-text-accent"],
-	["inline code", "--sl-color-white", "--sl-color-bg-inline-code"],
+	["primary button text", "--gram-on-accent", "--sl-color-accent"],
+	["primary button text on hover", "--gram-on-accent", "--gram-orange-light"],
+	["inline code", "--sl-color-text", "--sl-color-bg-inline-code"],
 	["text in code blocks", "--sl-color-text", "--gram-code-bg"],
 ];
 
-// Known failures, present before this test existed: in the light theme,
-// --sl-color-text-accent is the bright orange (#ff8c1a, 2.3:1 on white).
-// `test.failing` turns red once they pass: then delete the entry.
-const KNOWN_FAILURES = new Set<string>([
-	"light/accent text and links",
-	"light/current sidebar entry",
-]);
+// Pairs known to fail, each tied to an issue. `test.failing` turns red once
+// one passes: then delete its entry.
+const KNOWN_FAILURES = new Set<string>([]);
 
 for (const [theme, tokens] of [
 	["dark", dark],
@@ -120,5 +118,16 @@ describe("dark theme", () => {
 		expect(
 			ratio(resolve(dark, fg), resolve(dark, "--sl-color-bg")),
 		).toBeLessThanOrEqual(15);
+	});
+});
+
+describe("dark theme inline code", () => {
+	// A chip much lighter than the page eats the text's contrast: the words in
+	// it look washed out next to the sentence around them.
+	test("keeps at least 80% of the body text contrast", () => {
+		const text = resolve(dark, "--sl-color-text");
+		const inText = ratio(text, resolve(dark, "--sl-color-bg"));
+		const inChip = ratio(text, resolve(dark, "--sl-color-bg-inline-code"));
+		expect(inChip / inText).toBeGreaterThanOrEqual(0.8);
 	});
 });
