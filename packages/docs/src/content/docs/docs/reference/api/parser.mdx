@@ -8,7 +8,7 @@ import { astNodeTypesTable } from '../../../../../data/api-reference';
 import { LinkCard, CardGrid } from '@astrojs/starlight/components';
 import Since from '../../../../../components/Since.astro';
 
-Turns `.gram` source text into a plain-object Abstract Syntax Tree (AST). This is the only stage of the pipeline that can fail on malformed input — every other package trusts that if it received an AST, it's structurally valid.
+Turns `.gram` source text into a plain-object Abstract Syntax Tree (AST). This is the only stage of the pipeline that can fail on malformed input; every other package trusts that if it received an AST, it is structurally valid.
 
 ## `getAST`
 
@@ -45,15 +45,15 @@ Thrown by `getAST` on a syntax error.
 
 | Field | Description |
 |---|---|
-| `message` | ohm-js's human-readable prose (source excerpt included) — safe to display directly. |
+| `message` | ohm-js's human-readable prose (source excerpt included), safe to display directly. |
 | `offset` | Plain character offset into `input` where the failure occurred. |
 | `expected` | Description of what the parser expected at that offset. |
 
-`offset` and `expected` are the portable, structured parts of the failure — useful for editor integrations (squiggly underlines, quick-fixes) that don't want to parse ohm's prose.
+`offset` and `expected` are the portable, structured parts of the failure, useful for editor integrations (squiggly underlines, quick fixes) that don't want to parse ohm's prose.
 
 ## AST node types
 
-Every node has a `type: ASTNodeType` discriminant and an optional `loc: { start, end }` (character offsets into the source, present on most but not all node types — see the interfaces below).
+Every node has a `type: ASTNodeType` discriminant and an optional `loc: { start, end }` (character offsets into the source, present on most node types; see the interfaces below).
 
 <GeneratedTable table={astNodeTypesTable("en")} />
 
@@ -63,7 +63,7 @@ Every node has a `type: ASTNodeType` discriminant and an optional `loc: { start,
 interface RecipeAST {
   type: ASTNodeType.Recipe;
   meta: Meta;              // Parsed frontmatter (title, date, tags, densities, ...)
-  imports: ImportDecl[];   // @use directives, always present (empty array with none) — never mixed into children
+  imports: ImportDecl[];   // @use directives, always present (empty array with none), never mixed into children
   children: (SectionAST | StepAST | CommentAST)[]; // Sections, or top-level steps/comments
 }
 
@@ -81,10 +81,9 @@ interface ImportBinding {
 }
 ```
 
-See [Module Imports](/docs/reference/syntax/modules) for the `@use` syntax itself, and `@gram-lang/modules` for resolving and composing an import graph into a single AST.
+See [Module imports](/docs/reference/syntax/modules) for the `@use` syntax itself, and `@gram-lang/modules` for resolving and composing an import graph into a single AST.
 
 ```typescript
-
 interface SectionAST {
   type: ASTNodeType.Section;
   title: string | null;
@@ -100,11 +99,11 @@ interface RetroPlanningAST {
   value: number | null;    // null if no number could be extracted (e.g. free text)
   unit: string | null;     // null if no unit token was found; otherwise the raw token
                            // as written (kitchen resolves/validates it against d/h/min)
-  loc?: Location;          // since 1.5.0: the anchor itself, braces included (`~{-2h}`)
+  loc?: Location;          // the anchor itself, braces included (`~{-2h}`)
 }
 ```
 
-For `## Puff Pastry ~{-2h}`, `retroPlanning` is `{ raw: "-2h", sign: -1, value: 2, unit: "h" }`. Free text like `~{the day before}` still parses (the parser never throws on this — see [Times & Scheduling](/docs/reference/syntax/times/#section-retro-planning) for why), but produces `{ raw: "the day before", sign: 1, value: null, unit: null }`; it's `@gram-lang/kitchen` that flags this as invalid (`MISSING_UNIT`) when compiling.
+For `## Puff Pastry ~{-2h}`, `retroPlanning` is `{ raw: "-2h", sign: -1, value: 2, unit: "h" }`. Free text like `~{the day before}` still parses (the parser never throws on this; see [Times and durations](/docs/reference/syntax/times/#section-retro-planning) for why), but produces `{ raw: "the day before", sign: 1, value: null, unit: null }`; `@gram-lang/kitchen` flags this as invalid (`MISSING_UNIT`) when compiling.
 
 ```typescript
 interface StepAST {
@@ -144,7 +143,7 @@ interface RelativeQuantityAST {
 }
 ```
 
-The remaining node interfaces (`CookwareAST`, `ReferenceAST`, `TimerAST`, `TemperatureAST`, `CheckpointAST`, `CommentAST`, `AlternativeAST`, `IntermediateDecl`, `TextQuantityAST`) follow the same pattern — see `packages/parser/src/types.ts` for the exhaustive list.
+The remaining node interfaces (`CookwareAST`, `ReferenceAST`, `TimerAST`, `TemperatureAST`, `CheckpointAST`, `CommentAST`, `AlternativeAST`, `IntermediateDecl`, `TextQuantityAST`) follow the same pattern; see `packages/parser/src/types.ts` for the exhaustive list.
 
 ## Type guards
 
@@ -179,7 +178,7 @@ A subpath export ships the TextMate grammar used by the VS Code extension and th
 import gramGrammar from '@gram-lang/parser/textmate' with { type: 'json' };
 ```
 
-It resolves to a `.tmLanguage.json` file — pass it straight into any TextMate-grammar-compatible highlighter (Shiki, Monaco, VS Code).
+It resolves to a `.tmLanguage.json` file. Pass it straight into any TextMate-compatible highlighter (Shiki, Monaco, VS Code).
 
 <Since v="1.6.0" /> The same grammar ships as a property list, `syntaxes/gram.tmLanguage`, for hosts that read only that format, such as Sublime Text (see [Supported editors](/docs/reference/tooling/editors/#sublime-text)). It is generated from the JSON file at build time, so both always match.
 

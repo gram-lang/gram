@@ -8,7 +8,7 @@ import Since from '../../../../../components/Since.astro';
 import { warningCodesTable } from '../../../../../data/api-reference';
 import { LinkCard, CardGrid } from '@astrojs/starlight/components';
 
-A malformed or incomplete recipe still compiles — the compiler and analyzer collect structured `Warning` objects instead of throwing, so callers can render a recipe and surface what's wrong at the same time. `WarningCode` and friends are exported from `@gram-lang/kitchen`.
+A malformed or incomplete recipe still compiles: the compiler and analyzer collect structured `Warning` objects instead of throwing, so callers can render a recipe and surface what is wrong at the same time. `WarningCode` and friends are exported from `@gram-lang/kitchen`.
 
 ## The `Warning` interface
 
@@ -19,13 +19,13 @@ interface Warning {
   item?: string;
   loc?: { start: number; end: number }; // character offsets into the source, when available
   section?: string | null;
-  data?: Record<string, unknown>; // since 1.5.0: what a tool needs to fix it (see below)
+  data?: Record<string, unknown>; // structured data for tooling and quick fixes (see below)
 }
 ```
 
-`compile()` returns them on `CompilationResult.warnings`; `analyze()` carries those through and may push additional ones onto the same array on `AnalyzedCompilationResult.warnings`. Never a bare string — `.message` is always present.
+`compile()` returns them on `CompilationResult.warnings`; `analyze()` carries those through and may push additional ones onto the same array on `AnalyzedCompilationResult.warnings`. Never a bare string: `.message` is always present.
 
-<Since v="1.5.0" /> Certain codes also attach structured `data` so tools and language-server quick fixes can act without parsing `.message`. Only `INVALID_QUANTITY` (`{ reason, suggestion? }`), `OZ_AFTER_VOLUME` (`{ suggestion }`), `SPACED_COMPOSITE` (`{ suggestion }`, since 1.5.2), `DEPRECATED_FRONTMATTER_KEY` (`{ key, suggestion, specifier? }`, since 1.6.0), `REFERENCE_TO_INGREDIENT` (`{ suggestion }`, since 1.6.0), `ALIAS_AFTER_BLANK` (`{ name, alias, suggestion }`, since 1.6.0), a timer's `INVALID_DURATION` (`{ suggestion }` when Gram can tell, since 1.6.0) and ingredient `INVALID_UNIT` (`{ reason, suggestion? }`) populate `data`.
+Certain codes also attach structured `data` so tools and language-server quick fixes can act without parsing `.message`. Only `INVALID_QUANTITY` (`{ reason, suggestion? }`), `OZ_AFTER_VOLUME` (`{ suggestion }`), `SPACED_COMPOSITE` (`{ suggestion }`), `DEPRECATED_FRONTMATTER_KEY` (`{ key, suggestion, specifier? }`, since 1.6.0), `REFERENCE_TO_INGREDIENT` (`{ suggestion }`, since 1.6.0), `ALIAS_AFTER_BLANK` (`{ name, alias, suggestion }`, since 1.6.0), a timer's `INVALID_DURATION` (`{ suggestion }` when Gram can tell, since 1.6.0) and ingredient `INVALID_UNIT` (`{ reason, suggestion? }`) populate `data`.
 
 ## Severity & `--strict`
 
@@ -34,7 +34,7 @@ type WarningSeverity = "error" | "warning" | "info";
 const warningSeverity: Record<WarningCode, WarningSeverity>;
 ```
 
-Structural integrity issues — a reference to something that doesn't exist, a naming collision, or an unresolvable module — are `error`. Recoverable gaps (estimation gaps, incomplete annotations) are `warning`, and contextual notifications (surplus quantities, batch scaling, resource contention) are `info`. This is exactly the distinction the CLI's `gram check --strict` flag uses: without `--strict`, only `error`-severity codes fail the command; with it, every `warning` and `info` is promoted to `error` too. Build your own strict-mode logic on `warningSeverity[code]` the same way.
+Structural integrity issues (a reference to something that doesn't exist, a naming collision, or an unresolvable module) are `error`. Recoverable gaps (estimation gaps, incomplete annotations) are `warning`, and contextual notifications (surplus quantities, batch scaling, resource contention) are `info`. This is the distinction the CLI's `gram check --strict` flag uses: without `--strict`, only `error`-severity codes fail the command; with it, every `warning` and `info` is promoted to `error` too. Build your own strict-mode logic on `warningSeverity[code]` the same way.
 
 <Since v="1.6.0" /> `warningInfo` holds the same severity with what else a tool needs to know of a code: `deprecated: true` marks a code that flags a deprecated form (`DEPRECATED_FRONTMATTER_KEY`), which the language server shows struck through. `warningInfoOf(code)`, exported by `@gram-lang/modules`, reads it for any code, module codes included.
 
@@ -51,12 +51,12 @@ const warningInfo: Record<WarningCode, WarningCodeInfo>;
 A relative quantity references an intermediate variable (`50% of &name`) that hasn't been declared as an intermediate output (`->&name`) anywhere in the recipe. **Fix**: declare the variable before referencing it, or check for a typo in the name.
 
 ### `RELATIVE_QUANTITY_UNRESOLVED`
-A relative quantity references an ingredient (`50% of @name`) that hasn't appeared earlier **in the same section** — relative-to-ingredient targets are section-scoped, unlike variables. **Fix**: move the referenced ingredient earlier in the same section, or reference a variable (`&name`) instead if it's meant to be recipe-wide.
+A relative quantity references an ingredient (`50% of @name`) that hasn't appeared earlier **in the same section** (relative-to-ingredient targets are section-scoped, unlike variables). **Fix**: move the referenced ingredient earlier in the same section, or reference a variable (`&name`) instead if it's meant to be recipe-wide.
 
 ### `RELATIVE_QUANTITY_UNKNOWN_MASS`
 Pushed during analysis: the target of a relative quantity was found, but its own mass couldn't be computed (no resolvable unit/density), so the percentage can't be applied. **Fix**: give the target ingredient a standardizable unit, or a density/`unit_weight` entry in the ingredient database.
 
-For a [ratio with units](/docs/reference/syntax/relative-quantities/#ratios-with-units) (`1 / 100 g @&flour`, `~{15 min / 500 g @&roast}`, <Since v="1.5.0" />), it includes a `reason` pointing to the ratio and leaves the amount unresolved:
+For a [ratio with units](/docs/reference/syntax/relative-quantities/#ratios-with-units) (`1 / 100 g @&flour`, `~{15 min / 500 g @&roast}`), it includes a `reason` pointing to the ratio and leaves the amount unresolved:
 - `noTargetQuantity`: the target has no quantity.
 - `incompatibleUnits`: mismatched counts (`2 slices` against cloves), a weight against a named piece, or trailing words (`100 g of`).
 - `missingDensity` / `missingUnitWeight`: converting between weight and volume or pieces requires `density` or `unit_weight` in the database.
@@ -66,7 +66,7 @@ For a [ratio with units](/docs/reference/syntax/relative-quantities/#ratios-with
 **Fix**: match the target's unit, add `density` or `unit_weight` to the database, or specify the intermediate's used quantity (`&dough{500 g}`).
 
 ### `CIRCULAR_REFERENCE`
-An ingredient's relative quantity targets itself (`@flour{50% of @flour}`). **Fix**: remove the self-reference — a percentage-based quantity must target a *different* ingredient or variable.
+An ingredient's relative quantity targets itself (`@flour{50% of @flour}`). **Fix**: remove the self-reference; a percentage-based quantity must target a *different* ingredient or variable.
 
 ### `UNDEFINED_REFERENCE`
 A bare reference (`&name`) or a referenceable ingredient (`@&name`) points to something that was never registered earlier in the recipe. **Fix**: introduce the ingredient (without `&`) before referencing it, or check for a typo.
@@ -82,12 +82,11 @@ A `Timer` or `Temperature` was written without an explicit unit (e.g. `~{10}` in
 ### `INVALID_UNIT`
 Emitted in four situations:
 - **Time or temperature units**: a word after a number in a `Timer` or section anchor is not a recognized time unit (`~{3 bananas}`), or a `Temperature` uses a unit other than Celsius or Fahrenheit. **Fix**: use a recognized time unit (`h`, `hr`, `min`, `heures`…), or `°C` / `°F` for temperatures.
-- **Unjoined quantities in a unit** <Since v="1.5.0" type="changed" />: an ingredient's unit looks like two quantities without an operator (`@flour{1 cup 5 tbsp}` or `@flour{1 kg 200 g}`), where `cup 5 tbsp` would otherwise be treated as one unknown unit with no mass. **Fix**: write it as a [sum](/docs/reference/syntax/ingredients/#sums-of-quantities) (`@flour{1 cup + 5 tbsp}`); `data.suggestion` provides the corrected unit (`cup + 5 tbsp`) for editor quick fixes. Descriptive unit text like `@tomatoes{1 tin of 400 g}` is unaffected.
+- **Unjoined quantities in a unit**: an ingredient's unit looks like two quantities without an operator (`@flour{1 cup 5 tbsp}` or `@flour{1 kg 200 g}`), where `cup 5 tbsp` would otherwise be treated as one unknown unit with no mass. **Fix**: write it as a [sum](/docs/reference/syntax/ingredients/#sums-of-quantities) (`@flour{1 cup + 5 tbsp}`); `data.suggestion` provides the corrected unit (`cup + 5 tbsp`) for editor quick fixes. Descriptive unit text like `@tomatoes{1 tin of 400 g}` is unaffected.
 - **Leading prose before a number**: a unit hides a leading word before the number (`@flour{about 200g}`), since quantities must start with a number. **Fix**: write `@flour{200g}` and keep `"about"` in the prose. Pure text quantities (`{a pinch}`, `{to taste}`) raise nothing.
 - **Cooklang's separator** <Since v="1.6.0" />: a `%` between the number and a unit of mass or volume (`@flour{200%g}`, `reason: "cooklangSeparator"`), which would otherwise read as an unknown unit `%g` with no mass. **Fix**: write `@flour{200 g}`; `data.suggestion` holds the unit (`g`) and the language server's quick fix puts a space in place of the `%`. A `%` before any other word (`{70 % cacao}`) is left alone.
 
 ### `INVALID_QUANTITY`
-<Since v="1.5.0" />
 
 Emitted when a [sum of quantities](/docs/reference/syntax/ingredients/#sums-of-quantities) or number expression cannot be evaluated. The recipe still compiles and renders the text as written, but the value is excluded from shopping list and nutrition totals. `data.reason` identifies the cause:
 
@@ -107,12 +106,10 @@ Emitted when a [sum of quantities](/docs/reference/syntax/ingredients/#sums-of-q
 Subtraction is checked per unit family: `{1 cup - 2 tbsp + 30 g}` is valid (2 tbsp are subtracted from 1 cup), while `{1 cup - 20 g}` has no weight to subtract from.
 
 ### `OZ_AFTER_VOLUME`
-<Since v="1.5.0" />
 
 Informational notice when `oz` follows a volume in a sum (`@water{1 cup + 2 oz}`). Because `oz` denotes weight, Gram keeps it separate from the volume. **Fix**: change to `fl oz` if fluid ounces were intended (`data.suggestion` offers this quick fix).
 
 ### `SPACED_COMPOSITE`
-<Since v="1.5.2" />
 
 Spaces around the composite operator (`@lemon zest{1} < @lemon{2}`, or a space on one side only). With them, the line reads as two separate ingredients with a `<` in the prose between them: the lemon is bought on top of the zest's own entry, two lemons too many on the shopping list. The recipe still compiles as written. **Fix**: glue `<` to both ingredients (`@lemon zest{1}<@lemon{2}`); `data.suggestion` holds the operator glued to the parent (`<@lemon`), which the language server's quick fix writes in place of the gap, and `gram format` makes the same repair.
 
@@ -126,12 +123,10 @@ A blank after the colon of an alias (`@salt: fine{2 g}`, `@dry white wine: wine{
 A timer or a section's retro-planning offset lasts longer than 1000 years. **Fix**: check the number, often a stray digit or a missing unit letter (`~{-3000d}` is eight years, `~{-3000000000d}` is not a recipe). The duration is capped at 1000 years, so the timeline stays finite instead of coming out as `0`, `Infinity` or `NaN`. That limit is a technical bound, not a judgement on recipes: anything up to it, a solera that runs for decades included, is planned as written and raises nothing.
 
 ### `AMBIGUOUS_NUMBER`
-<Since v="1.5.0" />
 
 A comma followed by three digits after one to three integer digits (`@flour{1,000 g}`, `@flour{12,500 g}`). Because Gram supports decimal commas and has no thousands separator, `{1,000 g}` is parsed as `1 g` (and `{12,500 g}` as `12.5 g`). Checked across quantities, timers, temperatures, percentages, and section anchors (including on `@use`). **Fix**: write `{1000 g}` if a thousand was meant, or `{1 g}` otherwise. Periods (`{1.000 kg}`) always parse as decimals without warning.
 
 ### `INVALID_DURATION`
-<Since v="1.5.0" />
 
 A timer or section anchor uses numbers and units Gram recognizes, but in an ambiguous or unsupported shape:
 - **Ambiguous or malformed timers**: `~{1:30}` (hours or minutes?), `~{30min 1h}` (wrong order), `~{1h75}` (`≥ 60` after hours), `~{1-2h30}` (ambiguous range bound), `~{2-1 h}` (reversed range), `~{2 * 2 min}`, or prose (`~{half an hour}`). The timer is excluded from total time while keeping its `raw` string.
@@ -154,19 +149,19 @@ During nutrition estimation, an ingredient with a computable mass has no matchin
 The ingredient exists in the database, but its entry has no `nutrition` block. **Fix**: add a `nutrition` block to that database entry.
 
 ### `UNKNOWN_MASS`
-Nutrition estimation couldn't compute a mass for this ingredient at all (unresolvable unit, no density/`unit_weight`), so it's excluded from the totals. **Fix**: same as `RELATIVE_QUANTITY_UNKNOWN_MASS` — give it a standardizable unit or physical data in the database.
+Nutrition estimation couldn't compute a mass for this ingredient at all (unresolvable unit, no density/`unit_weight`), so it's excluded from the totals. **Fix**: same as `RELATIVE_QUANTITY_UNKNOWN_MASS`, give it a standardizable unit or physical data in the database.
 
 ### `INVALID_MODIFIER_COMBINATION`
-Conflicting or duplicated modifiers on the same ingredient/cookware — e.g. `optional (?)` with `important (*)`, `hidden (-)` with `important (*)`, `hidden (-)` with `referenceable (&)`, or the same modifier twice. The specific combination is named in `.message`. **Fix**: remove the conflicting modifier.
+Conflicting or duplicated modifiers on the same ingredient/cookware (e.g. `optional (?)` with `important (*)`, `hidden (-)` with `important (*)`, `hidden (-)` with `referenceable (&)`, or the same modifier twice). The specific combination is named in `.message`. **Fix**: remove the conflicting modifier.
 
 ### `INVALID_BAKERS_REFERENCE`
-The ingredient marked as the baker's-percentage base (via the `*` modifier or the `bakersReference` option) has a mass that was itself derived from *another* ingredient's relative quantity — it can't also serve as the 100% anchor, since that would be circular. **Fix**: mark a different ingredient with an absolute (non-relative) quantity as the reference.
+The ingredient marked as the baker's-percentage base (via the `*` modifier or the `bakersReference` option) has a mass that was itself derived from *another* ingredient's relative quantity; it can't also serve as the 100% anchor, since that would be circular. **Fix**: mark a different ingredient with an absolute (non-relative) quantity as the reference.
 
 ### `NO_BAKERS_REFERENCE`
 Baker's math was explicitly requested (`enableBakersMath` with a bare `*` search, or an explicit `bakersReference` id) but no ingredient matched. **Fix**: mark an ingredient with the `*` modifier, or correct the `bakersReference` id to match an existing ingredient.
 
 ### `MULTIPLE_BAKERS_PERCENTAGE`
-<Since v="1.5.1" /> More than one ingredient is marked as the baker's-percentage base (`@*flour{500 g}` and `@*rye{100 g}`). The first one marked stays the base; the others lose their `*` and the rest of the recipe compiles as usual. The same ingredient marked twice is the same base and raises nothing. **Fix**: keep the `*` on a single ingredient.
+More than one ingredient is marked as the baker's-percentage base (`@*flour{500 g}` and `@*rye{100 g}`). The first one marked stays the base; the others lose their `*` and the rest of the recipe compiles as usual. The same ingredient marked twice is the same base and raises nothing. **Fix**: keep the `*` on a single ingredient.
 
 ### `COMPOSITE_PARENT_CONFLICT`
 

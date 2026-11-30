@@ -8,7 +8,7 @@ import { astNodeTypesTable } from '../../../../../../data/api-reference';
 import { LinkCard, CardGrid } from '@astrojs/starlight/components';
 import Since from '../../../../../../components/Since.astro';
 
-Transforme le code source `.gram` en un Arbre Syntaxique Abstrait (AST) constitué de simples objets JSON. C'est la seule étape du *pipeline* qui échoue en levant une exception sur une entrée malformée : tous les packages en aval partent du principe que s'ils reçoivent un AST, c'est qu'il est structurellement valide.
+Transforme le code source `.gram` en un arbre syntaxique abstrait (AST) constitué de simples objets JSON. C'est la seule étape du pipeline qui échoue en levant une exception sur une entrée malformée : tous les packages en aval partent du principe qu'un AST reçu est structurellement valide.
 
 ## `getAST`
 
@@ -46,15 +46,15 @@ Levée (*throw*) par `getAST` en cas d'erreur de syntaxe.
 
 | Champ | Description |
 |---|---|
-| `message` | Le texte lisible d'ohm-js (extrait de la source inclus) — peut être affiché tel quel. |
+| `message` | Le texte lisible d'ohm-js (extrait de la source inclus), affichable tel quel. |
 | `offset` | Décalage en caractères dans `input` où l'échec est survenu. |
 | `expected` | Description de ce que le parser attendait à cet endroit. |
 
-`offset` et `expected` constituent la charge utile structurée de l'erreur — particulièrement utile pour les intégrations d'éditeur (soulignement, fix rapides) qui n'ont pas besoin de re-parser le message d'ohm-js.
+`offset` et `expected` constituent la charge utile structurée de l'erreur, pratique pour les intégrations d'éditeur (soulignement, correctifs rapides) qui ne veulent pas re-parser le message d'ohm-js.
 
 ## Types de nœuds AST
 
-Chaque nœud possède un discriminant `type: ASTNodeType` et un `loc: { start, end }` optionnel (décalages de caractères dans le code source, présents sur la majorité des nœuds — voir les interfaces ci-dessous).
+Chaque nœud possède un discriminant `type: ASTNodeType` et un `loc: { start, end }` optionnel (décalages en caractères dans le code source, présents sur la majorité des nœuds ; voir les interfaces ci-dessous).
 
 <GeneratedTable table={astNodeTypesTable("fr")} />
 
@@ -64,9 +64,27 @@ Chaque nœud possède un discriminant `type: ASTNodeType` et un `loc: { start, e
 interface RecipeAST {
   type: ASTNodeType.Recipe;
   meta: Meta;              // Frontmatter parsé (title, date, tags, densities, ...)
+  imports: ImportDecl[];   // Directives @use, toujours présent (tableau vide s'il n'y en a pas), jamais mêlé à children
   children: (SectionAST | StepAST | CommentAST)[]; // Sections, ou étapes/commentaires de premier niveau
 }
 
+interface ImportDecl {
+  type: ASTNodeType.ImportDecl;
+  specifier: string;              // ex. : "./bases/pate.gram"
+  bindings: ImportBinding[];
+  retroPlanning?: RetroPlanningAST | null; // ex. : issu de `@use "..." as &levain ~{-2d}`
+}
+
+interface ImportBinding {
+  exported: string;    // nom exporté par le module ("default" pour la forme sans accolades `as &nom`)
+  local: string;       // nom lié dans la recette hôte
+  loc?: Location;
+}
+```
+
+Voir [Imports de modules](/fr/docs/reference/syntax/modules) pour la syntaxe `@use`, et `@gram-lang/modules` pour résoudre et composer un graphe d'imports en un seul AST.
+
+```typescript
 interface SectionAST {
   type: ASTNodeType.Section;
   title: string | null;
@@ -77,21 +95,21 @@ interface SectionAST {
 }
 
 interface RetroPlanningAST {
-  raw: string;             // ex : "-2h", tel qu'écrit
+  raw: string;             // ex. : "-2h", tel qu'écrit
   sign: 1 | -1;
-  value: number | null;    // null si aucun nombre n'a pu être extrait (ex : texte libre)
+  value: number | null;    // null si aucun nombre n'a pu être extrait (ex. : texte libre)
   unit: string | null;     // null si aucune unité trouvée ; sinon le token brut tel
                            // qu'écrit (kitchen le résout/valide ensuite contre d/h/min)
-  loc?: Location;          // depuis la 1.5.0 : l'ancre elle-même, accolades comprises (`~{-2h}`)
+  loc?: Location;          // l'ancre elle-même, accolades comprises (`~{-2h}`)
 }
 ```
 
-Pour `## Pâte Feuilletée ~{-2h}`, `retroPlanning` vaut `{ raw: "-2h", sign: -1, value: 2, unit: "h" }`. Du texte libre comme `~{la veille}` passe le parsing avec succès (le *parser* ne jette jamais d'erreur pour ce cas — voir [Temps & Planification](/fr/docs/reference/syntax/times/#rétroplanning-de-section) pour comprendre pourquoi), mais produit `{ raw: "la veille", sign: 1, value: null, unit: null }` ; c'est `@gram-lang/kitchen` qui flaggera ce cas en erreur (`MISSING_UNIT`) au moment de la compilation.
+Pour `## Pâte feuilletée ~{-2h}`, `retroPlanning` vaut `{ raw: "-2h", sign: -1, value: 2, unit: "h" }`. Du texte libre comme `~{la veille}` passe le parsing (le parser ne lève jamais d'erreur sur ce cas ; voir [Temps et durées](/fr/docs/reference/syntax/times/#rétroplanning-de-section) pour comprendre pourquoi), mais produit `{ raw: "la veille", sign: 1, value: null, unit: null }` ; c'est `@gram-lang/kitchen` qui signalera cette anomalie (`MISSING_UNIT`) à la compilation.
 
 ```typescript
 interface StepAST {
   type: ASTNodeType.Step;
-  action?: string | null;              // ex : "Mélanger" issu de "[Mélanger] ..."
+  action?: string | null;              // ex. : "Mélanger" issu de "[Mélanger] ..."
   children: (TextAST | IngredientAST | CookwareAST | TimerAST | TemperatureAST | CheckpointAST
     | ReferenceAST | AlternativeAST | IntermediateDecl | CommentAST)[];
   loc?: Location;
@@ -126,11 +144,11 @@ interface RelativeQuantityAST {
 }
 ```
 
-Les autres interfaces de nœuds (`CookwareAST`, `ReferenceAST`, `TimerAST`, `TemperatureAST`, `CheckpointAST`, `CommentAST`, `AlternativeAST`, `IntermediateDecl`, `TextQuantityAST`) suivent le même schéma — voir `packages/parser/src/types.ts` pour la liste exhaustive.
+Les autres interfaces de nœuds (`CookwareAST`, `ReferenceAST`, `TimerAST`, `TemperatureAST`, `CheckpointAST`, `CommentAST`, `AlternativeAST`, `IntermediateDecl`, `TextQuantityAST`) suivent le même schéma ; voir `packages/parser/src/types.ts` pour la liste exhaustive.
 
 ## Type guards
 
-17 fonctions de garde (*type guards*) sont exportées pour *narrow* de manière sécurisée des entrées `ASTNode | StepAST | ... | null | undefined`, et vous éviter les vérifications manuelles du champ `.type` :
+17 fonctions de garde (*type guards*) sont exportées pour affiner le type d'entrées `ASTNode | StepAST | ... | null | undefined`, sans vérifier manuellement le champ `.type` :
 
 `isIngredient`, `isCookware`, `isTimer`, `isTemperature`, `isCheckpoint`, `isReference`, `isIntermediateDecl`, `isAlternative`, `isComment`, `isStep`, `isSection`, `isImportDecl`, `isQuantity`, `isCompoundQuantity`, `isTextQuantity`, `isRatioQuantity`, `isRelativeQuantity`.
 
@@ -161,7 +179,7 @@ Un export de sous-chemin fournit la grammaire TextMate utilisée par l'extension
 import gramGrammar from '@gram-lang/parser/textmate' with { type: 'json' };
 ```
 
-Il résout vers un fichier `.tmLanguage.json` — passez-le directement à n'importe quel colorateur syntaxique compatible avec les grammaires TextMate (Shiki, Monaco, VS Code).
+Il résout vers un fichier `.tmLanguage.json`, directement exploitable par tout colorateur syntaxique compatible TextMate (Shiki, Monaco, VS Code).
 
 <Since v="1.6.0" /> La même grammaire existe en liste de propriétés, `syntaxes/gram.tmLanguage`, pour les hôtes qui ne lisent que ce format, comme Sublime Text (voir [Éditeurs pris en charge](/fr/docs/reference/tooling/editors/#sublime-text)). Elle est générée depuis le fichier JSON au moment du build : les deux restent toujours identiques.
 

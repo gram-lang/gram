@@ -6,11 +6,9 @@ description: "Référence de l'API de @gram-lang/modules : loadModuleGraph, comp
 import { LinkCard, CardGrid } from '@astrojs/starlight/components';
 import Since from '../../../../../../components/Since.astro';
 
-Le package `@gram-lang/modules` est le chef d'orchestre de la modularité dans Gram. Il prend en charge la résolution et la composition des directives d'import `@use` réparties sur plusieurs fichiers pour produire un AST unifié unique avant compilation. 
+Résout et compose les directives d'import `@use` réparties sur plusieurs fichiers en un AST unifié avant compilation. Ce package gère la traversée du graphe de dépendances, la détection des imports circulaires, le renommage hygiénique des variables intermédiaires, la mise à l'échelle par rendement et le mode stock (`--stock`).
 
-C'est lui qui gère la traversée du graphe de dépendances, la détection des imports circulaires, l'isolation des variables intermédiaires (hygiène lexicale), le redimensionnement automatique des sous-bases en fonction de leur rendement réel, ainsi que le mode stock (`--stock`).
-
-Comme tous les packages du cœur de Gram, `@gram-lang/modules` est 100 % pur et agnostique vis-à-vis de l'environnement : il s'appuie sur l'interface `ModuleHost` pour déléguer la lecture des fichiers et la résolution des chemins, sans jamais manipuler directement le disque.
+Comme tous les packages du cœur de Gram, `@gram-lang/modules` est pur et indépendant de l'environnement : il définit l'interface `ModuleHost` pour déléguer la lecture des fichiers et la résolution des chemins, sans jamais toucher au disque directement.
 
 ## `loadModuleGraph`
 
@@ -23,11 +21,10 @@ function loadModuleGraph(
 ```
 
 Explore et charge l'intégralité du graphe d'importation transitif en partant du document racine `entryUri`. L'analyse s'effectue en une seule passe en profondeur (DFS) :
-- **Déduplication** : Chaque fichier `.gram` n'est lu et parsé qu'une seule fois, même en cas de dépendances en diamant (ex : deux sauces partageant le même bouillon).
-- **Tolérance aux pannes** : Les cycles d'importation (`A → B → A`) sont interceptés et consignés dans les diagnostics sous le code non fatal `MODULE_CYCLE` au lieu d'interrompre brutalement le processus.
-- **Contrôle de profondeur** : Dépasser `maxDepth` (fixé par défaut à `32`) émet une alerte `MODULE_DEPTH_EXCEEDED`.
-
-- **Ordre topologique** : Le tableau `order` classe les modules feuilles en premier, garantissant que chaque sous-recette est mesurée et composée avant d'être injectée dans son importateur.
+- **Déduplication** : chaque fichier `.gram` n'est lu et parsé qu'une seule fois, même en cas de dépendances en diamant (ex. : deux sauces partageant le même bouillon).
+- **Tolérance aux pannes** : les cycles d'importation (`A → B → A`) sont interceptés et consignés dans les diagnostics sous le code non fatal `MODULE_CYCLE`.
+- **Contrôle de profondeur** : dépasser `maxDepth` (fixé par défaut à `32`) émet un diagnostic `MODULE_DEPTH_EXCEEDED`.
+- **Ordre topologique** : le tableau `order` classe les modules feuilles en premier, afin que chaque sous-recette soit mesurée et composée avant son importateur.
 
 ```typescript
 import { loadModuleGraph, createMemoryHost } from '@gram-lang/modules';
@@ -35,11 +32,14 @@ import { loadModuleGraph, createMemoryHost } from '@gram-lang/modules';
 const host = createMemoryHost({
   '/recettes/tarte.gram': `
     @use "./bases/pate-sablee.gram" as &pate
+
     ## Assemblage
+
     Foncez le moule avec la &pate{300g}.
   `,
   '/recettes/bases/pate-sablee.gram': `
-    ## Pâte Sablée ->&pate
+    ## Pâte sablée ->&pate
+
     Mélanger la @farine{200g} et le @beurre{100g}.
   `
 });
@@ -108,13 +108,13 @@ function composeRecipe(
 ): ComposeResult
 ```
 
-Fusionne un `ModuleGraph` résolu en un unique `RecipeAST` prêt pour la cuisine :
-1. **Parcours ordonné** : Traite les modules dans l'ordre topologique `graph.order`.
-2. **Identification des exports** : Détecte les préparations intermédiaires exportées au niveau des sections (`computeExports`).
-3. **Mesure du rendement** : Évalue au préalable la masse physique produite par chaque sous-recette (`resolveYield`) à l'aide de la base `options.db`.
-4. **Mise à l'échelle (Scaling)** : Calcule le coefficient multiplicateur (`computeScaleFactor`) à appliquer à la sous-recette selon la quantité demandée par la recette hôte.
-5. **Hygiène de renommage** : Préfixe les variables intermédiaires internes (`&pate` → `&crust$pate`) pour éliminer tout risque de collision de noms entre fichiers distincts.
-6. **Gestion du Stock (`--stock`)** : Pour les modules signalés dans `options.stock`, retire les étapes de préparation de la chronologie tout en générant des ingrédients virtuels (`syntheticIngredients`) qui préservent la masse et les apports nutritionnels exacts de la base.
+Fusionne un `ModuleGraph` résolu en un unique `RecipeAST` prêt pour la compilation :
+1. **Parcours ordonné** : traite les modules dans l'ordre topologique `graph.order`.
+2. **Identification des exports** : détecte les préparations intermédiaires exportées au niveau des sections (`computeExports`).
+3. **Mesure du rendement** : évalue au préalable la masse physique produite par chaque sous-recette (`resolveYield`) à l'aide de la base `options.db`.
+4. **Mise à l'échelle** : calcule le coefficient multiplicateur (`computeScaleFactor`) à appliquer à la sous-recette selon la quantité demandée par la recette hôte.
+5. **Hygiène de renommage** : préfixe les variables intermédiaires internes (`&pate` → `&crust$pate`) pour éliminer tout risque de collision de noms entre fichiers distincts.
+6. **Mode stock (`--stock`)** : pour les modules signalés dans `options.stock`, retire les étapes de préparation de la chronologie tout en générant des ingrédients synthétiques (`syntheticIngredients`) qui préservent la masse et les apports nutritionnels exacts de la base.
 
 ### `ComposeOptions`
 
@@ -187,9 +187,9 @@ function computeScaleFactor(
 ): number;
 ```
 
-- **`computeExports`** : Analyse un AST pour en extraire les variables exportées via `->&` sur les en-têtes de section et désigne l'export par défaut.
-- **`resolveYield`** : Calcule récursivement la masse physique totale (en grammes) produite par une section exportée et ses éventuelles dépendances amont.
-- **`computeScaleFactor`** : Détermine le ratio entre la quantité réclamée par la recette hôte et le rendement calculé du sous-module.
+- **`computeExports`** : analyse un AST pour en extraire les variables exportées via `->&` sur les en-têtes de section et désigne l'export par défaut.
+- **`resolveYield`** : calcule récursivement la masse physique totale (en grammes) produite par une section exportée et ses éventuelles dépendances amont.
+- **`computeScaleFactor`** : détermine le ratio entre la quantité demandée par la recette hôte et le rendement calculé du sous-module.
 
 ### Indexation des dépendances inverses
 
@@ -232,8 +232,8 @@ function pushModuleWarning<K extends ModuleWarningCode>(
 ): void;
 ```
 
-- **`warningSeverityOf(code)`** : Résout la sévérité d'un code (`"error" | "warning" | "info"`) de manière unifiée sur l'ensemble des codes de `@gram-lang/kitchen` et `@gram-lang/modules`.
-- **`allWarningInfo`** : Liste exhaustive des codes du compilateur, sévérités et modèles de messages prêts pour l'affichage. `allDiagnosticInfo()` (voir [Lint](#lint)) y ajoute ceux du lint.
+- **`warningSeverityOf(code)`** : résout la sévérité d'un code (`"error" | "warning" | "info"`) de manière unifiée sur l'ensemble des codes de `@gram-lang/kitchen` et `@gram-lang/modules`.
+- **`allWarningInfo`** : liste exhaustive des codes du compilateur, sévérités et modèles de messages prêts pour l'affichage. `allDiagnosticInfo()` (voir [Lint](#lint)) y ajoute ceux du lint.
 
 ## Lint
 

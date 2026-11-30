@@ -8,7 +8,7 @@ import Since from '../../../../../../components/Since.astro';
 import { warningCodesTable } from '../../../../../../data/api-reference';
 import { LinkCard, CardGrid } from '@astrojs/starlight/components';
 
-Une recette malformée ou incomplète finit quand même de compiler : le compilateur et l'Analyseur collectent des objets `Warning` structurés au lieu de lever des exceptions. Cela permet d'afficher la recette tout en signalant visuellement les avertissements. L'énumération `WarningCode` et ses utilitaires sont exportés par `@gram-lang/kitchen`.
+Une recette malformée ou incomplète finit quand même de compiler : le compilateur et l'analyseur collectent des objets `Warning` structurés au lieu de lever des exceptions. Cela permet d'afficher la recette tout en signalant visuellement les avertissements. L'énumération `WarningCode` et ses utilitaires sont exportés par `@gram-lang/kitchen`.
 
 ## L'interface `Warning`
 
@@ -19,13 +19,13 @@ interface Warning {
   item?: string;
   loc?: { start: number; end: number }; // décalages en caractères dans la source, quand disponible
   section?: string | null;
-  data?: Record<string, unknown>; // depuis la 1.5.0 : de quoi corriger (voir plus bas)
+  data?: Record<string, unknown>; // données structurées pour les outils et correctifs rapides (voir plus bas)
 }
 ```
 
 `compile()` les retourne dans le tableau `CompilationResult.warnings`. De son côté, `analyze()` les propage (et en ajoute potentiellement de nouveaux) dans `AnalyzedCompilationResult.warnings`. Ce ne sont jamais de simples chaînes de caractères : le champ `.message` est toujours garanti.
 
-<Since v="1.5.0" /> Certains codes fournissent aussi un champ `data` structuré permettant aux outils et aux correctifs rapides du serveur de langage d'agir sans analyser `.message`. Seuls `INVALID_QUANTITY` (`{ reason, suggestion? }`), `OZ_AFTER_VOLUME` (`{ suggestion }`), `SPACED_COMPOSITE` (`{ suggestion }`, depuis la 1.5.2), `DEPRECATED_FRONTMATTER_KEY` (`{ key, suggestion, specifier? }`, depuis la 1.6.0), `REFERENCE_TO_INGREDIENT` (`{ suggestion }`, depuis la 1.6.0), `ALIAS_AFTER_BLANK` (`{ name, alias, suggestion }`, depuis la 1.6.0), `INVALID_DURATION` sur un minuteur (`{ suggestion }` quand Gram sait quoi proposer, depuis la 1.6.0) et `INVALID_UNIT` sur un ingrédient (`{ reason, suggestion? }`) renseignent `data`.
+Certains codes fournissent aussi un champ `data` structuré permettant aux outils et aux correctifs rapides du serveur de langage d'agir sans analyser `.message`. Seuls `INVALID_QUANTITY` (`{ reason, suggestion? }`), `OZ_AFTER_VOLUME` (`{ suggestion }`), `SPACED_COMPOSITE` (`{ suggestion }`), `DEPRECATED_FRONTMATTER_KEY` (`{ key, suggestion, specifier? }`, depuis la 1.6.0), `REFERENCE_TO_INGREDIENT` (`{ suggestion }`, depuis la 1.6.0), `ALIAS_AFTER_BLANK` (`{ name, alias, suggestion }`, depuis la 1.6.0), `INVALID_DURATION` sur un minuteur (`{ suggestion }` quand Gram sait quoi proposer, depuis la 1.6.0) et `INVALID_UNIT` sur un ingrédient (`{ reason, suggestion? }`) renseignent `data`.
 
 ## Sévérité & `--strict`
 
@@ -57,7 +57,7 @@ Une quantité relative cible un ingrédient (`50% of @nom`) qui n'est pas apparu
 ### `RELATIVE_QUANTITY_UNKNOWN_MASS`
 Émis pendant l'analyse : la cible d'une quantité relative a bien été trouvée, mais sa propre masse est incalculable (unité/densité introuvable). Le pourcentage ne peut donc pas s'appliquer. **Correction** : attribuez à l'ingrédient cible une unité standardisable, ou renseignez sa densité / son `unit_weight` dans la base de données.
 
-Pour une [proportion avec unités](/fr/docs/reference/syntax/relative-quantities/#proportions-avec-unités) (`1 / 100 g @&farine`, `~{15 min / 500 g @&rôti}`, <Since v="1.5.0" />), il inclut une `reason` pointant sur la proportion et laisse la quantité non résolue :
+Pour une [proportion avec unités](/fr/docs/reference/syntax/relative-quantities/#proportions-avec-unités) (`1 / 100 g @&farine`, `~{15 min / 500 g @&rôti}`), il inclut une `reason` pointant sur la proportion et laisse la quantité non résolue :
 - `noTargetQuantity` : la cible n'a pas de quantité.
 - `incompatibleUnits` : pièces incompatibles (`2 tranches` face à des gousses), poids face à une pièce nommée, ou mot après l'unité (`100 g de`).
 - `missingDensity` / `missingUnitWeight` : la conversion entre poids et volume ou pièces requiert `density` ou `unit_weight` dans la base d'ingrédients.
@@ -78,17 +78,16 @@ Une référence pure (`&nom`) ou un ingrédient référençable (`@&nom`) pointe
 Une référence (`&farine`) désigne un ingrédient brut déjà écrit (`@farine{500 g}`) et non une préparation : `&` renvoie à ce qu'une étape ou une section produit (`->&pâte`), `@&` à une nouvelle mention d'un ingrédient. La recette compile comme avant. **Correction** : écrivez `@&farine` ; `data.suggestion` le contient, et la correction rapide du serveur de langage ajoute le `@`. Une préparation qui porte le nom d'un ingrédient (`Dorer le @poulet{1} ->&poulet.` puis `&poulet`), ou un nom importé par `@use … as &nom`, ne déclenche rien.
 
 ### `MISSING_UNIT`
-Un `Timer` (minuteur) ou une `Temperature` a été écrit sans unité explicite (ex. `~{10}` au lieu de `~{10 min}`). **Correction** : ajoutez l'unité manquante.
+Un `Timer` (minuteur) ou une `Temperature` a été écrit sans unité explicite (ex. : `~{10}` au lieu de `~{10 min}`). **Correction** : ajoutez l'unité manquante.
 
 ### `INVALID_UNIT`
 Émis dans quatre cas :
 - **Unités de temps ou de température** : le mot qui suit un nombre dans un `Timer` ou une ancre de section n'est pas une unité de temps reconnue (`~{3 bananes}`), ou une `Temperature` utilise une unité autre que Celsius ou Fahrenheit. **Correction** : utilisez une unité de temps reconnue (`h`, `min`, `heures`, `hr`…), et `°C` ou `°F` pour les températures.
-- **Quantités juxtaposées sans opérateur** <Since v="1.5.0" type="changed" /> : l'unité d'un ingrédient juxtapose deux quantités sans opérateur (`@farine{1 cup 5 tbsp}` ou `@farine{1 kg 200 g}`), sans quoi `cup 5 tbsp` passerait pour une seule unité inconnue sans masse. **Correction** : écrivez une [somme de quantités](/fr/docs/reference/syntax/ingredients/#sommes-de-quantités) (`@farine{1 kg + 200 g}`) ; `data.suggestion` fournit la forme corrigée pour les actions rapides de l'éditeur. Les mentions descriptives comme `@tomates{1 boîte de 400 g}` restent valides.
+- **Quantités juxtaposées sans opérateur** : l'unité d'un ingrédient juxtapose deux quantités sans opérateur (`@farine{1 cup 5 tbsp}` ou `@farine{1 kg 200 g}`), sans quoi `cup 5 tbsp` passerait pour une seule unité inconnue sans masse. **Correction** : écrivez une [somme de quantités](/fr/docs/reference/syntax/ingredients/#sommes-de-quantités) (`@farine{1 kg + 200 g}`) ; `data.suggestion` fournit la forme corrigée pour les actions rapides de l'éditeur. Les mentions descriptives comme `@tomates{1 boîte de 400 g}` restent valides.
 - **Mot avant le nombre** : une unité commence par un mot qui précède la quantité (`@farine{environ 200g}`), alors que toute quantité doit débuter par son nombre. **Correction** : écrivez `@farine{200g}` et laissez « environ » dans la phrase. Les quantités textuelles sans nombre (`{une pincée}`, `{au goût}`) sont acceptées.
 - **Séparateur de Cooklang** <Since v="1.6.0" /> : un `%` entre le nombre et une unité de masse ou de volume (`@farine{200%g}`, `reason: "cooklangSeparator"`), qui passerait sinon pour une unité inconnue `%g`, sans masse. **Correction** : écrivez `@farine{200 g}` ; `data.suggestion` donne l'unité (`g`) et la correction rapide du serveur de langage remplace le `%` par une espace. Un `%` devant un autre mot (`{70 % cacao}`) ne déclenche rien.
 
 ### `INVALID_QUANTITY`
-<Since v="1.5.0" />
 
 Émis lorsqu'une [somme de quantités](/fr/docs/reference/syntax/ingredients/#sommes-de-quantités) ou une expression numérique ne peut pas être évaluée. La recette compile et s'affiche telle qu'écrite, mais la valeur est exclue de la liste de courses et de la nutrition. `data.reason` en précise la cause :
 
@@ -108,12 +107,10 @@ Un `Timer` (minuteur) ou une `Temperature` a été écrit sans unité explicite 
 La soustraction est vérifiée par famille d'unités : `{1 tasse - 2 càs + 30 g}` est valide (2 càs retirées de 1 tasse), tandis que `{1 tasse - 20 g}` n'a aucune masse dont soustraire les 20 g.
 
 ### `OZ_AFTER_VOLUME`
-<Since v="1.5.0" />
 
 Notice informative lorsqu'`oz` suit un volume dans une somme (`@eau{1 cup + 2 oz}`). Comme `oz` désigne une masse, Gram le garde séparé du volume. **Correction** : écrivez `fl oz` s'il s'agit d'onces liquides (`data.suggestion` propose cette correction rapide).
 
 ### `SPACED_COMPOSITE`
-<Since v="1.5.2" />
 
 Des espaces autour de l'opérateur composite (`@zeste de citron{1} < @citron{2}`, ou un espace d'un seul côté). Avec eux, la ligne se lit comme deux ingrédients distincts séparés par un `<` dans le texte : le citron s'achète en plus de l'entrée du zeste, soit deux citrons de trop sur la liste de courses. La recette compile quand même, telle qu'elle est écrite. **Correction** : collez `<` aux deux ingrédients (`@zeste de citron{1}<@citron{2}`) ; `data.suggestion` contient l'opérateur collé au parent (`<@citron`), que la correction rapide du serveur de langage écrit à la place de l'écart, et `gram format` fait la même réparation.
 
@@ -127,12 +124,10 @@ Un blanc après les deux-points d'un alias (`@sel: fin{2 g}`, `@vin blanc sec: v
 Un minuteur, ou le décalage du rétroplanning d'une section, dure plus de 1000 ans. **Correction** : vérifiez le nombre, souvent un chiffre en trop ou une lettre d'unité oubliée (`~{-3000d}` fait huit ans, `~{-3000000000d}` n'est plus une recette). La durée est ramenée à 1000 ans, pour que la chronologie reste finie au lieu de donner `0`, `Infinity` ou `NaN`. Cette limite est une borne technique, pas un jugement sur les recettes : tout ce qui la respecte, une solera de plusieurs décennies comprise, est planifié tel quel et ne déclenche rien.
 
 ### `AMBIGUOUS_NUMBER`
-<Since v="1.5.0" />
 
 Une virgule suivie de trois chiffres après un à trois chiffres entiers (`@farine{1,000 g}`, `@farine{12,500 g}`). Gram prenant en charge la virgule décimale sans séparateur de milliers, `{1,000 g}` est interprété comme `1 g` (et `{12,500 g}` comme `12,5 g`). Vérifié sur les quantités, minuteurs, températures, pourcentages et ancres de section (`@use` inclus). **Correction** : écrivez `{1000 g}` pour mille, ou `{1 g}` sinon. Un point (`{1.000 kg}`) reste toujours une décimale sans avertissement.
 
 ### `INVALID_DURATION`
-<Since v="1.5.0" />
 
 Un minuteur ou une ancre de section emploie des nombres et unités connus de Gram, mais sous une forme ambiguë ou non prise en charge :
 - **Minuteurs ambigus ou invalides** : `~{1:30}` (heures ou minutes ?), `~{30min 1h}` (ordre inversé), `~{1h75}` (`≥ 60` après les heures), `~{1-2h30}` (borne ambiguë), `~{2-1 h}` (fourchette inversée), `~{2 * 2 min}` ou texte libre (`~{une demi-heure}`). Le minuteur est exclu du temps total tout en conservant son texte dans `raw`.
@@ -155,7 +150,7 @@ Lors de l'estimation nutritionnelle, un ingrédient (dont on connaît la masse) 
 L'ingrédient a bien été trouvé en base, mais ne possède aucun bloc `nutrition`. **Correction** : documentez le bloc `nutrition` dans l'entrée YAML correspondante.
 
 ### `UNKNOWN_MASS`
-L'Analyseur n'a pu résoudre aucune masse pour cet ingrédient (unité inexploitable, aucune densité/`unit_weight`), il est donc exclu des totaux nutritionnels. **Correction** : comme pour `RELATIVE_QUANTITY_UNKNOWN_MASS`, fournissez une unité standardisable ou des données physiques en base.
+L'analyseur n'a pu résoudre aucune masse pour cet ingrédient (unité inexploitable, aucune densité/`unit_weight`), il est donc exclu des totaux nutritionnels. **Correction** : comme pour `RELATIVE_QUANTITY_UNKNOWN_MASS`, fournissez une unité standardisable ou des données physiques en base.
 
 ### `INVALID_MODIFIER_COMBINATION`
 Modificateurs en conflit ou dupliqués sur un même ingrédient/matériel. Par exemple : `optional (?)` couplé à `important (*)`, ou `hidden (-)` avec `referenceable (&)`. La collision exacte est détaillée dans le `.message`. **Correction** : retirez le modificateur incriminé.
@@ -167,11 +162,11 @@ L'ingrédient marqué comme ancre du % boulanger (via le modificateur `*` ou l'o
 Le mode *Baker's Math* a été explicitement requis (via `enableBakersMath` avec un modificateur `*` nu, ou via un identifiant `bakersReference`), mais aucun ingrédient correspondant n'a été trouvé. **Correction** : ajoutez le modificateur `*` sur un ingrédient, ou corrigez l'ID passé à `bakersReference`.
 
 ### `MULTIPLE_BAKERS_PERCENTAGE`
-<Since v="1.5.1" /> Plusieurs ingrédients sont marqués comme base des pourcentages du boulanger (`@*farine{500 g}` et `@*seigle{100 g}`). Le premier marqué reste la base, les autres perdent leur `*`, et le reste de la recette se compile normalement. Le même ingrédient marqué deux fois reste une seule base : rien n'est signalé. **Correction** : ne gardez le `*` que sur un seul ingrédient.
+Plusieurs ingrédients sont marqués comme base des pourcentages du boulanger (`@*farine{500 g}` et `@*seigle{100 g}`). Le premier marqué reste la base, les autres perdent leur `*`, et le reste de la recette se compile normalement. Le même ingrédient marqué deux fois reste une seule base : rien n'est signalé. **Correction** : ne gardez le `*` que sur un seul ingrédient.
 
 ### `COMPOSITE_PARENT_CONFLICT`
 
-Un nom court d'ingrédient composite (ex : `@jus`) est extrait de deux parents différents dans la même recette (ex : `<@citron` dans une étape et `<@orange` dans une autre). **Correction** : utilisez le nom complet de l'enfant (ex : `@jus de citron` et `@jus d'orange`) pour éviter les collisions d'identité dans la base de données.
+Un nom court d'ingrédient composite (ex. : `@jus`) est extrait de deux parents différents dans la même recette (ex. : `<@citron` dans une étape et `<@orange` dans une autre). **Correction** : utilisez le nom complet de l'enfant (ex. : `@jus de citron` et `@jus d'orange`) pour éviter les collisions d'identité dans la base de données.
 
 ### `MODULE_NOT_FOUND`
 
@@ -187,7 +182,7 @@ Lors de la planification inverse ALAP, une tâche de production est tirée avant
 
 ### `TRACK_CONTENTION`
 
-Plusieurs minuteurs passifs partagent la même piste d'équipement matériel (ex. `~_four`) et ne peuvent pas se dérouler en simultané. L'ordonnanceur les sérialise l'un après l'autre pour éviter toute collision matérielle, retardant la seconde tâche. **Correction** : il s'agit d'une notification informative ; si vous disposez de plusieurs équipements distincts, assignez-leur des noms de pistes différenciés (ex. `~_four1` et `~_four2`).
+Plusieurs minuteurs passifs partagent la même piste d'équipement matériel (ex. : `~_four`) et ne peuvent pas se dérouler en simultané. L'ordonnanceur les sérialise l'un après l'autre pour éviter toute collision matérielle, retardant la seconde tâche. **Correction** : il s'agit d'une notification informative ; si vous disposez de plusieurs équipements distincts, assignez-leur des noms de pistes différenciés (ex. : `~_four1` et `~_four2`).
 
 ### `PASSIVE_OVERLAP_SAME_COOKWARE`
 
@@ -346,7 +341,7 @@ Le commentaire vaut pour le bloc qui le suit : une étape entière, sur autant d
     href="/fr/docs/reference/api/modules/"
   />
   <LinkCard
-    title="Référence du CLI"
+    title="Référence de la CLI"
     description="Utilisez gram check avec l'option --strict pour verrouiller vos intégrations CI."
     href="/fr/docs/reference/tooling/cli/"
   />
