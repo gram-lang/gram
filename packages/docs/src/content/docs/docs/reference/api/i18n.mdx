@@ -6,9 +6,8 @@ description: "Shared unit and time normalization plus localized UI strings used 
 import GeneratedTable from '../../../../../components/GeneratedTable.astro';
 import { unitsTable, timeUnitsTable, categoriesTable } from '../../../../../data/api-reference';
 import { LinkCard, CardGrid } from '@astrojs/starlight/components';
-import Since from '../../../../../components/Since.astro';
 
-Shared unit/time normalization and UI-string dictionaries, used internally across the pipeline (the parser doesn't normalize units — that happens in `@gram-lang/kitchen`'s scaling engine and `@gram-lang/analyzer`'s mass standardization) so `"càs"`, `"tbsp"`, and `"cuillère à soupe"` are all recognized as the same unit regardless of which locale a recipe or a database entry was written in.
+Shared unit/time normalization and UI-string dictionaries, used internally across the pipeline (the parser doesn't normalize units: that happens in `@gram-lang/kitchen`'s scaling engine and `@gram-lang/analyzer`'s mass standardization) so `"càs"`, `"tbsp"`, and `"cuillère à soupe"` are all recognized as the same unit regardless of which locale a recipe or a database entry was written in.
 
 ## Canonical units & aliases
 
@@ -49,9 +48,7 @@ resolveTimeUnit('heures', 'fr'); // "h"
 
 ### Parsing a duration
 
-<Since v="1.5.0" />
-
-`parseDuration` parses timer durations (`1h30`, `1 hr 30 mins`, `1:30 h`, `5'30"`, `45 min - 1 h`) into minutes across every language in `TIME_DICTIONARIES`. Unrecognized inputs return a failure reason—which `@gram-lang/kitchen` maps to `MISSING_UNIT`, `INVALID_UNIT`, or `INVALID_DURATION`—without guessing. Each side preserves its parsed `parts` and `form` (`units`, `clock`, or `prime`), with sign and upper-bound checks left to the caller.
+`parseDuration` parses timer durations (`1h30`, `1 hr 30 mins`, `1:30 h`, `5'30"`, `45 min - 1 h`) into minutes across every language in `TIME_DICTIONARIES`. Unrecognized inputs return a failure reason (which `@gram-lang/kitchen` maps to `MISSING_UNIT`, `INVALID_UNIT`, or `INVALID_DURATION`) without guessing. Each side preserves its parsed `parts` and `form` (`units`, `clock`, or `prime`), with sign and upper-bound checks left to the caller.
 
 ```typescript
 function parseDuration(text: string): DurationResult
@@ -165,8 +162,6 @@ isMetricMassUnit('lb');          // false
 ```
 
 ## Sums of quantities
-
-<Since v="1.5.0" />
 
 Every quantity of the pipeline (a [sum](/docs/reference/syntax/ingredients/#sums-of-quantities) like `{1 cup + 1 tbsp}`, a plain `{200 g}`, the entries of a shopping list) goes through one model of **terms**: a value, a unit, and `minus` for a term taken away. Kitchen, the analyzer and the renderer all add up, scale and write quantities with these functions, so they always agree. The module is pure: it knows nothing about the AST or the compiled recipe.
 

@@ -62,7 +62,7 @@ All four formatters use the same underlying traversal (`RenderBackend`). This gu
 | `nutritionBasis` | `'auto' \| 'total' \| 'perPortion' \| 'per100g'` | Selects the nutrition calculation basis. `'auto'` (default) shows per 100 g and per portion side by side (per portion only when portions are declared), with the whole recipe under them, in the HTML, Markdown and text formats alike. |
 | `interactiveNutrition` | `boolean` | <Since type="deprecated" v="1.4.0" /> No longer has any effect: the HTML recipe shows every nutrition basis side by side in a table. Removed in 2.0.0. |
 | `lang` | `string` | BCP-47 language tag (e.g. `'en'`, `'fr'`) for UI string localization via `@gram-lang/i18n`. |
-| `renderId` | `string` | Prefix for footnote anchor IDs — prevents ID collisions when rendering multiple recipes on one page. |
+| `renderId` | `string` | Prefix for footnote anchor IDs: prevents ID collisions when rendering multiple recipes on one page. |
 | `textStyle` | `TextStyle` | Plain text only: how to set parts apart, one function per part (`title`, `heading`, `dim`, `ingredient`, `reference`, `cookware`, `timer`, `action`), each taking a piece of text and returning it styled, without changing its visible width (terminal colors, for instance). A part left out stays plain, so the renderer never depends on a terminal library. |
 | `width` | `number` | Plain text only: the width of the title box and of the section rules (default `78`, `DEFAULT_TEXT_WIDTH`). |
 
@@ -88,7 +88,7 @@ const html = toHTML(analyzed.result, viewSettingsToRendererOptions(view));
 
 | Export | Description |
 |---|---|
-| `VIEW_SETTINGS` | View presentation settings: `miseEnPlace`, `rests`, `comments`, `nutritionBasis`, `bakersMathOnly`, `stepQuantities`, `clock` <Since v="1.5.0" />. |
+| `VIEW_SETTINGS` | View presentation settings: `miseEnPlace`, `rests`, `comments`, `nutritionBasis`, `bakersMathOnly`, `stepQuantities`, `clock`. |
 | `RECIPE_SETTINGS` | Analyzer computation settings (all enabled by default): `bakersMath`, `massStandardization`, `yieldCalculation`, `nutritionEstimation`. |
 | `SETTINGS` | Both view and recipe settings combined in a single list. |
 | `parseViewSettings(raw)`, `parseRecipeSettings(raw)` | Parse settings from an arbitrary object, falling back to defaults for any missing or unknown key. |
@@ -128,7 +128,7 @@ function escapeMarkdownHtml(unsafe: string | null | undefined): string   // esca
 function joinStepTokens(tokens: StepToken[], renderToken: (token: StepToken) => string, isSpaceable: (token: StepToken) => boolean): string
 ```
 
-### `formatUsageQuantity` <Since v="1.5.0" />
+### `formatUsageQuantity`
 
 `formatUsageQuantity` writes the amount of an ingredient, a reference or a shopping-list entry the one way the views do, from its terms (`parts`, or `qty` / `unit`): as written when Gram changed nothing (`1 cup + 1 tbsp`), worked out when the recipe is scaled or for a shopping list (`2 cup + 2 tbsp`, never `34 tbsp`; ranges by their bounds). `gram shop` and `gram scale` use it too. See [scaling sums of quantities](/docs/explanation/scaling/#scaling-sums-of-quantities).
 
@@ -170,7 +170,7 @@ The run sheet for a recipe without an explicit target serving time is obtained v
 | `lang` | `string` | Language code (`'en'`, `'fr'`) for labels and date formatting. |
 | `roundTo` | `number` | Display only: rounding of times to minute intervals (default: `5`). Internal computations remain exact. |
 | `formatDuration` | `(minutes: number) => string` | Custom duration formatter. |
-| `hourCycle` <Since v="1.5.0" /> | `'h23' \| 'h12'` | How times of day are written: `'h23'` (default, `13:00`) or `'h12'` (`1:00 PM`, its marks in the language of `lang`). Also read by `describeServeTimes()` and `describeEarliestServe()`. `prepareViews()` resolves it from the `clock` setting. |
+| `hourCycle` | `'h23' \| 'h12'` | How times of day are written: `'h23'` (default, `13:00`) or `'h12'` (`1:00 PM`, its marks in the language of `lang`). Also read by `describeServeTimes()` and `describeEarliestServe()`. `prepareViews()` resolves it from the `clock` setting. |
 | `comments` | `'show' \| 'hide'` | Shows (default) or leaves out the comments of the recipe in the steps. When enabled, a standalone note sits beneath its step and an end-of-line note remains within the sentence in parentheses; HTML formatting styles both in small, muted text. |
 
 ### `RunSheetModel`
@@ -200,7 +200,7 @@ sectionSteps(compiled, section: number, stepIndexes: number[], { lang?, comments
 // { number?, action?, comment?, html, md, text }: a step as the recipe view numbers it, or a standalone note
 ```
 
-### The reader's clock <Since v="1.5.0" />
+### The reader's clock
 
 The `clock` view setting (`'auto'`, `'12h'`, `'24h'`, default `'auto'`) says how the run sheet and the serving time suggestions write the time of day. It is the reader's clock, not the recipe's: `'auto'` follows the region of the reader's locale, which `prepareViews()` takes as its `locale` option (`'en-US'`, `'fr-FR'`), separate from `lang`, the language of the words. A locale whose region writes 12 hours (`en-US`, `en-CA`, `en-AU`, `en-IN`) reads `1:00 PM`; any other, a locale without a region (`'en'`) and no locale at all read `13:00`. The renderer never guesses the reader: a surface passes their locale (the playground `navigator.language`, the CLI and the language server `systemLocale(process.env, process.platform)`). The data stays local ISO (`serveAt: "2026-10-11T13:00"`) whatever the clock.
 

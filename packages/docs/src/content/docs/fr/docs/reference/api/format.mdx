@@ -1,12 +1,11 @@
 ---
 title: "@gram-lang/format"
-description: "Le formateur canonique des fichiers .gram : une passe déterministe de règles d’espacement et de graphie, utilisée par le CLI, le serveur de langage et l’importeur."
+description: "Le formateur canonique des fichiers .gram : une passe déterministe de règles d’espacement et de graphie, utilisée par la CLI, le serveur de langage et l’importeur."
 ---
 
 import { Card, CardGrid, LinkCard, Tabs, TabItem } from '@astrojs/starlight/components';
-import Since from '../../../../../../components/Since.astro';
 
-Le formateur canonique des fichiers `.gram`. Il sert la commande `gram format` du CLI, le formatage du serveur de langage (et donc de l'extension VS Code), et la sortie de l'importeur IA. Chaque règle ne touche que des espaces ou des graphies, et le relancer une seconde fois ne change plus rien. Trois d'entre elles (6, 7 et 8) peuvent aller plus loin, à dessein : elles réparent une étourderie courante pour retrouver la syntaxe voulue, si bien que la recette peut se lire autrement ensuite. Le compilateur signale la première avant tout formatage (`SPACED_COMPOSITE`).
+Le formateur canonique des fichiers `.gram`. Il sert la commande `gram format` de la CLI, le formatage du serveur de langage (et donc de l'extension VS Code), et la sortie de l'importeur IA. Chaque règle ne touche que des espaces ou des graphies, et le relancer une seconde fois ne change plus rien. Trois d'entre elles (6, 7 et 8) peuvent aller plus loin, à dessein : elles réparent une étourderie courante pour retrouver la syntaxe voulue, si bien que la recette peut se lire autrement ensuite. Le compilateur signale la première avant tout formatage (`SPACED_COMPOSITE`).
 
 ## API
 
@@ -20,7 +19,7 @@ interface FormatterChanges {
   spacesBeforeBrace: number;
   spacesInsideBraces: number;
   trailingZeros: number;
-  quantityOperatorSpacing: number; // depuis la 1.5.0
+  quantityOperatorSpacing: number;
   temperatureSpacing: number;
   compositeSeparatorSpacing: number;
   arrowDeclarationSpacing: number;
@@ -87,7 +86,7 @@ Les règles 1 à 5 ne s’appliquent qu’aux éléments que trouve le parser (i
     - **2. Pas d’espace avant une accolade** (`spacesBeforeBrace`) : `@flour {200g}` → `@flour{200g}`.
     - **3. Pas d’espace dans les accolades** (`spacesInsideBraces`) : `{ 200g }` → `{200g}`.
     - **4. Zéros superflus** (`trailingZeros`) : `{500.0g}` → `{500g}`, `{1,50 kg}` → `{1,5 kg}`. `{1,000 g}` reste tel qu’écrit : le compilateur le signale (`AMBIGUOUS_NUMBER`).
-    - **4b. Sommes de quantités** <Since v="1.5.0" /> (`quantityOperatorSpacing`) : une espace autour de chaque `+` ou `-` d’une somme, et la règle 4 terme par terme (`{1.50 cup+2.0 tbsp}` → `{1.5 cup + 2 tbsp}`).
+    - **4b. Sommes de quantités** (`quantityOperatorSpacing`) : une espace autour de chaque `+` ou `-` d’une somme, et la règle 4 terme par terme (`{1.50 cup+2.0 tbsp}` → `{1.5 cup + 2 tbsp}`).
   </Card>
   <Card title="Autres jetons" icon="list-format">
     - **5. Températures** (`temperatureSpacing`) : `^{180 °C}` → `^{180°C}`.
@@ -105,15 +104,13 @@ Les règles 1 à 5 ne s’appliquent qu’aux éléments que trouve le parser (i
 
 ### Sommes de quantités
 
-<Since v="1.5.0" />
-
 La règle 4b ne touche que les accolades d'un ingrédient, d'un parent composite ou d'une référence (`@…{`, `<@…{`, `&…{`), jamais celles d'un minuteur ni d'une température : `~{1h30-2h}` reste tel qu'écrit. Un `-` ne reçoit ses espaces qu'après une unité, pour qu'une fourchette reste une fourchette : `{1 cup-2 tbsp}` devient `{1 cup - 2 tbsp}`, mais `{1-2 cups}` ne bouge pas. Un `+` ne reçoit ses espaces que devant un nombre (`{sel+poivre}` ne bouge pas). Hors d'une somme, la règle 4 garde sa portée : `{1.50 cup}` reste tel qu'écrit.
 
 ## Ressources associées
 
 <CardGrid>
   <LinkCard
-    title="Référence du CLI"
+    title="Référence de la CLI"
     description="Découvrez comment utiliser gram format en ligne de commande avec aperçu ou modification sur place."
     href="/fr/docs/reference/tooling/cli/"
   />

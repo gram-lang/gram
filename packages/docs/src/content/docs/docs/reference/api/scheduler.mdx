@@ -402,7 +402,7 @@ function toLocalIso(utcMinutes: number, timeZone: string): string; // → "2026-
 function toUtcIso(utcMinutes: number): string;                    // → "2026-10-11T11:00:00Z"
 function isCalendarDate(value: string): boolean;                 // "2028-02-29" → true, "2026-02-30" → false
 
-// Times as people write them, in 24 or 12 hours (since 1.5.0): the syntax of
+// Times as people write them, in 24 or 12 hours: the syntax of
 // `--available`, `--meal-times`, `--serve` and their settings
 function parseTimeOfDay(text: string, options?: { end?: boolean }): string | null;
 // "13:00", "9:30" → "09:30", "1pm", "1:00 PM", "8:30 a.m." → "08:30"; "12am" → "00:00", "12pm" → "12:00";

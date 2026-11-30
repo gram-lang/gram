@@ -6,7 +6,6 @@ description: "Normalisation partagée des unités et du temps, et chaînes UI lo
 import GeneratedTable from '../../../../../../components/GeneratedTable.astro';
 import { unitsTable, timeUnitsTable, categoriesTable } from '../../../../../../data/api-reference';
 import { LinkCard, CardGrid } from '@astrojs/starlight/components';
-import Since from '../../../../../../components/Since.astro';
 
 Ce package centralise la normalisation des unités, des durées et les dictionnaires de chaînes d'interface, exploités en interne par tout le pipeline (le parseur ne normalise pas les unités : cette étape a lieu lors du redimensionnement dans `@gram-lang/kitchen` et de la standardisation des masses dans `@gram-lang/analyzer`). Le but : que `"càs"`, `"tbsp"` et `"cuillère à soupe"` soient toujours reconnus comme la même unité, quelle que soit la langue de rédaction de la recette ou de la base de données.
 
@@ -50,9 +49,7 @@ resolveTimeUnit('heures', 'fr'); // "h"
 
 ### Analyser une durée
 
-<Since v="1.5.0" />
-
-`parseDuration` convertit en minutes les durées de minuteurs (`1h30`, `1 hr 30 mins`, `1:30 h`, `5'30"`, `45 min - 1 h`) dans toutes les langues de `TIME_DICTIONARIES`. Toute saisie invalide retourne un motif d'échec — traduit par `@gram-lang/kitchen` en `MISSING_UNIT`, `INVALID_UNIT` ou `INVALID_DURATION` — sans jamais deviner. Chaque borne conserve ses termes (`parts`) et sa forme (`units`, `clock` ou `prime`), les contrôles de signe et de plafond revenant à l'appelant.
+`parseDuration` convertit en minutes les durées de minuteurs (`1h30`, `1 hr 30 mins`, `1:30 h`, `5'30"`, `45 min - 1 h`) dans toutes les langues de `TIME_DICTIONARIES`. Toute saisie invalide retourne un motif d'échec (traduit par `@gram-lang/kitchen` en `MISSING_UNIT`, `INVALID_UNIT` ou `INVALID_DURATION`) sans jamais deviner. Chaque borne conserve ses termes (`parts`) et sa forme (`units`, `clock` ou `prime`), les contrôles de signe et de plafond revenant à l'appelant.
 
 ```typescript
 function parseDuration(text: string): DurationResult
@@ -109,7 +106,7 @@ TIME_TO_MINUTES.h; // 60 (minutes)
 
 ### Les nombres dans la langue du lecteur
 
-`formatNumber` écrit un nombre comme un lecteur de la langue l'écrit (`1.5` en anglais, `1,5` en français), arrondi par défaut à deux décimales et sans séparateur de milliers, comme une recette écrit `1500 g`. `localizeDecimals` fait de même pour une quantité déjà écrite en texte (une fourchette, un minuteur), et `decimalSeparator` donne le séparateur lui-même. Toutes les vues et le CLI écrivent les nombres qu'ils affichent avec ces fonctions ; un nombre relu par un script ou un fichier (un attribut `data-*`, du JSON, la source `.gram`) garde son point.
+`formatNumber` écrit un nombre comme un lecteur de la langue l'écrit (`1.5` en anglais, `1,5` en français), arrondi par défaut à deux décimales et sans séparateur de milliers, comme une recette écrit `1500 g`. `localizeDecimals` fait de même pour une quantité déjà écrite en texte (une fourchette, un minuteur), et `decimalSeparator` donne le séparateur lui-même. Toutes les vues et la CLI écrivent les nombres qu'ils affichent avec ces fonctions ; un nombre relu par un script ou un fichier (un attribut `data-*`, du JSON, la source `.gram`) garde son point.
 
 ```typescript
 import { formatNumber, localizeDecimals, decimalSeparator } from '@gram-lang/i18n';
@@ -166,8 +163,6 @@ isMetricMassUnit('lb');          // false
 ```
 
 ## Sommes de quantités
-
-<Since v="1.5.0" />
 
 Toutes les quantités du pipeline (une [somme](/fr/docs/reference/syntax/ingredients/#sommes-de-quantités) comme `{1 cup + 1 tbsp}`, un simple `{200 g}`, les entrées d'une liste de courses) passent par un même modèle de **termes** : une valeur, une unité, et `minus` pour un terme retiré. Kitchen, l'analyzer et le renderer additionnent, mettent à l'échelle et écrivent les quantités avec ces fonctions, et tombent donc toujours d'accord. Le module est pur : il ne connaît ni l'AST ni la recette compilée.
 

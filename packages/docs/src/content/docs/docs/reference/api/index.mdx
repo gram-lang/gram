@@ -1,13 +1,13 @@
 ---
 title: "API reference"
-description: "Overview of Gram's composable packages — parser, modules, kitchen, scheduler, analyzer, renderer, format, and i18n — and how they fit together."
+description: "Overview of Gram's composable packages (parser, modules, kitchen, scheduler, analyzer, renderer, format, and i18n) and how they fit together."
 ---
 
 import { CodeTabs } from 'starlight-theme-nova/components';
 import { Steps, LinkCard, CardGrid } from '@astrojs/starlight/components';
 import Term from '../../../../../components/Term.astro';
 
-Gram is not just a file format — it is a pipeline of small, composable libraries. Each package does one dedicated job and hands a deterministic JSON object to the next. You can use the full pipeline end-to-end, or pick out just the module you need (e.g. only the parser, to build a custom linter).
+Gram is not just a file format: it is a pipeline of small, composable libraries. Each package does one dedicated job and hands a deterministic JSON object to the next. You can use the full pipeline end-to-end, or pick out just the module you need (e.g. only the parser, to build a custom linter).
 
 ## Installation
 
@@ -20,13 +20,13 @@ Gram is not just a file format — it is a pipeline of small, composable librari
 ```
 </CodeTabs>
 
-All packages are ESM-only, side-effect free, and run in any JavaScript runtime — Node.js, Deno, Bun, edge runtimes, or directly in the browser (see the [Playground](/play) for a fully client-side demonstration).
+All packages are ESM-only, side-effect free, and run in any JavaScript runtime: Node.js, Deno, Bun, edge runtimes, or directly in the browser (see the [Playground](/play) for a fully client-side demonstration).
 
 ## Package matrix
 
 | Package | Role | Main entry point |
 |---|---|---|
-| [`@gram-lang/parser`](/docs/reference/api/parser) | Turns `.gram` source text into an Abstract Syntax Tree (AST) | `getAST(source)` |
+| [`@gram-lang/parser`](/docs/reference/api/parser) | Turns `.gram` source text into an abstract syntax tree (AST) | `getAST(source)` |
 | [`@gram-lang/modules`](/docs/reference/api/modules) | Resolves `@use` imports, tracks dependencies, scales bases by yield, and composes a unified AST | `loadModuleGraph(entry, host)`, `composeRecipe(graph, opts)` |
 | [`@gram-lang/kitchen`](/docs/reference/api/kitchen) | Compiles the AST into a structured, render-ready payload (shopping list, task graph, default schedule, cookware registry) | `compile(ast, options?)` |
 | [`@gram-lang/scheduler`](/docs/reference/api/scheduler) | Computes theoretical ALAP scheduling and projects recipes onto a real-world calendar based on target serving time and availability | `layout(graph, options?)`, `project(recipes, context)`, `runSheet(plan)`, `findServeTimes()`, `earliestServe()` |
@@ -39,19 +39,19 @@ Analysis is optional: `compile()` alone provides a complete, renderable recipe (
 
 ## Optional: Node-only shortcut (`@gram-lang/cli`)
 
-If you are running in Node.js and do not require stage-by-stage control, `@gram-lang/cli` — the same package that powers the `gram` CLI binary — also exports a concise programmatic helper:
+If you are running in Node.js and do not require stage-by-stage control, `@gram-lang/cli` (the same package that provides the `gram` CLI binary) also exports a concise programmatic helper:
 
 ```typescript
 import { runPipeline, GramCLIError } from '@gram-lang/cli';
 
 const { content, compiled, analyzed } = await runPipeline('recipe.gram', {
-  db: myDatabase,           // optional — omit to skip the analyzer stage
+  db: myDatabase,           // optional: omit to skip the analyzer stage
   scaleFactor: 2,            // optional
   bakersReference: 'flour',  // optional
 });
 ```
 
-`runPipeline(filePath, options?)` reads the file from disk, then executes `getAST` → `compile` → (only if `db` is supplied) `analyze`, returning `{ content, compiled, analyzed }`. It throws a `GramCLIError` (an `Error` subclass carrying an `.exitCode` property aligned with the exported `ExitCode` enum) instead of a generic error — making it easy to map failures to custom process exit codes. This shortcut is Node-only (reads via `node:fs`); for browsers or edge runtimes, compose the individual packages as shown below.
+`runPipeline(filePath, options?)` reads the file from disk, then executes `getAST` → `compile` → (only if `db` is supplied) `analyze`, returning `{ content, compiled, analyzed }`. It throws a `GramCLIError` (an `Error` subclass carrying an `.exitCode` property aligned with the exported `ExitCode` enum) instead of a generic error, making it easy to map failures to custom process exit codes. This shortcut is Node-only (reads via `node:fs`); for browsers or edge runtimes, compose the individual packages as shown below.
 
 ## The full pipeline
 
@@ -93,7 +93,7 @@ function renderRecipe(source: string, rawIngredientDb: unknown) {
 ```
 
 :::note
-The `analyze()` call above takes the validated ingredient database as its **second positional argument** — `analyze(compiled, database, options?)` — not as a property on an options object.
+The `analyze()` call above takes the validated ingredient database as its **second positional argument** (`analyze(compiled, database, options?)`), not as a property on an options object.
 :::
 
 ### Modular recipes with `@gram-lang/modules`
@@ -128,7 +128,7 @@ async function renderModularRecipe(entryUri: string, host: ModuleHost, rawIngred
 
 ### Handling parse errors and warnings
 
-`getAST()` is the only function in the pipeline that **throws**: a syntax error means there is no AST to work with. Every later stage instead **collects warnings** — a recipe with non-fatal issues still compiles, allowing your application to render the preview and surface diagnostics to the user.
+`getAST()` is the only function in the pipeline that **throws**: a syntax error means there is no AST to work with. Every later stage instead **collects warnings**: a recipe with non-fatal issues still compiles, allowing your application to render the preview and surface diagnostics to the user.
 
 - `GramParseError` (thrown by `getAST`): carries `.message` (human-readable diagnostic from Ohm.js, source excerpt included), `.offset` (character offset into the input string), and `.expected` (grammar rule or token expected).
 - `CompilationResult.warnings` / `AnalyzedCompilationResult.warnings` (returned by `compile()` and carried through `analyze()`): an array of structured [`Warning`](/docs/reference/api/warnings) objects. See the [Warnings reference](/docs/reference/api/warnings) for the complete list of error codes and instructions for enforcing `--strict`-style gates.
