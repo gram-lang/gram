@@ -22,7 +22,7 @@
 <br/>
 
 > [!NOTE]
-> **Gram** is an independent open-source project maintained by a solo developer in France. Primary development happens on [Forgejo](https://git.gram-lang.org/gram-lang/gram), with read-only automatic mirrors on [GitHub](https://github.com/gram-lang/gram) and [Codeberg](https://codeberg.org/gram-lang/gram).
+> **Gram** is an independent open-source project. Primary development happens on [Forgejo](https://git.gram-lang.org/gram-lang/gram), with read-only automatic mirrors on [GitHub](https://github.com/gram-lang/gram) and [Codeberg](https://codeberg.org/gram-lang/gram).
 >
 > Issues and pull requests are handled on [Forgejo](https://git.gram-lang.org/gram-lang/gram). See [CONTRIBUTING.md](./CONTRIBUTING.md) if you want to get involved.
 
@@ -52,7 +52,7 @@ You can edit live recipes in the browser with no install at [gram-lang.org/play]
 - **Baker's math and unit ratios**: declare relative percentages (`@water{70% @&flour}`), unit ratios (`@garlic{1 clove / 100g @&beef}`, `~{15min / 500g @&roast}`), and compound quantities (`@flour{1 cup + 2 tbsp}`).
 - **Modular recipes and references**: import base recipes with `@use "./bases/shortcrust.gram" as &crust` (with automatic yield scaling and unified shopping lists), pass intermediate preparations between steps (`->&dough`), and split composite ingredients (`<@lemons{2}`) without double-counting them.
 - **Backward (ALAP) scheduling and run sheets**: separate active steps (`~{35min}`) from passive waits (`~_{12-24h}`). Gram schedules backward from your serving time, stretches range waits to keep active work out of the night, and produces a day-by-day run sheet telling you when to be in the kitchen and what to take out.
-- **100% deterministic, offline core**: parsing, compiling, scaling, scheduling, nutrition analysis, and rendering run locally with no network calls and no AI. Optional AI-assisted commands (`gram import`, `gram db enrich`) live only in the CLI and use your own API key.
+- **100% deterministic, offline core**: parsing, compiling, scaling, scheduling, nutrition analysis, and rendering run locally with no network calls and no AI. Optional AI-assisted commands (`gram import`, `gram db enrich`, `gram db lint`) live only in the CLI and use your own API key.
 
 ## Tooling
 
@@ -71,8 +71,8 @@ Available on [npm](https://www.npmjs.com/package/@gram-lang/cli), running on Nod
 - `gram plan`: schedule a recipe backward from a serving time (`--serve`) within your available hours (`--available`), or find serving times that work (`--find`).
 - `gram cook`: step-by-step terminal cooking mode with live timers and target-state reminders.
 - `gram scale`, `gram diff`, `gram shop`, `gram suggest`: resize recipes, diff versions semantically, aggregate shopping lists across files, and filter recipes by ingredients on hand.
-- `gram db sync` and `gram db lint`: scan recipes for missing entries in `ingredients.yaml` and catch duplicates or plural mismatches.
-- `gram import` and `gram db enrich` *(optional, BYOK)*: convert web URLs, JSON-LD files, or YouTube videos into `.gram` files, or suggest missing density and nutrition data with interactive review before writing.
+- `gram db sync` and `gram db validate`: scan recipes for missing entries in `ingredients.yaml` and validate the database offline.
+- `gram import`, `gram db enrich`, and `gram db lint` *(optional, BYOK)*: convert web URLs, JSON-LD files, or YouTube videos into `.gram` files, suggest missing density and nutrition data, or catch duplicates and plural mismatches in `ingredients.yaml` with interactive review before writing.
 
 ## Try it out
 

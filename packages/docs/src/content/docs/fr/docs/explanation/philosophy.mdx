@@ -6,13 +6,13 @@ description: "Pourquoi Gram traite les recettes comme du code : variables relati
 import { CodeTabs } from 'starlight-theme-nova/components';
 import { CardGrid, LinkCard } from '@astrojs/starlight/components';
 
-Gram est un DSL (*Domain-Specific Language*) déclaratif open-source pour les recettes de cuisine, pensé autant pour cuisiner au quotidien que pour développer des applications culinaires.
+Gram est un DSL (*Domain-Specific Language*) open-source (GPL-3.0) pour les développeurs qui cuisinent, et pour quiconque conçoit des outils autour des recettes.
 
-La plupart des formats de recettes ne sont que des blocs de texte figés. Gram prend des instructions rédigées en texte brut et les compile en données structurées, calculées, relationnelles et planifiables — prêtes à alimenter une liste de courses, un planning en cuisine ou une application complète.
+La plupart des formats de recettes ne sont que des blocs de texte figés. Gram prend des instructions rédigées en texte brut et les compile en JSON structuré, calculé et déterministe — prêt à alimenter une liste de courses, un plan de marche ou une application complète.
 
 ## La philosophie
 
-Cuisiner ressemble un peu à un algorithme : des ingrédients entrent, un plat fini en sort. Passionné de cuisine, j'ai voulu créer un outil capable d'allier la rigueur du code à la créativité culinaire.
+Cuisiner ressemble beaucoup à un algorithme : des ingrédients bruts entrent, un plat fini en sort. Gram apporte la rigueur du code au travail en cuisine.
 
 Des formats en texte brut comme [Cooklang](https://cooklang.org) ont montré à quel point une recette peut rester lisible au quotidien, tandis que [Cooking for Engineers](http://www.cookingforengineers.com/) a prouvé l'intérêt de séparer clairement ingrédients, préparations intermédiaires et étapes. Mais dès qu'une recette s'étale sur plusieurs jours, joue sur le pourcentage du boulanger ou demande un timing serré, le texte libre montre vite ses limites.
 
@@ -146,20 +146,20 @@ portions: 10
 
 ## De l'éditeur à l'application
 
-- **Éditeur et terminal** : rédigez avec aperçu en direct, plan de marche et diagnostics dans [VS Code](/fr/docs/reference/tooling/vscode-extension/), ou passez par le [CLI](/fr/docs/reference/tooling/cli/) pour cuisiner pas à pas, planifier vos repas, générer vos listes de courses, formater vos fichiers et importer des recettes par IA.
-- **Moteur embarquable** : importez uniquement les paquets ESM dont vous avez besoin dans Node.js, Bun, Deno ou le navigateur, du parseur et du compilateur jusqu'à l'ordonnanceur et au moteur de rendu. Consultez la [référence API](/fr/docs/reference/api/) ou [Le cycle de vie de Gram](/fr/docs/explanation/engine/lifecycle/).
+- **Éditeur et terminal** : rédigez avec aperçu en direct, plan de marche et diagnostics dans [VS Code](/fr/docs/reference/tooling/vscode-extension/) ou d'[autres éditeurs pris en charge](/fr/docs/reference/tooling/editors/) (Neovim, Helix, Zed via LSP et `tree-sitter-gram`), ou passez par le [CLI](/fr/docs/reference/tooling/cli/) pour cuisiner pas à pas, planifier vos repas, générer vos listes de courses, formater vos fichiers et importer des recettes par IA (en option).
+- **Moteur embarquable** : importez uniquement les paquets ESM dont vous avez besoin dans Node.js, Bun, Deno ou le navigateur, du parseur et du compilateur jusqu'à l'ordonnanceur et au moteur de rendu. Consultez la [référence API](/fr/docs/reference/api/), [Le cycle de vie de Gram](/fr/docs/explanation/engine/lifecycle/) ou [Choix techniques et feuille de route](/fr/docs/explanation/design-decisions/).
 
 ## Pour aller plus loin
 
 <CardGrid>
   <LinkCard
     title="Essayer dans le Playground"
-    description="Testez les cannelés et d'autres recettes en direct dans votre navigateur et basculez entre vue recette, plan de marche et JSON."
+    description="Modifiez les cannelés et d'autres recettes en direct dans votre navigateur et basculez entre vue recette, plan de marche et JSON."
     href="/fr/play/"
   />
   <LinkCard
     title="Premiers pas"
-    description="Installez le CLI Gram, configurez VS Code et compilez votre première recette en local."
+    description="Installez le CLI Gram, configurez votre éditeur et compilez votre première recette en local."
     href="/fr/docs/tutorials/getting-started/"
   />
 </CardGrid>

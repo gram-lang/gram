@@ -3,13 +3,13 @@
 
 <!-- Source: https://gram-lang.org/docs/explanation/philosophy -->
 
-Gram is an open-source declarative DSL (*Domain-Specific Language*) for cooking recipes, built for cooks and developers alike.
+Gram is an open-source recipe DSL (GPL-3.0) for developers who cook, and for anyone building recipe tooling.
 
-Most recipe formats are just static blocks of text. Gram takes instructions written in plain text and compiles them into structured, calculated, relational, and schedulable data, ready to drive a shopping list, a kitchen timeline, or an entire application.
+Most recipe formats are just static blocks of text. Gram takes instructions written in plain text and compiles them into structured, calculated, deterministic JSON, ready to drive a shopping list, a kitchen run sheet, or an entire application.
 
 ## The philosophy
 
-Cooking is a bit like an algorithm: raw ingredients go in, a finished dish comes out. I love cooking, and I wanted a tool that brings the rigor of code to creativity in the kitchen.
+Cooking works a lot like an algorithm: raw ingredients go in, a finished dish comes out. Gram brings the rigor of code to work in the kitchen.
 
 Plain-text formats like [Cooklang](https://cooklang.org) showed how readable text-based recipes can be for everyday cooking, while [Cooking for Engineers](http://www.cookingforengineers.com/) showed how much clarity comes from separating ingredients, intermediate components, and steps. When a recipe grows into multi-day pastry work, baker's math, or tight timing, prose alone breaks down.
 
@@ -143,20 +143,20 @@ From one readable file, Gram derives the shopping list, links the batter across 
 
 ## From your editor to your application
 
-- **Editor and terminal**: Write with live preview, run sheets, and diagnostics in [VS Code](/docs/reference/tooling/vscode-extension/), or use the [CLI](/docs/reference/tooling/cli/) for interactive cooking, meal planning, shopping lists, formatting, and AI recipe import.
-- **Embeddable engine**: Import only the lightweight ESM packages you need in Node.js, Bun, Deno, or the browser, from the parser and compiler to the scheduler and renderer. Explore the [API reference](/docs/reference/api/) or [The Gram lifecycle](/docs/explanation/engine/lifecycle/).
+- **Editor and terminal**: Write with live preview, run sheets, and diagnostics in [VS Code](/docs/reference/tooling/vscode-extension/) or [other supported editors](/docs/reference/tooling/editors/) (Neovim, Helix, Zed via LSP and `tree-sitter-gram`), or use the [CLI](/docs/reference/tooling/cli/) for interactive cooking, meal planning, shopping lists, formatting, and optional AI recipe import.
+- **Embeddable engine**: Import only the lightweight ESM packages you need in Node.js, Bun, Deno, or the browser, from the parser and compiler to the scheduler and renderer. Explore the [API reference](/docs/reference/api/), [The Gram lifecycle](/docs/explanation/engine/lifecycle/), or [Design decisions and roadmap](/docs/explanation/design-decisions/).
 
 ## Next steps
 
 
   <LinkCard
     title="Try the Playground"
-    description="Try Cannelés and other recipes live in your browser and switch between the recipe view, run sheet, and compiled JSON."
+    description="Edit Cannelés and other recipes live in your browser and switch between the recipe view, run sheet, and compiled JSON."
     href="/play/"
   />
   <LinkCard
     title="Getting started"
-    description="Install the Gram CLI, set up VS Code, and compile your first recipe locally."
+    description="Install the Gram CLI, set up your editor, and compile your first recipe locally."
     href="/docs/tutorials/getting-started/"
   />
 

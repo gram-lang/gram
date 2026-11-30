@@ -101,7 +101,8 @@ export default defineConfig({
                 { label: 'Overview', translations: { fr: "Vue d'ensemble" }, slug: 'docs' },
                 { label: 'What is Gram?', translations: { fr: "C'est quoi Gram ?" }, slug: 'docs/explanation/philosophy' },
                 { label: 'Getting started', translations: { fr: 'Premiers pas' }, slug: 'docs/tutorials/getting-started' },
-                { label: 'Your first recipe', translations: { fr: 'Votre première recette' }, slug: 'docs/tutorials/first-recipe' }
+                { label: 'Your first recipe', translations: { fr: 'Votre première recette' }, slug: 'docs/tutorials/first-recipe' },
+                { label: 'Design decisions & roadmap', translations: { fr: 'Choix techniques et feuille de route' }, slug: 'docs/explanation/design-decisions' }
               ]
             },
             {

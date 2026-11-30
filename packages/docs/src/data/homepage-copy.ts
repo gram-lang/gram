@@ -352,7 +352,7 @@ export const homepageCopy: Record<"en" | "fr", HomepageCopy> = {
 
 		contributeTitle: "Contribute",
 		contributeDesc:
-			"Maintained by a solo developer in France under GPL-3.0 and hosted on Forgejo. Browse the source, report bugs, or open a pull request.",
+			"Independent open-source software (GPL-3.0), self-hosted on Forgejo. Browse the source, report bugs, or open a pull request.",
 		contributeLink: "View on Forgejo",
 
 		tryTitle: "Start a local workspace",
@@ -648,7 +648,7 @@ export const homepageCopy: Record<"en" | "fr", HomepageCopy> = {
 
 		contributeTitle: "Contribuer",
 		contributeDesc:
-			"Maintenu par un développeur solo en France sous licence GPL-3.0 et hébergé sur Forgejo. Le code source, les tickets et les pull requests y sont ouverts.",
+			"Logiciel libre indépendant (GPL-3.0), auto-hébergé sur Forgejo. Le code source, les tickets et les pull requests y sont ouverts.",
 		contributeLink: "Voir sur Forgejo",
 
 		tryTitle: "Démarrer en local",

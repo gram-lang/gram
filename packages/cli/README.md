@@ -7,7 +7,7 @@
 
 Command-line interface (`gram`) for the [Gram](https://gram-lang.org) recipe DSL. Validate, format, compile, view, plan, scale, diff, cook, and manage ingredient databases directly from the terminal. Runs on Node.js (>=22) and Bun.
 
-All core commands run offline and deterministically with no AI. Optional AI-assisted commands (`gram import`, `gram db enrich`) use your own API key.
+All core commands run offline and deterministically with no AI. Optional AI-assisted commands (`gram import`, `gram db enrich`, `gram db lint`) use your own API key.
 
 ## Installation
 
@@ -52,13 +52,14 @@ gram shop "menus/*.gram"
 gram shop "menus/*.gram" --format json
 gram suggest --with "butter, eggs"
 
-# Maintain your ingredients.yaml database
+# Maintain your ingredients.yaml database offline
 gram db sync "**/*.gram"
-gram db lint
+gram db validate
 
 # Optional AI-assisted commands (BYOK)
 gram import https://example.com/recipe -o my-recipe.gram
 gram db enrich
+gram db lint
 
 # Watch files on save and inspect project config
 gram watch
@@ -74,7 +75,7 @@ Run `gram --help` for the full command list and options.
 - `src/core/`: shared building blocks (config loading, ingredient database, pipeline orchestration).
 - `src/services/`: command logic (formatting, scaling, importing, syncing).
 - `src/ui/`: terminal rendering (tables, diffs, interactive views).
-- `src/prompts/`: optional AI system prompts used by `gram import` and `gram db enrich`.
+- `src/prompts/`: optional AI system prompts used by `gram import`, `gram db enrich`, and `gram db lint`.
 
 ## Issues and license
 
