@@ -157,8 +157,8 @@ samp {
 	--sl-color-hairline-light: var(--sl-color-gray-6);
 	--sl-color-hairline-shade: var(--sl-color-gray-6);
 	--sl-color-text: hsl(30, 12%, 23%);
-	/* The bright orange only fills; as text, or under white text, it needs a darker shade (5.1:1 on white). */
-	--sl-color-text-accent: #ad5600;
+	/* The bright orange only fills; as text, or under white text, a warm tangerine clears WCAG AA (4.65:1 on white) without turning brown. */
+	--sl-color-text-accent: #cc4900;
 	--sl-color-text-invert: hsl(0, 0%, 100%);
 	--sl-color-orange: hsl(32, 100%, 42%);
 	--sl-color-orange-high: hsl(32, 80%, 25%);
@@ -303,6 +303,11 @@ nav.sidebar {
 #starlight__sidebar a[aria-current="page"] {
 	color: var(--sl-color-text-invert) !important;
 	background-color: var(--sl-color-text-accent) !important;
+}
+
+:root[data-theme="light"] #starlight__sidebar a[aria-current="page"] {
+	color: var(--gram-on-accent) !important;
+	background-color: var(--sl-color-accent) !important;
 }
 
 /*
