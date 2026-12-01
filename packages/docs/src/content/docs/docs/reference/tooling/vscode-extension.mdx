@@ -11,6 +11,9 @@ The official Gram extension for VS Code bundles `@gram-lang/language-server` and
 ## Core capabilities
 
 ### 1. Live preview and nutrition
+
+![Gram Live Preview side by side with a .gram recipe, recalculating quantities and nutrition live](/media/vscode-live-preview.gif)
+
 - **Side-by-side rendering**: As you type, the extension compiles your `.gram` file into HTML within a dedicated WebView panel. It uses the same styles as the Playground and HTML export. You can open it from the `▶ Preview` CodeLens at the top of the file, the editor toolbar icon, or `Gram: Live Preview`.
 - **Always-on nutrition summary**: The live preview displays the recipe's nutritional summary automatically (matching the Playground), with an energy badge in the header linking to the nutrition table at the bottom (calories, protein, carbohydrates, fat, etc.), database coverage, and notices for ingredients missing nutritional data. Running `Gram: Macros` from the Command Palette opens the preview and scrolls straight to this table.
 - **Paused on errors**: When compilation errors prevent view updates, active panels retain their last valid rendered content (dimmed under a subtle banner) rather than being wiped. A **Show the error** action immediately navigates to the error location in the editor, while full diagnostics appear in the Problems panel. Views automatically resume as soon as errors are resolved, preventing transient typos from blanking panels.
@@ -22,6 +25,9 @@ The official Gram extension for VS Code bundles `@gram-lang/language-server` and
 - **Scale and stock**: The **Scale and stock** section at the top of the recipe and run sheet panels adjusts this sitting, as the CLI's `--scale`, `--stock` and `--bakers-reference` do: a scale in percent (`200` for twice the recipe), a number of portions when the recipe states them (the scale follows), or a target quantity of one ingredient (the rest follows); the baker's reference when `gram.bakersMath` is on; and the `@use` imports already made, whose steps then leave the plan. Its summary says what is active, and a scale that cannot be applied (an ingredient the recipe does not have, a unit that does not convert) is said there, the recipe staying at its written size. Like the serving time, these choices are shared by every panel of the recipe, kept while VS Code is open, and never saved; diagnostics, hover and inlay hints stay on the recipe as written.
 
 ### 3. Run sheet view
+
+![Gram Run Sheet view recalculating kitchen visits and rests when choosing a serving time](/media/vscode-run-sheet.gif)
+
 - **Dedicated run sheet panel**: Run `Gram: Run Sheet` (or click the checklist icon in the editor toolbar) to display the full schedule in a dedicated WebView independent of the live preview. It details daily kitchen presence, items to take out, tasks to perform, and background passive rests.
 - **Relative countdown (`D-2`, `D-1`, `Day D`)**: Without a serving time, the schedule is presented as a relative countdown with estimated durations per day (e.g. "about 55 min").
 - **Serving time**: The **Served at** field at the top of the panel puts the plan on the calendar, with dates, clock times and margins, in your project's time zone and within its availability (`timezone` and `availability` in `.gram/config.yaml`). **When to serve?** proposes the times that work over the next seven days at your meal times (`mealTimes`), the earliest one first, and tells why the others do not; click one to use it. **Clear** goes back to the countdown. The serving time is kept per recipe while VS Code is open, and forgotten when you close the file or the window, so a plan is never laid out on a time already past.
@@ -89,6 +95,9 @@ The extension finds the database the way `gram` does: the file named by `databas
 :::
 
 ### 5. Editing assistance & navigation
+
+![Gram language server providing autocomplete, hover tooltips, diagnostics, and inlay hints in VS Code](/media/vscode-lsp.gif)
+
 - **Semantic tokens**: Highlighting is driven directly by the compiler AST rather than regular expressions. Modifiers, nested units, ratio operators, and composite ingredients (`<@`) are colored accurately according to their syntactic role.
 - **Inlay hints**: Displays total recipe duration at the end of the `title:` line (updating dynamically with `gram.miseEnPlace` and `gram.rests`) and resolved values inline after unit ratios and proportional times (`= 5`, `= 24 min`).
 - **Contextual autocomplete**:

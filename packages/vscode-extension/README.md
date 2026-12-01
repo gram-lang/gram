@@ -8,6 +8,8 @@
 
 Editor support for the [Gram](https://gram-lang.org) recipe DSL in VS Code and Open VSX editors (VSCodium, Cursor, Windsurf, Positron). Bundles [`@gram-lang/language-server`](https://www.npmjs.com/package/@gram-lang/language-server) with real-time diagnostics, autocomplete, canonical formatting, and side-by-side Live Preview and Run Sheet views. Nothing else to install.
 
+![Gram Live Preview side by side with a .gram recipe, recalculating quantities and nutrition live](https://gram-lang.org/media/vscode-live-preview.gif)
+
 ## Features
 
 - **Live Preview (`Gram: Live Preview`)**: side-by-side rendered recipe with ingredients, calculated quantities, baker's percentages, and nutrition (`Gram: Macros` jumps to the table). **Scale and stock** controls at the top let you change portions, scale factor, a target ingredient weight, the baker's reference, or already-made `@use` imports for the current sitting without editing the file.
@@ -17,6 +19,14 @@ Editor support for the [Gram](https://gram-lang.org) recipe DSL in VS Code and O
 - **Autocomplete and hover**: suggestions for ingredients from your local YAML database, units, cookware, intermediate references, and `@use` paths; hover info for nutrition, scaled quantities, duration breakdowns, and unit ratios.
 - **Formatting, quick fixes and hints**: canonical formatting (`Format Document` / `Format on Save` via [`@gram-lang/format`](https://www.npmjs.com/package/@gram-lang/format)), quick fixes, volume-to-mass conversions, total-time inlay hints, and CodeLens actions.
 - **Offline and deterministic**: the bundled language server runs locally with no network calls and no AI.
+
+### Run sheet and serving times
+
+![Gram Run Sheet view recalculating kitchen visits and rests when choosing a serving time](https://gram-lang.org/media/vscode-run-sheet.gif)
+
+### Autocomplete, hover and diagnostics
+
+![Gram language server providing autocomplete, hover tooltips, diagnostics, and inlay hints in VS Code](https://gram-lang.org/media/vscode-lsp.gif)
 
 ## Installation
 
