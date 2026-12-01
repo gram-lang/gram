@@ -1,12 +1,12 @@
 # Gram
 
-> Gram is an open-source declarative and computational recipe DSL built for developers. Code your recipes in plain text: `.gram` files compile into structured, calculated JSON — with relational variables, physical-accuracy shopping lists, modular imports (@use), and strict data contracts for temperatures, times, ingredients, and cookware.
+> Gram is an open-source declarative and computational recipe DSL built for developers. Code your recipes in plain text: `.gram` files compile into structured, calculated JSON with relational variables, physical-accuracy shopping lists, modular imports (@use), and strict data contracts for temperatures, times, ingredients, and cookware.
 
 Gram is a pipeline of composable `@gram-lang/*` npm packages (`parser`, `modules`, `kitchen`, `scheduler`, `analyzer`, `renderer`, `format`, `i18n`), plus a `gram` CLI, a Language Server, and a VS Code extension. Full documentation is at https://gram-lang.org/ (with a French translation under `/fr/`). For the complete language spec in a single file, see https://gram-lang.org/llms-full.txt.
 
 ## Getting Started
 
-- [What is Gram?](https://gram-lang.org/docs/explanation/philosophy): Project origin and vision — recipes as code, relational logic, and data integrity.
+- [What is Gram?](https://gram-lang.org/docs/explanation/philosophy): Project origin and vision: recipes as code, relational logic, and data integrity.
 - [Getting Started](https://gram-lang.org/docs/tutorials/getting-started): Installing the Gram CLI/ecosystem and compiling your first recipe.
 - [Your First Complex Recipe](https://gram-lang.org/docs/tutorials/first-recipe): A full walkthrough using intermediates, timers, and scaling.
 
@@ -28,13 +28,13 @@ Gram is a pipeline of composable `@gram-lang/*` npm packages (`parser`, `modules
 ## API Reference
 
 - [API Overview](https://gram-lang.org/docs/reference/api/): The pipeline of composable packages and install instructions.
-- [@gram-lang/parser](https://gram-lang.org/docs/reference/api/parser): `getAST()` — turns `.gram` source into a plain-object AST.
-- [@gram-lang/modules](https://gram-lang.org/docs/reference/api/modules): `loadModuleGraph()`, `composeRecipe()` — resolves `@use` imports and composes multi-file ASTs.
-- [@gram-lang/kitchen](https://gram-lang.org/docs/reference/api/kitchen): `compile()` — produces the shopping list, task graph, default schedule, registry, and warnings.
-- [@gram-lang/scheduler](https://gram-lang.org/docs/reference/api/scheduler): `layout()`, `project()`, `runSheet()`, `findServeTimes()`, `earliestServe()` — ALAP scheduling and calendar projection.
-- [@gram-lang/analyzer](https://gram-lang.org/docs/reference/api/analyzer): `analyze()` — enriches a compiled recipe with mass, yield, nutrition, and baker's percentages.
+- [@gram-lang/parser](https://gram-lang.org/docs/reference/api/parser): `getAST()`, which turns `.gram` source into a plain-object AST.
+- [@gram-lang/modules](https://gram-lang.org/docs/reference/api/modules): `loadModuleGraph()` and `composeRecipe()`, resolving `@use` imports and composing multi-file ASTs.
+- [@gram-lang/kitchen](https://gram-lang.org/docs/reference/api/kitchen): `compile()`, producing the shopping list, task graph, default schedule, registry, and warnings.
+- [@gram-lang/scheduler](https://gram-lang.org/docs/reference/api/scheduler): `layout()`, `project()`, `runSheet()`, `findServeTimes()`, `earliestServe()` for ALAP scheduling and calendar projection.
+- [@gram-lang/analyzer](https://gram-lang.org/docs/reference/api/analyzer): `analyze()`, enriching a compiled recipe with mass, yield, nutrition, and baker's percentages.
 - [@gram-lang/renderer](https://gram-lang.org/docs/reference/api/renderer): Rendering a compiled/analyzed result to Markdown or HTML.
-- [@gram-lang/format](https://gram-lang.org/docs/reference/api/format): `formatGram()` — canonical code formatter with 13 unified formatting rules.
+- [@gram-lang/format](https://gram-lang.org/docs/reference/api/format): `formatGram()`, the canonical code formatter with 13 unified formatting rules.
 - [@gram-lang/i18n](https://gram-lang.org/docs/reference/api/i18n): Unit/time normalization and localization dictionaries.
 - [Data Formats](https://gram-lang.org/docs/reference/api/data-formats): The JSON shapes flowing between pipeline stages, and the ingredient database YAML schema.
 - [Warnings](https://gram-lang.org/docs/reference/api/warnings): The `Warning` interface, all warning codes, and `--strict` severity.

@@ -33,7 +33,7 @@ A recipe does not have an absolute duration. Its duration depends on how the coo
 
 Then came the display question. Early on, Gram's schedule relied on a **Gantt chart**. On a computer monitor, horizontal bars for kneading, baking, and hatched blocks for resting... it looked sharp. It gave the impression of bringing aerospace rigor to a loaf of sourdough.
 
-Put to the test in an actual kitchen—especially once mise en place moves to the right moment and recipes span longer stretches—a Gantt chart becomes an ergonomic dead end:
+Put to the test in an actual kitchen (especially once mise en place moves to the right moment and recipes span longer stretches), a Gantt chart becomes an ergonomic dead end:
 
 1. **The illusion of continuous time**: a Gantt chart is built for assembly lines where a waiting bar represents a blocked resource. In a kitchen, while brioche dough cold-proofs for 8 hours, the cook walks away. You sleep, go to work, live your day. Drawing a 1,500-pixel-wide timeline for 5 minutes of human action and 12 hours of empty air serves no purpose.
 2. **The linear-scale trap**: if you place 2 minutes of weighing the filling right before its morning step the next day, a linear scale crushes the action. Those 2 minutes shrink into an invisible half-pixel sliver wedged between two overnight deserts.
