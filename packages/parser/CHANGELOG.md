@@ -1,5 +1,16 @@
 # @gram-lang/parser
 
+## 1.6.0
+
+### Minor Changes
+
+- cb37a6c: **Parser & Kitchen**: Component aliases must now immediately follow `:` (`@dry white wine:wine{10ml}`); `: ` is now ordinary punctuation instead of swallowing text, and spaced aliases raise `ALIAS_AFTER_BLANK` (auto-fixable with `--fix`).
+- ca719ff: **Parser**: Also ships `syntaxes/gram.tmLanguage` (plist) so Sublime Text highlights `.gram` files out of the box.
+
+### Patch Changes
+
+- 3db4015: **Parser**: Frontmatter values now support YAML quote escapes (`''`, `\"`, `\\`) and commas inside quoted inline list items.
+
 ## 1.5.2
 
 ### Patch Changes

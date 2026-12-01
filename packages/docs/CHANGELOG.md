@@ -1,5 +1,38 @@
 # @gram-lang/docs
 
+## 1.6.0
+
+### Minor Changes
+
+- 34d4f85: **Docs & Playground**: Redesigned dark theme with a softer charcoal palette and improved contrast.
+- e893bae: **Kitchen & Renderer**: Unified frontmatter key registry (`FRONTMATTER_KEYS`, including `language`), cleaner `lastUpdated` display in HTML recipes, and new `DEPRECATED_FRONTMATTER_KEY` warning.
+  
+  **Deprecated**
+    - `@gram-lang/kitchen` & `@gram-lang/renderer`: Frontmatter keys `servings`, `yield`, and `yields` will be removed in 2.0.0. Use `portions` instead of `servings`, and `makes` instead of `yield` or `yields`.
+
+### Patch Changes
+
+- Updated dependencies [6dbf0f2]
+- Updated dependencies [34d4f85]
+- Updated dependencies [ace9da9]
+- Updated dependencies [34d4f85]
+- Updated dependencies [e893bae]
+- Updated dependencies [3db4015]
+- Updated dependencies [34d4f85]
+- Updated dependencies [34d4f85]
+- Updated dependencies [cb37a6c]
+- Updated dependencies [ca719ff]
+- Updated dependencies [543bb23]
+- Updated dependencies [6142d25]
+- Updated dependencies [da8238d]
+  - @gram-lang/analyzer@1.6.0
+  - @gram-lang/modules@1.6.0
+  - @gram-lang/kitchen@1.6.0
+  - @gram-lang/renderer@1.6.0
+  - @gram-lang/parser@1.6.0
+  - @gram-lang/i18n@1.6.0
+  - @gram-lang/scheduler@1.6.0
+
 ## 1.5.2
 
 ### Patch Changes

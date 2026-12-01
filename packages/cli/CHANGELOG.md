@@ -1,5 +1,48 @@
 # @gram-lang/cli
 
+## 1.6.0
+
+### Minor Changes
+
+- 34d4f85: **CLI**: `gram check` now matches editor diagnostics and adds automation options:
+    - `--fix` applies safe fixes in place (`~{15%min}` → `~{15 min}`, spaced composites, deprecated frontmatter keys, missing blank lines).
+    - `--format json` outputs a versioned JSON report for CI and AI agents.
+    - `--strict` now also flags ingredients missing from the database (use `--skip-db` to opt out).
+- 782fbc2: **Language Server & CLI**: Standalone `gram-language-server` binary and `gram lsp` command for any LSP editor (Neovim, Helix, Emacs, Zed, Sublime Text), with `initializationOptions: { views: false }` to disable preview rendering in editors without side panels.
+  
+  **Deprecated**
+    - `@gram-lang/language-server`: Omitting `initializationOptions.views` to receive legacy `gram/previewUpdated` notifications will be removed in 2.0.0. Pass `views: true` or `views: false` explicitly.
+- 507050b: **CLI**: New `gram view <file> --serve` command for live browser preview from any editor, reloading automatically on save (supports `--port`, `--no-open`, and `--view`).
+
+### Patch Changes
+
+- 34d4f85: **CLI**: Multi-file commands (`check`, `format`, `build`, `shop`, `db sync`, `suggest --pattern`) now accept folder paths, and `gram suggest` now includes recipes without `##` sections.
+- da8238d: **Modules, CLI & Language Server**: Hardened `@use` paths across platforms — rejects backslashes (`MODULE_SPECIFIER_INVALID`) and null bytes, allows folders starting with `..` (e.g. `..notes/`), and confines editor `@use` completion to the project.
+- Updated dependencies [6dbf0f2]
+- Updated dependencies [34d4f85]
+- Updated dependencies [ace9da9]
+- Updated dependencies [34d4f85]
+- Updated dependencies [7cca5c2]
+- Updated dependencies [e893bae]
+- Updated dependencies [3db4015]
+- Updated dependencies [34d4f85]
+- Updated dependencies [34d4f85]
+- Updated dependencies [782fbc2]
+- Updated dependencies [cb37a6c]
+- Updated dependencies [ca719ff]
+- Updated dependencies [543bb23]
+- Updated dependencies [6142d25]
+- Updated dependencies [da8238d]
+  - @gram-lang/analyzer@1.6.0
+  - @gram-lang/modules@1.6.0
+  - @gram-lang/kitchen@1.6.0
+  - @gram-lang/renderer@1.6.0
+  - @gram-lang/format@1.6.0
+  - @gram-lang/parser@1.6.0
+  - @gram-lang/language-server@1.6.0
+  - @gram-lang/i18n@1.6.0
+  - @gram-lang/scheduler@1.6.0
+
 ## 1.5.2
 
 ### Patch Changes

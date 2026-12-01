@@ -1,5 +1,28 @@
 # @gram-lang/analyzer
 
+## 1.6.0
+
+### Minor Changes
+
+- 34d4f85: **CLI**: `gram check` now matches editor diagnostics and adds automation options:
+    - `--fix` applies safe fixes in place (`~{15%min}` → `~{15 min}`, spaced composites, deprecated frontmatter keys, missing blank lines).
+    - `--format json` outputs a versioned JSON report for CI and AI agents.
+    - `--strict` now also flags ingredients missing from the database (use `--skip-db` to opt out).
+
+### Patch Changes
+
+- 6dbf0f2: **Analyzer**: With mass standardization off, percentages and ratios targeting mass-based ingredients now resolve and merge cleanly in sections and shopping lists (fixing false `RELATIVE_QUANTITY_UNKNOWN_MASS` warnings).
+- Updated dependencies [ace9da9]
+- Updated dependencies [e893bae]
+- Updated dependencies [3db4015]
+- Updated dependencies [34d4f85]
+- Updated dependencies [cb37a6c]
+- Updated dependencies [ca719ff]
+- Updated dependencies [543bb23]
+  - @gram-lang/kitchen@1.6.0
+  - @gram-lang/parser@1.6.0
+  - @gram-lang/i18n@1.6.0
+
 ## 1.5.2
 
 ### Patch Changes
