@@ -1,5 +1,40 @@
 # @gram-lang/modules
 
+## 1.6.0
+
+### Minor Changes
+
+- 34d4f85: **CLI**: `gram check` now matches editor diagnostics and adds automation options:
+    - `--fix` applies safe fixes in place (`~{15%min}` → `~{15 min}`, spaced composites, deprecated frontmatter keys, missing blank lines).
+    - `--format json` outputs a versioned JSON report for CI and AI agents.
+    - `--strict` now also flags ingredients missing from the database (use `--skip-db` to opt out).
+- e893bae: **Kitchen & Renderer**: Unified frontmatter key registry (`FRONTMATTER_KEYS`, including `language`), cleaner `lastUpdated` display in HTML recipes, and new `DEPRECATED_FRONTMATTER_KEY` warning.
+  
+  **Deprecated**
+    - `@gram-lang/kitchen` & `@gram-lang/renderer`: Frontmatter keys `servings`, `yield`, and `yields` will be removed in 2.0.0. Use `portions` instead of `servings`, and `makes` instead of `yield` or `yields`.
+- 34d4f85: **Language Server**: Configurable linting and new writing checks:
+    - Tune rules in `.gram/config.yaml` (`lint.rules`) or silence per step with `// gram-ignore CODE`.
+    - Adds `LOST_INGREDIENT`, `MERGED_STEP_LINE`, `SUSPECT_INGREDIENT_NAME`, and `UNREAD_FRONTMATTER`, plus a quick fix to add unknown ingredients to `ingredients.yaml`.
+    - Exposes the shared lint layer via the experimental `@gram-lang/modules/lint` entry point.
+- 34d4f85: **Language Server**: New editing aids across all LSP editors — frontmatter completion and hover, completion for existing cookware/timers/tracks (`#`, `^`, `~`, `~_`), `Ctrl+Click` and export completion on `@use`, and symbol occurrence highlighting.
+- cb37a6c: **Parser & Kitchen**: Component aliases must now immediately follow `:` (`@dry white wine:wine{10ml}`); `: ` is now ordinary punctuation instead of swallowing text, and spaced aliases raise `ALIAS_AFTER_BLANK` (auto-fixable with `--fix`).
+
+### Patch Changes
+
+- da8238d: **Modules, CLI & Language Server**: Hardened `@use` paths across platforms — rejects backslashes (`MODULE_SPECIFIER_INVALID`) and null bytes, allows folders starting with `..` (e.g. `..notes/`), and confines editor `@use` completion to the project.
+- Updated dependencies [6dbf0f2]
+- Updated dependencies [34d4f85]
+- Updated dependencies [ace9da9]
+- Updated dependencies [e893bae]
+- Updated dependencies [3db4015]
+- Updated dependencies [34d4f85]
+- Updated dependencies [cb37a6c]
+- Updated dependencies [ca719ff]
+- Updated dependencies [543bb23]
+  - @gram-lang/analyzer@1.6.0
+  - @gram-lang/kitchen@1.6.0
+  - @gram-lang/parser@1.6.0
+
 ## 1.5.2
 
 ### Patch Changes

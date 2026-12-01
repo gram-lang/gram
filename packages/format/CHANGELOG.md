@@ -1,5 +1,15 @@
 # @gram-lang/format
 
+## 1.6.0
+
+### Patch Changes
+
+- 7cca5c2: **Format**: Multiple blank lines after the frontmatter now collapse to a single blank line.
+- Updated dependencies [3db4015]
+- Updated dependencies [cb37a6c]
+- Updated dependencies [ca719ff]
+  - @gram-lang/parser@1.6.0
+
 ## 1.5.2
 
 ### Patch Changes

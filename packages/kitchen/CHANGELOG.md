@@ -1,5 +1,27 @@
 # @gram-lang/kitchen
 
+## 1.6.0
+
+### Minor Changes
+
+- ace9da9: **Parser & Kitchen**: Common writing mistakes now raise actionable warnings with editor quick fixes (`REFERENCE_TO_INGREDIENT` for `&flour` on raw ingredients, `%` in `~{15%min}` / `@flour{200%g}`, and `#oven{180°C}` → `^oven{180°C}`).
+- e893bae: **Kitchen & Renderer**: Unified frontmatter key registry (`FRONTMATTER_KEYS`, including `language`), cleaner `lastUpdated` display in HTML recipes, and new `DEPRECATED_FRONTMATTER_KEY` warning.
+  
+  **Deprecated**
+    - `@gram-lang/kitchen` & `@gram-lang/renderer`: Frontmatter keys `servings`, `yield`, and `yields` will be removed in 2.0.0. Use `portions` instead of `servings`, and `makes` instead of `yield` or `yields`.
+- 34d4f85: **Language Server**: New editing aids across all LSP editors — frontmatter completion and hover, completion for existing cookware/timers/tracks (`#`, `^`, `~`, `~_`), `Ctrl+Click` and export completion on `@use`, and symbol occurrence highlighting.
+- cb37a6c: **Parser & Kitchen**: Component aliases must now immediately follow `:` (`@dry white wine:wine{10ml}`); `: ` is now ordinary punctuation instead of swallowing text, and spaced aliases raise `ALIAS_AFTER_BLANK` (auto-fixable with `--fix`).
+
+### Patch Changes
+
+- 543bb23: **Kitchen**: `@&flour` now matches `@Flour{100 g}` case-insensitively instead of raising `UNDEFINED_REFERENCE`.
+- Updated dependencies [3db4015]
+- Updated dependencies [cb37a6c]
+- Updated dependencies [ca719ff]
+  - @gram-lang/parser@1.6.0
+  - @gram-lang/i18n@1.6.0
+  - @gram-lang/scheduler@1.6.0
+
 ## 1.5.2
 
 ### Patch Changes
