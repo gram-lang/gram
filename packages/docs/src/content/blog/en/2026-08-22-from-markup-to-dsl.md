@@ -60,6 +60,6 @@ By introducing these concepts, Gram naturally moved away from Cooklang's initial
 
 Cooklang laid the groundwork for modern plain-text recipe writing and now enjoys an active community alongside a remarkably mature suite of tools.
 
-Gram is only at the beginning of its journey. While the foundations of the language, compiler, and analyzer are solid, there is still a long way to go to build an ecosystem of such scale. My goal is to keep refining the syntax, expanding computational features and tooling, and seeing a community gradually take ownership of the project—whether to design new visualizers (flowcharts, Gantt schedules), integrate with other software, or simply share technical recipes.
+Gram is only at the beginning of its journey. While the foundations of the language, compiler, and analyzer are solid, there is still a long way to go to build an ecosystem of such scale. My goal is to keep refining the syntax, expanding computational features and tooling, and seeing a community gradually take ownership of the project, whether to design new visualizers (flowcharts, Gantt schedules), integrate with other software, or simply share technical recipes.
 
 Both formats have their place: Cooklang's simplicity and proven ecosystem for daily recipe notebooks, and Gram's relational structure for technical cooks and developers who want to treat recipes as code.
