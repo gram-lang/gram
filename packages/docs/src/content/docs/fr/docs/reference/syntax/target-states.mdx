@@ -4,10 +4,7 @@ description: "Notez l'état à atteindre avec les ={états attendus} : la textur
 ---
 
 import { CardGrid, LinkCard } from '@astrojs/starlight/components';
-import Since from '../../../../../../components/Since.astro';
 import Term from '../../../../../../components/Term.astro';
-
-<Since v="1.5.0" />
 
 Un minuteur donne un ordre d'idée ; c'est rarement lui qui dit au cuisinier que la préparation est prête. Une crème anglaise est cuite quand elle nappe la cuillère, des jaunes blanchis quand ils retombent en ruban, un beurre quand il sent la noisette. Un <Term id="targetState" link={false} /> note ce repère visuel ou sensoriel avec `={...}` :
 
@@ -19,11 +16,11 @@ Un minuteur donne un ordre d'idée ; c'est rarement lui qui dit au cuisinier que
 [Monter] Les blancs doivent être ={fermes} avant d'y verser le @sucre{50 g}.
 ```
 
-Placez l'état attendu là où la phrase le demande — en fin, début ou milieu d'étape — sans formule imposée (« jusqu'à », « dès que », « quand », ou rien du tout). Ne placez entre les accolades que l'état lui-même, en laissant les mots de liaison dans la phrase : l'étape reste fluide tout en mettant le repère en valeur dans chaque vue.
+Placez l'état attendu là où la phrase le demande (en fin, début ou milieu d'étape), sans formule imposée (« jusqu'à », « dès que », « quand », ou rien du tout). Ne placez entre les accolades que l'état lui-même, en laissant les mots de liaison dans la phrase : l'étape reste fluide tout en mettant le repère en valeur dans chaque vue.
 
 ## Comment le vérifier
 
-Une précision entre parenthèses, collée à l'accolade fermante, indique comment contrôler que l'état est atteint — le test concret auquel se fier :
+Une précision entre parenthèses, collée à l'accolade fermante, indique comment contrôler que l'état est atteint (le test concret auquel se fier) :
 
 ```gram
 [Cuire] Sur ^{feu doux} en remuant jusqu'à ={la nappe}(un doigt passé sur le dos de la cuillère laisse une trace nette) ->&crème anglaise{}

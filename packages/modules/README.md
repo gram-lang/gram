@@ -1,23 +1,15 @@
 # @gram-lang/modules
 
 [![npm](https://img.shields.io/npm/v/@gram-lang/modules?color=cb3837&style=flat-square)](https://www.npmjs.com/package/@gram-lang/modules)
-[![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](https://www.gnu.org/licenses/gpl-3.0)
+[![License: GPL v3](https://img.shields.io/badge/License-GPL_v3-blue?style=flat-square)](https://www.gnu.org/licenses/gpl-3.0)
 
-*Part of the [Gram monorepo](https://git.gram-lang.org/gram-lang/gram).*
+*Part of the [Gram monorepo](https://git.gram-lang.org/gram-lang/gram) · [Documentation](https://gram-lang.org/docs/)*
 
-Resolves and composes `@use` import directives. Loads a document's import graph, computes each module's public exports and yield, renames its intermediates to avoid collisions with the host, and splices its sections into a single composed AST — so the whole document is compiled, and ALAP-scheduled, exactly once.
+Resolves and composes `@use` import directives. Loads a document's import graph, computes each module's public exports and yield, renames its intermediates to avoid collisions with the host, and splices its sections into a single composed AST so the whole document is compiled and ALAP-scheduled once.
 
-This package defines the host interface (`ModuleHost`) and implements none that touches a disk: file resolution and reading are the caller's job (CLI, language server, conformance runner), so this package stays pure — no built-in Node APIs, no filesystem access of its own. The one host it ships is `createMemoryHost()`, an in-memory `ModuleHost` for places with no real filesystem, like the playground, where a base recipe and its importer can be edited side by side.
+This package defines the host interface (`ModuleHost`) and touches no filesystem of its own: file resolution and reading are the caller's job (CLI, language server, conformance runner), keeping the package pure with no Node built-ins. It ships `createMemoryHost()`, an in-memory `ModuleHost` for browser or sandboxed environments such as the playground.
 
----
-
-## 📚 General Documentation
-
-For full syntax specifications, `@use` import rules, and best practices, please refer to the **[Gram Documentation](https://gram-lang.org/docs/)**.
-
----
-
-## 🛠️ Installation
+## Installation
 
 ```bash
 npm install @gram-lang/modules
@@ -25,9 +17,7 @@ npm install @gram-lang/modules
 bun add @gram-lang/modules
 ```
 
----
-
-## ⚡ Usage
+## Usage
 
 ```typescript
 import { createMemoryHost, loadModuleGraph, composeRecipe } from '@gram-lang/modules';
@@ -43,20 +33,16 @@ const composed = composeRecipe(graph, { db: {} });
 const compiled = compile(composed.ast);
 ```
 
----
+## Structure
 
-## 🏗️ Structure
+- `src/host.ts`: `ModuleHost` interface and `ModuleGraph` types.
+- `src/memory-host.ts`: `createMemoryHost()`, in-memory virtual host.
+- `src/graph.ts`: `loadModuleGraph()`, recursive import loader and cycle detection.
+- `src/exports.ts`: computes each module's public exports.
+- `src/yield.ts`: measures imported module yields for scaling and `--stock`.
+- `src/rename.ts`: renames intermediates to avoid collisions across modules.
+- `src/compose.ts`: `composeRecipe()`, splices composed sections into a single AST.
 
-*   `src/host.ts`: `ModuleHost` interface and `ModuleGraph` types.
-*   `src/memory-host.ts`: `createMemoryHost()`, in-memory virtual host.
-*   `src/graph.ts`: `loadModuleGraph()`, recursive import loader and cycle detection.
-*   `src/exports.ts`: Computes each module's public exports.
-*   `src/yield.ts`: Measures imported module yields for scaling and `--stock`.
-*   `src/rename.ts`: Renames intermediates to avoid collisions across modules.
-*   `src/compose.ts`: `composeRecipe()`, splices composed sections into a single AST.
+## License
 
----
-
-## 📄 License
-
-Licensed under [GPL-3.0-or-later](https://www.gnu.org/licenses/gpl-3.0.html).
+Licensed under the [GPL-3.0](https://www.gnu.org/licenses/gpl-3.0) license.

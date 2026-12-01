@@ -4,13 +4,18 @@ import {
 	TextDocuments,
 	type InitializeParams,
 	type InitializeResult,
-	TextDocumentSyncKind,
+	type Diagnostic,
 	DidChangeWatchedFilesNotification,
 } from "vscode-languageserver/node";
 import { TextDocument } from "vscode-languageserver-textdocument";
-import { fileURLToPath } from "node:url";
+import { readFileSync } from "node:fs";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { dirname } from "node:path";
-import { loadModuleGraph, type ModuleGraph } from "@gram-lang/modules";
+import {
+	loadModuleGraph,
+	type ModuleGraph,
+	type ModuleHost,
+} from "@gram-lang/modules";
 import type { AnalyzedCompilationResult } from "@gram-lang/analyzer";
 import { ALL_DAY, type Availability } from "@gram-lang/scheduler";
 import { parseDocument, type DocumentState } from "./document-state";
@@ -24,22 +29,27 @@ import { LatestRefresh } from "./utils/latest-refresh";
 import { affectedOpenImporters } from "./utils/module-invalidation";
 import { provideDocumentSymbols } from "./features/document-symbols";
 import { provideDiagnostics } from "./features/diagnostics";
+import type { LintConfig, LintIngredientsFile } from "@gram-lang/modules/lint";
 import { provideDefinition } from "./features/go-to-definition";
 import { provideHover } from "./features/hover";
 import { provideFoldingRanges } from "./features/folding-ranges";
 import { provideCompletions } from "./features/completions";
 import { provideReferences } from "./features/references";
+import { provideDocumentLinks } from "./features/document-links";
+import { provideDocumentHighlights } from "./features/document-highlight";
 import { prepareName, provideRename } from "./features/rename";
 import { provideFormatting } from "./features/formatting";
 import { provideCodeActions } from "./features/code-actions";
-import {
-	provideSemanticTokens,
-	SEMANTIC_TOKEN_TYPES,
-	SEMANTIC_TOKEN_MODIFIERS,
-} from "./features/semantic-tokens";
+import { provideSemanticTokens } from "./features/semantic-tokens";
 import type { IngredientDB } from "./ingredient-loader";
 import { provideInlayHints } from "./features/inlay-hints";
 import { provideCodeLenses } from "./features/code-lens";
+import {
+	type ClientProfile,
+	clientProfileOf,
+	type ViewsMode,
+} from "./client-profile";
+import { serverCapabilities } from "./capabilities";
 import { positionToOffset } from "./utils/position";
 import { resolveWorkspaceFolders } from "./utils/workspace-folders";
 import { resolveFreshState } from "./utils/fresh-state";
@@ -68,13 +78,14 @@ import {
 	parseSession,
 	type Session,
 } from "./session";
-import {
-	describeOutputs,
-	renderOutputs,
-	serveTimesOf,
-	sessionChoicesOf,
-} from "./views";
+import { hasTransportFlag } from "./transport";
+import { renderOutputs, serveTimesOf, sessionChoicesOf } from "./views";
 
+// stdio by default, so an editor can start `gram-language-server` with no
+// argument. Added to the command line rather than passed as streams to
+// `createConnection`: the library only redirects `console.*` away from stdout
+// when it sees `--stdio` itself. VS Code (`--node-ipc`) is unaffected.
+if (!hasTransportFlag(process.argv.slice(2))) process.argv.push("--stdio");
 const connection = createConnection(ProposedFeatures.all);
 const documents = new TextDocuments(TextDocument);
 const states = new Map<string, DocumentState>();
@@ -140,6 +151,16 @@ function projectContextOf(uri: string) {
 	return ctx;
 }
 
+/** The project's `lint:` settings for `uri` (none outside a file, or when unreadable). */
+function lintConfigOf(uri: string): LintConfig | undefined {
+	if (!uri.startsWith("file:")) return undefined;
+	try {
+		return projectContextOf(uri).lint;
+	} catch {
+		return undefined;
+	}
+}
+
 /**
  * The kitchen a serving time of `uri` is laid out in: the `timezone` of the
  * project's `.gram/config.yaml`, else this machine's; its `availability`,
@@ -173,11 +194,18 @@ function kitchenOf(uri: string): KitchenContext {
  * has-imports branch to keep in sync (same rationale as the CLI's
  * `runPipeline`, `core/pipeline.ts:24`).
  */
+/** The host resolving and reading this document's `@use` modules: open buffers first, then the disk. */
+function moduleHostFor(uri: string): ModuleHost | undefined {
+	if (!uri.startsWith("file:")) return undefined;
+	const ctx = projectContextOf(uri);
+	return createLspModuleHost(ctx.projectRoot, documents, ctx.paths);
+}
+
 async function loadGraphFor(uri: string): Promise<ModuleGraph | undefined> {
 	if (!uri.startsWith("file:")) return undefined;
 	try {
-		const ctx = projectContextOf(uri);
-		const host = createLspModuleHost(ctx.projectRoot, documents, ctx.paths);
+		const host = moduleHostFor(uri);
+		if (!host) return undefined;
 		return await loadModuleGraph(uri, host);
 	} catch (e) {
 		connection.console.error(`Module graph load failed for ${uri}: ${e}`);
@@ -185,12 +213,25 @@ async function loadGraphFor(uri: string): Promise<ModuleGraph | undefined> {
 	}
 }
 
-// The views protocol (`gram/viewUpdated`, `gram/setOpenViews`,
-// `gram/setSession`). A client that declares it (`initializationOptions.views`)
-// or sends `gram/setOpenViews` gets only the outputs it has open. Any other
-// client is an older one: it keeps receiving the preview and the run sheet of
-// every document through the notifications it reads.
-let viewsClient = false;
+// How the client wants the views (`client-profile.ts`). A client of the views
+// protocol (`gram/viewUpdated`, `gram/setOpenViews`, `gram/setSession`), one
+// that declares it (`initializationOptions.views: true`) or sends
+// `gram/setOpenViews`, gets only the outputs it has open. A client that
+// declares `views: false` gets none. Any other client is an older one: it
+// keeps receiving the preview and the run sheet of every document through the
+// notifications it reads.
+let viewsMode: ViewsMode = "legacy";
+// What the client declared at `initialize`: the server sends it no request it
+// did not declare support for (`workspace/configuration`, the file watcher
+// registration, `workspace/inlayHint/refresh`). Until then, nothing.
+let profile: ClientProfile = {
+	views: "legacy",
+	configuration: false,
+	watchedFiles: false,
+	inlayHintRefresh: false,
+	snippets: false,
+	documentChanges: false,
+};
 // The editor's language, for the words the server writes itself (the paused
 // banner, the CodeLens): the recipe's own language is unknown when it does not
 // parse.
@@ -202,35 +243,9 @@ connection.onInitialize((params: InitializeParams): InitializeResult => {
 		params.rootUri,
 	);
 	locale = params.locale;
-	const init = params.initializationOptions as { views?: unknown } | undefined;
-	if (init?.views === true) viewsClient = true;
-	return {
-		capabilities: {
-			textDocumentSync: TextDocumentSyncKind.Incremental,
-			documentSymbolProvider: true,
-			definitionProvider: true,
-			hoverProvider: true,
-			foldingRangeProvider: true,
-			completionProvider: { triggerCharacters: ["&", "@", '"'] },
-			semanticTokensProvider: {
-				full: true,
-				legend: {
-					tokenTypes: SEMANTIC_TOKEN_TYPES as unknown as string[],
-					tokenModifiers: SEMANTIC_TOKEN_MODIFIERS,
-				},
-			},
-			referencesProvider: true,
-			renameProvider: { prepareProvider: true },
-			documentFormattingProvider: true,
-			codeActionProvider: true,
-			inlayHintProvider: true,
-			codeLensProvider: { resolveProvider: false },
-			// What a client of the views protocol can open, named in the
-			// editor's language: it builds its choice of views from this, so
-			// a view added to the renderer appears there with no edit.
-			experimental: { gramViews: describeOutputs(locale) },
-		},
-	};
+	profile = clientProfileOf(params);
+	viewsMode = profile.views;
+	return { capabilities: serverCapabilities(profile, locale) };
 });
 
 // The view settings (`gram.miseEnPlace`, `gram.rests`, `gram.comments`, ...):
@@ -246,11 +261,25 @@ function differs<T extends object>(a: T, b: T): boolean {
 	return (Object.keys(a) as (keyof T)[]).some((key) => a[key] !== b[key]);
 }
 
+// The client's `gram.*` settings, or `undefined` when it has none to give: it
+// did not declare `workspace/configuration` (it is not even asked) or the
+// request failed. Never rejects; every reader falls back to its defaults.
+async function readGramConfiguration(): Promise<
+	{ ingredientDatabase?: { path?: string } } | undefined
+> {
+	if (!profile.configuration) return undefined;
+	try {
+		return await connection.workspace.getConfiguration("gram");
+	} catch {
+		return undefined;
+	}
+}
+
 // Never rejects (same rule as reloadDbAndRefreshDiagnostics below): a client
 // without workspace configuration just keeps the defaults.
 async function loadSettings(): Promise<{ view: boolean; recipe: boolean }> {
 	try {
-		const config = await connection.workspace.getConfiguration("gram");
+		const config = await readGramConfiguration();
 		const nextView = parseViewSettings(config);
 		const nextRecipe = parseRecipeSettings(config);
 		const changed = {
@@ -275,12 +304,13 @@ async function loadSettings(): Promise<{ view: boolean; recipe: boolean }> {
 async function reloadDbAndRefreshDiagnostics(): Promise<void> {
 	const outcome = await computeDbReload({
 		getConfiguredDbPath: async () => {
-			const config = await connection.workspace.getConfiguration("gram");
+			const config = await readGramConfiguration();
 			return config?.ingredientDatabase?.path;
 		},
 		workspaceFolders,
 		states,
-		computeDiagnostics: provideDiagnostics,
+		computeDiagnostics: (state, uri, db) =>
+			provideDiagnostics(state, uri, db, lintConfigOf(uri)),
 		onWarn: (message) => connection.console.warn(message),
 		onError: (message) => connection.console.error(message),
 	});
@@ -307,8 +337,10 @@ async function reloadSettingsAndRefresh(): Promise<void> {
 	} else {
 		return;
 	}
+	// Client without inlay hint refresh: the hint updates on next edit.
+	if (!profile.inlayHintRefresh) return;
 	await connection.languages.inlayHint.refresh().catch(() => {
-		// Client without inlay hint refresh: the hint updates on next edit.
+		// Declared but failed: same fallback.
 	});
 }
 
@@ -342,21 +374,25 @@ connection.onInitialized(async () => {
 	// another tool, a save from a *different* editor window — still reaches
 	// any open importer, not just edits made through this document's own
 	// buffer.
-	try {
-		await connection.client.register(DidChangeWatchedFilesNotification.type, {
-			watchers: [
-				// Any YAML file: the database a `database:` of `.gram/config.yaml`
-				// names can be called anything (`isIngredientDbChange` keeps only
-				// the one in use and the `.gram/ingredients.yaml` files).
-				{ globPattern: "**/*.{yaml,yml}" },
-				{ globPattern: "**/*.gram" },
-			],
-		});
-	} catch {
-		// Client doesn't support dynamic file watching — degrade silently,
-		// the DB still (re)loads on init/config-change as before, and an open
-		// document still resyncs to an on-disk dependency change the next
-		// time it's itself edited.
+	// A client without dynamic file watching is not asked: the DB still
+	// (re)loads on init/config-change as before, and an open document still
+	// resyncs to an on-disk dependency change the next time it's itself
+	// edited. The handler below stays unconditional: such a client may still
+	// send these notifications through its own static registration.
+	if (profile.watchedFiles) {
+		try {
+			await connection.client.register(DidChangeWatchedFilesNotification.type, {
+				watchers: [
+					// Any YAML file: the database a `database:` of `.gram/config.yaml`
+					// names can be called anything (`isIngredientDbChange` keeps only
+					// the one in use and the `.gram/ingredients.yaml` files).
+					{ globPattern: "**/*.{yaml,yml}" },
+					{ globPattern: "**/*.gram" },
+				],
+			});
+		} catch {
+			// Declared but refused: degrade silently, as above.
+		}
 	}
 	connection.onDidChangeWatchedFiles((params) => {
 		let dbChanged = false;
@@ -366,10 +402,10 @@ connection.onInitialized(async () => {
 				invalidateDependents(change.uri);
 			} else if (change.uri.endsWith(".gram/config.yaml")) {
 				// The project's settings changed: its `paths:` aliases (the graph),
-				// `timezone`, `availability` and `clock` (the views). Every cached project
-				// context is dropped and every open document refreshed now, rather
-				// than at its next edit. Its `database:` may name another
-				// ingredient database: it is read again too.
+				// `timezone`, `availability` and `clock` (the views), `lint` (the
+				// diagnostics). Every cached project context is dropped and every open
+				// document refreshed now, rather than at its next edit. Its `database:`
+				// may name another ingredient database: it is read again too.
 				configChanged = true;
 				dbChanged = true;
 			} else if (isIngredientDbChange(change.uri, ingredientDbPath)) {
@@ -416,7 +452,12 @@ async function refresh(
 	states.set(uri, state);
 	connection.sendDiagnostics({
 		uri,
-		diagnostics: provideDiagnostics(state, uri, ingredientDB),
+		diagnostics: provideDiagnostics(
+			state,
+			uri,
+			ingredientDB,
+			lintConfigOf(uri),
+		),
 	});
 
 	// The session's scale or stock change what is compiled: the views get a
@@ -453,7 +494,8 @@ const viewStates = new Map<string, DocumentState>();
 connection.onNotification(
 	"gram/setOpenViews",
 	(params: { uri?: unknown; viewIds?: unknown }) => {
-		viewsClient = true;
+		// The notification declares the protocol itself, from any mode.
+		viewsMode = "protocol";
 		if (typeof params?.uri !== "string") return;
 		const ids = Array.isArray(params.viewIds)
 			? params.viewIds.filter((id): id is string => typeof id === "string")
@@ -547,9 +589,15 @@ connection.onRequest("gram/sessionChoices", (params: unknown) => {
 function renderViews(uri: string): void {
 	const state = viewStates.get(uri) ?? states.get(uri);
 	if (!state) return;
-	if (!viewsClient) {
-		renderLegacyViews(uri, state);
-		return;
+	switch (viewsMode) {
+		case "off":
+			return;
+		// @remove-in: 2.0.0 [lsp-legacy-view-notifications]
+		case "legacy":
+			renderLegacyViews(uri, state);
+			return;
+		case "protocol":
+			break;
 	}
 	const open = openViews.get(uri);
 	if (!open) return;
@@ -592,7 +640,7 @@ function renderLegacyViews(uri: string, state: DocumentState): void {
 			);
 			connection.sendNotification("gram/previewUpdated", { uri, html });
 		} catch (e) {
-			console.error("HTML render error", e);
+			connection.console.error(`HTML render error: ${e}`);
 		}
 
 		// Still sent until 2.0.0 for clients that read it; the VS Code extension
@@ -610,7 +658,7 @@ function renderLegacyViews(uri: string, state: DocumentState): void {
 				html: ganttHtml,
 			});
 		} catch (e) {
-			console.error("Gantt render error", e);
+			connection.console.error(`Gantt render error: ${e}`);
 		}
 	} else if (state.parseError != null || state.compileError != null) {
 		// Truthiness (`||`) would treat a thrown `Error()` with an empty
@@ -750,7 +798,7 @@ connection.onDefinition(({ textDocument: { uri }, position }) => {
 
 connection.onHover(({ textDocument: { uri }, position }) => {
 	const s = states.get(uri);
-	return s ? provideHover(s, position, ingredientDB) : null;
+	return s ? provideHover(s, position, ingredientDB, locale) : null;
 });
 
 connection.onFoldingRanges(({ textDocument: { uri } }) => {
@@ -773,7 +821,31 @@ connection.onCompletion(({ textDocument: { uri }, position }) => {
 				s.lineStarts[position.line] ?? 0,
 				positionToOffset(s.lineStarts, position),
 			);
-	return provideCompletions(s, ingredientDB, prefix, uri);
+	let host: ModuleHost | undefined;
+	try {
+		host = moduleHostFor(uri);
+	} catch {
+		host = undefined;
+	}
+	return provideCompletions(
+		s,
+		ingredientDB,
+		prefix,
+		uri,
+		profile.snippets,
+		host,
+		{ text: doc ? doc.getText() : s.text, position, locale },
+	);
+});
+
+connection.onDocumentLinks(({ textDocument: { uri } }) => {
+	const s = states.get(uri);
+	return s ? provideDocumentLinks(s, uri) : [];
+});
+
+connection.onDocumentHighlight(({ textDocument: { uri }, position }) => {
+	const s = states.get(uri);
+	return s ? provideDocumentHighlights(s, position) : [];
 });
 
 connection.onReferences(({ textDocument: { uri }, position }) => {
@@ -797,10 +869,41 @@ connection.onDocumentFormatting(({ textDocument: { uri } }) => {
 	return s ? provideFormatting(s) : [];
 });
 
+// The ingredient database file with its current text, for the fix that adds
+// an unknown ingredient to it: the open buffer when the file is open, else
+// the disk. Read only when an `UNKNOWN_INGREDIENT` asks for its Quick Fixes.
+function ingredientsFileFor(
+	diagnostics: Diagnostic[],
+): LintIngredientsFile | undefined {
+	if (ingredientDbPath === undefined) return undefined;
+	if (!diagnostics.some((d) => d.code === "UNKNOWN_INGREDIENT")) {
+		return undefined;
+	}
+	const uri = pathToFileURL(ingredientDbPath).href;
+	const open = documents.get(uri)?.getText();
+	if (open !== undefined) return { uri, text: open };
+	try {
+		return { uri, text: readFileSync(ingredientDbPath, "utf-8") };
+	} catch {
+		return undefined;
+	}
+}
+
 connection.onCodeAction(({ textDocument: { uri }, range, context }) => {
 	const s = getFreshState(uri);
 	return s
-		? provideCodeActions(s, range, context.diagnostics, uri, ingredientDB)
+		? provideCodeActions(
+				s,
+				range,
+				context.diagnostics,
+				uri,
+				ingredientDB,
+				lintConfigOf(uri),
+				{
+					documentChanges: profile.documentChanges,
+					ingredientsFile: ingredientsFileFor(context.diagnostics),
+				},
+			)
 		: [];
 });
 
@@ -814,7 +917,10 @@ connection.languages.inlayHint.on(({ textDocument: { uri } }) => {
 	return s ? provideInlayHints(s, settings.miseEnPlace, settings.rests) : [];
 });
 
+// Only announced to a client of the views protocol (`capabilities.ts`): the
+// lens runs `gram.showPreview`, a command of the VS Code extension.
 connection.onCodeLens(({ textDocument: { uri } }) => {
+	if (viewsMode !== "protocol") return [];
 	const s = states.get(uri);
 	return s ? provideCodeLenses(s, locale) : [];
 });

@@ -3,16 +3,22 @@
   "version": "1.5.2",
   "description": "LSP server for the Gram recipe language",
   "main": "dist/server.cjs",
+  "bin": {
+    "gram-language-server": "./dist/server.cjs"
+  },
   "files": [
     "dist"
   ],
+  "engines": {
+    "node": ">=22"
+  },
   "keywords": [
     "gram",
     "recipe",
     "lsp",
     "language-server"
   ],
-  "author": "abiwab",
+  "author": "gram-lang",
   "license": "GPL-3.0-or-later",
   "repository": {
     "type": "git",

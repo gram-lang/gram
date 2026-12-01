@@ -1,4 +1,5 @@
 // @ts-check
+import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'astro/config';
 
 import starlight from '@astrojs/starlight';
@@ -11,6 +12,8 @@ import { remarkMermaid } from './src/plugins/remark-mermaid.ts';
 import { remarkFrenchTypography } from './src/plugins/remark-french-typography.ts';
 import gramGrammar from '@gram-lang/parser/textmate';
 import { parse as parseYaml } from 'yaml';
+import githubDark from 'shiki/themes/github-dark.mjs';
+import { withReadableComments } from './src/lib/shiki-themes.ts';
 import { UMAMI_WEBSITE_ID, UMAMI_SCRIPT_SRC, FR_REDIRECT_SCRIPT, GLOBAL_TRACKING_SCRIPT } from './src/lib/head-scripts.ts';
 
 const isProd = process.env.NODE_ENV === 'production';
@@ -100,7 +103,8 @@ export default defineConfig({
                 { label: 'Overview', translations: { fr: "Vue d'ensemble" }, slug: 'docs' },
                 { label: 'What is Gram?', translations: { fr: "C'est quoi Gram ?" }, slug: 'docs/explanation/philosophy' },
                 { label: 'Getting started', translations: { fr: 'Premiers pas' }, slug: 'docs/tutorials/getting-started' },
-                { label: 'Your first recipe', translations: { fr: 'Votre première recette' }, slug: 'docs/tutorials/first-recipe' }
+                { label: 'Your first recipe', translations: { fr: 'Votre première recette' }, slug: 'docs/tutorials/first-recipe' },
+                { label: 'Design decisions & roadmap', translations: { fr: 'Choix techniques et feuille de route' }, slug: 'docs/explanation/design-decisions' }
               ]
             },
             {
@@ -133,7 +137,7 @@ export default defineConfig({
                 { label: 'Cookware', translations: { fr: 'Matériel' }, slug: 'docs/reference/syntax/cookware' },
                 { label: 'Times & scheduling', translations: { fr: 'Temps & planification' }, slug: 'docs/reference/syntax/times' },
                 { label: 'Temperatures', translations: { fr: 'Températures' }, slug: 'docs/reference/syntax/temperatures' },
-                { label: 'Target states', translations: { fr: 'États attendus' }, slug: 'docs/reference/syntax/target-states', badge: { text: 'v1.5.0', variant: 'default' } }
+                { label: 'Target states', translations: { fr: 'États attendus' }, slug: 'docs/reference/syntax/target-states' }
               ]
             },
             {
@@ -159,8 +163,8 @@ export default defineConfig({
               collapsed: false,
               items: [
                 { label: 'CLI commands', translations: { fr: 'Commandes CLI' }, slug: 'docs/reference/tooling/cli' },
-                { label: 'VS Code extension', translations: { fr: 'Extension VS Code' }, slug: 'docs/reference/tooling/vscode-extension' },
-                { label: 'Language server', slug: 'docs/reference/tooling/language-server' }
+                { label: 'Editors', translations: { fr: 'Éditeurs' }, slug: 'docs/reference/tooling/editors', badge: { text: 'v1.6.0', variant: 'default' } },
+                { label: 'Language server', translations: { fr: 'Serveur de langage' }, slug: 'docs/reference/tooling/language-server' }
               ]
             },
             {
@@ -272,7 +276,8 @@ export default defineConfig({
               shikiConfig: {
                 themes: {
                   light: 'github-light',
-                  dark: 'github-dark'
+                  // Same readable comments as the playground (see src/lib/shiki-themes.ts).
+                  dark: withReadableComments(githubDark)
                 }
               }
             }
@@ -283,6 +288,11 @@ export default defineConfig({
   ],
   vite: {
     plugins: [yamlData()],
+    resolve: {
+      // The editor configurations of `editors/` (repo root), shown as-is on
+      // the supported editors page: `import nvim from '@editors/neovim/gram.lua?raw'`.
+      alias: { '@editors': fileURLToPath(new URL('../../editors', import.meta.url)) }
+    },
     build: {
       target: 'esnext'
     },

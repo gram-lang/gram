@@ -55,6 +55,7 @@
         "@gram-lang/audit": "workspace:*",
         "@gram-lang/format": "workspace:*",
         "@gram-lang/kitchen": "workspace:*",
+        "@gram-lang/modules": "workspace:*",
         "@gram-lang/parser": "workspace:*",
       },
       "devDependencies": {
@@ -91,6 +92,7 @@
         "@gram-lang/format": "workspace:*",
         "@gram-lang/i18n": "workspace:*",
         "@gram-lang/kitchen": "workspace:*",
+        "@gram-lang/language-server": "workspace:*",
         "@gram-lang/modules": "workspace:*",
         "@gram-lang/parser": "workspace:*",
         "@gram-lang/renderer": "workspace:*",
@@ -181,6 +183,9 @@
     "packages/language-server": {
       "name": "@gram-lang/language-server",
       "version": "1.5.2",
+      "bin": {
+        "gram-language-server": "./dist/server.cjs",
+      },
       "devDependencies": {
         "@gram-lang/analyzer": "workspace:*",
         "@gram-lang/format": "workspace:*",
@@ -204,6 +209,9 @@
         "@gram-lang/analyzer": "workspace:*",
         "@gram-lang/kitchen": "workspace:*",
         "@gram-lang/parser": "workspace:*",
+      },
+      "devDependencies": {
+        "@types/node": "^26.1.1",
       },
     },
     "packages/parser": {

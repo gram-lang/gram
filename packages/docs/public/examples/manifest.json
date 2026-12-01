@@ -1,18 +1,23 @@
 [
   {
+    "id": "pizza.gram",
+    "title": "Neapolitan pizza (24h dough)",
+    "path": "/examples/pizza.gram"
+  },
+  {
+    "id": "lemon-tart",
+    "title": "Lemon tart (multi-file, @use)",
+    "entry": "lemon-tart.gram",
+    "files": ["lemon-tart.gram", "bases/shortcrust-base.gram"]
+  },
+  {
     "id": "canneles.gram",
-    "title": "Cannelés",
+    "title": "Cannelés (2-day batter)",
     "path": "/examples/canneles.gram"
   },
   {
     "id": "empanadas.gram",
-    "title": "Brian's Empanadas",
+    "title": "Brian's empanadas",
     "path": "/examples/empanadas.gram"
-  },
-  {
-    "id": "lemon-tart",
-    "title": "Lemon Tart (multi-file, @use)",
-    "entry": "lemon-tart.gram",
-    "files": ["lemon-tart.gram", "bases/shortcrust-base.gram"]
   }
 ]

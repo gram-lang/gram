@@ -69,7 +69,7 @@ describe("a folder as the file argument", () => {
 
 	// Each command, with what it needs besides the files.
 	const COMMANDS: Array<[string, (files: string) => string[]]> = [
-		["check", (files) => ["check", files, "--skip-db", "--json"]],
+		["check", (files) => ["check", files, "--skip-db", "--format", "json"]],
 		["format", (files) => ["format", files, "--check"]],
 		["build", (files) => ["build", files, "--skip-db"]],
 		["shop", (files) => ["shop", files, "--skip-db", "--format", "json"]],

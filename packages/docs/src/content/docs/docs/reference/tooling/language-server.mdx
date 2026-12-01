@@ -1,13 +1,13 @@
 ---
 title: "Language server"
-description: "How the Gram Language Server implements the LSP to power diagnostics, semantic tokens, and IDE features."
+description: "How the Gram language server implements the LSP to provide diagnostics, semantic tokens, and editor features."
 ---
-
-The Gram Language Server (`@gram-lang/language-server`) is the intelligence engine behind editor integrations. It implements the standard **Language Server Protocol (LSP)**, providing advanced IDE features for Gram files across multiple editors, not just VS Code.
 
 import { Steps, LinkCard, CardGrid } from '@astrojs/starlight/components';
 import Since from '../../../../../components/Since.astro';
 import Term from '../../../../../components/Term.astro';
+
+The Gram language server (`@gram-lang/language-server`) implements the **Language Server Protocol (LSP)** to provide diagnostics, completion, hover, formatting, and navigation for `.gram` files in any compatible editor, not just VS Code.
 
 ## Architecture
 
@@ -17,30 +17,72 @@ The server acts as a persistent background process that analyzes your `.gram` fi
 <Steps>
 1. **Editor** ➔ Sends file changes on every keystroke.
 
-2. **Language Server** ➔ Intercepts document deltas and asks the Kitchen compiler to re-evaluate the AST in memory.
+2. **Language server** ➔ Intercepts document deltas and asks the Kitchen compiler to re-evaluate the AST in memory.
 
-3. **Gram Compiler** ➔ Analyzes the structure, resolves dependencies, computes the ALAP schedule, and emits integrity and scheduling diagnostics.
+3. **Gram compiler** ➔ Analyzes the structure, resolves dependencies, computes the ALAP schedule, and emits integrity and scheduling diagnostics.
 
-4. **Language Server** ➔ Translates these results into standard LSP payloads (Diagnostics, Semantic Tokens, Inlay Hints) and pushes them back to the editor.
+4. **Language server** ➔ Translates these results into standard LSP payloads (diagnostics, semantic tokens, inlay hints) and pushes them back to the editor.
 </Steps>
+
+## Use the server in any editor
+
+<Since v="1.6.0" />
+
+Any editor that speaks the LSP over stdio can run the server: Neovim, Helix, Emacs (eglot or lsp-mode), Zed (through its extension, coming soon), Sublime Text… Install it, then point the editor to one of these two commands for `.gram` files:
+
+```bash
+npm install -g @gram-lang/language-server
+gram-language-server --stdio
+
+# or, with the CLI already installed:
+gram lsp
+```
+
+Both start the same server. Stdio is the default transport, so `--stdio` can be left out; it is accepted for editors that always pass it. `gram-language-server --version` prints the version and `--help` lists the options, without starting the server.
+
+In the `initialize` request, send `initializationOptions: { views: false }`. The editor then gets every standard feature listed below (diagnostics, completion, hover, formatting, rename, semantic tokens…) and nothing it could not display: no HTML rendered on every keystroke, no `gram/*` notification, no Code Lens. [Supported editors](/docs/reference/tooling/editors/) gives the ready-made configuration for Neovim, Helix, Emacs, Sublime Text and JetBrains IDEs.
+
+The server only sends a request the client declared it understands:
+
+- it registers its file watcher (`.gram/config.yaml`, `.gram/ingredients.yaml` and the `.gram` files) only if the client declares `workspace.didChangeWatchedFiles.dynamicRegistration`; a client that watches these files on its own can still send `workspace/didChangeWatchedFiles`;
+- it reads the `gram` settings only if the client declares `workspace.configuration`, and otherwise uses their defaults;
+- it refreshes inlay hints only if the client declares `workspace.inlayHint.refreshSupport`.
+
+An editor that sends only `rootUri`, without workspace folders, finds the project's ingredient database all the same.
+
+To stop the server, send `shutdown`, wait for its response, then send `exit`: the server quits as soon as `exit` arrives or stdin closes, without finishing the responses still pending.
+
+### The three views modes
+
+The `views` option decides what the server renders, beyond the standard features:
+
+| `initializationOptions.views` | What the server renders | For |
+|---|---|---|
+| `true` | Only the outputs the client says are open, through the [views protocol](#views-protocol). The `initialize` result lists them in `gramViews` and announces the Code Lens. | An editor with view panels, like the VS Code extension. |
+| `false` | Nothing: the standard features only. | An editor without view panels. |
+| absent (or anything other than `true` or `false`) | <Since type="deprecated" v="1.4.0" /> The preview of every open document, shown or not, in [legacy notifications](#notifications-for-legacy-clients), until version 2.0.0. | Clients written before the views protocol. |
+
+A client that started with `views: false` and later sends `gram/setOpenViews` switches to the views protocol for the outputs it names.
 
 ## Supported LSP features
 
-The Gram Language Server implements the following standard capabilities:
+The Gram language server implements the following standard capabilities:
 
-| LSP Capability | Gram Implementation |
+| LSP capability | Gram implementation |
 |---|---|
-| **Diagnostics** | Real-time reporting of syntax errors, structural defects (circular dependencies), and scheduling warnings (`DAY_OVERFLOW`, `DURATION_OUT_OF_RANGE`, `TRACK_CONTENTION`). |
+| **Diagnostics** | Real-time reporting of syntax errors, structural defects (circular dependencies), and scheduling warnings (`DAY_OVERFLOW`, `DURATION_OUT_OF_RANGE`, `TRACK_CONTENTION`). Each one links to its code's section of the [warnings reference](/docs/reference/api/warnings/), and a project can turn a check off or change its severity in `.gram/config.yaml`, or silence it for one step with `// gram-ignore CODE` ([Configure the lint](/docs/reference/api/warnings/#configure-the-lint)) <Since v="1.6.0" />. |
 | **Semantic Tokens** | AST-driven highlighting for modifiers, units, temperatures, ratio operators (`/`), and composite ingredients. |
-| **Completion** | Contextual autocomplete for database ingredients, canonical units, and intermediate variables. Offers time units inside `~{…}`, resumes unit completion after `+` or `-` in sums, and suggests `@&` / `&` targets (plus weight units after `/`) in ratios. |
-| **Hover** | Displays nutritional breakdowns and volume-to-mass conversions on ingredient hover. On timers, shows the parsed duration (`~{1h30}` → `1 h 30 min`); on section anchors, the lead time and whether it opens a working day; on sums and ratios, the combined total (`{1 cup + 1 tbsp}` → `= 17 tbsp`) or per-family breakdown, standardized mass, or reason if unresolved. |
+| **Completion** | Contextual autocomplete for database ingredients, canonical units, and intermediate variables. Offers time units inside `~{…}`, resumes unit completion after `+` or `-` in sums, and suggests `@&` / `&` targets (plus weight units after `/`) in ratios. On an `@use` line, completes the import path, then the exports of the module: its default export after `as &`, the sections it exports not yet bound inside `as { … }` <Since v="1.6.0" />. In the frontmatter, completes the name of the keys Gram knows that are not written yet, with what each one means in the editor's language (never a deprecated key, and nothing else there); after `#`, `^`, `~` and `~_`, the cookware, temperatures, timers and tracks the recipe already names, so a track is spelled the same way each time <Since v="1.6.0" />. |
+| **Hover** | Displays nutritional breakdowns and volume-to-mass conversions on ingredient hover. On timers, shows the parsed duration (`~{1h30}` → `1 h 30 min`); on section anchors, the lead time and whether it opens a working day; on sums and ratios, the combined total (`{1 cup + 1 tbsp}` → `= 17 tbsp`) or per-family breakdown, standardized mass, or reason if unresolved. On a frontmatter key, what it means and the kind of value it takes, in the editor's language, with its replacement for a deprecated key <Since v="1.6.0" />. |
 | **Go to Definition** | Direct navigation from an intermediate reference (`&ref`, including inside ratios) to its original declaration (`->&ref`). |
 | **Find References** | Locates every usage of an intermediate variable across the document (including inside ratios). |
 | **Rename** | Safely and atomically renames intermediate variables throughout the file (including inside ratios). |
-| **Code Actions** | Quick fixes (declaring missing intermediate variables, converting volume to mass, inserting missing `+` or applying suggested totals in sums, or changing `oz` after a volume to `fl oz`). |
+| **Document Highlight** | <Since v="1.6.0" /> With the cursor on a name, highlights its other occurrences in the file: an ingredient's mentions, matched as the compilation matches them (alternatives, a composite's parent and `@&` targets of ratios and shares included), or an intermediate's declaration (`->&`, `@use … as &`) and its uses (`&ref`, `&` targets). |
+| **Document Link** | <Since v="1.6.0" /> Makes the path of every `@use "…"` a link to the module it resolves to (`Ctrl+Click`), aliases included. A module that cannot be found gets no link. |
+| **Code Actions** | Quick fixes (declaring missing intermediate variables, converting volume to mass, inserting missing `+` or applying suggested totals in sums, or changing `oz` after a volume to `fl oz`). A deprecated frontmatter key (`servings`, `yield`, `yields`) is struck through on its own line and renamed in one click to its replacement, its value kept <Since v="1.6.0" />. |
 | **Document Formatting** | Normalizes syntax in-place via `@gram-lang/format`. |
 | **Inlay Hints** | Displays the recipe's total time on the `title:` line (following `gram.miseEnPlace` and `gram.rests`), and shows resolved values (`= 5`, `= 16 g`, `= 24 min`) inline after unit ratios and proportional times. |
-| **Code Lens** | Injects an action button above the document to open the live preview (`▶ Preview`). |
+| **Code Lens** | VS Code (`views: true`) only: a button above the document opens the live preview (`▶ Preview`, in the editor's language). |
 | **Document Symbol** | Populates the editor's Outline view for clean structural navigation across recipe sections. |
 | **Folding Range** | Enables folding of YAML frontmatter blocks and `##` section headings. |
 
@@ -71,18 +113,20 @@ A client opts into the protocol by providing `initializationOptions: { views: tr
 The `initialize` response advertises available views via `capabilities.experimental.gramViews`: `outputs` describes each output's `id`, `kind`, and localized `label` (matching the editor's language), plus, for a view, what it `needs` from the plan (a view that needs `runSheet` is laid out in time, so a client offers its serving time controls), while `strings` provides UI translations for surrounding panel controls (`strings.serving` for the serving time field and its suggestions, `strings.session` for the scale, baker's reference and stock controls). Output IDs align with the renderer's exported list: `recipe` and `runSheet` (`kind: "renderer"`), plus `ast`, `json`, and `json-tree` (`kind: "inspector"`). Client implementations consuming this list dynamically support newly added views without requiring client-side updates.
 
 - With `state: "ok"`, `payload` contains the rendered HTML for a view, or `null` if the recipe has no corresponding content (such as a <Term id="runSheet" /> for a recipe without schedulable steps). For inspectors, `payload` is `{ presentation, language, text }`: formatted source text for a code pane (`presentation: "code"`, highlighted as `json` or `scheme`), or structured HTML for an interactive tree view (`presentation: "tree"`).
-- With `state: "paused"`, compilation errors prevent view updates and `payload` is omitted: editor clients should retain their last valid rendered view and surface the failure via `error` (`title`, `description`, `code`, `message`, and source `range`). The error title is localized using the editor's configured locale (`locale` from `initialize`). Comprehensive error details continue to be reported via standard LSP diagnostics.
+- With `state: "paused"`, compilation errors prevent view updates and `payload` is omitted: editor clients should retain their last valid rendered view and surface the failure via `error` (`title`, `description`, `code`, `message`, and source `range`). The error title is localized using the editor's configured locale (`locale` from `initialize`). Full error details continue to be reported via standard LSP diagnostics.
 
-Session state is maintained per document strictly in memory: it is discarded when the document closes or the server restarts, and is never persisted to project configuration. When a serving time is provided, the run sheet is projected onto the calendar in the project's time zone (`timezone` in `.gram/config.yaml`, falling back to system time) and within its availability (`availability`, falling back to all day; a setting that cannot be read also falls back to all day); without a serving time, the plan is organized in relative countdown days. Times of day follow `gram.clock`: with `auto`, the `clock` setting of `.gram/config.yaml`, else the region of the server's locale (`LC_ALL`, then `LC_TIME`, then `LANG`; on Windows, the system's region) <Since v="1.5.0" />. When session overrides (`scale`, `stock`, or `bakersReference`) are defined, the views are recompiled with these parameters while diagnostics, hover tooltips, and inlay hints continue to evaluate the recipe as written on disk. If a scale target cannot be resolved, views gracefully fall back to default proportions.
+Session state is maintained per document strictly in memory: it is discarded when the document closes or the server restarts, and is never persisted to project configuration. When a serving time is provided, the run sheet is projected onto the calendar in the project's time zone (`timezone` in `.gram/config.yaml`, falling back to system time) and within its availability (`availability`, falling back to all day; a setting that cannot be read also falls back to all day); without a serving time, the plan is organized in relative countdown days. Times of day follow `gram.clock`: with `auto`, the `clock` setting of `.gram/config.yaml`, else the region of the server's locale (`LC_ALL`, then `LC_TIME`, then `LANG`; on Windows, the system's region). When session overrides (`scale`, `stock`, or `bakersReference`) are defined, the views are recompiled with these parameters while diagnostics, hover tooltips, and inlay hints continue to evaluate the recipe as written on disk. If a scale target cannot be resolved, views gracefully fall back to default proportions.
 
 ### Notifications for legacy clients
 
-Clients that do not declare the views protocol and never send `gram/setOpenViews` continue to receive document views via legacy notifications as `{ uri, html }` payloads, regardless of whether the views are actively displayed in the editor.
+Clients that send no `views` option and never send `gram/setOpenViews` continue to receive document views via legacy notifications as `{ uri, html }` payloads, regardless of whether the views are actively displayed in the editor. The server logs a one-time deprecation notice in its trace.
 
 | Notification | Content |
 |---|---|
 | `gram/previewUpdated` | <Since type="deprecated" v="1.4.0" /> HTML rendering of the live recipe preview, or an error panel when compilation fails. Removed in version 2.0.0: migrate to `gram/viewUpdated` with the `recipe` output. |
 | `gram/ganttUpdated` | <Since type="deprecated" v="1.4.0" /> HTML rendering of the legacy Gantt chart. Emitted until version 2.0.0 for third-party client compatibility (the official VS Code extension no longer listens to it). |
+
+To leave this mode without adopting the views protocol, send `initializationOptions: { views: false }`: the server stops rendering these views and sending these notifications, and logs no notice.
 
 ## Related resources
 
@@ -99,7 +143,7 @@ Clients that do not declare the views protocol and never send `gram/setOpenViews
   />
   <LinkCard
     title="Format API"
-    description="The underlying 13-rule formatting engine that powers document formatting."
+    description="The underlying 13-rule formatting engine used for document formatting."
     href="/docs/reference/api/format/"
   />
   <LinkCard

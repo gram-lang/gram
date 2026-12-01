@@ -3,21 +3,21 @@ title: "Deep dive: nutritional estimation"
 description: "How Gram estimates recipe nutrition from ingredient data, with transparent coverage for missing values."
 ---
 
-The `@gram-lang/analyzer` is capable of automatically computing the macronutrient and micronutrient profile of any recipe. 
+import { Steps, LinkCard, CardGrid } from '@astrojs/starlight/components';
 
-However, because nutritional data is highly sensitive and impacts dietary choices, Gram takes a **strict, mathematically conservative approach** to estimating nutrition. This page explains that logic.
+The `@gram-lang/analyzer` is capable of automatically computing the macronutrient and micronutrient profile of any recipe.
+
+However, because nutritional data is sensitive and impacts dietary choices, Gram takes a **strict, mathematically conservative approach** to estimating nutrition. This page explains that logic.
 
 ## The calculation flow
 
-import { Steps, LinkCard, CardGrid } from '@astrojs/starlight/components';
-
 <Steps>
 
-1. **Mass Standardization**: Before any nutritional calculation can occur, the Analyzer must first convert every single ingredient in the recipe into a standard mass in grams. (See [Mass Standardization](/docs/explanation/mass-and-yield)).
-2. **Database Lookup**: The Analyzer queries your `ingredients.yaml` database for the `nutrition` block of each ingredient. The database values must always represent the nutrients **per 100g** of the raw ingredient.
-3. **Proportional Scaling**: The Analyzer scales the per-100g database values to match the actual mass used in the recipe.
-4. **Aggregation**: The scaled values for all ingredients are summed to calculate the Total Recipe Nutrition.
-5. **Serving Bases**: The Total Recipe Nutrition is then expressed on the bases a cook actually reads. If the recipe's frontmatter defines `portions: 4`, it is divided by 4 to give `perPortion`. It is also divided by the mass it was computed from to give `per100g` — which needs no `portions` at all, so an unportioned recipe still gets a standardized figure.
+1. **Mass standardization**: Before any nutritional calculation can occur, the analyzer converts every ingredient in the recipe into a standard mass in grams (see [Mass standardization](/docs/explanation/mass-and-yield)).
+2. **Database lookup**: The analyzer queries your `ingredients.yaml` database for the `nutrition` block of each ingredient. Database values must always represent the nutrients **per 100g** of the raw ingredient.
+3. **Proportional scaling**: The analyzer scales the per-100g database values to match the actual mass used in the recipe.
+4. **Aggregation**: The scaled values for all ingredients are summed to calculate the total recipe nutrition.
+5. **Serving bases**: The total recipe nutrition is then expressed on the bases a cook actually reads. If the recipe's frontmatter defines `portions: 4`, it is divided by 4 to give `perPortion`. It is also divided by the mass it was computed from to give `per100g`, which needs no `portions` at all so an unportioned recipe still gets a standardized figure.
 </Steps>
 
 ## Transparent partial data reporting
@@ -27,15 +27,15 @@ The most important philosophy of Gram's nutritional engine is: **never hide the 
 If you are cooking a meal with 10 ingredients, and only 9 of them have nutritional data in your database, silently displaying the sum of those 9 ingredients would risk being read as a complete, precise total when it actually understates the real caloric content.
 
 Rather than withholding the total outright, Gram surfaces it alongside the information needed to judge its reliability:
-- The `total` (and `perPortion`, if `portions` is set, and `per100g`) is always computed and returned from whatever data is available — it is never blanked out.
+- The `total` (and `perPortion`, if `portions` is set, and `per100g`) is always computed and returned from whatever data is available; it is never blanked out.
 - A `coverage` ratio is always included (e.g. `0.9` for "90% of ingredients have data"), computed as the share of mass-bearing ingredients that had a `nutrition` block.
-- A `warnings` list flags exactly which ingredients are missing from the database, missing their `nutrition` block, or have an unresolvable mass — so the gap is attributable, not just a vague caveat.
+- A `warnings` list flags exactly which ingredients are missing from the database, missing their `nutrition` block, or have an unresolvable mass, so the gap is attributable rather than a vague caveat.
 
-The reference HTML renderer reflects this directly: it always shows the nutrition panel whenever there is any data (or any warning) to show, with a `Coverage: X%` badge next to it. This gives the cook a genuinely useful number immediately, while making it clear at a glance how much of the recipe that number actually accounts for — rather than replacing a "90% accurate estimate" with nothing at all.
+The reference HTML renderer reflects this directly: it always shows the nutrition panel whenever there is any data (or any warning) to show, with a `Coverage: X%` badge next to it. This gives the cook a useful number immediately, while making it clear at a glance how much of the recipe that number actually accounts for, rather than replacing a "90% accurate estimate" with nothing at all.
 
 ## What "per 100 g" means here
 
-Gram models **no cooking loss**. There is no evaporation, no reduction, no bake loss — the `yield` field in the ingredient database is about trimming waste (peels, stems, bones), not about what happens in the pan.
+Gram models **no cooking loss**. There is no evaporation, no reduction, and no bake loss: the `yield` field in the ingredient database is about trimming waste (peels, stems, bones), not about what happens in the pan.
 
 So `per100g` means *per 100 g of the raw assembled mixture*: the sum of the ingredient masses that actually contributed macros. For a stew that reduces by a third or a loaf that bakes off 12% of its water, that understates the finished dish against the label on a supermarket product.
 
@@ -47,11 +47,11 @@ Rather than hide that, the analyzer reports the denominator it used:
 
 `massStatus` is the same three-way signal the mass metrics use, and it changes how the figure should be read:
 
-- `precise` — every ingredient's mass was known exactly.
-- `estimated` — some masses came from a density or a unit weight, so the denominator is approximate. Renderers show it as `~830 g`.
-- `incomplete` — some mass couldn't be resolved at all, so the denominator is a **lower bound** and the density is therefore an **over**-estimate, not an under-estimate. Renderers show it as `>830 g`.
+- `precise`: every ingredient's mass was known exactly.
+- `estimated`: some masses came from a density or a unit weight, so the denominator is approximate. Renderers show it as `~830 g`.
+- `incomplete`: some mass couldn't be resolved at all, so the denominator is a **lower bound** and the density is therefore an **over**-estimate, not an under-estimate. Renderers show it as `>830 g`.
 
-The denominator is the mass of the ingredients that contributed macros, not the recipe's `totalMass`. Those two can legitimately differ — an ingredient with a known weight but no nutrition data has mass but no calories — and dividing one by the other would silently understate the density in exactly that case.
+The denominator is the mass of the ingredients that contributed macros, not the recipe's `totalMass`. Those two can legitimately differ (an ingredient with a known weight but no nutrition data has mass but no calories), and dividing one by the other would silently understate the density in that case.
 
 Renderers say which of the two they mean, because at full coverage the denominator *is* the recipe's raw weight and at partial coverage it isn't:
 
@@ -62,7 +62,7 @@ The second wording is what stops a 830 g figure from reading as the weight of a 
 
 ## Where the numbers come from
 
-Gram doesn't ship a reference nutrition/density database — these values are specific to each product, region, and country, so only you can really vouch for what's actually in your kitchen. `gram db enrich` can propose values via AI, but every proposal goes through an interactive review before it's written, and anything accepted without editing is tagged `# [LLM]` in `ingredients.yaml` so it stays visibly unverified.
+Gram doesn't ship a reference nutrition/density database: these values are specific to each product, region, and country, so only you can really vouch for what's actually in your kitchen. `gram db enrich` can propose values via AI, but every proposal goes through an interactive review before it's written, and anything accepted without editing is tagged `# [LLM]` in `ingredients.yaml` so it stays visibly unverified.
 
 For an in-depth look at the design decisions and reasons behind abandoning bundled reference tables like CIQUAL or the USDA, read the dedicated devlog: [Why Gram generates your ingredient database instead of bundling one](/blog/2026-08-16-why-gram-generates-database).
 
@@ -70,9 +70,9 @@ For an in-depth look at the design decisions and reasons behind abandoning bundl
 
 Gram's syntax modifiers impact nutritional calculations in specific ways:
 
-- **Optional Ingredients (`?`)**: Ingredients marked as optional (e.g., `@?whipped cream`) are **excluded** from the base nutritional totals. The Analyzer assumes the most conservative dietary baseline.
-- **Alternatives (`|`)**: When a recipe provides alternatives (e.g., `@butter{50g} | @oil{40g}`), the Analyzer only calculates the nutrition for the **first (preferred) option**. It does not average them.
-- **Composite Ingredients (`<@`)**: The nutrition of a composite ingredient is calculated purely from its children, each looked up independently in the database by its own id (e.g., `lemon juice` and `lemon zest` are two distinct entries with different macros). There is no fallback to the parent's own nutritional data — if a child ingredient has no `nutrition` block, it is treated the same as any other missing ingredient: it contributes to the `MISSING_MACROS` warning and lowers `coverage`, rather than being estimated from the parent.
+- **Optional ingredients (`?`)**: Ingredients marked as optional (e.g., `@?whipped cream`) are **excluded** from the base nutritional totals. The analyzer assumes the most conservative dietary baseline.
+- **Alternatives (`|`)**: When a recipe provides alternatives (e.g., `@butter{50g} | @oil{40g}`), the analyzer only calculates the nutrition for the **first (preferred) option**. It does not average them.
+- **Composite ingredients (`<@`)**: The nutrition of a composite ingredient is calculated purely from its children, each looked up independently in the database by its own id (e.g., `lemon juice` and `lemon zest` are two distinct entries with different macros). There is no fallback to the parent's own nutritional data: if a child ingredient has no `nutrition` block, it is treated the same as any other missing ingredient, contributing to the `MISSING_MACROS` warning and lowering `coverage`, rather than being estimated from the parent.
 
 ## Related resources
 

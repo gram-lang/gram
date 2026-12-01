@@ -1,11 +1,11 @@
 ---
 title: "Analyse syntaxique & AST"
-description: "Comment @gram-lang/parser utilise une grammaire OhmJS pour transformer le texte .gram en Arbre Syntaxique Abstrait."
+description: "Comment @gram-lang/parser utilise une grammaire OhmJS pour transformer le texte .gram en arbre syntaxique abstrait."
 ---
 
 import { Card, CardGrid, LinkCard, Tabs, TabItem } from '@astrojs/starlight/components';
 
-Le package `@gram-lang/parser` constitue le socle de l'écosystème Gram. Sa responsabilité unique consiste à lire le code source brut `.gram` pour le convertir en un Arbre Syntaxique Abstrait (*Abstract Syntax Tree*, ou AST).
+Le package `@gram-lang/parser` constitue le socle du pipeline Gram. Sa responsabilité unique consiste à lire le code source brut `.gram` pour le convertir en un arbre syntaxique abstrait (*Abstract Syntax Tree*, ou AST).
 
 ```mermaid
 flowchart LR
@@ -68,7 +68,7 @@ Le parseur expose un type de nœud dédié pour chaque élément du langage (`AS
     Un regroupement d'étapes (`Step`) et de commentaires de premier niveau. Peut porter une ancre de rétroplanning (`~{...}`) et une déclaration de variable intermédiaire.
   </Card>
   <Card title="Step" icon="puzzle">
-    Un paragraphe décrivant une étape, enrichi de jetons sémantiques en ligne. Peut débuter par une balise d'action facultative (ex. `[Préchauffer]`).
+    Un paragraphe décrivant une étape, enrichi de jetons sémantiques en ligne. Peut débuter par une balise d'action facultative (ex. : `[Préchauffer]`).
   </Card>
   <Card title="Ingredient & Cookware" icon="star">
     Représentent les ingrédients (`@farine`) et le matériel (`#fouet`). Peuvent être combinés au sein d'un nœud `Alternative` via l'opérateur `|`.

@@ -1,14 +1,14 @@
 ---
 title: "How to scale recipes dynamically"
-description: "Use Relative Quantities and Baker's Math to write ratio-based recipes that recalculate themselves automatically."
+description: "Use relative quantities and baker's math to write ratio-based recipes that recalculate themselves automatically."
 ---
 
 import { Steps, LinkCard, CardGrid } from '@astrojs/starlight/components';
 import Term from '../../../../components/Term.astro';
 
-Gram is designed to ensure that recipes scale mathematically across its entire ecosystem. Whether you are using the interactive Playground, rendering HTML/Markdown documents, or running CLI commands, Gram natively supports two powerful features for ratio-based cooking (like pastry, bread, or roasting): **relative quantities** (percentages and the <Term id="ratio" /> `a / b`) and **Baker's Math**.
+Gram is designed to scale recipes mathematically across the Playground, HTML/Markdown views, and the CLI. It natively supports two mechanisms for ratio-based cooking (like pastry, bread, or roasting): **relative quantities** (percentages and the <Term id="ratio" /> `a / b`) and **baker's math**.
 
-This guide shows you how to use **Relative Quantities** (`%` and `a / b`) to build dynamic, self-documenting recipes based on ratios, and how to use **Baker's Math** to display traditional recipes in percentage format.
+This guide shows you how to use **relative quantities** (`%` and `a / b`) to build dynamic, self-documenting recipes based on ratios, and how to use **baker's math** to display traditional recipes in percentage format.
 
 ## The limit of static quantities
 
@@ -19,7 +19,7 @@ Imagine a bread recipe:
 
 If you scale this by 2 (e.g., using `gram build --scale 2`), everything doubles. And if you only have `400g` of flour left, you can use reference scaling: `gram build --scale flour=400g`. Gram will compute the multiplier (`0.8`) and adjust everything automatically.
 
-So why would we need anything else?
+So why go further?
 
 The problem arises **when you want to modify the recipe itself**. 
 What if you want to increase the hydration from 70% to 75%? You would have to manually calculate what 75% of 500g is, and change `350ml` to `375ml`. The recipe's underlying logic (the ratios) is hidden behind static numbers, making it hard to read and hard to tweak.
@@ -28,7 +28,7 @@ What if you want to increase the hydration from 70% to 75%? You would have to ma
 
 Some recipes are fundamentally built around the mathematical relationship between ingredients, rather than strict absolute quantities (e.g., a bread dough defined by its 70% hydration).
 
-In Gram, you can express these relationships directly in the source code using **Relative Quantities**: mass percentages (`% @&target`) when both ingredients are weighed, or **ratios with units** (`a / b @&target`) when a count, volume, or cooking time depends on another ingredient's weight or count. This allows the recipe to recalculate itself dynamically when you tweak a single figure.
+In Gram, you can express these relationships directly in the source code using **relative quantities**: mass percentages (`% @&target`) when both ingredients are weighed, or **ratios with units** (`a / b @&target`) when a count, volume, or cooking time depends on another ingredient's weight or count. This allows the recipe to recalculate itself dynamically when you tweak a single figure.
 
 <Steps>
 1. ### Define the anchor (target)
@@ -54,7 +54,7 @@ In Gram, you can express these relationships directly in the source code using *
 
 ### Ratios with units
 
-Percentages always work in grams of mass—great for hydration or salt, less natural when a recipe says "1 egg per 100 g of flour" or "15 minutes per 500 g of roast". Write a ratio with units (`amount / targetAmount @&target`) instead to preserve the target unit or count:
+Percentages always work in grams of mass: great for hydration or salt, less natural when a recipe says "1 egg per 100 g of flour" or "15 minutes per 500 g of roast". Write a ratio with units (`amount / targetAmount @&target`) instead to preserve the target unit or count:
 
 ```gram
 [Mix] @flour{500g} with @eggs{1 / 100 g @&flour}. // 5 eggs
@@ -84,18 +84,18 @@ Gram will compute the global factor (400/500 = 0.8), scale the anchor (flour) to
 
 ### Limits of reference scaling
 
-Since scaling by reference derives the factor from an ingredient's own quantity, not every ingredient can be used as the target — only an ingredient with a genuine, standalone absolute quantity qualifies. If you pass one of the following, Gram rejects it with a specific error rather than silently computing a wrong factor:
+Since scaling by reference derives the factor from an ingredient's own quantity, not every ingredient can be used as the target: only an ingredient with a genuine, standalone absolute quantity qualifies. If you pass one of the following, Gram rejects it with a specific error rather than silently computing a wrong factor:
 
 | You tried to scale by... | Why it's rejected | What to do instead |
 | :--- | :--- | :--- |
-| A **relative quantity or ratio** (e.g. `water` as `70% @&flour`, or `eggs` as `1 / 100 g @&flour`) | Its value is *derived* from another ingredient — it can't also be the reference | Scale the anchor ingredient instead (`--scale flour=400g`) |
+| A **relative quantity or ratio** (e.g. `water` as `70% @&flour`, or `eggs` as `1 / 100 g @&flour`) | Its value is *derived* from another ingredient, so it can't also be the reference | Scale the anchor ingredient instead (`--scale flour=400g`) |
 | A **fixed ingredient** (`@=`) or a text quantity like `a pinch` | It never scales, by definition, so it can't describe a scale factor either | Pick a different ingredient that actually changes with the recipe |
-| An ingredient only used **inside** a sub-recipe (e.g. `lemon-zest`, part of a `<@lemon` composite) | It's not directly declared with its own quantity — only the composite parent has one | Scale the composite parent instead (e.g. `--scale lemon=4`) — its own total is a valid target |
+| An ingredient only used **inside** a sub-recipe (e.g. `lemon-zest`, part of a `<@lemon` composite) | It's not directly declared with its own quantity; only the composite parent has one | Scale the composite parent instead (e.g. `--scale lemon=4`), whose own total is a valid target |
 | One option inside an **alternative-ingredient** group (`@butter{100g}\|@margarine{100g}`) | Picking one option in isolation doesn't represent the either/or choice the recipe expresses | Scale a different, unambiguous ingredient elsewhere in the recipe |
 | An ingredient split across **two incompatible units** in the recipe (e.g. `300g` in one step, `2 cups` in another) | The shopping list total can't be reduced to a single number to divide by | Rewrite the recipe to use one unit for that ingredient, or scale by a different one |
 | A unit from a different physical family (e.g. `water=1L` against a recipe in `g`) with no density available anywhere | Converting between mass and volume needs an ingredient-specific density | Add a density via `gram db enrich`, or declare one directly in the recipe's `densities:` frontmatter |
 
-Units within the *same* family convert automatically — `--scale flour=1kg` against a recipe written in `500g` works out of the box (factor `2`), no database required. Crossing families (mass ↔ volume) also works, as long as a density is available: either from your `ingredients.yaml` (`gram db enrich`), or a one-off override in the recipe itself:
+Units within the *same* family convert automatically: `--scale flour=1kg` against a recipe written in `500g` works out of the box (factor `2`), no database required. Crossing families (mass ↔ volume) also works, as long as a density is available: either from your `ingredients.yaml` (`gram db enrich`), or a one-off override in the recipe itself:
 
 ```gram
 ---
@@ -103,13 +103,13 @@ densities: ["water:1.0"]
 ---
 ```
 
-With that, `--scale water=150g` against a recipe written in `ml` resolves correctly — no database required for that specific ingredient.
+With that, `--scale water=150g` against a recipe written in `ml` resolves correctly, with no database required for that specific ingredient.
 
 ## Baker's math
 
-While Relative Quantities are great for *designing* dynamic recipes, professional bakers often use a concept called **Baker's Percentage** to read and analyze *static* recipes. In Baker's Percentage, the main ingredient (usually flour) is defined as 100%, and everything else is displayed as a percentage of that weight.
+While relative quantities are great for *designing* dynamic recipes, professional bakers often use **baker's percentage** to read and analyze *static* recipes. In baker's percentage, the main ingredient (usually flour) is defined as 100%, and everything else is displayed as a percentage of that weight.
 
-If you have a standard recipe with absolute weights, you can use the **Baker's Percentage Modifier** (`*`) to explicitly tell Gram: *"This ingredient is the 100% reference point"*.
+If you have a standard recipe with absolute weights, you can use the **baker's percentage modifier** (`*`) to explicitly tell Gram: *"This ingredient is the 100% reference point."*
 
 ```gram
 [Add] @*flour{500g}, @water{350g} and @salt{10g}.
@@ -142,7 +142,7 @@ gram view bread.gram --bakers-reference=flour
 
 Sometimes, a recipe contains ingredients that **should never scale**, regardless of how many portions you make. For example, frying oil in a pan, or a pinch of salt.
 
-You can use the **Fixed Modifier** (`=`) to protect an ingredient from scaling:
+You can use the **fixed modifier** (`=`) to protect an ingredient from scaling:
 
 ```gram
 [Heat] @=frying oil{1L} in a deep pan.
@@ -151,7 +151,7 @@ You can use the **Fixed Modifier** (`=`) to protect an ingredient from scaling:
 If you run `gram build --scale 2`, the `frying oil` will remain at `1L`.
 
 ## Summary
-By combining **Relative Quantities** for ratios and **Fixed Quantities** for non-scaling constants, you can write recipes that adapt perfectly to any pantry constraint or portion size.
+By combining **relative quantities** for ratios and **fixed quantities** for non-scaling constants, you can write recipes that adapt to any pantry constraint or portion size.
 
 ## Related resources
 

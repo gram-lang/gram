@@ -22,8 +22,8 @@ flowchart LR
 
 In traditional software compilation, modules can be compiled into separate object files and linked later. In computational cooking, however, compiling modules independently produces incorrect schedules:
 
-- **ALAP (As Late As Possible) Scheduling**: If a pie crust requires 1 hour of chilling and 20 minutes of blind baking, its timeline must interleave dynamically with fillings and custards in the host recipe. Compiling the crust into fixed times beforehand would destroy this global scheduling optimization.
-- **Relational Ingredients & Composites**: Ingredients in sub-bases (like butter and flour) must merge into the host's purchasing shopping list, respecting composite rules (`<@lemon`) and unit conversions across the entire dish.
+- **ALAP (*As Late As Possible*) scheduling**: If a pie crust requires 1 hour of chilling and 20 minutes of blind baking, its timeline must interleave dynamically with fillings and custards in the host recipe. Compiling the crust into fixed times beforehand would destroy this global scheduling optimization.
+- **Relational ingredients & composites**: Ingredients in sub-bases (like butter and flour) must merge into the host's purchasing shopping list, respecting composite rules (`<@lemon`) and unit conversions across the entire dish.
 
 By composing at the AST level **before** `@gram-lang/kitchen` runs, Gram compiles and schedules the entire meal as a single coherent recipe in one pass.
 
@@ -32,16 +32,16 @@ By composing at the AST level **before** `@gram-lang/kitchen` runs, Gram compile
 `@gram-lang/modules` contains zero filesystem I/O or platform-specific logic. It defines the `ModuleHost` interface, leaving file reading and path resolution to the environment:
 
 - **CLI (`@gram-lang/cli`)**: Resolves project-root (`@/...`) and alias paths (`@bases/...`) using `node:fs` and `node:path`.
-- **Language Server (`@gram-lang/language-server`)**: Reads from active in-memory editor buffers before falling back to disk.
-- **Browser Playground (`packages/docs`)**: Employs `createMemoryHost` with a virtual in-memory file dictionary, allowing live multi-tab editing without a filesystem.
+- **Language server (`@gram-lang/language-server`)**: Reads from active in-memory editor buffers before falling back to disk.
+- **Browser playground (`packages/docs`)**: Employs `createMemoryHost` with a virtual in-memory file dictionary, allowing live multi-tab editing without a filesystem.
 
 ## 1. Graph traversal & cycle detection (`graph.ts`)
 
 When `loadModuleGraph(entryUri, host)` is called, it performs a single depth-first search (DFS) traversal:
 
-1. **Cycle Detection**: Maintains a traversal stack `pathStack`. If a dependency matches an active parent URI, it records a non-fatal `MODULE_CYCLE` diagnostic (`A → B → A`) and terminates that branch without crashing.
-2. **Diamond Dependencies**: Each URI is loaded and parsed at most once. If recipes `A` and `B` both import base `C`, `C` is loaded once and stored in the `modules` registry.
-3. **Topological Ordering**: Modules are pushed to `order` as DFS post-order visits complete (leaves first). This guarantees that child dependencies are measured and composed before their parents.
+1. **Cycle detection**: Maintains a traversal stack `pathStack`. If a dependency matches an active parent URI, it records a non-fatal `MODULE_CYCLE` diagnostic (`A → B → A`) and terminates that branch without crashing.
+2. **Diamond dependencies**: Each URI is loaded and parsed at most once. If recipes `A` and `B` both import base `C`, `C` is loaded once and stored in the `modules` registry.
+3. **Topological ordering**: Modules are pushed to `order` as DFS post-order visits complete (leaves first). This guarantees that child dependencies are measured and composed before their parents.
 
 ## 2. Public exports & intermediate hygiene (`exports.ts`, `rename.ts`)
 
@@ -52,10 +52,10 @@ Only section-level intermediate declarations (`## Pastry Dough ->&crust`) are co
 
 ### Variable renaming & hygiene
 To prevent name collisions when multiple files declare common names (e.g. `&dough` or `&mixture`):
-1. **Bound Exports**: Renamed directly to the local identifier chosen in the host's `@use` line (`@use "./base.gram" as &myDough`).
-2. **Internal Variables**: Prefixed using the binding name (e.g. `&dough` becomes `&myDough$dough`).
-3. **Display Names**: The `$`-qualified name is an internal identity only. Each renamed node keeps the name its author wrote in `displayName`, and the compiled registry uses it as the label, so rendered output shows `&dough`, never `&myDough$dough`.
-4. **Collision Safety Net**: After renaming, `checkRenameCollisions()` validates all identifiers post-slugification to ensure no distinct intermediates accidentally merge.
+1. **Bound exports**: Renamed directly to the local identifier chosen in the host's `@use` line (`@use "./base.gram" as &myDough`).
+2. **Internal variables**: Prefixed using the binding name (e.g. `&dough` becomes `&myDough$dough`).
+3. **Display names**: The `$`-qualified name is an internal identity only. Each renamed node keeps the name its author wrote in `displayName`, and the compiled registry uses it as the label, so rendered output shows `&dough`, never `&myDough$dough`.
+4. **Collision safety net**: After renaming, `checkRenameCollisions()` validates all identifiers post-slugification to ensure no distinct intermediates accidentally merge.
 
 ## 3. Physical yield measurement & proportional scaling (`yield.ts`)
 
@@ -80,11 +80,11 @@ flowchart TD
 
 Gram supports two execution modes for modular dependencies:
 
-| Feature | Inline Mode (Default) | Stock Mode (`--stock`) |
+| Feature | Inline mode (default) | Stock mode (`--stock`) |
 |---|---|---|
 | **Timeline / <Term id="runSheet" />** | All sub-recipe steps are spliced into the host schedule and interleaved via ALAP, and their mise en place is planned with their sections. | **Zero timeline cost**: steps are omitted entirely, and there is no preparation inside the module. Taking the stocked base off the shelf still counts as one minute where the host uses it. In the run sheet, an imported base takes part fully in kitchen visits (including its `@use` anchor), whereas a stocked base opens no dedicated visit: it is simply listed "in stock" within the visit using it. |
-| **Shopping List** | Raw ingredients (flour, butter) bubble up to the master shopping list. | Appears as a single purchasable unit (e.g., `1 pastry dough`). |
-| **Nutritional Profile** | Aggregated from individual raw ingredients. | Calculated via synthetic ingredient records weighted by `accountedMass / yieldBasisMass`. |
+| **Shopping list** | Raw ingredients (flour, butter) bubble up to the master shopping list. | Appears as a single purchasable unit (e.g., `1 pastry dough`). |
+| **Nutritional profile** | Aggregated from individual raw ingredients. | Calculated via synthetic ingredient records weighted by `accountedMass / yieldBasisMass`. |
 
 In stock mode, `composeRecipe()` generates synthetic ingredient definitions (`syntheticIngredients`) carrying the module's real nutritional profile and unit weight. When passed to `@gram-lang/analyzer`, the host recipe maintains complete nutritional accuracy even though preparation steps were skipped.
 

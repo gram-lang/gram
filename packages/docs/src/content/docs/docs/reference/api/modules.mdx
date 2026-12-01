@@ -4,6 +4,7 @@ description: "Reference for loadModuleGraph, composeRecipe, ModuleHost, and util
 ---
 
 import { LinkCard, CardGrid } from '@astrojs/starlight/components';
+import Since from '../../../../../components/Since.astro';
 
 Resolves and composes multi-file `@use` import directives into a single unified AST before compilation. This package handles dependency graph traversal, cycle detection, hygienic intermediate variable renaming, yield-based scaling, and stocked (`--stock`) leaf integration.
 
@@ -31,11 +32,14 @@ import { loadModuleGraph, createMemoryHost } from '@gram-lang/modules';
 const host = createMemoryHost({
   '/recipes/tart.gram': `
     @use "./bases/crust.gram" as &crust
+
     ## Assembly
+
     Line the tin with the &crust{300g}.
   `,
   '/recipes/bases/crust.gram': `
-    ## Pastry Dough ->&crust
+    ## Pastry dough ->&crust
+
     Mix @flour{200g} and @butter{100g}.
   `
 });
@@ -65,7 +69,35 @@ function createMemoryHost(
 ): ModuleHost
 ```
 
-Creates an in-memory `ModuleHost` backed by a dictionary or `Map` of URI paths to `.gram` source strings. Supports standard POSIX relative paths (`./`, `../`) and project-root `@/...` paths. Used by the browser Playground and unit tests.
+Creates an in-memory `ModuleHost` backed by a dictionary or `Map` of URI paths to `.gram` source strings. Supports standard POSIX relative paths (`./`, `../`) and project-root `@/...` paths. Used by the browser playground and unit tests.
+
+### `validateSpecifier`
+
+```typescript
+function validateSpecifier(specifier: string): SpecifierValidation
+```
+
+The rules every host obeys before resolving anything: a relative path (`./`, `../`) or a project path (`@/`, `@alias/`) ending in `.gram`, with `/` as the only separator. Returns `{ ok: true }`, or `{ ok: false, code, reason? }` with the `MODULE_SPECIFIER_INVALID` or `MODULE_SCHEME_UNSUPPORTED` code `loadModuleGraph` reports. A tool that reads a specifier on its own (the editor's completion of `@use … as {…}`) checks it with this function first, so it never reads a module the graph would refuse.
+
+### `resolveProjectPath`
+
+<Since v="1.6.0" />
+
+```typescript
+import { resolveProjectPath } from '@gram-lang/modules/node';
+
+function resolveProjectPath(
+  specifier: string,
+  fromPath: string,
+  projectRoot: string,
+  paths?: Record<string, string>,
+  path?: PlatformPath, // node:path by default
+): string
+```
+
+The path arithmetic of a filesystem `ModuleHost`, shared by the CLI and the language server: `./` and `../` against the directory of `fromPath`, `@/` against `projectRoot`, `@alias/` against its entry in `paths` (the `paths:` map of `.gram/config.yaml`). It throws when the result lies outside `projectRoot` or the alias is not declared, which `loadModuleGraph` turns into a `MODULE_SPECIFIER_INVALID` diagnostic. It reads nothing from disk; pass `path.win32` or `path.posix` to get another system's rules.
+
+It lives in its own entry point, `@gram-lang/modules/node`, because it imports `node:path`: the main entry stays free of Node built-ins, for the browser playground.
 
 ## `composeRecipe`
 
@@ -77,12 +109,12 @@ function composeRecipe(
 ```
 
 Composes a loaded `ModuleGraph` into a single, self-contained `RecipeAST`:
-1. **Topological Traversal**: Visits modules in leaves-first `graph.order`.
-2. **Export Discovery**: Identifies public section-level exports via `computeExports`.
-3. **Yield Measurement**: Pre-analyzes each module once using the provided `options.db` to measure physical yield (`resolveYield`).
-4. **Proportional Scaling**: Computes the scale factor (`computeScaleFactor`) based on the importer's requested quantities relative to the module's yield.
-5. **Hygienic Renaming**: Clones and prefixes internal intermediate variables (`&dough` → `&crust$dough`) to avoid naming collisions across files.
-6. **Stock Mode (`--stock`)**: For URIs listed in `options.stock`, omits preparation steps from the timeline and registers synthetic ingredient records (`syntheticIngredients`) carrying the module's true mass and nutritional values.
+1. **Topological traversal**: Visits modules in leaves-first `graph.order`.
+2. **Export discovery**: Identifies public section-level exports via `computeExports`.
+3. **Yield measurement**: Pre-analyzes each module once using the provided `options.db` to measure physical yield (`resolveYield`).
+4. **Proportional scaling**: Computes the scale factor (`computeScaleFactor`) based on the importer's requested quantities relative to the module's yield.
+5. **Hygienic renaming**: Clones and prefixes internal intermediate variables (`&dough` → `&crust$dough`) to avoid naming collisions across files.
+6. **Stock mode (`--stock`)**: For URIs listed in `options.stock`, omits preparation steps from the timeline and registers synthetic ingredient records (`syntheticIngredients`) carrying the module's true mass and nutritional values.
 
 ### `ComposeOptions`
 
@@ -161,7 +193,7 @@ function computeScaleFactor(
 
 ### Reverse dependency indexing
 
-Used by `gram watch` and the Language Server (`@gram-lang/language-server`) to perform incremental diagnostics and cache invalidation when a shared sub-recipe is edited.
+Used by `gram watch` and the language server (`@gram-lang/language-server`) to perform incremental diagnostics and cache invalidation when a shared sub-recipe is edited.
 
 ```typescript
 function buildReverseDependencyIndex(edges: Iterable<DependencyEdge>): ReverseDependencyIndex;
@@ -201,7 +233,71 @@ function pushModuleWarning<K extends ModuleWarningCode>(
 ```
 
 - **`warningSeverityOf(code)`**: Unified lookup resolving severity (`"error" | "warning" | "info"`) across both `@gram-lang/kitchen` and `@gram-lang/modules` warning codes.
-- **`allWarningInfo`**: Full list of diagnostic codes, severities, and message templates.
+- **`allWarningInfo`**: Full list of the compiler's codes, severities, and message templates. `allDiagnosticInfo()` (see [Lint](#lint)) adds the lint layer's.
+
+## Lint
+
+<Since v="1.6.0" /> The `@gram-lang/modules/lint` entry point holds the writing checks of the language server: one call gives every diagnostic of a document, the compiler's warnings and the lint layer's own checks, with their severity, a link to their documentation and the fixes that apply. It is a separate entry point, not re-exported by `@gram-lang/modules`, so the main entry stays as light as it was.
+
+:::caution[Experimental]
+Every export of `@gram-lang/modules/lint` is marked `@experimental`: its shape may still change in a minor release.
+:::
+
+```typescript
+import { lintDocument, parseLintConfig } from '@gram-lang/modules/lint';
+
+function lintDocument(input: LintInput): LintDiagnostic[];
+
+interface LintInput {
+  uri: string;                 // the checked document
+  text: string;
+  ast: RecipeAST | null;       // its own AST, null when it does not parse
+  parseError?: { message: string; offset: number | null } | null;
+  compilation?: { warnings?: Warning[]; registry?: Registry } | null; // compiled or analyzed
+  compileError?: string | null;
+  moduleGraph?: ModuleGraph;   // the graph it was composed against
+  ingredientDB?: Record<string, IngredientData>; // for UNKNOWN_INGREDIENT
+  ingredientsFile?: { uri: string; text: string }; // the database's file: its fix adds the ingredient
+  config?: LintConfig;         // parseLintConfig(.gram/config.yaml)
+}
+```
+
+`lintDocument` reads nothing from disk: its caller hands in what it already parsed, composed and compiled. It never throws on what the parser accepts.
+
+```typescript
+interface LintDiagnostic {
+  code: string;
+  severity: "error" | "warning" | "info" | "hint";
+  uri: string;                          // the file it is shown in
+  loc?: { start: number; end: number }; // absent: the top of the file
+  message: string;
+  data?: Record<string, unknown>;       // a compiler warning's data
+  docUrl?: string;                      // its section of the warnings page
+  deprecated?: true;                    // shown struck through
+  related?: { uri: string; loc?: { start: number; end: number }; message: string }[];
+  fixes?: LintFix[];
+}
+
+interface LintFix {
+  title: string;
+  edits: FileEdit[];
+  isPreferred?: boolean; // leaves no doubt about the intent
+}
+
+type FileEdit =
+  | { kind: "patch"; uri: string; patches: { start: number; end: number; replacement: string }[] }
+  | { kind: "createFile"; uri: string; content: string };
+```
+
+Offsets are UTF-16 code units, as in the AST and in LSP. A warning raised in a dependency is anchored on the `@use` line that imports it, its real position in `related`. A fix may edit another file than the checked one (a re-export added to a module, say).
+
+- **`allDiagnosticInfo()`**: every code a diagnostic can carry, the compiler's then the lint layer's, with its severity, `origin` (`"compiler"` or `"lint"`), `deprecated` flag and the shape of its message. The table of the [warnings page](/docs/reference/api/warnings/) is generated from it.
+- **`docUrlOf(code)`**: the address of a code's section on the warnings page.
+- **`applyPreferredFixes(text, uri, diagnostics)`**: applies to `text` the preferred fix of each diagnostic, as one pass of `gram check --fix`, and returns `{ text, applied }` (`applied`: the `{ diagnostic, fix }` pairs kept). Pure: it writes nothing, and the caller lints the result again. A fix is left out whole when it creates a file, edits another file than `uri`, has no patch or one outside the text, or overlaps a fix already kept (two insertions at one point, or one at the edge of a replacement, count as an overlap); fixes are kept in text order and applied from the end back.
+- **`parseLintConfig(raw)`**: reads the `lint:` block of a parsed `.gram/config.yaml`, leaving out what does not read; never throws. See [Configure the lint](/docs/reference/api/warnings/#configure-the-lint).
+- **`EDITOR_HIDDEN_CODES`**: the compiler codes an editor leaves out when they carry no position (`MISSING_INGREDIENT`, `MISSING_MACROS`, `UNKNOWN_MASS`).
+- **`findWrittenIngredients(text)`**, **`lostFrom(compiled, written)`**: the `@ingredient` tokens written in the source, and those the compilation lost.
+- The walkers the rules read the AST with (`collectIngredients`, `collectIntermediates`, `collectReferences`, `collectRelativeTargets`…) and `scanFrontmatter(text)`, which finds the frontmatter's keys in the text.
 
 ## Related resources
 

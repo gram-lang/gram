@@ -1,3 +1,11 @@
+/**
+ * Walkers over a recipe's own AST: its intermediates, references,
+ * ingredients, timers and the targets of its shares and ratios. Moved from
+ * the language server, which reads them from here with the lint rules.
+ *
+ * @experimental Part of `@gram-lang/modules/lint`, whose shape may still
+ * change in a minor release.
+ */
 import {
 	type RecipeAST,
 	type SectionAST,
@@ -54,7 +62,7 @@ function* iterSectionSteps(
 // Unlike iterSectionSteps, also yields a bare top-level step (no enclosing
 // Section) — correct for collectReferences/collectIngredients, which don't
 // need a section to attach to, unlike IntermediateDeclWithSection.
-function* iterAllSteps(ast: RecipeAST): Generator<StepAST> {
+export function* iterAllSteps(ast: RecipeAST): Generator<StepAST> {
 	for (const child of ast.children) {
 		if (isSection(child)) {
 			for (const block of child.children) {

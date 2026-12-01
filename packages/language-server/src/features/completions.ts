@@ -1,16 +1,38 @@
-import { type CompletionItem, CompletionItemKind } from "vscode-languageserver";
+import {
+	type CompletionItem,
+	CompletionItemKind,
+	type Position,
+} from "vscode-languageserver";
 import type { DocumentState } from "../document-state";
-import { collectIngredients, collectIntermediates } from "../utils/ast-walker";
+import {
+	collectIngredients,
+	collectIntermediates,
+} from "@gram-lang/modules/lint";
 import type { IngredientDB } from "../ingredient-loader";
 import { isInsideBraces, provideUnitCompletions } from "./completions-units";
 import {
 	isAfterAt,
+	nameInsertion,
 	provideIngredientCompletions,
 } from "./completions-ingredients";
+import type { ModuleHost } from "@gram-lang/modules";
 import {
+	matchUseBindingPrefix,
 	matchUseSpecifierPrefix,
+	provideImportExportCompletions,
 	provideImportPathCompletions,
 } from "./completions-imports";
+import { provideFrontmatterCompletions } from "./completions-frontmatter";
+import { matchNamePrefix, provideNameCompletions } from "./completions-names";
+
+/** The live document around the cursor, for what the prefix alone cannot tell. */
+export interface CompletionContext {
+	/** The whole live text (`state.text` may lag behind it). */
+	text: string;
+	position: Position;
+	/** The editor's language: the descriptions of the frontmatter keys. */
+	locale?: string;
+}
 
 // True when cursor follows a & used as a reference (&name), NOT a declaration (->&name).
 function isAfterReference(prefix: string): boolean {
@@ -35,13 +57,34 @@ export function provideCompletions(
 	db: IngredientDB,
 	prefix: string,
 	uri = "",
+	snippets = false,
+	/** Reads the modules an `@use` line names, for its exports. */
+	moduleHost?: ModuleHost,
+	live?: CompletionContext,
 ): CompletionItem[] {
-	if (!state.ast) return [];
+	// The frontmatter being typed may not parse yet (no closing `---`): its
+	// keys are read from the live text, and nothing else is completed there.
+	if (live) {
+		const frontmatter = provideFrontmatterCompletions(
+			live.text,
+			live.position,
+			live.locale,
+		);
+		if (frontmatter) return frontmatter;
+	}
 
+	// The `@use` line being typed does not parse yet (`state.ast` is null or
+	// stale): both completions read the live prefix and the module itself.
 	const useSpecifier = matchUseSpecifierPrefix(prefix);
 	if (useSpecifier !== null) {
 		return provideImportPathCompletions(useSpecifier, uri);
 	}
+	const useBinding = matchUseBindingPrefix(prefix);
+	if (useBinding) {
+		return provideImportExportCompletions(useBinding, uri, moduleHost);
+	}
+
+	if (!state.ast) return [];
 
 	if (isInsideBraces(prefix)) {
 		// The target of a share or a ratio (`{70% @&`, `{1 / 100 g &`): the
@@ -56,16 +99,27 @@ export function provideCompletions(
 				kind: CompletionItemKind.Field,
 			}));
 		}
-		if (target) return intermediateCompletions(state, false);
+		if (target) return intermediateCompletions(state, false, snippets);
 		return provideUnitCompletions(prefix);
+	}
+
+	// Before `@`: in `@salt #`, the `#` is the one being typed.
+	const name = matchNamePrefix(prefix);
+	if (name) {
+		const position = live?.position ?? {
+			line: 0,
+			character: prefix.length,
+		};
+		return provideNameCompletions(state.ast, name, position, snippets);
 	}
 
 	// isAfterAt also matches optional modifiers: @?, @-, @*, @&, @=
 	if (isAfterAt(prefix)) {
-		return provideIngredientCompletions(db);
+		return provideIngredientCompletions(db, snippets);
 	}
 
-	if (isAfterReference(prefix)) return intermediateCompletions(state, true);
+	if (isAfterReference(prefix))
+		return intermediateCompletions(state, true, snippets);
 
 	return [];
 }
@@ -77,13 +131,15 @@ export function provideCompletions(
 function intermediateCompletions(
 	state: DocumentState,
 	asReference: boolean,
+	snippets: boolean,
 ): CompletionItem[] {
 	if (!state.ast) return [];
 	return collectIntermediates(state.ast).map(({ decl }) => ({
 		label: decl.name,
 		kind: CompletionItemKind.Variable,
 		detail: `intermediate: ->&${decl.name}`,
-		insertText:
-			asReference && decl.name.includes(" ") ? `${decl.name}{}` : decl.name,
+		...(asReference
+			? nameInsertion(decl.name, snippets)
+			: { insertText: decl.name }),
 	}));
 }

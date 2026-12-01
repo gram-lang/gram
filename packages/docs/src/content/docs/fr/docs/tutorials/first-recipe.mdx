@@ -7,13 +7,13 @@ import { CodeTabs } from 'starlight-theme-nova/components';
 import { CardGrid, LinkCard } from '@astrojs/starlight/components';
 import Term from '../../../../../components/Term.astro';
 
-À vos fourneaux ! Ce tutoriel propose de rédiger une recette complète de **Tarte au citron**.
+À vos fourneaux ! Dans ce tutoriel, vous allez rédiger une recette complète de **tarte au citron**.
 
-Cette recette va bien au-delà d'une simple liste d'ingrédients : le compilateur Gram permet de la transformer en une fiche dynamique, modulable et orientée données.
+Cette recette va bien au-delà d'une simple liste d'ingrédients : le compilateur Gram permet d'en faire une fiche dynamique, modulable et orientée données.
 
 ## Étape 1 : les bases (la pâte)
 
-Commençons par la pâte sucrée. Le symbole `@` identifie les ingrédients, et `#` le matériel (*cookware*).
+Commencez par la pâte sucrée. Le symbole `@` identifie les ingrédients, et `#` le matériel (*cookware*).
 
 <CodeTabs>
 ```gram title="Code"
@@ -45,7 +45,7 @@ Commençons par la pâte sucrée. Le symbole `@` identifie les ingrédients, et 
 ```
 </CodeTabs>
 
-Remarquez les balises `[Action]` (ex. `[Mixer]`, `[Repos]`). Bien qu'elles soient optionnelles, ces balises sont vivement recommandées : elles permettent aux vues, aux interfaces et à `gram cook` d'identifier clairement chaque étape.
+Remarquez les balises `[Action]` (ex. : `[Mixer]`, `[Repos]`). Bien qu'elles soient optionnelles, ces balises sont recommandées : elles permettent aux vues, aux interfaces et à `gram cook` d'identifier clairement chaque étape.
 
 Grâce à cette syntaxe, le compilateur extrait automatiquement les ingrédients pour constituer la liste de courses, tout en estimant le temps actif total (sur la base de 2 minutes par étape) en complément des temps de repos.
 
@@ -198,7 +198,7 @@ La quantité de sucre est désormais liée à celle du jus. Si vous modifiez la 
 
 ## La recette finale
 
-Voici la recette complète dans son ensemble. Remarquez sa clarté et sa lisibilité, malgré tous les calculs effectués en arrière-plan :
+Voici la recette complète : claire et lisible, malgré tous les calculs faits en arrière-plan.
 
 <CodeTabs>
 ```gram title="Code"
@@ -251,7 +251,7 @@ portions: 8
 - **sel** (1/4 c.à.c)
 - **beurre** (115 g) — froid, coupé en petits dés
 - **œuf** (1)
-- **extrait de vanille** (1/2 c.à.c) (optionnel) (optionnel)
+- **extrait de vanille** (1/2 c.à.c) (optionnel)
 - **sucre** (150 g)
 - **œufs** (3)
 - **citron** (2) **(Composite)** :
@@ -320,7 +320,7 @@ En lançant `gram view tarte-citron.gram`, le compilateur s'est chargé des calc
 - **Graphe de dépendances** : il a relié `&pâte sucrée`, `&crémeux` et `&fond cuit` d'une section à l'autre, les a exclus de la liste de courses et en a déduit l'ordre d'exécution pour que `gram plan` puisse ordonnancer la recette automatiquement.
 - **Liste de courses et matériel** : il a extrait les 5 ustensiles, calculé les `2` citrons entiers nécessaires pour le zeste et le jus, et résolu `@sucre{125% @&jus de citron}` en `150 g` de sucre. Notez qu'`œuf` et `œufs` restent séparés tant que vous ne fusionnez pas les variantes singulier/pluriel en alias dans `ingredients.yaml` (voir [Gérer sa base de données d'ingrédients](/fr/docs/how-to/manage-database/)).
 
-Félicitations ! Vous venez de concevoir une recette structurée, dynamique et facilement adaptable.
+Bravo ! Vous venez de concevoir une recette complète, structurée et adaptable.
 
 ## Étapes suivantes
 

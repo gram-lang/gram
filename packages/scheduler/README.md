@@ -1,21 +1,13 @@
 # @gram-lang/scheduler
 
 [![npm](https://img.shields.io/npm/v/@gram-lang/scheduler?color=cb3837&style=flat-square)](https://www.npmjs.com/package/@gram-lang/scheduler)
-[![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](https://www.gnu.org/licenses/gpl-3.0)
+[![License: GPL v3](https://img.shields.io/badge/License-GPL_v3-blue?style=flat-square)](https://www.gnu.org/licenses/gpl-3.0)
 
-*Part of the [Gram monorepo](https://git.gram-lang.org/gram-lang/gram).*
+*Part of the [Gram monorepo](https://git.gram-lang.org/gram-lang/gram) · [Documentation](https://gram-lang.org/docs/)*
 
-The scheduling engine behind Gram recipes. It lays tasks out on a timeline (as-late-as-possible backward pass, named-track contention, mise en place placement, working days) from a neutral description of the work, and knows nothing about the Gram AST or the compiled recipe: `@gram-lang/kitchen` feeds it and writes the result into the compiled JSON.
+The scheduling engine behind Gram recipes. Lays tasks out on a timeline (as-late-as-possible backward pass, named-track contention, mise en place placement, working days) from a neutral description of the work, without depending on the Gram AST or compiled recipe format. `@gram-lang/kitchen` feeds it and writes the result into the compiled JSON.
 
----
-
-## 📚 General Documentation
-
-For full scheduling concepts, availability settings, and run sheet details, please refer to the **[Gram Documentation](https://gram-lang.org/docs/)**.
-
----
-
-## 🛠️ Installation
+## Installation
 
 ```bash
 npm install @gram-lang/scheduler
@@ -23,9 +15,7 @@ npm install @gram-lang/scheduler
 bun add @gram-lang/scheduler
 ```
 
----
-
-## ⚡ Usage
+## Usage
 
 ```typescript
 import { getAST } from '@gram-lang/parser';
@@ -48,18 +38,16 @@ const plan = project([{ graph: compiled.tasks }], {
 const sheet = runSheet(plan, { graph: compiled.tasks });
 ```
 
-## 🏗️ API Overview
+## API overview
 
-- `layout(tasks, { miseEnPlace, rests })` lays a task graph out on a timeline, in minutes from the start.
-- `project([{ graph }], { serveAt, timeZone, availability })` places that timeline on the calendar, ending at the serving time, and moves the rests written as a range so the cook's own work falls when they are available. It reads no clock and no time zone of the machine: the same input always gives the same plan.
-- `runSheet(plan | schedule, { graph, context })` groups a plan (or a bare schedule, in days before the service) into the days, the visits to the kitchen and the threads that go on without the cook, with the margin of each visit.
-- `findServeTimes()` and `earliestServe()` try serving times with `project()` and tell which can be followed, and why the others cannot.
-- `parseAvailability()`, `parseMealTimes()`, `isTimeZone()`, `availabilityEntries()` and `isCalendarDate()` read and check a project's settings (`08:00-22:00`, `fri=18:00-22:00`, `2026-10-09=none`), so the CLI and the editor read them the same way; a date that does not exist (a 30th of February) is refused instead of moved to the next month.
-- Each visit of the run sheet lists the sections it cooks and when each starts, and `visitSections()` gives the sections to name a visit after.
-- `MISE_EN_PLACE_MODES` (`perSection`, `upfront`, `perDay`) and `REST_CHOICES` (`shortest`, `balanced`, `longest`) are the choices `layout()` takes, with their defaults and guards.
+- `layout(tasks, { miseEnPlace, rests })`: lays a task graph out on a timeline, in minutes from the start.
+- `project([{ graph }], { serveAt, timeZone, availability })`: places that timeline on the calendar ending at the serving time, stretching range rests so active work falls within your available hours. Reads no system clock or machine time zone, so the same input always yields the same plan.
+- `runSheet(plan | schedule, { graph, context })`: groups a plan (or a bare schedule, in days before service) into days, kitchen visits, and background threads, with each visit's margin.
+- `findServeTimes()` and `earliestServe()`: test candidate serving times with `project()` and report which ones work and why the others do not.
+- `parseAvailability()`, `parseMealTimes()`, `isTimeZone()`, `availabilityEntries()`, and `isCalendarDate()`: parse and validate project availability settings (`08:00-22:00`, `fri=18:00-22:00`, `2026-10-09=none`) consistently across the CLI and editor, rejecting nonexistent calendar dates.
+- `visitSections()`: returns the sections to name a run-sheet visit after.
+- `MISE_EN_PLACE_MODES` (`perSection`, `upfront`, `perDay`) and `REST_CHOICES` (`shortest`, `balanced`, `longest`): valid `layout()` options with defaults and guards.
 
----
+## License
 
-## 📄 License
-
-This project is licensed under the GPL-3.0 License.
+Licensed under the [GPL-3.0](https://www.gnu.org/licenses/gpl-3.0) license.

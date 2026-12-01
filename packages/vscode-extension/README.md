@@ -1,68 +1,64 @@
 # Gram - Recipe Language
 
 [![VS Code Marketplace](https://vsmarketplacebadges.dev/version-short/gram-lang.gram-lang.svg?style=flat-square&color=007acc)](https://marketplace.visualstudio.com/items?itemName=gram-lang.gram-lang)
-[![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](https://www.gnu.org/licenses/gpl-3.0)
+[![Open VSX](https://img.shields.io/open-vsx/v/gram-lang/gram-lang?label=Open%20VSX&color=a60ee5&style=flat-square)](https://open-vsx.org/extension/gram-lang/gram-lang)
+[![License: GPL v3](https://img.shields.io/badge/License-GPL_v3-blue?style=flat-square)](https://www.gnu.org/licenses/gpl-3.0)
 
-*Part of the [Gram monorepo](https://git.gram-lang.org/gram-lang/gram).*
+*Part of the [Gram monorepo](https://git.gram-lang.org/gram-lang/gram) · [Documentation](https://gram-lang.org/docs/) · [Playground](https://gram-lang.org/play)*
 
-The official Visual Studio Code extension for the Gram recipe language. It provides a full language server with real-time diagnostics, advanced editing assistance, semantic highlighting (including compound quantities, unit ratios, temperature notes, and target states), and a dynamic Live Preview.
+Editor support for the [Gram](https://gram-lang.org) recipe DSL in VS Code and Open VSX editors (VSCodium, Cursor, Windsurf, Positron). Bundles [`@gram-lang/language-server`](https://www.npmjs.com/package/@gram-lang/language-server) with real-time diagnostics, autocomplete, canonical formatting, and side-by-side Live Preview and Run Sheet views. Nothing else to install.
 
----
+![Gram Live Preview side by side with a .gram recipe, recalculating quantities and nutrition live](https://gram-lang.org/media/vscode-live-preview.gif)
 
-## 📚 General Documentation
+## Features
 
-For full syntax specifications, grammar details, cheatsheets, and best practices, please refer to the **[Gram Documentation](https://gram-lang.org/docs/)**.
+- **Live Preview (`Gram: Live Preview`)**: side-by-side rendered recipe with ingredients, calculated quantities, baker's percentages, and nutrition (`Gram: Macros` jumps to the table). **Scale and stock** controls at the top let you change portions, scale factor, a target ingredient weight, the baker's reference, or already-made `@use` imports for the current sitting without editing the file.
+- **Run Sheet (`Gram: Run Sheet`)**: day-by-day kitchen plan showing each visit to the kitchen, what to take out, and background rests. Set a **Served at** time (using `timezone` and `availability` from `.gram/config.yaml`) or use **When to serve?** to find serving times that fit your schedule.
+- **Views and inspectors (`Gram: Show View...`)**: open any view (recipe, run sheet) or technical inspector (composed AST, compiled JSON as text or an interactive tree). Open panels follow the active `.gram` editor, update live, and keep their last valid rendering under a banner while the recipe has errors.
+- **Diagnostics and refactoring**: real-time syntax and semantic checks (missing references, unused declarations, circular `@use` imports), symbol rename (`F2` across references, percentages, and unit ratios), go to definition, find references, document outline, and folding.
+- **Autocomplete and hover**: suggestions for ingredients from your local YAML database, units, cookware, intermediate references, and `@use` paths; hover info for nutrition, scaled quantities, duration breakdowns, and unit ratios.
+- **Formatting, quick fixes and hints**: canonical formatting (`Format Document` / `Format on Save` via [`@gram-lang/format`](https://www.npmjs.com/package/@gram-lang/format)), quick fixes, volume-to-mass conversions, total-time inlay hints, and CodeLens actions.
+- **Offline and deterministic**: the bundled language server runs locally with no network calls and no AI.
 
----
+### Run sheet and serving times
 
-## 🛠️ Installation
+![Gram Run Sheet view recalculating kitchen visits and rests when choosing a serving time](https://gram-lang.org/media/vscode-run-sheet.gif)
 
-Search for **"Gram - Recipe Language"** in the Extensions view (`Ctrl+Shift+X` / `Cmd+Shift+X`) and install it, or install it directly from the VS Code Marketplace.
+### Autocomplete, hover and diagnostics
 
-### Building from source
+![Gram language server providing autocomplete, hover tooltips, diagnostics, and inlay hints in VS Code](https://gram-lang.org/media/vscode-lsp.gif)
 
-1. Clone the repository and navigate to the project root.
-2. Install dependencies and build the monorepo:
+## Installation
+
+- **VS Code**: install **Gram - Recipe Language** from the Extensions view (`Ctrl+Shift+X` / `Cmd+Shift+X`) or the [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=gram-lang.gram-lang).
+- **VSCodium, Cursor, Windsurf, Positron**: install from [Open VSX](https://open-vsx.org/extension/gram-lang/gram-lang).
+
+## Settings
+
+The `gram.*` settings control what the preview and run sheet display, using the same values and defaults as the CLI and the Playground:
+
+- **Display and scheduling**: `gram.miseEnPlace`, `gram.rests`, `gram.comments`, `gram.stepQuantities`, `gram.nutritionBasis`, `gram.bakersMathOnly`, `gram.timeFormat`.
+- **Analysis and database**: `gram.ingredientDatabase.path`, `gram.bakersMath`, `gram.massStandardization`, `gram.yieldCalculation`, `gram.nutritionEstimation`.
+
+Changes apply immediately to every open recipe. Project-level `timezone`, `availability`, and `database` settings are read from `.gram/config.yaml`. See the [VS Code extension documentation](https://gram-lang.org/docs/reference/tooling/vscode-extension/) for full details.
+
+## Building from source
+
+1. Clone the [Gram monorepo](https://git.gram-lang.org/gram-lang/gram) and move to the repository root.
+2. Install dependencies and build all packages with [Bun](https://bun.sh):
    ```bash
    bun install
    bun run build
    ```
-3. Navigate to the extension folder and package it using `vsce` (install `vsce` globally if you haven't already: `npm install -g @vscode/vsce`):
+3. Package the extension with `vsce` (`npm install -g @vscode/vsce` if needed):
    ```bash
    cd packages/vscode-extension
    vsce package
    ```
-4. Install the generated `.vsix` file in VS Code:
-   - Go to the Extensions view (`Ctrl+Shift+X` or `Cmd+Shift+X`).
-   - Click the `...` menu at the top right.
-   - Select **Install from VSIX...** and choose the generated file.
+4. In VS Code, open the Extensions view (`Ctrl+Shift+X` / `Cmd+Shift+X`), click `...` at the top right, select **Install from VSIX...**, and pick the generated `.vsix` file.
 
----
+## Issues and license
 
-## ⚡ Features
+Bug reports and feature requests are tracked on [Forgejo](https://git.gram-lang.org/gram-lang/gram/issues).
 
-*   **Language Server Protocol (LSP)**: Real-time diagnostics, missing reference checks, and unused declaration warnings.
-*   **Live Preview**: Real-time side-by-side rendering of the recipe, with its nutrition summary always shown (`Gram: Macros` jumps to the table). **Scale and stock** at the top lets you set the portions, a scale or a target quantity, the baker's reference and the imports you already made, for this sitting only.
-*   **Run Sheet View**: Shows the plan of your recipe: the days, when you are in the kitchen, what to take out for each visit and what goes on in between. A **Served at** field puts it on the calendar in your project's time zone and hours (`timezone` and `availability` in `.gram/config.yaml`), and **When to serve?** proposes the times that work over the next days. It replaces the Gantt chart (`Gram: Gantt Chart` now opens it, and is removed in 2.0.0).
-*   **Views and inspectors**: `Gram: Show View...` lists every view (recipe, run sheet) and the technical inspectors (composed AST and compiled JSON as text or an interactive tree). Open panels follow the active editor, update live, and keep their last valid rendering, under a banner, while the recipe has errors.
-*   **Settings**: The `gram.*` settings choose what the preview and the run sheet show, with the same values and defaults as the CLI and the playground: when the mise en place is planned (`gram.miseEnPlace`), how long a rest written as a range lasts (`gram.rests`), the comments (`gram.comments`), the quantities in the steps (`gram.stepQuantities`), the nutrition basis and baker's percentages, and what is computed from your ingredient database (`gram.massStandardization`, `gram.yieldCalculation`, `gram.nutritionEstimation`, `gram.bakersMath`). A change applies to every open recipe right away.
-*   **Smart Autocomplete**: Contextual suggestions for ingredients (from your local YAML database), units, and intermediate references.
-*   **Advanced Navigation**: Jump to definition, find all references, outline view, and AST-driven semantic highlighting.
-*   **Code Actions & Formatting**: Automatic document formatting (`Format Document` / `Format on Save` via `@gram-lang/format`), quick fixes for common errors, and volume-to-mass conversions.
-*   **Inlay Hints & CodeLens**: Displays the total time, in the recipe's language, and quick actions directly in the editor.
-
----
-
-## 🏗️ Structure
-
-*   `src/extension.ts`: Main entry point for the extension client.
-*   `src/views/`: Generic webview panels tracking outputs advertised by the language server (recipe, run sheet, inspectors), automatically following the active editor and handling error-paused states.
-*   `syntaxes/`: Contains the fallback TextMate grammar for Gram.
-*   `snippets/`: Built-in code snippets for standard recipe structures.
-*   `../language-server`: The LSP implementation providing all intelligence to this extension.
-
----
-
-## 📄 License
-
-This project is licensed under the GPL-3.0 License.
+Licensed under the [GPL-3.0](https://www.gnu.org/licenses/gpl-3.0) license.

@@ -24,7 +24,7 @@ const compiled = compile(ast);
 // compiled.shopping_list, compiled.sections, compiled.metrics, compiled.schedule, compiled.warnings, ...
 ```
 
-Cette fonction lève une `Error` JavaScript pour toute violation structurelle impossible à représenter sous forme d'avertissement récupérable (par exemple, la présence de plusieurs ingrédients annotés du marqueur de référence en pourcentage du boulanger `*`).
+Sur un `RecipeAST` valide, `compile()` ne lève jamais d'exception : les anomalies non bloquantes (y compris la présence de plusieurs ingrédients annotés du marqueur `*`, qui émet `MULTIPLE_BAKERS_PERCENTAGE`) sont collectées dans `warnings`. Elle ne lève une `Error` qu'en cas d'entrée invalide (par exemple un objet qui n'est pas un AST `Recipe` ou un `scaleFactor` invalide).
 
 ### `CompilerOptions`
 
@@ -88,7 +88,7 @@ interface Schedule {
 }
 ```
 
-:::note[Distinction Source vs Dérivé]
+:::note[Distinction source et dérivé]
 Toutes les propriétés de `CompilationResult` ne portent pas le même statut :
 
 | Propriété | Nature | Origine |
@@ -203,7 +203,7 @@ function maxDurationIn(unit: string): number
 
 ### Ancres de section
 
-<Since v="1.5.0" /> `readAnchor` lit une ancre de section (`-2h`, `-1j 12h`, `-1:30 h`) comme le planning la compte : strictement négative, une seule durée (pas de fourchette), en jours, heures et minutes (ni secondes ni prime). La valeur revient positive, en jours si l'ancre est écrite avec des jours (elle ouvre alors une journée de travail), sinon dans sa plus petite unité. Une ancre refusée revient avec l'avertissement qu'elle reçoit à la compilation.
+`readAnchor` lit une ancre de section (`-2h`, `-1j 12h`, `-1:30 h`) comme le planning la compte : strictement négative, une seule durée (pas de fourchette), en jours, heures et minutes (ni secondes ni prime). La valeur revient positive, en jours si l'ancre est écrite avec des jours (elle ouvre alors une journée de travail), sinon dans sa plus petite unité. Une ancre refusée revient avec l'avertissement qu'elle reçoit à la compilation.
 
 ```typescript
 function readAnchor(raw: string): AnchorReading

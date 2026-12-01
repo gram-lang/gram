@@ -11,7 +11,7 @@ Voici les structures JSON qui transitent entre les étapes du pipeline, ainsi qu
 
 ## 1. L'AST (`@gram-lang/parser`)
 
-Le parseur transforme le code source de la recette en un Arbre Syntaxique Abstrait :
+Le parseur transforme le code source de la recette en un arbre syntaxique abstrait :
 
 <Tabs>
   <TabItem label="Source .gram">
@@ -80,7 +80,7 @@ Mélanger @farine{200g} et @lait{200ml}.
   </TabItem>
 </Tabs>
 
-`getAST()` retourne cette structure. Les décalages d'octets (`loc`) sont omis ci-dessus pour la lisibilité — chaque nœud, hormis `RecipeAST` lui-même, en possède un. Consultez la [référence du parseur](/fr/docs/reference/api/parser) pour l'inventaire complet des interfaces de nœuds et l'énumération `ASTNodeType`.
+`getAST()` retourne cette structure. Les décalages d'octets (`loc`) sont omis ci-dessus pour la lisibilité : chaque nœud, hormis `RecipeAST` lui-même, en possède un. Consultez la [référence du parseur](/fr/docs/reference/api/parser) pour l'inventaire complet des interfaces de nœuds et l'énumération `ASTNodeType`.
 
 ## 2. Recettes compilées & analysées (`@gram-lang/kitchen`, `@gram-lang/analyzer`)
 
@@ -90,7 +90,7 @@ Mélanger @farine{200g} et @lait{200ml}.
   <TabItem label="Recette compilée (Kitchen)">
 ```json
 {
-  "generator": "@gram-lang/kitchen@1.5.0",
+  "generator": "@gram-lang/kitchen@1.6.0",
   "title": "Crêpes",
   "slug": "crepes",
   "meta": { "title": "Crêpes" },
@@ -175,7 +175,7 @@ Mélanger @farine{200g} et @lait{200ml}.
   <TabItem label="Recette analysée (Analyzer)">
 ```json
 {
-  "generator": "@gram-lang/kitchen@1.5.0",
+  "generator": "@gram-lang/kitchen@1.6.0",
   "title": "Crêpes",
   "slug": "crepes",
   "meta": { "title": "Crêpes" },
@@ -285,13 +285,13 @@ La recette compilée expose `generator` (version du compilateur), `miseEnPlace` 
 <Since type="deprecated" v="1.4.0" /> Les anciens champs `timings` et `backgroundTasks` par étape, ainsi que `metrics.totalTime`, `metrics.idleTime` et les ventilations temporelles de `metrics` sont dépréciés : ils sont maintenus jusqu'à la version 2.0.0, mais ont été omis de l'exemple ci-dessus par souci de clarté. La [référence de l'API Kitchen](/fr/docs/reference/api/kitchen) documente chaque champ et ses remplaçants.
 :::
 
-Remarquez le vocabulaire `StepToken` généré par le compilateur au sein de `content` : le texte narratif pur est une simple `string` ; les ingrédients, le matériel et les références partagent la forme `Usage` (sans champ `type`, identifiés par la présence d'un `id`) ; les minuteurs, températures, états attendus (`checkpoint`, depuis la 1.5.0 : `{ type, state, note? }`), commentaires et déclarations portent chacun un discriminant `type` explicite en minuscules. Cette distinction avec l'énumération `ASTNodeType` (en PascalCase) du parseur est délibérée : elle caractérise la charge utile *compilée*, non la syntaxe d'entrée. Consultez le guide [Créer une UI personnalisée](/fr/docs/how-to/build-custom-ui) pour un exemple d'intégration dans un framework front-end.
+Remarquez le vocabulaire `StepToken` généré par le compilateur au sein de `content` : le texte narratif pur est une simple `string` ; les ingrédients, le matériel et les références partagent la forme `Usage` (sans champ `type`, identifiés par la présence d'un `id`) ; les minuteurs, températures, états attendus (`checkpoint` : `{ type, state, note? }`), commentaires et déclarations portent chacun un discriminant `type` explicite en minuscules. Cette distinction avec l'énumération `ASTNodeType` (en PascalCase) du parseur est délibérée : elle caractérise la charge utile *compilée*, non la syntaxe d'entrée. Consultez le guide [Créer une UI personnalisée](/fr/docs/how-to/build-custom-ui) pour un exemple d'intégration dans un framework front-end.
 
 :::caution[Champs internes : `_usageId` et `_usageIds`]
 `_usageId` désigne une mention d'un ingrédient ou d'un ustensile : le jeton dans le `content` d'une étape et son entrée dans les `ingredients` ou le `cookware` de la section portent le même. `_usageIds`, sur une entrée qui regroupe plusieurs mentions (la liste de courses, les listes d'ingrédients analysées), donne les mentions qu'elle rassemble. Le tiret bas les signale comme internes : leur numérotation peut changer dès que la recette change, leur forme peut évoluer, et une prochaine version les remplacera par un identifiant public. Ne les stockez pas et ne comptez pas sur leurs valeurs.
 :::
 
-<Since v="1.5.0" /> Un jeton minuteur comporte `raw` (la durée telle qu'écrite entre accolades) et `minutes` (la durée retenue pour l'ordonnancement, ou le milieu d'une fourchette). `quantity` et `unit` restent renseignés dans la plus petite unité écrite (`1h20` donne `80` `min`) pour la compatibilité ascendante, tandis que les formats antérieurs à la 1.5 (`1.5h`) restent inchangés. Un minuteur non reconnu ne conserve que `raw` (ainsi que `name` et `isPassive`) afin de pouvoir s'afficher tel qu'écrit.
+Un jeton minuteur comporte `raw` (la durée telle qu'écrite entre accolades) et `minutes` (la durée retenue pour l'ordonnancement, ou le milieu d'une fourchette). `quantity` et `unit` restent renseignés dans la plus petite unité écrite (`1h20` donne `80` `min`) pour la compatibilité ascendante, tandis que les formats antérieurs à la 1.5 (`1.5h`) restent inchangés. Un minuteur non reconnu ne conserve que `raw` (ainsi que `name` et `isPassive`) afin de pouvoir s'afficher tel qu'écrit.
 
 ```json
 { "type": "timer", "raw": "1h30", "quantity": { "type": "single", "value": 90 }, "unit": "min", "minutes": 90 }
@@ -299,7 +299,7 @@ Remarquez le vocabulaire `StepToken` généré par le compilateur au sein de `co
 { "type": "timer", "raw": "1:30" }
 ```
 
-<Since v="1.5.0" /> Une [somme de quantités](/fr/docs/reference/syntax/ingredients/#sommes-de-quantités) (`@farine{1 cup + 1 tbsp}`) ajoute `parts` à son `Usage` : chaque terme écrit avec `qty` (nombre ou `QuantityValue`), `unit`, et `minus: true` pour les termes soustraits. **`parts` fait foi** ; `qty` et `unit` fournissent un résumé de compatibilité :
+Une [somme de quantités](/fr/docs/reference/syntax/ingredients/#sommes-de-quantités) (`@farine{1 cup + 1 tbsp}`) ajoute `parts` à son `Usage` : chaque terme écrit avec `qty` (nombre ou `QuantityValue`), `unit`, et `minus: true` pour les termes soustraits. **`parts` fait foi** ; `qty` et `unit` fournissent un résumé de compatibilité :
 
 - **Une seule nature d'unité** : `qty` et `unit` contiennent le total, dans la plus petite unité écrite quand les termes partagent une échelle (`{1 cup + 1 tbsp}` donne `17` `tbsp`), ou sinon en `ml` / `g`. Une fourchette dans un terme rend le total sous forme de fourchette.
 - **Plusieurs natures** (un volume et une masse, ou des unités inconnues) : `qty` est omis et `unit` contient l'expression écrite (`"1 cup + 20 g"`), à la manière d'une quantité textuelle (`{une pincée}`). Lisez `parts` plutôt que d'analyser cette chaîne.
@@ -350,8 +350,8 @@ Lorsqu'une recette importe des sous-modules via la directive modulaire `@use`, `
 }
 ```
 
-- **`modules`** : Tableau des modules importés contributeurs (`ModuleInfo`), précisant le nom de liaison local, l'URI source, le facteur d'échelle résolu et le mode d'intégration (`"inline"` ou `"stocked"`).
-- **`section.module`** : Présent sur toute section issue d'un import (`ComposedSection`), garantissant la traçabilité de provenance pour les interfaces utilisateurs et les moteurs de rendu.
+- **`modules`** : tableau des modules importés contributeurs (`ModuleInfo`), précisant le nom de liaison local, l'URI source, le facteur d'échelle résolu et le mode d'intégration (`"inline"` ou `"stocked"`).
+- **`section.module`** : présent sur toute section issue d'un import (`ComposedSection`), garantissant la traçabilité de provenance pour les interfaces utilisateurs et les moteurs de rendu.
 
 ## 4. Base de données d'ingrédients (YAML)
 
@@ -367,8 +367,8 @@ ingredients:
     aliases: ["flour"]
     category: "Céréales"
     physical:
-      density: 0.59       # g/mL — fait le pont entre unités de volume ("1 tasse") et masse en grammes
-      yield: 1.0          # fraction (0, 1] — ratio net/brut après épluchage ou parage
+      density: 0.59       # g/mL : fait le pont entre unités de volume ("1 tasse") et masse en grammes
+      yield: 1.0          # fraction (0, 1] : ratio net/brut après épluchage ou parage
       unit_weight: 120    # grammes par « unité » (ex. : "1 farine" si utilisé nu)
     nutrition:            # toutes les valeurs pour 100 g de produit brut
       calories: 364       # en kcal
@@ -393,7 +393,7 @@ farine:
 
 Les blocs `physical` et `nutrition` sont tous deux optionnels. Une entrée dépourvue de ces blocs reste valide (elle ne fournira simplement aucune conversion de masse ou macro nutritionnel, déclenchant un `missingMassIngredients` ou l'avertissement `MISSING_MACROS`). Seul le champ `name` est strictement obligatoire. Les sous-champs `nutrition.calories`, `protein`, `carbs` et `fat` sont obligatoires dès lors que la clé `nutrition` est déclarée. Les autres (`sugar`, `fiber`, `sodium`, `sat_fat`, `mono_fat`, `poly_fat`, `alcohol`) sont optionnels.
 
-**Les unités doivent être scrupuleusement respectées** : `calories` est exprimé en kcal, `sodium` en **milligrammes (mg)**, et tous les autres nutriments en grammes (g) — l'ensemble étant rapporté à 100 g d'ingrédient brut. L'inventaire complet des nutriments gérés, leurs unités et leur ordre d'affichage proviennent de la constante canonique `NUTRIENTS` exportée par `@gram-lang/analyzer`.
+**Les unités doivent être scrupuleusement respectées** : `calories` est exprimé en kcal, `sodium` en **milligrammes (mg)**, et tous les autres nutriments en grammes (g), l'ensemble étant rapporté à 100 g d'ingrédient brut. L'inventaire complet des nutriments gérés, leurs unités et leur ordre d'affichage proviennent de la constante canonique `NUTRIENTS` exportée par `@gram-lang/analyzer`.
 
 <span id="5-le-plan-de-travail"></span>
 
@@ -464,7 +464,7 @@ Structure de données du <Term id="runSheet" /> (`@gram-lang/scheduler`), telle 
     href="/fr/docs/reference/api/analyzer/"
   />
   <LinkCard
-    title="Créer une interface sur-mesure"
+    title="Créer une interface sur mesure"
     description="Tutoriel complet pour lier ces objets JSON à des composants d'interface natifs."
     href="/fr/docs/how-to/build-custom-ui/"
   />

@@ -173,67 +173,70 @@ const mockNutrientRows = portionRows
       <div class="modern-features-container">
         <!-- Content Area -->
         <div class="features-content">
-          <!-- Feature: Nutrition -->
+          <!-- Feature: Modules -->
           <details class="feature-accordion" open>
             <summary class="feature-summary">
-              <h3 class="feature-title">{t.tabNutritionTitle}</h3>
+              <h3 class="feature-title">{t.tabModulesTitle}</h3>
             </summary>
             <FeaturePanel
-              id="feature-nutrition"
-              title={t.tabNutritionTitle}
-              desc={t.tabNutritionDesc}
-              link={t.tabNutritionLink}
+              id="feature-modules"
+              title={t.tabModulesTitle}
+              desc={t.tabModulesDesc}
+              link={t.tabModulesLink}
               learnMoreText={t.learnMore}
-              inputCode={t.nutritionInput}
-              outputCode={t.nutritionOutput}
+              inputCode={t.modulesInput}
+              outputCode={t.modulesOutput}
               gramLang={gramLang}
               codeThemes={codeThemes}
             >
-              <div class="modern-mockup-card nut-card-mock" role="region" aria-label={nutritionDict.renderer.nutritionTableTitle}>
-                <ul class="kit-mock">
-                  <li>
-                    <span class="kit-mock-name">{lang === "fr" ? "crème liquide" : "heavy cream"}</span>
-                    <span class="kit-mock-qty"><span class="kit-mock-orig">{lang === "fr" ? "1 tasse" : "1 cup"}</span><strong>240 g</strong></span>
-                  </li>
-                  <li>
-                    <span class="kit-mock-name">{lang === "fr" ? "sucre glace" : "powdered sugar"}</span>
-                    <span class="kit-mock-qty"><span class="kit-mock-orig">{lang === "fr" ? "2 c.à.s" : "2 tbsp"}</span><strong>15 g</strong></span>
-                  </li>
-                  <li>
-                    <span class="kit-mock-name">{lang === "fr" ? "extrait de vanille" : "vanilla extract"}</span>
-                    <span class="kit-mock-qty"><span class="kit-mock-orig">{lang === "fr" ? "1 c.à.c" : "1 tsp"}</span><strong>4 g</strong></span>
-                  </li>
-                </ul>
-                <div class="nut-panel-mock">
-                  <div class="nut-header-mock">
-                    <strong>{nutritionDict.renderer.nutritionTableTitle}</strong>
-                    <span>{nutritionDict.renderer.estimateTooltip}</span>
+              <div class="modern-mockup-card rendered-recipe-mock" role="region" aria-label={lang === "fr" ? "Recette modulaire assemblée" : "Composed modular recipe"}>
+                <!-- Section 1 : Base importée (inlinée et mise à l'échelle) -->
+                <div class="rendered-section">
+                  <div class="rendered-section-header">
+                    <h4>{lang === "fr" ? "Pâte Sablée" : "Crust"}</h4>
+                    <span class="rendered-module-badge">
+                      📦 {lang === "fr" ? "bases/pate-sablee.gram" : "bases/shortcrust.gram"} &rarr; {lang === "fr" ? "pâte" : "crust"} (×0.5)
+                    </span>
                   </div>
-                  <table class="nut-table-mock">
-                    <thead>
-                      <tr>
-                        <th scope="col"><span class="sr-only">{nutritionDict.renderer.nutritionNutrient}</span></th>
-                        <th scope="col">{nutritionDict.renderer.nutritionPerPortion}</th>
-                        <th scope="col">{nutritionDict.renderer.nutritionPer100g}</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      <tr class="nut-energy-mock">
-                        <th scope="row">{nutritionDict.renderer.nutrients.calories}</th>
-                        <td><span class="kcal">{kcalPortion} kcal</span><span class="kj">{kj(kcalPortion)} kJ</span></td>
-                        <td><span class="kcal">{kcal100} kcal</span><span class="kj">{kj(kcal100)} kJ</span></td>
-                      </tr>
-                      {
-                        mockNutrientRows.map((row) => (
-                          <tr class:list={{ nested: row.nested }}>
-                            <th scope="row">{row.label}</th>
-                            <td>{row.portion}</td>
-                            <td>{row.per100}</td>
-                          </tr>
-                        ))
-                      }
-                    </tbody>
-                  </table>
+                  <ol class="gram-steps">
+                    <li>
+                      <span class="action">{lang === "fr" ? "Sabler" : "Mix"}</span>
+                      {lang === "fr" ? "La " : "The "}<strong
+                        >{lang === "fr" ? "farine" : "flour"}</strong
+                      > (125g), {lang === "fr" ? "le " : ""}<strong
+                        >{lang === "fr" ? "beurre" : "butter"}</strong
+                      > (62.5g), {lang === "fr" ? "le " : ""}<strong
+                        >{lang === "fr" ? "sucre glace" : "powdered sugar"}</strong
+                      > (45g){lang === "fr" ? " et l'" : ", and "}<strong
+                        >{lang === "fr" ? "eau" : "water"}</strong
+                      > (17.5g).
+                    </li>
+                  </ol>
+                </div>
+
+                <!-- Section 2 : Recette hôte -->
+                <div class="rendered-section">
+                  <div class="rendered-section-header">
+                    <h4>{lang === "fr" ? "Tarte Citron" : "Lemon Tart"}</h4>
+                  </div>
+                  <ol class="gram-steps" start="2">
+                    <li>
+                      <span class="action">{lang === "fr" ? "Foncer" : "Line"}</span>
+                      {lang === "fr" ? "Le cercle à tarte avec la " : "The tart ring with "}<strong
+                        >{lang === "fr" ? "pâte" : "&crust"}</strong
+                      > (250g).
+                    </li>
+                    <li>
+                      <span class="action">{lang === "fr" ? "Cuire" : "Bake"}</span>
+                      {lang === "fr" ? "Au four pendant " : "Blind bake for "}<strong>18min</strong> {lang === "fr" ? "à " : "at "}<strong>175°C</strong>.
+                    </li>
+                    <li>
+                      <span class="action">{lang === "fr" ? "Garnir" : "Fill"}</span>
+                      {lang === "fr" ? "Verser le " : "Pour in the "}<strong
+                        >{lang === "fr" ? "crémeux citron" : "lemon curd"}</strong
+                      > (300g).
+                    </li>
+                  </ol>
                 </div>
               </div>
             </FeaturePanel>
@@ -303,75 +306,6 @@ const mockNutrientRows = portionRows
             </FeaturePanel>
           </details>
 
-          <!-- Feature: Modules -->
-          <details class="feature-accordion">
-            <summary class="feature-summary">
-              <h3 class="feature-title">{t.tabModulesTitle}</h3>
-            </summary>
-            <FeaturePanel
-              id="feature-modules"
-              title={t.tabModulesTitle}
-              desc={t.tabModulesDesc}
-              link={t.tabModulesLink}
-              learnMoreText={t.learnMore}
-              inputCode={t.modulesInput}
-              outputCode={t.modulesOutput}
-              gramLang={gramLang}
-              codeThemes={codeThemes}
-            >
-              <div class="modern-mockup-card rendered-recipe-mock" role="region" aria-label={lang === "fr" ? "Recette modulaire assemblée" : "Composed modular recipe"}>
-                <!-- Section 1 : Base importée (inlinée et mise à l'échelle) -->
-                <div class="rendered-section">
-                  <div class="rendered-section-header">
-                    <h4>{lang === "fr" ? "Pâte Sablée" : "Crust"}</h4>
-                    <span class="rendered-module-badge">
-                      📦 {lang === "fr" ? "bases/pate-sablee.gram" : "bases/shortcrust.gram"} &rarr; {lang === "fr" ? "pâte" : "crust"} (×0.5)
-                    </span>
-                  </div>
-                  <ol class="gram-steps">
-                    <li>
-                      <span class="action">{lang === "fr" ? "Sabler" : "Mix"}</span>
-                      {lang === "fr" ? "La " : "The "}<strong
-                        >{lang === "fr" ? "farine" : "flour"}</strong
-                      > (125g), {lang === "fr" ? "le " : ""}<strong
-                        >{lang === "fr" ? "beurre" : "butter"}</strong
-                      > (62.5g), {lang === "fr" ? "le " : ""}<strong
-                        >{lang === "fr" ? "sucre glace" : "powdered sugar"}</strong
-                      > (45g){lang === "fr" ? " et l'" : ", and "}<strong
-                        >{lang === "fr" ? "eau" : "water"}</strong
-                      > (17.5g).
-                    </li>
-                  </ol>
-                </div>
-
-                <!-- Section 2 : Recette hôte -->
-                <div class="rendered-section">
-                  <div class="rendered-section-header">
-                    <h4>{lang === "fr" ? "Tarte Citron" : "Lemon Tart"}</h4>
-                  </div>
-                  <ol class="gram-steps" start="2">
-                    <li>
-                      <span class="action">{lang === "fr" ? "Foncer" : "Line"}</span>
-                      {lang === "fr" ? "Le cercle à tarte avec la " : "The tart ring with "}<strong
-                        >{lang === "fr" ? "pâte" : "&crust"}</strong
-                      > (250g).
-                    </li>
-                    <li>
-                      <span class="action">{lang === "fr" ? "Cuire" : "Bake"}</span>
-                      {lang === "fr" ? "Au four pendant " : "Blind bake for "}<strong>18min</strong> {lang === "fr" ? "à " : "at "}<strong>175°C</strong>.
-                    </li>
-                    <li>
-                      <span class="action">{lang === "fr" ? "Garnir" : "Fill"}</span>
-                      {lang === "fr" ? "Verser le " : "Pour in the "}<strong
-                        >{lang === "fr" ? "crémeux citron" : "lemon curd"}</strong
-                      > (300g).
-                    </li>
-                  </ol>
-                </div>
-              </div>
-            </FeaturePanel>
-          </details>
-
           <!-- Feature: Scale -->
           <details class="feature-accordion">
             <summary class="feature-summary">
@@ -390,19 +324,19 @@ const mockNutrientRows = portionRows
             >
               <table class="modern-mockup-card tabular-mockup">
                 <caption class="sr-only">
-                  {lang === "fr" ? "Pourcentages du boulanger pour la recette" : "Baker's percentages for the recipe"}
+                  {lang === "fr" ? "Quantités relatives et pourcentages du boulanger pour la recette" : "Relative quantities and baker's percentages for the recipe"}
                 </caption>
                 <thead>
                   <tr class="sr-only">
-                    <th scope="col">{lang === "fr" ? "Ingrédient et poids" : "Ingredient and weight"}</th>
-                    <th scope="col">{lang === "fr" ? "Pourcentage" : "Percentage"}</th>
+                    <th scope="col">{lang === "fr" ? "Ingrédient et quantité" : "Ingredient and quantity"}</th>
+                    <th scope="col">{lang === "fr" ? "Pourcentage ou ratio" : "Percentage or ratio"}</th>
                   </tr>
                 </thead>
                 <tbody>
                   <tr class="tab-row reference-row">
                     <td class="tab-name"
                       ><strong
-                        >{lang === "fr" ? "Farine T65" : "Bread Flour"}</strong
+                        >{lang === "fr" ? "Farine T65" : "Bread flour"}</strong
                       > - 400g</td
                     >
                     <td class="tab-val tab-val-ref">100%</td>
@@ -411,7 +345,7 @@ const mockNutrientRows = portionRows
                     <td class="tab-name"
                       ><strong
                         >{
-                          lang === "fr" ? "Farine Complète" : "Whole Wheat"
+                          lang === "fr" ? "Farine complète" : "Whole wheat"
                         }</strong
                       > - 100g</td
                     >
@@ -419,24 +353,96 @@ const mockNutrientRows = portionRows
                   </tr>
                   <tr class="tab-row">
                     <td class="tab-name"
-                      ><strong>{lang === "fr" ? "Eau" : "Water"}</strong> - 375g</td
+                      ><strong>{lang === "fr" ? "Eau" : "Water"}</strong> - 300g</td
                     >
                     <td class="tab-val">75%</td>
                   </tr>
                   <tr class="tab-row">
                     <td class="tab-name"
-                      ><strong>{lang === "fr" ? "Levain" : "Levain"}</strong> - 100g</td
+                      ><strong>{lang === "fr" ? "Levain" : "Levain"}</strong> - 80g</td
                     >
                     <td class="tab-val">20%</td>
                   </tr>
                   <tr class="tab-row">
                     <td class="tab-name"
-                      ><strong>{lang === "fr" ? "Sel" : "Salt"}</strong> - 10g</td
+                      ><strong>{lang === "fr" ? "Sel" : "Salt"}</strong> - 8g</td
                     >
                     <td class="tab-val">2%</td>
                   </tr>
+                  <tr class="tab-row">
+                    <td class="tab-name"
+                      ><strong>{lang === "fr" ? "Romarin" : "Rosemary"}</strong> - {lang === "fr" ? "2 branches" : "2 sprigs"}</td
+                    >
+                    <td class="tab-val">1 / 200g</td>
+                  </tr>
                 </tbody>
               </table>
+            </FeaturePanel>
+          </details>
+
+          <!-- Feature: Nutrition -->
+          <details class="feature-accordion">
+            <summary class="feature-summary">
+              <h3 class="feature-title">{t.tabNutritionTitle}</h3>
+            </summary>
+            <FeaturePanel
+              id="feature-nutrition"
+              title={t.tabNutritionTitle}
+              desc={t.tabNutritionDesc}
+              link={t.tabNutritionLink}
+              learnMoreText={t.learnMore}
+              inputCode={t.nutritionInput}
+              outputCode={t.nutritionOutput}
+              gramLang={gramLang}
+              codeThemes={codeThemes}
+            >
+              <div class="modern-mockup-card nut-card-mock" role="region" aria-label={nutritionDict.renderer.nutritionTableTitle}>
+                <ul class="kit-mock">
+                  <li>
+                    <span class="kit-mock-name">{lang === "fr" ? "crème liquide" : "heavy cream"}</span>
+                    <span class="kit-mock-qty"><span class="kit-mock-orig">{lang === "fr" ? "1 tasse" : "1 cup"}</span><strong>240 g</strong></span>
+                  </li>
+                  <li>
+                    <span class="kit-mock-name">{lang === "fr" ? "sucre glace" : "powdered sugar"}</span>
+                    <span class="kit-mock-qty"><span class="kit-mock-orig">{lang === "fr" ? "2 c.à.s" : "2 tbsp"}</span><strong>15 g</strong></span>
+                  </li>
+                  <li>
+                    <span class="kit-mock-name">{lang === "fr" ? "extrait de vanille" : "vanilla extract"}</span>
+                    <span class="kit-mock-qty"><span class="kit-mock-orig">{lang === "fr" ? "1 c.à.c" : "1 tsp"}</span><strong>4 g</strong></span>
+                  </li>
+                </ul>
+                <div class="nut-panel-mock">
+                  <div class="nut-header-mock">
+                    <strong>{nutritionDict.renderer.nutritionTableTitle}</strong>
+                    <span>{nutritionDict.renderer.estimateTooltip}</span>
+                  </div>
+                  <table class="nut-table-mock">
+                    <thead>
+                      <tr>
+                        <th scope="col"><span class="sr-only">{nutritionDict.renderer.nutritionNutrient}</span></th>
+                        <th scope="col">{nutritionDict.renderer.nutritionPerPortion}</th>
+                        <th scope="col">{nutritionDict.renderer.nutritionPer100g}</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr class="nut-energy-mock">
+                        <th scope="row">{nutritionDict.renderer.nutrients.calories}</th>
+                        <td><span class="kcal">{kcalPortion} kcal</span><span class="kj">{kj(kcalPortion)} kJ</span></td>
+                        <td><span class="kcal">{kcal100} kcal</span><span class="kj">{kj(kcal100)} kJ</span></td>
+                      </tr>
+                      {
+                        mockNutrientRows.map((row) => (
+                          <tr class:list={{ nested: row.nested }}>
+                            <th scope="row">{row.label}</th>
+                            <td>{row.portion}</td>
+                            <td>{row.per100}</td>
+                          </tr>
+                        ))
+                      }
+                    </tbody>
+                  </table>
+                </div>
+              </div>
             </FeaturePanel>
           </details>
         </div>
@@ -751,12 +757,12 @@ const mockNutrientRows = portionRows
 
   .button.primary {
     background-color: var(--sl-color-accent);
-    color: #1a0d00;
+    color: var(--gram-on-accent);
     font-weight: 700;
   }
   .button.primary:hover {
     background-color: var(--gram-orange-light, #ff952b);
-    color: #1a0d00;
+    color: var(--gram-on-accent);
   }
 
   .button.secondary {

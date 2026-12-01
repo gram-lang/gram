@@ -4,13 +4,12 @@ description: "Group related ingredient parts like zest and juice under one paren
 ---
 
 import { LinkCard, CardGrid } from '@astrojs/starlight/components';
-import Since from '../../../../../components/Since.astro';
 
-In real-world cooking, recipes often require specific parts of an `@ingredient`—like the **zest** and **juice** of a lemon. 
+In real-world cooking, recipes often require specific parts of an `@ingredient`, like the **zest** and **juice** of a lemon. 
 
 If you write `@lemon zest` and `@lemon juice` separately, your shopping list will treat them as two completely different products. But lemons are bought whole!
 
-To solve this, Gram introduces **Composite Ingredients**. By telling Gram that the juice and the zest both come from a parent `<@lemon`, the compiler can mathematically optimize your shopping list. If you need the juice of 2 lemons and the zest of 1 lemon, Gram understands they share the same physical source and will smartly add exactly **2 whole lemons** to your shopping list.
+To solve this, Gram introduces **composite ingredients**. By telling Gram that the juice and the zest both come from a parent `<@lemon`, the compiler can mathematically optimize your shopping list. If you need the juice of 2 lemons and the zest of 1 lemon, Gram understands they share the same physical source and will add exactly **2 whole lemons** to your shopping list.
 
 ## Syntax
 
@@ -18,7 +17,7 @@ You define a composite ingredient using the `<` operator (which can be read as *
 
 **Format**: `@childName{childQty}<@parentName{parentCost}`
 
-- **`childName{childQty}`**: The specific part you are using in this step. Write its **full name**, parent word included (e.g., `@lemon juice{100ml}`), not a bare generic word — see [Naming the child](#naming-the-child) below for why. Like any other `@ingredient`, `{childQty}` is only required for a multi-word name.
+- **`childName{childQty}`**: The specific part you are using in this step. Write its **full name**, parent word included (e.g., `@lemon juice{100ml}`), not a bare generic word (see [Naming the child](#naming-the-child) below for why). Like any other `@ingredient`, `{childQty}` is only required for a multi-word name.
 - **`<@parentName`**: The physical item you actually buy at the store (e.g., `<@lemon`).
 - **`{parentCost}`**: *(Optional)* How much of the parent is consumed to yield this child part (e.g., `{2}`). If you don't write it, it defaults to `1`.
 
@@ -51,14 +50,14 @@ Here is how you would declare that 100ml of juice requires 2 lemons, but the zes
 
 [Add] Then add the @lemon zest{1}<@lemon. // Implicitly costs 1 lemon
 ```
-**Total required in Shopping List**: 2 Lemons.
+**Total required in shopping list**: 2 lemons.
 
-:::caution[Strict Spacing]
+:::caution[Strict spacing]
 Spaces are **strictly forbidden** around the `<` operator.
 - ❌ `@lemon zest{1} < @lemon`
 - ✅ `@lemon zest{1}<@lemon`
 
-With spaces, Gram reads two separate ingredients and buys the lemon on top of the zest. It says so with a [`SPACED_COMPOSITE`](/docs/reference/api/warnings#spaced_composite) warning <Since v="1.5.2" />, which the editor fixes in one click.
+With spaces, Gram reads two separate ingredients and buys the lemon on top of the zest. It says so with a [`SPACED_COMPOSITE`](/docs/reference/api/warnings#spaced_composite) warning, which the editor fixes in one click.
 :::
 
 ## Calculation rules
@@ -73,7 +72,7 @@ If you use different parts of the same parent (like zest and juice), Gram knows 
 
 [Add] @lemon juice{1}<@lemon. // Needs 1 lemon
 ```
-> 🛒 **Shopping List**: 1 Lemon (The single lemon provides both parts).
+> **Shopping list**: 1 lemon (the single lemon provides both parts).
 
 ### 2. The addition rule (same part)
 If you use the *same* part multiple times across different steps of your recipe, Gram adds them up. You can't magically get two zests from one lemon!
@@ -83,7 +82,7 @@ If you use the *same* part multiple times across different steps of your recipe,
 
 [Add] @lemon zest{1}<@lemon.  // Needs another lemon
 ```
-> 🛒 **Shopping List**: 2 Lemons.
+> **Shopping list**: 2 lemons.
 
 ### 3. Direct usage aggregation
 If you also use the whole parent ingredient directly (e.g., cutting a whole lemon into wedges for garnish), Gram simply adds it to the optimized total.
@@ -95,10 +94,9 @@ If you also use the whole parent ingredient directly (e.g., cutting a whole lemo
 
 [Cut] @lemon{2} into wedges.  // Needs 2 whole lemons
 ```
-> 🛒 **Shopping List**: 3 Lemons.
+> **Shopping list**: 3 lemons.
 
 ### 4. One total per unit
-<Since v="1.5.2" />
 
 The three rules above add up amounts of one unit, or of units that convert into each other (`g` and `kg`, `cup` and `tbsp`). When the parent is used in units that don't (`100 g` here, `2` there), Gram never mixes them: it keeps one entry per unit, each with the parts drawn in that unit, like any ingredient bought in two units.
 
@@ -107,7 +105,7 @@ The three rules above add up amounts of one unit, or of units that convert into 
 
 [Brown] @brown butter{1}<@butter{2}.  // 2 pieces of butter
 ```
-> 🛒 **Shopping List**: Butter, 2, and Butter, 100 g.
+> **Shopping list**: Butter, 2, and Butter, 100 g.
 
 ## Shopping list output
 
@@ -129,11 +127,11 @@ For the example above, the JSON output would look like this:
 }
 ```
 
-A parent drawn in a unit carries it in `unit` (`"unit": "g"`; no `unit` means pieces), and each entry of a parent used in several units carries `"multiUnit": true` <Since v="1.5.2" />.
+A parent drawn in a unit carries it in `unit` (`"unit": "g"`; no `unit` means pieces), and each entry of a parent used in several units carries `"multiUnit": true`.
 
 ## Section ingredient lists
 
-Unlike the shopping list, a section's own ingredient list is flat, not nested — but it still shows which parent a composite child came from, appended in parentheses right after the child's name:
+Unlike the shopping list, a section's own ingredient list is flat, not nested, but it still shows which parent a composite child came from, appended in parentheses right after the child's name:
 
 ```md
 **Ingredients**:
@@ -141,7 +139,7 @@ Unlike the shopping list, a section's own ingredient list is flat, not nested �
 - **lemon juice** (lemon)
 ```
 
-This parenthetical works the same regardless of how you named the child — it's what keeps a bare short name (`@zest`, `@juice`) traceable to its parent if you do use one. But it's a *display* aid only; it doesn't change the child's underlying database identity, which is why the full name is still the safer default (see [Naming the child](#naming-the-child) above).
+This parenthetical works the same regardless of how you named the child: it's what keeps a bare short name (`@zest`, `@juice`) traceable to its parent if you do use one. But it's a *display* aid only; it doesn't change the child's underlying database identity, which is why the full name is still the safer default (see [Naming the child](#naming-the-child) above).
 
 If the parent itself also has a `()` preparation (e.g. `@lemon juice{150ml}<@lemon{1}(cut in half)`), it's folded into the same parenthetical, after the parent's name:
 
@@ -150,7 +148,7 @@ If the parent itself also has a `()` preparation (e.g. `@lemon juice{150ml}<@lem
 - **lemon juice** (lemon, cut in half)
 ```
 
-The parent's preparation never appears in the shopping list — like any other preparation note, it's instructional context for the recipe, not a shopping-list attribute.
+The parent's preparation never appears in the shopping list: like any other preparation note, it's instructional context for the recipe, not a shopping-list attribute.
 
 ## Related resources
 

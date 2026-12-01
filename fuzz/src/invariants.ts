@@ -1,4 +1,9 @@
 import { hasChanges } from "@gram-lang/format";
+import {
+	allDiagnosticInfo,
+	type LintDiagnostic,
+	type TextPatch,
+} from "@gram-lang/modules/lint";
 import { GramParseError } from "@gram-lang/parser";
 import {
 	firstDifference,
@@ -55,11 +60,172 @@ function noThrow(
 }
 
 /**
- * The time an input may take through parse + compile + format, in ms. Wide on
+ * Where a span of the source lands once `patches` (in text order, never
+ * overlapping) are applied. Text inserted at the span's start goes before
+ * it, at its end after it; a span edge inside a replaced range moves to the
+ * start (or the end) of its replacement.
+ */
+export function mapSpan(
+	patches: readonly TextPatch[],
+	span: { start: number; end: number },
+): { start: number; end: number } {
+	const map = (offset: number, edge: "start" | "end") => {
+		let delta = 0;
+		for (const p of patches) {
+			const grows = p.replacement.length - (p.end - p.start);
+			const insertion = p.start === p.end;
+			if (
+				p.end < offset ||
+				(p.end === offset && (edge === "start" || !insertion))
+			)
+				delta += grows;
+			else if (p.start < offset)
+				return edge === "start"
+					? p.start + delta
+					: p.start + delta + p.replacement.length;
+		}
+		return offset + delta;
+	};
+	return { start: map(span.start, "start"), end: map(span.end, "end") };
+}
+
+/**
+ * Whether two spans share text. Strict: spans that only meet do not, and an
+ * empty span overlaps another only strictly inside it (or at the same point
+ * as another empty one), so a line that moves up to where a removed one
+ * began is not the removed one coming back.
+ */
+function spansOverlap(
+	a: { start: number; end: number },
+	b: { start: number; end: number },
+): boolean {
+	const emptyA = a.start === a.end;
+	const emptyB = b.start === b.end;
+	if (emptyA && emptyB) return a.start === b.start;
+	if (emptyA) return b.start < a.start && a.start < b.end;
+	if (emptyB) return a.start < b.start && b.start < a.end;
+	return a.start < b.end && b.start < a.end;
+}
+
+/** A diagnostic of the fixed text that is `fixed` coming back: same code, at its place. */
+function comesBack(
+	patches: readonly TextPatch[],
+	fixed: LintDiagnostic,
+	after: readonly LintDiagnostic[],
+): boolean {
+	const zone = fixed.loc ? mapSpan(patches, fixed.loc) : null;
+	return after.some(
+		(d) =>
+			d.code === fixed.code &&
+			(zone ? !!d.loc && spansOverlap(zone, d.loc) : !d.loc),
+	);
+}
+
+/**
+ * The time an input may take through parse + compile + format + lint, in ms. Wide on
  * purpose: it catches a super-linear blow-up, not a slow CI runner.
  */
 export function timeBudget(length: number): number {
 	return 200 + 0.05 * length;
+}
+
+/**
+ * The patches that turn the LF version of a text into its `eol` version:
+ * every `\n` replaced, in text order (`mapSpan` reads them as such).
+ */
+function lineEndingPatches(lf: string, eol: string): TextPatch[] {
+	const patches: TextPatch[] = [];
+	for (let i = lf.indexOf("\n"); i !== -1; i = lf.indexOf("\n", i + 1))
+		patches.push({ start: i, end: i + 1, replacement: eol });
+	return patches;
+}
+
+/**
+ * One line per diagnostic of `text`, its loc moved by `patches`, sorted:
+ * comparable across line endings. An offset between the `\r` and the `\n`
+ * of a line break counts as after it: a span that stops inside a line break
+ * (a parse error on it covers its first character) covers that break.
+ */
+function lintFingerprint(
+	text: string,
+	diagnostics: readonly LintDiagnostic[],
+	patches: readonly TextPatch[] = [],
+): string[] {
+	const snap = (o: number) =>
+		text[o - 1] === "\r" && text[o] === "\n" ? o + 1 : o;
+	return diagnostics
+		.map((d) => {
+			const loc = d.loc ? mapSpan(patches, d.loc) : null;
+			return loc ? `${d.code}@${snap(loc.start)}-${snap(loc.end)}` : d.code;
+		})
+		.sort();
+}
+
+/**
+ * I-line-endings: a file whose line endings are all `\r\n` (Windows) or
+ * all `\r` (old Mac) means the same as its LF version, through the whole
+ * chain: same parse outcome, same compilation (compared like
+ * `format-preserves-meaning`, no extra rule in normalize.ts), the same
+ * formatted text (the formatter always writes LF), the same lint codes at
+ * the same places once the line endings are mapped, and preferred fixes
+ * that give the same text with the file's own line endings kept.
+ */
+function lineEndingsViolation(p: Prepared): Violation | null {
+	const id = "line-endings";
+	const lf = p.withLineEndings("\n");
+	for (const [name, eol] of [
+		["CRLF", "\r\n"],
+		["CR", "\r"],
+	] as const) {
+		const other = p.withLineEndings(eol);
+		if (other === lf) continue;
+		if (lf.parse.ok !== other.parse.ok)
+			return violation(
+				id,
+				`${name} ${other.parse.ok ? "parses" : "does not parse"}, LF ${lf.parse.ok ? "does" : "does not"}`,
+			);
+		if (lf.compile?.ok && other.compile && !other.compile.ok)
+			return violation(id, `${name} no longer compiles`, other.compile.error);
+		if (lf.compile?.ok && other.compile?.ok) {
+			const diff = firstDifference(
+				normalize(lf.compile.value),
+				normalize(other.compile.value),
+			);
+			if (diff)
+				return violation(
+					id,
+					`${name} compiles differently at ${pathShape(diff)}`,
+				);
+		}
+		if (lf.format.ok && other.format.ok) {
+			if (lf.format.value.content !== other.format.value.content)
+				return violation(id, `${name} formats differently`);
+		} else if (lf.format.ok !== other.format.ok)
+			return violation(id, `formatGram throws on only one of LF and ${name}`);
+		if (lf.lint.ok && other.lint.ok) {
+			const patches = lineEndingPatches(lf.source, eol);
+			const expected = lintFingerprint(
+				other.source,
+				lf.lint.value,
+				patches,
+			).join(", ");
+			const actual = lintFingerprint(other.source, other.lint.value).join(", ");
+			if (expected !== actual)
+				return violation(id, `${name} lints differently`);
+			const lfFixed = lf.fixed;
+			const otherFixed = other.fixed;
+			if (
+				lfFixed &&
+				otherFixed &&
+				otherFixed.after.source !== lfFixed.after.source.replace(/\n/g, eol)
+			)
+				return violation(
+					id,
+					`the preferred fixes give a different text in ${name}`,
+				);
+		}
+	}
+	return null;
 }
 
 export const INVARIANTS: readonly Invariant[] = [
@@ -169,10 +335,80 @@ export const INVARIANTS: readonly Invariant[] = [
 		},
 	},
 	{
+		id: "lint-contract",
+		check: (p) => {
+			const thrown = noThrow("lint-contract", p.lint, "lintDocument");
+			if (thrown || !p.lint.ok) return thrown;
+			const known = new Set(allDiagnosticInfo().map((i) => i.code));
+			const stray = p.lint.value.find((d) => !known.has(d.code));
+			if (stray) {
+				return violation(
+					"lint-contract",
+					`lintDocument returned ${stray.code}, which allDiagnosticInfo() does not list`,
+				);
+			}
+			const outside = p.lint.value.find(
+				(d) =>
+					d.loc &&
+					(d.loc.start < 0 ||
+						d.loc.end < d.loc.start ||
+						d.loc.start > p.source.length),
+			);
+			if (outside) {
+				return violation(
+					"lint-contract",
+					`${outside.code} has a loc outside the source`,
+				);
+			}
+			return null;
+		},
+	},
+	{
+		id: "fix-idempotent",
+		check: (p) => {
+			const fixed = p.fixed;
+			if (!fixed || fixed.applied.length === 0) return null;
+			const codes = [...new Set(fixed.applied.map((a) => a.diagnostic.code))]
+				.sort()
+				.join(", ");
+			const { after } = fixed;
+			if (p.parse.ok && !after.parse.ok)
+				return violation(
+					"fix-idempotent",
+					`the preferred fixes of ${codes} break the parse`,
+				);
+			if (p.compile?.ok && !after.compile?.ok)
+				return violation(
+					"fix-idempotent",
+					`the preferred fixes of ${codes} break the compilation`,
+				);
+			const relinted = after.lint;
+			if (!relinted.ok)
+				return noThrow(
+					"fix-idempotent",
+					relinted,
+					"lintDocument on the fixed text",
+				);
+			const back = fixed.applied.find(({ diagnostic }) =>
+				comesBack(fixed.patches, diagnostic, relinted.value),
+			);
+			if (back)
+				return violation(
+					"fix-idempotent",
+					`${back.diagnostic.code} comes back after its preferred fix`,
+				);
+			return null;
+		},
+	},
+	{
+		id: "line-endings",
+		check: lineEndingsViolation,
+	},
+	{
 		id: "time-budget",
 		check: (p) => {
 			const elapsed = (q: Prepared) =>
-				q.parse.ms + (q.compile?.ms ?? 0) + q.format.ms;
+				q.parse.ms + (q.compile?.ms ?? 0) + q.format.ms + q.lint.ms;
 			const budget = timeBudget(p.source.length);
 			let ms = elapsed(p);
 			// A GC pause or a cold JIT is not a blow-up: measure twice more, keep the best.
@@ -181,7 +417,7 @@ export const INVARIANTS: readonly Invariant[] = [
 			if (ms <= budget) return null;
 			return violation(
 				"time-budget",
-				`parse + compile + format took ${Math.round(ms)} ms, budget ${Math.round(budget)} ms`,
+				`parse + compile + format + lint took ${Math.round(ms)} ms, budget ${Math.round(budget)} ms`,
 			);
 		},
 	},

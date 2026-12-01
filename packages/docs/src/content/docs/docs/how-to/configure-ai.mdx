@@ -3,19 +3,19 @@ title: "How to configure AI for the Gram CLI"
 description: "Learn how to configure AI providers (Google Gemini, OpenAI, Anthropic, Ollama) for recipe importing, ingredient database linting, and AI-assisted, human-reviewed data enrichment in the Gram CLI."
 ---
 
-The Gram CLI (`@gram-lang/cli`) can leverage Large Language Models (LLMs) to automate tedious tasks such as converting web recipes into `.gram` files, detecting ingredient duplicates in your database, and filling missing nutritional and physical metadata.
+import { Steps, LinkCard, CardGrid } from '@astrojs/starlight/components';
+
+Gram's core compiler, scaler, scheduler, and analyzer are 100% offline and deterministic: no AI is ever required to write or compile recipes. Optionally, the Gram CLI (`@gram-lang/cli`) can use a Large Language Model (LLM) with your own API key (BYOK) or local Ollama instance to convert web recipes into `.gram` files, detect ingredient duplicates, and propose missing nutritional or physical metadata.
 
 This guide explains how to set up and configure your preferred AI provider step by step.
 
-import { Steps, LinkCard, CardGrid } from '@astrojs/starlight/components';
+## What AI adds to the Gram CLI
 
-## What AI powers in the Gram CLI
+Configuring an AI provider enables three optional CLI commands:
 
-Configuring an AI provider unlocks three powerful CLI features:
-
-1. **Recipe Import (`gram import <source>`)**: Automatically converts web pages (extracting JSON-LD recipe metadata) or local JSON-LD recipe files into valid `.gram` syntax in your target language.
-2. **Database Deduplication & Linting (`gram db lint`)**: Uses AI to detect semantic duplicates, singular/plural mismatches, and multi-language entries in `ingredients.yaml`, interactively merging them into primary keys and aliases.
-3. **Database Enrichment (`gram db enrich`)**: Queries nutritional values (calories, macros, micronutrients) and physical properties (densities, yields, unit weights) to propose fills for incomplete entries in `ingredients.yaml` — density/nutrition proposals go through an interactive review before being written, since they're product-specific (see [Where the Numbers Come From](/docs/explanation/nutrition#where-the-numbers-come-from) for why Gram doesn't ship a reference database instead).
+1. **Recipe import (`gram import <source>`)**: Converts web pages (extracting JSON-LD recipe metadata) or local JSON-LD recipe files into valid `.gram` syntax in your target language.
+2. **Database deduplication & linting (`gram db lint`)**: Uses AI to detect semantic duplicates, singular/plural mismatches, and multi-language entries in `ingredients.yaml`, interactively merging them into primary keys and aliases.
+3. **Database enrichment (`gram db enrich`)**: Queries nutritional values (calories, macros, micronutrients) and physical properties (densities, yields, unit weights) to propose fills for incomplete entries in `ingredients.yaml`. Density and nutrition proposals go through an interactive review before being written, since they are product-specific (see [Where the numbers come from](/docs/explanation/nutrition#where-the-numbers-come-from) for why Gram doesn't ship a reference database instead).
 
 
 ## Why AI? Restructuring vs. transliteration
@@ -33,7 +33,7 @@ A mechanical scraper or simple JSON parser cannot perform this culinary restruct
 
 Similarly, for database management:
 - **`gram db lint`**: AI detects semantic equivalence across phrasings and languages (e.g. knowing that `softened butter`, `butter`, `unsalted butter`, and `beurre` refer to the same canonical ingredient).
-- **`gram db enrich`**: AI proposes standardized physical densities (volume-to-mass conversion) and nutritional facts from culinary domain knowledge, without requiring manual lookup — but you still review and approve each proposal before it's written.
+- **`gram db enrich`**: AI proposes standardized physical densities (volume-to-mass conversion) and nutritional facts from culinary domain knowledge, without requiring manual lookup, while you still review and approve each proposal before it is written.
 
 
 ## Configuration methods
@@ -65,7 +65,7 @@ The Gram CLI automatically checks environment variables for credentials. On both
 
 Export the appropriate environment variable for your provider:
 
-| Provider | Environment Variable |
+| Provider | Environment variable |
 |---|---|
 | **Google Gemini** | `GEMINI_API_KEY` |
 | **OpenAI** | `OPENAI_API_KEY` |
@@ -73,7 +73,7 @@ Export the appropriate environment variable for your provider:
 | **Ollama (Local)** | `OLLAMA_BASE_URL` *(optional)* |
 
 :::note[Which model?]
-If you don't set `ai.model`, each provider falls back to a small, cheap default model (see the auto-detection box below). For a curated, up-to-date list of recommended higher-quality models per provider, run `gram init` — it always reflects what's current in the CLI, unlike a hardcoded list here.
+If you don't set `ai.model`, each provider falls back to a small, cheap default model (see the auto-detection box below). For an up-to-date list of recommended higher-quality models per provider, run `gram init`: it always reflects what is current in the CLI, unlike a hardcoded list here.
 :::
 
 #### 2. Create a `.env` file
@@ -91,14 +91,14 @@ GEMINI_API_KEY=your_gemini_api_key_here
 # ANTHROPIC_API_KEY=sk-ant-...
 ```
 
-:::tip[Automatic Provider Detection]
+:::tip[Automatic provider detection]
 If no explicit `ai.provider` is defined in your `.gram/config.yaml`, the CLI automatically detects which provider to use by checking for environment variables in this priority order, then falls back to that provider's default model:
 1. `GEMINI_API_KEY` → Google Gemini
 2. `OPENAI_API_KEY` → OpenAI
 3. `ANTHROPIC_API_KEY` → Anthropic
 :::
 
-:::caution[Security Reminder]
+:::caution[Security reminder]
 Never commit your `.env` file or API keys to version control. Make sure `.env` is listed in your `.gitignore` file.
 :::
 
@@ -120,8 +120,8 @@ ai:
 
 #### Global vs. project configuration
 
-- **Global Config (`~/.config/gram/config.yaml`)**: Applies system-wide for all Gram projects on your machine.
-- **Project Config (`.gram/config.yaml`)**: Overrides global settings for the current project.
+- **Global config (`~/.config/gram/config.yaml`)**: Applies system-wide for all Gram projects on your machine.
+- **Project config (`.gram/config.yaml`)**: Overrides global settings for the current project.
 
 
 ### Method 4: Running local AI with Ollama
@@ -168,13 +168,13 @@ See [Choosing the AI model](/docs/reference/tooling/cli#choosing-the-ai-model) f
 
 To test if your AI setup is working properly:
 
-1. **Test Ingredient Enrichment (Report Mode)**:
+1. **Test ingredient enrichment (report mode)**:
    ```bash
    gram db enrich --report
    ```
    If AI is correctly configured, the command will analyze incomplete ingredients and preview what needs review, without error and without prompting or writing anything.
 
-2. **Import a Web Recipe**:
+2. **Import a web recipe**:
    ```bash
    gram import https://example.com/recipe --output recipe.gram
    ```

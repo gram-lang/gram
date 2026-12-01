@@ -1,5 +1,18 @@
 ---
 import Select from "@astrojs/starlight/components/Select.astro";
+import { THEME_INIT_SCRIPT, THEME_STORAGE_KEY } from "../lib/theme";
+
+// Set the theme, then show the stored choice in the selector, synchronously
+// so neither flashes on load.
+const inlineScript = `${THEME_INIT_SCRIPT}
+(function () {
+  var stored = null;
+  try { stored = localStorage.getItem(${JSON.stringify(THEME_STORAGE_KEY)}); } catch (e) {}
+  var value = stored === "light" || stored === "dark" ? stored : "auto";
+  document.querySelectorAll("gram-theme-select select").forEach(function (select) {
+    select.value = value;
+  });
+})();`;
 ---
 
 <gram-theme-select>
@@ -15,66 +28,26 @@ import Select from "@astrojs/starlight/components/Select.astro";
 	/>
 </gram-theme-select>
 
-<script is:inline>
-	// Synchronously set the initial theme to avoid a flash on load
-	(() => {
-		const stored =
-			typeof localStorage !== "undefined"
-				? localStorage.getItem("starlight-theme")
-				: null;
-		const initial =
-			stored === "light" || stored === "dark" ? stored : "auto";
-		document.documentElement.dataset.theme =
-			initial === "auto"
-				? window.matchMedia("(prefers-color-scheme: light)").matches
-					? "light"
-					: "dark"
-				: initial;
-
-		// Update select elements synchronously to avoid FOUC
-		const selects = document.querySelectorAll("gram-theme-select select");
-		selects.forEach((select) => {
-			if (select instanceof HTMLSelectElement) {
-				select.value = initial;
-			}
-		});
-	})();
-</script>
+<script is:inline set:html={inlineScript} />
 
 <script>
-	type Theme = "light" | "dark" | "auto";
-
-	const parseTheme = (value: unknown): Theme =>
-		value === "light" || value === "dark" ? value : "auto";
-
-	const getStoredTheme = (): Theme =>
-		parseTheme(
-			typeof localStorage !== "undefined"
-				? localStorage.getItem("starlight-theme")
-				: null,
-		);
-
-	const applyTheme = (theme: Theme) => {
-		document.documentElement.dataset.theme =
-			theme === "auto"
-				? window.matchMedia("(prefers-color-scheme: light)").matches
-					? "light"
-					: "dark"
-				: theme;
-	};
+	import {
+		applyTheme,
+		parseTheme,
+		readStoredTheme,
+		storeTheme,
+		THEME_STORAGE_KEY,
+	} from "../lib/theme";
 
 	class GramThemeSelect extends HTMLElement {
 		constructor() {
 			super();
 			const select = this.querySelector("select");
 			if (select) {
-				select.value = getStoredTheme();
+				select.value = readStoredTheme();
 				select.addEventListener("change", () => {
 					const theme = parseTheme(select.value);
-					localStorage.setItem(
-						"starlight-theme",
-						theme === "auto" ? "" : theme,
-					);
+					storeTheme(theme);
 					applyTheme(theme);
 				});
 			}
@@ -85,14 +58,14 @@ import Select from "@astrojs/starlight/components/Select.astro";
 		customElements.define("gram-theme-select", GramThemeSelect);
 	}
 
-	// Sync with other tabs/Starlight doc pages changing the theme
+	// Follow a theme change made in another tab.
 	window.addEventListener("storage", (e) => {
-		if (e.key === "starlight-theme") {
-			const theme = getStoredTheme();
+		if (e.key === THEME_STORAGE_KEY) {
+			const theme = readStoredTheme();
 			applyTheme(theme);
-			const select = document.querySelector("gram-theme-select select");
-			if (select instanceof HTMLSelectElement) select.value = theme;
+			for (const select of document.querySelectorAll("gram-theme-select select")) {
+				if (select instanceof HTMLSelectElement) select.value = theme;
+			}
 		}
 	});
 </script>
-

@@ -103,7 +103,7 @@ The `RendererOptions` interface also provides `bakersMathOnly` (displaying baker
 
 - **Fraction formatting**: Formats floating-point values into readable vulgar fractions (`0.5` → `"1/2"`, `0.33` → `"1/3"`). Output consists of clean ASCII character sequences (`1/2`), avoiding single-glyph Unicode fractions.
 - **Escaping and security**: All user-provided strings are sanitized. Output produced by `toHTML` and `toPrintHTML` is safe for direct DOM insertion. The `toMarkdown` formatter explicitly escapes `<` and `&` (converting them to `&lt;` and `&amp;`), preventing malicious HTML execution during downstream markdown parsing.
-  :::caution[Untrusted Content Security]
+  :::caution[Untrusted content security]
   While tag injection is prevented, `toMarkdown` does not evaluate URL protocols (e.g. `javascript:` links). When rendering untrusted third-party recipes, apply a dedicated HTML sanitizer (`DOMPurify` or `rehype-sanitize`) on the final markup.
   :::
 - **Duration formatting**: Converts raw minute integers into natural duration strings in the display language, rounded more coarsely as they grow: to the second below an hour, to the minute up to a day, to the hour beyond (`90` → `1 h 30 min`, `1506` → `1 d 1 h`, with a non-breaking space between number and unit).

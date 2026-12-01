@@ -7,7 +7,7 @@ import { Steps, LinkCard, CardGrid } from '@astrojs/starlight/components';
 
 Si vous développez une application web moderne (avec React, Vue, Svelte ou Next.js, par exemple), vous avez tout intérêt à consommer directement les données **JSON** compilées par Gram et à les relier à vos propres composants d'interface utilisateur (UI).
 
-Bien que le parseur produise initialement un Arbre Syntaxique Abstrait (AST) brut, les packages `@gram-lang/kitchen` et `@gram-lang/analyzer` le transforment en un objet JSON hautement structuré et prêt à l'affichage. Ce guide vous montre comment extraire ces données et concevoir vos composants autour de deux axes fondamentaux : l'affichage de la fiche recette et la restitution du temps (chronologie relative ou planning calendaire).
+Bien que le parseur produise initialement un arbre syntaxique abstrait (AST) brut, les packages `@gram-lang/kitchen` et `@gram-lang/analyzer` le transforment en un objet JSON hautement structuré et prêt à l'affichage. Ce guide vous montre comment extraire ces données et concevoir vos composants autour de deux axes fondamentaux : l'affichage de la fiche recette et la restitution du temps (chronologie relative ou planning calendaire).
 
 <Steps>
 
@@ -58,14 +58,14 @@ Bien que le parseur produise initialement un Arbre Syntaxique Abstrait (AST) bru
 
    L'objet retourné encapsule l'intégralité de la recette sous une forme déterministe :
 
-   - `title` *(string)* : Le nom de la recette (défini par l'en-tête `# Titre`).
-   - `meta` *(object)* : Métadonnées clés-valeurs (ex. : `author`, `portions`, `yield`).
-   - `shopping_list` *(array)* : La liste agrégée de tous les ingrédients de la recette, prête pour l'approvisionnement.
-   - `sections` *(array)* : Les instructions culinaires découpées par section autonome.
-   - `metrics` *(object)* : Métriques globales (`preparationTime`, `activeTime` en minutes, ainsi que la masse et la nutrition après analyse).
-   - `miseEnPlace` *(array)* : Détail opérationnel et durées de préparation pour chaque section requérant une mise en place.
-   - `tasks` *(object)* : Le graphe de tâches complet avec durées et dépendances, servant de socle à tous les calculs d'ordonnancement.
-   - `schedule` *(object)* : L'ordonnancement théorique par défaut calculé à partir de `tasks` (`totalTime`, `idleTime`, blocs ordonnancés et découpage par journée).
+   - `title` *(string)* : le nom de la recette (défini par `title:` dans le frontmatter).
+   - `meta` *(object)* : métadonnées clés-valeurs (ex. : `author`, `portions`, `makes`).
+   - `shopping_list` *(array)* : la liste agrégée de tous les ingrédients de la recette, prête pour l'approvisionnement.
+   - `sections` *(array)* : les instructions culinaires découpées par section autonome.
+   - `metrics` *(object)* : métriques globales (`preparationTime`, `activeTime` en minutes, ainsi que la masse et la nutrition après analyse).
+   - `miseEnPlace` *(array)* : détail opérationnel et durées de préparation pour chaque section requérant une mise en place.
+   - `tasks` *(object)* : le graphe de tâches complet avec durées et dépendances, servant de socle à tous les calculs d'ordonnancement.
+   - `schedule` *(object)* : l'ordonnancement théorique par défaut calculé à partir de `tasks` (`totalTime`, `idleTime`, blocs ordonnancés et découpage par journée).
 
    :::note
    Pour garantir la pérennité de votre interface lors des mises à jour mineures de Gram, ignorez gracieusement les propriétés non reconnues ou les variantes inconnues de blocs.
@@ -161,7 +161,7 @@ Bien que le parseur produise initialement un Arbre Syntaxique Abstrait (AST) bru
          return <span className="bg-yellow-100 px-1 rounded">{token.quantity?.value}{token.unit}</span>;
        case 'temperature':
          return <span className="text-red-600">{token.quantity?.value}{token.unit}</span>;
-       case 'checkpoint': // Un état attendu (`={ruban}`, 1.5)
+       case 'checkpoint': // Un état attendu (`={ruban}`)
          return <strong>{token.state}{token.note && ` (${token.note})`}</strong>;
        default:
          return null;

@@ -1,0 +1,29 @@
+---
+title: 'Neapolitan pizza'
+description: '24-hour cold-fermented pizza dough using baker''s percentages, topped Margherita-style.'
+category: 'Main Dish'
+makes: '1 pizza'
+tags: ['italian', 'pizza', 'dough', 'fermentation']
+
+portions: 1
+---
+
+## Dough ~{-1d} ->&dough
+
+[Mix] Combine @*00 flour{170 g}, @water{62% @&00 flour}, @salt{2.8% @&00 flour}, and @fresh yeast{0.6% @&00 flour} in a #mixing bowl{}. // Try changing 170 g to 500 g to watch all ratios update
+
+[Knead] Turn out onto a work surface and knead for ~{10 min} until ={smooth and elastic}.
+
+[Rest] Cover and let rise at ^{room temperature} for ~_{1 h}.
+
+[Shape] Shape into a tight dough ball and cold-ferment in the fridge for ~_fridge{18-24 h}.
+
+## Bake
+
+[Temper] Take the &dough out of the fridge and let it come to ^{room temperature} for ~_{2 h}.
+
+[Preheat] Heat the #pizza oven{} to ^{850°F} for ~_oven{30 min}.
+
+[Top] Stretch the dough by hand, spread the @crushed tomatoes{80 g}, add @mozzarella{85 g}(torn), a few leaves of @fresh basil{4 g}, and a drizzle of @olive oil{2 tsp}.
+
+[Bake] Slide into the #&pizza oven{} for ~_oven{60-90 s} until the crust is ={blistered and charred}.

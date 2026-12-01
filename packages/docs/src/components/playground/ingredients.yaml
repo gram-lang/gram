@@ -102,7 +102,7 @@ water:
 
 oil:
   name: Oil
-  aliases: [vegetable oil, sunflower oil, olive oil, huile]
+  aliases: [vegetable oil, sunflower oil, olive oil, huile, huile d'olive]
   tags: [fat, vegan, gluten-free]
   category: Fats
   physical:
@@ -382,3 +382,161 @@ green-olives:
     sat_fat: 2
     fiber: 3.3
     sodium: 1556
+
+# --- Neapolitan pizza ---
+bread-flour:
+  name: Bread Flour
+  aliases: [bread flour, 00 flour, farine de blé, farine de force, farine à pizza, farine T00, farine type 00]
+  tags: [wheat, contains gluten, vegan]
+  category: Grains
+  physical:
+    density: 0.6
+  nutrition:
+    calories: 361
+    carbs: 72.5
+    protein: 12.7
+    fat: 1.5
+    sugar: 0.3
+    sat_fat: 0.2
+    fiber: 2.4
+    sodium: 2
+
+instant-yeast:
+  name: Instant Yeast
+  aliases: [instant yeast, dry yeast, active dry yeast, levure sèche, levure boulangère sèche]
+  tags: [leavening, vegan, gluten-free]
+  category: Baking
+  physical:
+    density: 0.6
+  nutrition:
+    calories: 325
+    carbs: 41.2
+    protein: 40.4
+    fat: 7.6
+    sugar: 0
+    sat_fat: 1
+    fiber: 26.9
+    sodium: 51
+
+fresh-yeast:
+  name: Fresh Yeast
+  aliases: [fresh yeast, compressed yeast, cake yeast, levure fraîche, levure boulangère fraîche]
+  tags: [leavening, vegan, gluten-free]
+  category: Baking
+  physical:
+    density: 1.05
+  nutrition:
+    calories: 105
+    carbs: 18.1
+    protein: 8.4
+    fat: 1.9
+    sugar: 0
+    sat_fat: 0.3
+    fiber: 8.1
+    sodium: 30
+
+crushed-tomatoes:
+  name: Crushed Tomatoes
+  aliases: [crushed tomatoes, canned tomatoes, tomates concassées, tomates pelées]
+  tags: [vegetable, vegan, gluten-free]
+  category: Vegetables
+  physical:
+    density: 1.04
+  nutrition:
+    calories: 32
+    carbs: 7.3
+    protein: 1.6
+    fat: 0.3
+    sugar: 4.4
+    sat_fat: 0
+    fiber: 1.9
+    sodium: 150
+
+mozzarella:
+  name: Mozzarella
+  aliases: [fresh mozzarella, fior di latte, mozzarella fraîche]
+  tags: [dairy, cheese, contains lactose, vegetarian]
+  category: Dairy
+  physical:
+    density: 1.05
+  nutrition:
+    calories: 280
+    carbs: 2.2
+    protein: 22.2
+    fat: 17.1
+    sugar: 1
+    sat_fat: 11.2
+    fiber: 0
+    sodium: 486
+
+fresh-basil:
+  name: Fresh Basil
+  aliases: [basil, basil leaves, basilic, basilic frais]
+  tags: [herb, fresh, vegan]
+  category: Herbs
+  physical:
+    density: 0.08
+  nutrition:
+    calories: 23
+    carbs: 2.7
+    protein: 3.2
+    fat: 0.6
+    sugar: 0.3
+    sat_fat: 0
+    fiber: 1.6
+    sodium: 4
+
+
+# --- Lemon Tart ---
+
+icing-sugar:
+  name: Icing Sugar
+  aliases: [icing sugar, powdered sugar, confectioners sugar, sucre glace]
+  tags: [gluten-free, vegan, vegetarian]
+  category: Sugars
+  physical:
+    density: 0.55
+  nutrition:
+    calories: 389
+    carbs: 99.8
+    protein: 0
+    fat: 0
+    sugar: 97.8
+    sat_fat: 0
+    fiber: 0
+    sodium: 2
+
+almond-flour:
+  name: Almond Flour
+  aliases: [almond flour, ground almonds, poudre d'amande, poudre d'amandes]
+  tags: [nuts, allergen, gluten-free, vegan]
+  category: Nuts
+  physical:
+    density: 0.45
+  nutrition:
+    calories: 579
+    carbs: 21.6
+    protein: 21.2
+    fat: 49.9
+    sugar: 4.4
+    sat_fat: 3.8
+    fiber: 12.5
+    sodium: 1
+
+lemon-zest:
+  name: Lemon Zest
+  aliases: [lemon zest, zest, zeste de citron, zestes de citron]
+  tags: [citrus, fruit, vegan]
+  category: Produce
+  physical:
+    density: 0.45
+    unit_weight: 6
+  nutrition:
+    calories: 47
+    carbs: 16
+    protein: 1.5
+    fat: 0.3
+    sugar: 4.2
+    sat_fat: 0
+    fiber: 10.6
+    sodium: 6

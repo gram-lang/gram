@@ -26,7 +26,7 @@ Tous ces packages sont distribués exclusivement en ESM (`ESM only`), sans effet
 
 | Paquet | Rôle | Point d'entrée principal |
 |---|---|---|
-| [`@gram-lang/parser`](/fr/docs/reference/api/parser) | Transforme le texte source `.gram` en Arbre Syntaxique Abstrait (AST) | `getAST(source)` |
+| [`@gram-lang/parser`](/fr/docs/reference/api/parser) | Transforme le texte source `.gram` en arbre syntaxique abstrait (AST) | `getAST(source)` |
 | [`@gram-lang/modules`](/fr/docs/reference/api/modules) | Résout les imports `@use`, suit les dépendances, ajuste les sous-bases et compose un AST unifié | `loadModuleGraph(entry, host)`, `composeRecipe(graph, opts)` |
 | [`@gram-lang/kitchen`](/fr/docs/reference/api/kitchen) | Compile l'AST en une charge utile structurée (liste de courses, graphe de tâches, ordonnancement par défaut, registre de matériel) | `compile(ast, options?)` |
 | [`@gram-lang/scheduler`](/fr/docs/reference/api/scheduler) | Ordonnance le graphe de tâches (rétro-planning ALAP) et projette les recettes sur un calendrier réel selon l'heure de service et vos disponibilités | `layout(graph, options?)`, `project(recipes, context)`, `runSheet(plan)`, `findServeTimes()`, `earliestServe()` |
@@ -39,13 +39,13 @@ L'étape d'analyse est purement optionnelle : `compile()` fournit à lui seul un
 
 ## Raccourci optionnel Node uniquement (`@gram-lang/cli`)
 
-Si vous évoluez sous Node.js et ne nécessitez pas un contrôle étape par étape, le package `@gram-lang/cli` (qui propulse la commande terminal `gram`) expose une API programmatique compacte :
+Si vous évoluez sous Node.js et ne nécessitez pas un contrôle étape par étape, le package `@gram-lang/cli` (qui fournit la commande terminal `gram`) expose une API programmatique compacte :
 
 ```typescript
 import { runPipeline, GramCLIError } from '@gram-lang/cli';
 
 const { content, compiled, analyzed } = await runPipeline('recette.gram', {
-  db: myDatabase,             // optionnel — omettez pour sauter l'étape d'analyse
+  db: myDatabase,             // optionnel : omettez pour sauter l'étape d'analyse
   scaleFactor: 2,              // optionnel
   bakersReference: 'farine',   // optionnel
 });
@@ -93,7 +93,7 @@ function renderRecipe(source: string, rawIngredientDb: unknown) {
 ```
 
 :::note
-L'appel à `analyze()` prend la base de données d'ingrédients validée comme **deuxième argument positionnel** — `analyze(compiled, database, options?)` — et non comme une propriété d'un objet d'options.
+L'appel à `analyze()` prend la base de données d'ingrédients validée comme **deuxième argument positionnel** (`analyze(compiled, database, options?)`), et non comme une propriété d'un objet d'options.
 :::
 
 ### Recettes modulaires avec `@gram-lang/modules`

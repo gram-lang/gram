@@ -1,0 +1,24 @@
+# Gram recipes in Helix: add this to ~/.config/helix/languages.toml
+[[language]]
+name = "gram"
+scope = "source.gram"
+file-types = ["gram"]
+roots = [".gram"]
+comment-tokens = ["//"]
+block-comment-tokens = { start = "/*", end = "*/" }
+language-servers = ["gram-language-server"]
+
+[language-server.gram-language-server]
+command = "gram-language-server"
+args = ["--stdio"]
+# No preview panel in Helix: ask the server for no view.
+config = { views = false }
+
+# Tree-sitter colors. Then build the grammar (needs git and a C/C++ compiler)
+# and copy its queries, which Helix does not install:
+#   hx --grammar fetch && hx --grammar build
+#   mkdir -p ~/.config/helix/runtime/queries/gram
+#   cp ~/.config/helix/runtime/grammars/sources/gram/queries/helix/*.scm ~/.config/helix/runtime/queries/gram/
+[[grammar]]
+name = "gram"
+source = { git = "https://github.com/gram-lang/tree-sitter-gram", rev = "f5555570fb7234305d3bbc0b8eeee14338a0db2b" } # v0.1.1

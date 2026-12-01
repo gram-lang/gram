@@ -1,15 +1,15 @@
 ---
-title: "Tutorial: Your first recipe"
-description: "A step-by-step tutorial writing a complete Lemon Tart recipe using Gram's core and relational features."
+title: "Tutorial: your first recipe"
+description: "A step-by-step tutorial writing a complete lemon tart recipe using Gram's core and relational features."
 ---
 
 import { CodeTabs } from 'starlight-theme-nova/components';
 import { CardGrid, LinkCard } from '@astrojs/starlight/components';
 import Term from '../../../../components/Term.astro';
 
-Time to bake! In this tutorial, a complete recipe for a **Lemon Tart** is written.
+Time to bake! In this tutorial, you will write a complete **lemon tart** recipe from scratch.
 
-This recipe demonstrates how to move beyond a simple list of ingredients and use Gram's advanced compiler features to write a truly dynamic, scalable, and data-driven recipe.
+This recipe shows how to move beyond a simple list of ingredients and use Gram's compiler features to write a dynamic, scalable, data-driven recipe.
 
 ## Step 1: The basics (the dough)
 
@@ -53,7 +53,7 @@ Furthermore, this syntax is highly readable. The compiler will automatically ext
 
 The dough is currently just a list of steps. To use this dough later (to bake it), the compiler must be told that the result of this section is a unified entity.
 
-This is done using an **Intermediate Declaration** (`->&name`) at the end of the section title.
+This is done using an **intermediate declaration** (`->&name`) at the end of the section title.
 
 <CodeTabs>
 ```gram title="Code"
@@ -85,7 +85,7 @@ This is done using an **Intermediate Declaration** (`->&name`) at the end of the
 ```
 </CodeTabs>
 
-Now, in the next section, this dough can be referenced using `&name` instead of re-typing the ingredients. The compiler knows **not to add the dough to the shopping list**, because it's an intermediate preparation!
+Now, in the next section, this dough can be referenced using `&name` instead of re-typing the ingredients. The compiler knows **not to add the dough to the shopping list**, because it is an intermediate preparation.
 
 <CodeTabs>
 ```gram title="Code"
@@ -131,10 +131,10 @@ You can also glue a parenthetical note `(...)` right after `}` to explain how to
 
 ## Step 4: Background timers
 
-In Step 1, the following was written: `[Rest] Wrap in #plastic wrap{} and let it rest in the fridge for ~{1h}`. 
-By default, timers are **active**. The compiler assumes you are actively waiting for 1 hour, and adds it to your *Active Time*.
+In step 1, you wrote: `[Rest] Wrap in #plastic wrap{} and let it rest in the fridge for ~{1h}`.
+By default, timers are **active**. The compiler assumes you are actively waiting for 1 hour, and adds it to your *active time*.
 
-But resting dough in the fridge (or baking the tart shell in the oven) is a passive task—you can prepare the filling while it waits. To tell the compiler a duration is passive, add an underscore `~_`:
+But resting dough in the fridge (or baking the tart shell in the oven) is a passive task: you can prepare the filling while it waits. To tell the compiler a duration is passive, add an underscore `~_`:
 
 <CodeTabs>
 ```gram title="Code"
@@ -145,13 +145,13 @@ But resting dough in the fridge (or baking the tart shell in the oven) is a pass
 ```
 </CodeTabs>
 
-Now, the compiler will subtract 1 hour from your *Active Time* (and the 20-minute bake when marked `~_{20min}` too) while keeping it in the *Total Time*.
+Now the compiler subtracts 1 hour from your *active time* (and the 20-minute bake when marked `~_{20min}` too) while keeping it in the *total time*.
 
 ## Step 5: Composite ingredients
 
-A lemon tart requires lemon zest and lemon juice. If you write `@lemon zest{1 tbsp}` and `@lemon juice{120g}`, the shopping list will treat them as two completely different products. But lemons are bought whole!
+A lemon tart requires lemon zest and lemon juice. If you write `@lemon zest{1 tbsp}` and `@lemon juice{120g}`, the shopping list treats them as two separate products, even though lemons are bought whole.
 
-This is solved using **Composite Ingredients** (`<@parent`).
+This is solved using **composite ingredients** (`<@parent`).
 
 Here is the Lemon Curd section:
 
@@ -177,13 +177,13 @@ Here is the Lemon Curd section:
 ```
 </CodeTabs>
 
-Because both the zest and the juice point to `<@lemon`, the compiler understands they are different parts of the same parent ingredient. Rather than relying on a database to guess yields, it applies the **MAX Rule**: it looks at the parent quantities required for each *distinct* part (`<@lemon` defaults to 1 for the zest, and `<@lemon{2}` for the juice) and takes the maximum. Here, since `max(1, 2) = 2`, the shopping list will smartly require exactly 2 whole lemons!
+Because both the zest and the juice point to `<@lemon`, the compiler understands they are different parts of the same parent ingredient. Rather than relying on a database to guess yields, it applies the **MAX rule**: it looks at the parent quantities required for each *distinct* part (`<@lemon` defaults to 1 for the zest, and `<@lemon{2}` for the juice) and takes the maximum. Here, since `max(1, 2) = 2`, the shopping list asks for 2 whole lemons.
 
 ## Step 6: Relative quantities
 
 In pastry, precision is key. What if your lemons are particularly juicy and yield 140g of juice instead of the expected 120g? If your sugar was a fixed amount, the curd would become too tart. To ensure the curd is perfectly balanced regardless of the real-life yield, the sugar must dynamically adjust to be exactly 125% of the weight of the juice.
 
-You can use **Relative Quantities** (`% @&target`):
+You can use **relative quantities** (`% @&target`):
 
 <CodeTabs>
 ```gram title="Code"
@@ -198,7 +198,7 @@ Now, the sugar is strictly bound to the juice. If you adjust the juice amount la
 
 ## The final recipe
 
-Here is the complete recipe. Notice how clean and readable it remains, despite packing an incredible amount of logic!
+Here is the complete recipe: clean and readable, even with all the calculations happening underneath.
 
 <CodeTabs>
 ```gram title="Code"
@@ -251,7 +251,7 @@ portions: 8
 - **salt** (1/4 tsp)
 - **butter** (115 g) — cold, cut into small cubes
 - **egg** (1)
-- **vanilla extract** (1/2 tsp) (optional) (optional)
+- **vanilla extract** (1/2 tsp) (optional)
 - **sugar** (150 g)
 - **eggs** (3)
 - **lemon** (2) **(Composite)**:
@@ -320,7 +320,7 @@ By running `gram view lemon-tart.gram`, the compiler handled the math, dependenc
 - **Dependency graph**: It linked `&pastry dough`, `&curd`, and `&baked shell` across sections, kept them off the shopping list, and derived the execution order so `gram plan` can schedule the recipe automatically.
 - **Shopping list and cookware**: It extracted the 5 cookware items, calculated the `2` whole lemons needed for zest and juice, and resolved `@sugar{125% @&lemon juice}` into `150 g` of sugar. Notice that `egg` and `eggs` stay separate until you merge singular/plural variants as aliases in `ingredients.yaml` (see [Manage an ingredient database](/docs/how-to/manage-database/)).
 
-You've just written a highly scalable, data-driven recipe!
+You've just written a complete, scalable, data-driven recipe!
 
 ## Next steps
 

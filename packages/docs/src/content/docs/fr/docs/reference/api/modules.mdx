@@ -4,12 +4,11 @@ description: "Référence de l'API de @gram-lang/modules : loadModuleGraph, comp
 ---
 
 import { LinkCard, CardGrid } from '@astrojs/starlight/components';
+import Since from '../../../../../../components/Since.astro';
 
-Le package `@gram-lang/modules` est le chef d'orchestre de la modularité dans Gram. Il prend en charge la résolution et la composition des directives d'import `@use` réparties sur plusieurs fichiers pour produire un AST unifié unique avant compilation. 
+Résout et compose les directives d'import `@use` réparties sur plusieurs fichiers en un AST unifié avant compilation. Ce package gère la traversée du graphe de dépendances, la détection des imports circulaires, le renommage hygiénique des variables intermédiaires, la mise à l'échelle par rendement et le mode stock (`--stock`).
 
-C'est lui qui gère la traversée du graphe de dépendances, la détection des imports circulaires, l'isolation des variables intermédiaires (hygiène lexicale), le redimensionnement automatique des sous-bases en fonction de leur rendement réel, ainsi que le mode stock (`--stock`).
-
-Comme tous les packages du cœur de Gram, `@gram-lang/modules` est 100 % pur et agnostique vis-à-vis de l'environnement : il s'appuie sur l'interface `ModuleHost` pour déléguer la lecture des fichiers et la résolution des chemins, sans jamais manipuler directement le disque.
+Comme tous les packages du cœur de Gram, `@gram-lang/modules` est pur et indépendant de l'environnement : il définit l'interface `ModuleHost` pour déléguer la lecture des fichiers et la résolution des chemins, sans jamais toucher au disque directement.
 
 ## `loadModuleGraph`
 
@@ -22,11 +21,10 @@ function loadModuleGraph(
 ```
 
 Explore et charge l'intégralité du graphe d'importation transitif en partant du document racine `entryUri`. L'analyse s'effectue en une seule passe en profondeur (DFS) :
-- **Déduplication** : Chaque fichier `.gram` n'est lu et parsé qu'une seule fois, même en cas de dépendances en diamant (ex : deux sauces partageant le même bouillon).
-- **Tolérance aux pannes** : Les cycles d'importation (`A → B → A`) sont interceptés et consignés dans les diagnostics sous le code non fatal `MODULE_CYCLE` au lieu d'interrompre brutalement le processus.
-- **Contrôle de profondeur** : Dépasser `maxDepth` (fixé par défaut à `32`) émet une alerte `MODULE_DEPTH_EXCEEDED`.
-
-- **Ordre topologique** : Le tableau `order` classe les modules feuilles en premier, garantissant que chaque sous-recette est mesurée et composée avant d'être injectée dans son importateur.
+- **Déduplication** : chaque fichier `.gram` n'est lu et parsé qu'une seule fois, même en cas de dépendances en diamant (ex. : deux sauces partageant le même bouillon).
+- **Tolérance aux pannes** : les cycles d'importation (`A → B → A`) sont interceptés et consignés dans les diagnostics sous le code non fatal `MODULE_CYCLE`.
+- **Contrôle de profondeur** : dépasser `maxDepth` (fixé par défaut à `32`) émet un diagnostic `MODULE_DEPTH_EXCEEDED`.
+- **Ordre topologique** : le tableau `order` classe les modules feuilles en premier, afin que chaque sous-recette soit mesurée et composée avant son importateur.
 
 ```typescript
 import { loadModuleGraph, createMemoryHost } from '@gram-lang/modules';
@@ -34,11 +32,14 @@ import { loadModuleGraph, createMemoryHost } from '@gram-lang/modules';
 const host = createMemoryHost({
   '/recettes/tarte.gram': `
     @use "./bases/pate-sablee.gram" as &pate
+
     ## Assemblage
+
     Foncez le moule avec la &pate{300g}.
   `,
   '/recettes/bases/pate-sablee.gram': `
-    ## Pâte Sablée ->&pate
+    ## Pâte sablée ->&pate
+
     Mélanger la @farine{200g} et le @beurre{100g}.
   `
 });
@@ -70,6 +71,34 @@ function createMemoryHost(
 
 Instancie un `ModuleHost` virtuel en mémoire à partir d'un simple objet ou d'une `Map` associant des chemins de fichiers à leur contenu `.gram`. Gère nativement les chemins relatifs POSIX standards (`./`, `../`) et la racine projet `@/...`. Indispensable pour exécuter Gram dans le navigateur ou dans vos suites de tests.
 
+### `validateSpecifier`
+
+```typescript
+function validateSpecifier(specifier: string): SpecifierValidation
+```
+
+Les règles que tout hôte applique avant de résoudre quoi que ce soit : un chemin relatif (`./`, `../`) ou un chemin projet (`@/`, `@alias/`) qui finit par `.gram`, avec `/` pour seul séparateur. Renvoie `{ ok: true }`, ou `{ ok: false, code, reason? }` avec le code que `loadModuleGraph` signale (`MODULE_SPECIFIER_INVALID` ou `MODULE_SCHEME_UNSUPPORTED`). Un outil qui lit un spécifieur de son côté (la complétion de `@use … as {…}` dans l'éditeur) passe d'abord par cette fonction : il ne lit jamais un module que le graphe refuserait.
+
+### `resolveProjectPath`
+
+<Since v="1.6.0" />
+
+```typescript
+import { resolveProjectPath } from '@gram-lang/modules/node';
+
+function resolveProjectPath(
+  specifier: string,
+  fromPath: string,
+  projectRoot: string,
+  paths?: Record<string, string>,
+  path?: PlatformPath, // node:path par défaut
+): string
+```
+
+L'arithmétique de chemins d'un `ModuleHost` sur disque, partagée par la CLI et le serveur de langage : `./` et `../` depuis le dossier de `fromPath`, `@/` depuis `projectRoot`, `@alias/` depuis son entrée dans `paths` (la table `paths:` de `.gram/config.yaml`). Elle lève une erreur si le résultat sort de `projectRoot` ou si l'alias n'est pas déclaré, erreur que `loadModuleGraph` transforme en diagnostic `MODULE_SPECIFIER_INVALID`. Elle ne lit rien sur le disque ; passez-lui `path.win32` ou `path.posix` pour appliquer les règles d'un autre système.
+
+Elle a son propre point d'entrée, `@gram-lang/modules/node`, parce qu'elle importe `node:path` : l'entrée principale reste sans module Node, pour le playground dans le navigateur.
+
 ## `composeRecipe`
 
 ```typescript
@@ -79,13 +108,13 @@ function composeRecipe(
 ): ComposeResult
 ```
 
-Fusionne un `ModuleGraph` résolu en un unique `RecipeAST` prêt pour la cuisine :
-1. **Parcours ordonné** : Traite les modules dans l'ordre topologique `graph.order`.
-2. **Identification des exports** : Détecte les préparations intermédiaires exportées au niveau des sections (`computeExports`).
-3. **Mesure du rendement** : Évalue au préalable la masse physique produite par chaque sous-recette (`resolveYield`) à l'aide de la base `options.db`.
-4. **Mise à l'échelle (Scaling)** : Calcule le coefficient multiplicateur (`computeScaleFactor`) à appliquer à la sous-recette selon la quantité demandée par la recette hôte.
-5. **Hygiène de renommage** : Préfixe les variables intermédiaires internes (`&pate` → `&crust$pate`) pour éliminer tout risque de collision de noms entre fichiers distincts.
-6. **Gestion du Stock (`--stock`)** : Pour les modules signalés dans `options.stock`, retire les étapes de préparation de la chronologie tout en générant des ingrédients virtuels (`syntheticIngredients`) qui préservent la masse et les apports nutritionnels exacts de la base.
+Fusionne un `ModuleGraph` résolu en un unique `RecipeAST` prêt pour la compilation :
+1. **Parcours ordonné** : traite les modules dans l'ordre topologique `graph.order`.
+2. **Identification des exports** : détecte les préparations intermédiaires exportées au niveau des sections (`computeExports`).
+3. **Mesure du rendement** : évalue au préalable la masse physique produite par chaque sous-recette (`resolveYield`) à l'aide de la base `options.db`.
+4. **Mise à l'échelle** : calcule le coefficient multiplicateur (`computeScaleFactor`) à appliquer à la sous-recette selon la quantité demandée par la recette hôte.
+5. **Hygiène de renommage** : préfixe les variables intermédiaires internes (`&pate` → `&crust$pate`) pour éliminer tout risque de collision de noms entre fichiers distincts.
+6. **Mode stock (`--stock`)** : pour les modules signalés dans `options.stock`, retire les étapes de préparation de la chronologie tout en générant des ingrédients synthétiques (`syntheticIngredients`) qui préservent la masse et les apports nutritionnels exacts de la base.
 
 ### `ComposeOptions`
 
@@ -158,9 +187,9 @@ function computeScaleFactor(
 ): number;
 ```
 
-- **`computeExports`** : Analyse un AST pour en extraire les variables exportées via `->&` sur les en-têtes de section et désigne l'export par défaut.
-- **`resolveYield`** : Calcule récursivement la masse physique totale (en grammes) produite par une section exportée et ses éventuelles dépendances amont.
-- **`computeScaleFactor`** : Détermine le ratio entre la quantité réclamée par la recette hôte et le rendement calculé du sous-module.
+- **`computeExports`** : analyse un AST pour en extraire les variables exportées via `->&` sur les en-têtes de section et désigne l'export par défaut.
+- **`resolveYield`** : calcule récursivement la masse physique totale (en grammes) produite par une section exportée et ses éventuelles dépendances amont.
+- **`computeScaleFactor`** : détermine le ratio entre la quantité demandée par la recette hôte et le rendement calculé du sous-module.
 
 ### Indexation des dépendances inverses
 
@@ -203,8 +232,72 @@ function pushModuleWarning<K extends ModuleWarningCode>(
 ): void;
 ```
 
-- **`warningSeverityOf(code)`** : Résout la sévérité d'un code (`"error" | "warning" | "info"`) de manière unifiée sur l'ensemble des codes de `@gram-lang/kitchen` et `@gram-lang/modules`.
-- **`allWarningInfo`** : Liste exhaustive des codes de diagnostic, sévérités et modèles de messages prêts pour l'affichage.
+- **`warningSeverityOf(code)`** : résout la sévérité d'un code (`"error" | "warning" | "info"`) de manière unifiée sur l'ensemble des codes de `@gram-lang/kitchen` et `@gram-lang/modules`.
+- **`allWarningInfo`** : liste exhaustive des codes du compilateur, sévérités et modèles de messages prêts pour l'affichage. `allDiagnosticInfo()` (voir [Lint](#lint)) y ajoute ceux du lint.
+
+## Lint
+
+<Since v="1.6.0" /> Le point d'entrée `@gram-lang/modules/lint` réunit les vérifications d'écriture du serveur de langage : un seul appel donne tous les diagnostics d'un document (les avertissements du compilateur et les vérifications propres au lint), avec leur sévérité, un lien vers leur documentation et les correctifs qui s'appliquent. C'est un point d'entrée à part, que `@gram-lang/modules` ne réexporte pas : l'entrée principale reste aussi légère qu'avant.
+
+:::caution[Expérimental]
+Tous les exports de `@gram-lang/modules/lint` sont marqués `@experimental` : leur forme peut encore changer dans une version mineure.
+:::
+
+```typescript
+import { lintDocument, parseLintConfig } from '@gram-lang/modules/lint';
+
+function lintDocument(input: LintInput): LintDiagnostic[];
+
+interface LintInput {
+  uri: string;                 // le document vérifié
+  text: string;
+  ast: RecipeAST | null;       // son propre AST, null s'il ne se lit pas
+  parseError?: { message: string; offset: number | null } | null;
+  compilation?: { warnings?: Warning[]; registry?: Registry } | null; // compilé ou analysé
+  compileError?: string | null;
+  moduleGraph?: ModuleGraph;   // le graphe de sa composition
+  ingredientDB?: Record<string, IngredientData>; // pour UNKNOWN_INGREDIENT
+  ingredientsFile?: { uri: string; text: string }; // le fichier de la base : son correctif y ajoute l'ingrédient
+  config?: LintConfig;         // parseLintConfig(.gram/config.yaml)
+}
+```
+
+`lintDocument` ne lit rien sur le disque : l'appelant lui passe ce qu'il a déjà lu, composé et compilé. Il ne lève jamais d'exception sur ce que le parser accepte.
+
+```typescript
+interface LintDiagnostic {
+  code: string;
+  severity: "error" | "warning" | "info" | "hint";
+  uri: string;                          // le fichier où il s'affiche
+  loc?: { start: number; end: number }; // absent : en tête de fichier
+  message: string;
+  data?: Record<string, unknown>;       // le data d'un avertissement du compilateur
+  docUrl?: string;                      // sa section de la page des avertissements
+  deprecated?: true;                    // affiché barré
+  related?: { uri: string; loc?: { start: number; end: number }; message: string }[];
+  fixes?: LintFix[];
+}
+
+interface LintFix {
+  title: string;
+  edits: FileEdit[];
+  isPreferred?: boolean; // l'intention ne fait aucun doute
+}
+
+type FileEdit =
+  | { kind: "patch"; uri: string; patches: { start: number; end: number; replacement: string }[] }
+  | { kind: "createFile"; uri: string; content: string };
+```
+
+Les positions se comptent en unités de code UTF-16, comme dans l'AST et en LSP. Un avertissement levé dans une dépendance s'ancre sur la ligne `@use` qui l'importe, sa vraie position partant dans `related`. Un correctif peut modifier un autre fichier que celui vérifié (une réexportation ajoutée à un module, par exemple).
+
+- **`allDiagnosticInfo()`** : tous les codes qu'un diagnostic peut porter, ceux du compilateur puis ceux du lint, avec leur sévérité, leur `origin` (`"compiler"` ou `"lint"`), leur drapeau `deprecated` et la forme de leur message. La table de la [page des avertissements](/fr/docs/reference/api/warnings/) en est générée.
+- **`docUrlOf(code)`** : l'adresse de la section d'un code sur la page des avertissements.
+- **`applyPreferredFixes(text, uri, diagnostics)`** : applique à `text` le correctif préféré de chaque diagnostic, comme une passe de `gram check --fix`, et renvoie `{ text, applied }` (`applied` : les paires `{ diagnostic, fix }` retenues). Fonction pure : elle n'écrit rien, et c'est à l'appelant de relancer le lint sur le résultat. Un correctif est écarté en entier s'il crée un fichier, touche un autre fichier que `uri`, n'a aucun patch ou en a un hors du texte, ou s'il chevauche un correctif déjà retenu (deux insertions au même point, ou une insertion au bord d'un remplacement, comptent comme un chevauchement). Les correctifs sont retenus dans l'ordre du texte et appliqués de la fin vers le début.
+- **`parseLintConfig(raw)`** : lit le bloc `lint:` d'un `.gram/config.yaml` déjà parsé, en laissant de côté ce qui ne se lit pas ; ne lève jamais. Voir [Configurer le lint](/fr/docs/reference/api/warnings/#configurer-le-lint).
+- **`EDITOR_HIDDEN_CODES`** : les codes du compilateur qu'un éditeur écarte quand ils n'ont pas de position (`MISSING_INGREDIENT`, `MISSING_MACROS`, `UNKNOWN_MASS`).
+- **`findWrittenIngredients(text)`**, **`lostFrom(compiled, written)`** : les `@ingrédient` écrits dans la source, et ceux que la compilation a perdus.
+- Les parcours d'AST qu'utilisent les règles (`collectIngredients`, `collectIntermediates`, `collectReferences`, `collectRelativeTargets`…) et `scanFrontmatter(text)`, qui retrouve les clés du frontmatter dans le texte.
 
 ## Ressources associées
 

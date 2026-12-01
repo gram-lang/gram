@@ -62,7 +62,7 @@ Ces quatre formateurs partagent la même architecture de traversée (`RenderBack
 | `nutritionBasis` | `'auto' \| 'total' \| 'perPortion' \| 'per100g'` | Référentiel nutritionnel affiché. `'auto'` (par défaut) montre pour 100 g et par portion côte à côte (par portion seulement si la recette déclare des portions), la recette entière en dessous, en HTML, en Markdown comme en texte. |
 | `interactiveNutrition` | `boolean` | <Since type="deprecated" v="1.4.0" /> N'a plus aucun effet : la recette HTML montre toutes les bases nutritionnelles côte à côte dans un tableau. Retiré en 2.0.0. |
 | `lang` | `string` | Code de langue (ex. : `'en'`, `'fr'`) pour la traduction des libellés UI via `@gram-lang/i18n`. |
-| `renderId` | `string` | Préfixe pour les identifiants d'ancres de notes de bas de page — utile pour éviter les collisions lors du rendu de plusieurs recettes sur une même page. |
+| `renderId` | `string` | Préfixe pour les identifiants d'ancres de notes de bas de page : utile pour éviter les collisions lors du rendu de plusieurs recettes sur une même page. |
 | `textStyle` | `TextStyle` | Texte brut uniquement : la façon de faire ressortir chaque élément, avec une fonction par élément (`title`, `heading`, `dim`, `ingredient`, `reference`, `cookware`, `timer`, `action`). Chacune reçoit un morceau de texte et le rend mis en forme, sans en changer la largeur visible (les couleurs d'un terminal, par exemple). Un élément absent reste tel quel : le renderer ne dépend ainsi d'aucune bibliothèque de terminal. |
 | `width` | `number` | Texte brut uniquement : la largeur du cadre de titre et des filets de section (`78` par défaut, `DEFAULT_TEXT_WIDTH`). |
 
@@ -88,7 +88,7 @@ const html = toHTML(analyzed.result, viewSettingsToRendererOptions(view));
 
 | Export | Description |
 |---|---|
-| `VIEW_SETTINGS` | Réglages d'affichage : `miseEnPlace`, `rests`, `comments`, `nutritionBasis`, `bakersMathOnly`, `stepQuantities`, `clock` <Since v="1.5.0" />. |
+| `VIEW_SETTINGS` | Réglages d'affichage : `miseEnPlace`, `rests`, `comments`, `nutritionBasis`, `bakersMathOnly`, `stepQuantities`, `clock`. |
 | `RECIPE_SETTINGS` | Calculs de l'analyseur (tous activés par défaut) : `bakersMath`, `massStandardization`, `yieldCalculation`, `nutritionEstimation`. |
 | `SETTINGS` | Combinaison des réglages de vue et de recette dans une seule liste. |
 | `parseViewSettings(raw)`, `parseRecipeSettings(raw)` | Analysent les réglages depuis un objet de configuration quelconque ; chaque valeur absente ou inconnue prend sa valeur par défaut. |
@@ -128,7 +128,7 @@ function escapeMarkdownHtml(unsafe: string | null | undefined): string   // neut
 function joinStepTokens(tokens: StepToken[], renderToken: (token: StepToken) => string, isSpaceable: (token: StepToken) => boolean): string
 ```
 
-### `formatUsageQuantity` <Since v="1.5.0" />
+### `formatUsageQuantity`
 
 `formatUsageQuantity` écrit la quantité d'un ingrédient, d'une référence ou d'une entrée de liste de courses de la même façon que les vues, à partir de ses termes (`parts`, ou `qty` / `unit`) : telle qu'écrite quand Gram n'a rien changé (`1 cup + 1 tbsp`), recalculée quand la recette est mise à l'échelle ou pour une liste de courses (`2 cup + 2 tbsp`, jamais `34 tbsp` ; les fourchettes par leurs bornes). `gram shop` et `gram scale` s'en servent aussi. Voir [mettre à l'échelle une somme de quantités](/fr/docs/explanation/scaling/#mettre-à-léchelle-une-somme-de-quantités).
 
@@ -170,7 +170,7 @@ Le plan de marche d'une recette sans heure de service cible s'obtient via `runSh
 | `lang` | `string` | Code de langue (`'en'`, `'fr'`) pour les libellés et le format des dates. |
 | `roundTo` | `number` | Affichage uniquement : arrondi des heures à N minutes (par défaut : `5`). Les calculs internes restent exacts. |
 | `formatDuration` | `(minutes: number) => string` | Formateur de durée personnalisé. |
-| `hourCycle` <Since v="1.5.0" /> | `'h23' \| 'h12'` | La façon d'écrire l'heure : `'h23'` (par défaut, `13:00`) ou `'h12'` (`1:00 PM`, avec les marques de la langue de `lang`). Lue aussi par `describeServeTimes()` et `describeEarliestServe()`. `prepareViews()` la déduit du réglage `clock`. |
+| `hourCycle` | `'h23' \| 'h12'` | La façon d'écrire l'heure : `'h23'` (par défaut, `13:00`) ou `'h12'` (`1:00 PM`, avec les marques de la langue de `lang`). Lue aussi par `describeServeTimes()` et `describeEarliestServe()`. `prepareViews()` la déduit du réglage `clock`. |
 | `comments` | `'show' \| 'hide'` | Affiche (par défaut) ou masque les commentaires de la recette dans les étapes. Lorsqu'ils sont affichés, une note isolée sur une ligne se place sous son étape et une note en fin de ligne reste intégrée à la phrase, entre parenthèses ; le rendu HTML les distingue discrètement en petits caractères grisés. |
 
 ### `RunSheetModel`
@@ -200,9 +200,9 @@ sectionSteps(compiled, section: number, stepIndexes: number[], { lang?, comments
 // { number?, action?, comment?, html, md, text } : une étape numérotée comme dans la vue Recette, ou une note isolée
 ```
 
-### L'horloge du lecteur <Since v="1.5.0" />
+### L'horloge du lecteur
 
-Le réglage d'affichage `clock` (`'auto'`, `'12h'`, `'24h'`, `'auto'` par défaut) détermine comment le plan de marche et les horaires suggérés écrivent l'heure. C'est l'horloge de la personne qui lit, pas celle de la recette : `'auto'` suit la région de sa locale, que `prepareViews()` reçoit dans son option `locale` (`'en-US'`, `'fr-FR'`), distincte de `lang`, la langue des textes. Une locale dont la région écrit en 12 heures (`en-US`, `en-CA`, `en-AU`, `en-IN`) donne `1:00 PM` ; toutes les autres, une locale sans région (`'en'`) et l'absence de locale donnent `13:00`. Le moteur de rendu ne devine jamais : c'est la surface qui transmet la locale (le playground `navigator.language`, le CLI et le serveur de langage `systemLocale(process.env, process.platform)`). Quelle que soit l'horloge, les données restent en ISO local (`serveAt: "2026-10-11T13:00"`).
+Le réglage d'affichage `clock` (`'auto'`, `'12h'`, `'24h'`, `'auto'` par défaut) détermine comment le plan de marche et les horaires suggérés écrivent l'heure. C'est l'horloge de la personne qui lit, pas celle de la recette : `'auto'` suit la région de sa locale, que `prepareViews()` reçoit dans son option `locale` (`'en-US'`, `'fr-FR'`), distincte de `lang`, la langue des textes. Une locale dont la région écrit en 12 heures (`en-US`, `en-CA`, `en-AU`, `en-IN`) donne `1:00 PM` ; toutes les autres, une locale sans région (`'en'`) et l'absence de locale donnent `13:00`. Le moteur de rendu ne devine jamais : c'est la surface qui transmet la locale (le playground `navigator.language`, la CLI et le serveur de langage `systemLocale(process.env, process.platform)`). Quelle que soit l'horloge, les données restent en ISO local (`serveAt: "2026-10-11T13:00"`).
 
 ```typescript
 import { prepareViews, resolveHourCycle, systemLocale } from '@gram-lang/renderer';
@@ -267,7 +267,7 @@ handle.dispose();
 
 <CardGrid>
   <LinkCard
-    title="Créer une interface sur-mesure"
+    title="Créer une interface sur mesure"
     description="Rendez les recettes directement dans React, Vue, Svelte ou avec le DOM natif."
     href="/fr/docs/how-to/build-custom-ui/"
   />

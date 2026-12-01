@@ -103,7 +103,7 @@ function calculateNutrition(
 ): NutritionMetrics
 ```
 
-Aplatit les ingrédients composites et les alternatives (en retenant la première option), ignore les ingrédients facultatifs (`optional`) et les quantités nulles, puis cumule les valeurs nutritionnelles (déclarées **pour 100 g** dans la base de données — voir [Formats de données](/fr/docs/reference/api/data-formats)) proportionnées à la masse standardisée de chaque ingrédient. Retourne `isEstimate: true` si au moins une masse contributrice reposait sur une estimation, ainsi qu'un taux de couverture `coverage` de 0 à 1 (fraction d'ingrédients documentés).
+Aplatit les ingrédients composites et les alternatives (en retenant la première option), ignore les ingrédients facultatifs (`optional`) et les quantités nulles, puis cumule les valeurs nutritionnelles (déclarées **pour 100 g** dans la base de données, voir [Formats de données](/fr/docs/reference/api/data-formats)) proportionnées à la masse standardisée de chaque ingrédient. Retourne `isEstimate: true` si au moins une masse contributrice reposait sur une estimation, ainsi qu'un taux de couverture `coverage` de 0 à 1 (fraction d'ingrédients documentés).
 
 La structure `NutritionMetrics` expose le profil nutritionnel sous trois référentiels complémentaires :
 
@@ -120,7 +120,7 @@ interface NutritionMetrics {
 }
 ```
 
-Chaque référentiel est calculé directement à partir des sommes non arrondies et fait l'objet d'un arrondi indépendant, évitant ainsi toute accumulation d'erreurs d'arrondi entre le total et la portion individuelle. La propriété `basis` représente le dénominateur de masse utilisé pour le calcul `per100g` — consultez le guide [Estimation nutritionnelle](/fr/docs/explanation/nutrition/) pour comprendre sa méthode de calcul en l'absence de perte hydrique à la cuisson.
+Chaque référentiel est calculé directement à partir des sommes non arrondies et fait l'objet d'un arrondi indépendant, évitant ainsi toute accumulation d'erreurs d'arrondi entre le total et la portion individuelle. La propriété `basis` représente le dénominateur de masse utilisé pour le calcul `per100g` (consultez le guide [Estimation nutritionnelle](/fr/docs/explanation/nutrition/) pour comprendre sa méthode de calcul en l'absence de perte hydrique à la cuisson).
 
 L'inventaire des nutriments gérés, leurs unités et leurs règles d'arrondi proviennent d'une table unique exportée `NUTRIENTS`, assurant une parité stricte entre `gram db enrich`, `gram db lint`, `gram db search`, l'infobulle du serveur LSP et l'ensemble des moteurs de rendu.
 
@@ -134,7 +134,7 @@ Calcule le diff structurel entre deux recettes compilées (par exemple deux rév
 
 Les écarts de durée comparent les temps de l'ordonnancement théorique par défaut (`schedule`) : `totalTime`, `idleTime`, `activeTime` et `preparationTime` proviennent tous de `schedule`. Un minuteur actif défini par un intervalle (`~{20-25min}`) retient sa borne maximale par sécurité. Ces repères temporels sont rigoureusement identiques des deux côtés de la comparaison et correspondent à la vue par défaut générée par `gram view`.
 
-Une section importée via une directive modulaire `@use` (marquée par `ProcessedSection.module`) est isolée des comparaisons d'étapes : cela évite qu'un simple import additionnel ne décale l'index de toutes les sections subséquentes et ne produise un diff artificiel. Son import fait l'objet d'une comparaison autonome par triplet `(uri, binding, facteur d'échelle)` dans le tableau `modules: ModuleDelta[]` — tout import réassigné ou dont le multiplicateur varie est signalé avec le statut `"changed"`.
+Une section importée via une directive modulaire `@use` (marquée par `ProcessedSection.module`) est isolée des comparaisons d'étapes : cela évite qu'un simple import additionnel ne décale l'index de toutes les sections subséquentes et ne produise un diff artificiel. Son import fait l'objet d'une comparaison autonome par triplet `(uri, binding, facteur d'échelle)` dans le tableau `modules: ModuleDelta[]` : tout import réassigné ou dont le multiplicateur varie est signalé avec le statut `"changed"`.
 
 ## Ressources associées
 
@@ -151,7 +151,7 @@ Une section importée via une directive modulaire `@use` (marquée par `Processe
   />
   <LinkCard
     title="Gérer la base d'ingrédients"
-    description="Synchronisez, enrichissez et validez votre base locale d'ingrédients avec le CLI."
+    description="Synchronisez, enrichissez et validez votre base locale d'ingrédients avec la CLI."
     href="/fr/docs/how-to/manage-database/"
   />
   <LinkCard

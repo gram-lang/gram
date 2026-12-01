@@ -1,13 +1,13 @@
 ---
 title: "Gérer sa base de données d'ingrédients"
-description: "Synchronisez, nettoyez (*lint*) et enrichissez votre base ingredients.yaml avec le CLI Gram pour fluidifier vos calculs."
+description: "Synchronisez, nettoyez (*lint*) et enrichissez votre base ingredients.yaml avec la CLI Gram pour fluidifier vos calculs."
 ---
+
+import { Steps, LinkCard, CardGrid } from '@astrojs/starlight/components';
 
 Gram utilise un fichier local `ingredients.yaml` (créé lors de `gram init`) pour stocker les données physiques et nutritionnelles des ingrédients utilisés dans vos recettes. Tenir cette base à jour permet à la standardisation des masses, au calcul des rendements et à l'estimation nutritionnelle de fonctionner avec précision.
 
-Ce guide détaille le *workflow* standard pour entretenir votre base de données à l'aide du CLI Gram.
-
-import { Steps, LinkCard, CardGrid } from '@astrojs/starlight/components';
+Ce guide détaille le *workflow* standard pour entretenir votre base de données à l'aide de la CLI Gram.
 
 ## Le *workflow* recommandé
 
@@ -16,16 +16,16 @@ Le *workflow* recommandé se compose de trois étapes, à exécuter dans cet ord
 <Steps>
 1. ### Synchroniser les nouveaux ingrédients
    
-   En rédigeant de nouvelles recettes, vous utiliserez inévitablement des ingrédients qui manquent à l'appel dans votre base. Au lieu de les ajouter à la main, laissez le CLI s'en charger.
+   En rédigeant de nouvelles recettes, vous utiliserez inévitablement des ingrédients qui manquent à l'appel dans votre base. Au lieu de les ajouter à la main, laissez la CLI s'en charger.
    
    ```bash
    gram db sync
    ```
    
-   Cette commande scanne tous les fichiers `.gram` de votre projet. Si elle trouve un ingrédient (ex : `@lait de coco{200 ml}`) qui n'existe pas dans `ingredients.yaml`, elle lui ajoutera une entrée vierge.
+   Cette commande scanne tous les fichiers `.gram` de votre projet. Si elle trouve un ingrédient (ex. : `@lait de coco{200 ml}`) qui n'existe pas dans `ingredients.yaml`, elle lui ajoutera une entrée vierge.
    
    :::tip
-   Le CLI utilise une recherche approximative (*fuzzy matching*) pour détecter les fautes de frappe et vous éviter de créer des doublons !
+   La CLI utilise une recherche approximative (*fuzzy matching*) pour détecter les fautes de frappe et vous éviter de créer des doublons !
    :::
 
 2. ### Nettoyage et déduplication (*Linting*)
@@ -40,7 +40,7 @@ Le *workflow* recommandé se compose de trois étapes, à exécuter dans cet ord
    Si elle trouve `œuf` et `œufs`, elle vous demandera lequel conserver comme clé principale. Elle fusionnera ensuite l'autre dans la liste des `aliases` (alias) de la clé principale.
    
    :::tip
-   L'IA respecte la langue par défaut définie dans `config.yaml`. Si elle fusionne des termes anglais et français, elle proposera intelligemment le terme dans votre langue de prédilection comme clé principale !
+   L'IA respecte la langue par défaut définie dans `config.yaml`. Si elle fusionne des termes anglais et français, elle propose le terme dans votre langue de prédilection comme clé principale.
    :::
    
    Désormais, écrire `@œufs` pointera automatiquement vers l'entrée de base de données `œuf`.
@@ -59,7 +59,7 @@ Le *workflow* recommandé se compose de trois étapes, à exécuter dans cet ord
    gram db enrich
    ```
    
-   Le CLI récupère les données nutritionnelles standards et les densités pour toutes les entrées incomplètes, puis vous les fait passer en revue une par une pour que vous puissiez accepter, modifier ou passer chaque proposition — la densité et la nutrition sont des données propres à un produit précis (un beurre AOP français n'a pas la même densité qu'un beurre américain), donc seul vous pouvez réellement les valider. `category`/`tags` sont peu risqués et s'écrivent automatiquement.
+   La CLI récupère les données nutritionnelles standards et les densités pour toutes les entrées incomplètes, puis vous les fait passer en revue une par une pour que vous puissiez accepter, modifier ou passer chaque proposition. La densité et la nutrition sont propres à un produit précis (un beurre AOP français n'a pas la même densité qu'un beurre américain), donc seul vous pouvez réellement les valider. `category`/`tags` sont peu risqués et s'écrivent automatiquement.
    
    Cette commande ne comble que les champs manquants, n'écrase jamais les données saisies manuellement, et peut être relancée sans crainte. Une valeur acceptée telle quelle est taguée `# [LLM]` dans `ingredients.yaml`, pour repérer les estimations IA jamais relues par un humain.
    
@@ -84,7 +84,7 @@ Si vous travaillez en équipe, ou si vous souhaitez importer une base de donnée
 gram db merge ~/Downloads/community-db.yaml
 ```
 
-En cas de conflit (par exemple, la base communautaire indique que le beurre contient 717 kcal, contre 740 kcal dans la vôtre), le CLI vous demandera de manière interactive comment trancher.
+En cas de conflit (par exemple, la base communautaire indique que le beurre contient 717 kcal, contre 740 kcal dans la vôtre), la CLI vous demandera de manière interactive comment trancher.
 
 ## Consulter un exemple de base dans le playground
 

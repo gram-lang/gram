@@ -51,7 +51,7 @@ Kitchen calculates four core time metrics, combined in `core.ts`:
 
 Preparation time is broken down by section in `miseEnPlace`, describing item categorization (gathering ingredients, gathering cookware, slicing/prepping). The sum of all entries equals `preparationTime`.
 
-:::note[Deprecated Fields]
+:::note[Deprecated fields]
 <Since type="deprecated" v="1.4.0" /> Legacy timing fields (`timings` and `backgroundTasks` on steps, along with `metrics.totalTime`, `idleTime`, `activeBreakdown`, `prepBreakdown`, and `totalBreakdown`) are deprecated and will be removed in version 2.0.0. Read `schedule` and `miseEnPlace` instead. See the [Kitchen API reference](/docs/reference/api/kitchen).
 :::
 
@@ -59,15 +59,15 @@ Preparation time is broken down by section in `miseEnPlace`, describing item cat
 
 Kitchen builds the consolidated ingredient purchasing list:
 
-- **Syntactic Merging**: Aggregates ingredient occurrences sharing the exact same raw identifier and unit. For instance, `@butter{50g}` in the dough and `@butter{20g}` in the frosting are summed into a single `70g` entry.
-- **Composite Ingredient Rules**: Evaluates MAX and SUM logic for [composite ingredients](/docs/reference/syntax/composite-ingredients). Sibling portions use the maximum quantity (e.g. the greater of "zest of 2 lemons" and "juice of 3 lemons" wins), before summing (SUM) any parent ingredient quantity used as-is.
-- **Hybrid Aggregation**: Formulas for [relative quantities](/docs/reference/syntax/relative-quantities) are kept separate from absolute quantities until scaling.
+- **Syntactic merging**: Aggregates ingredient occurrences sharing the exact same raw identifier and unit. For instance, `@butter{50g}` in the dough and `@butter{20g}` in the frosting are summed into a single `70g` entry.
+- **Composite ingredient rules**: Evaluates MAX and SUM logic for [composite ingredients](/docs/reference/syntax/composite-ingredients). Sibling portions use the maximum quantity (e.g. the greater of "zest of 2 lemons" and "juice of 3 lemons" wins), before summing (SUM) any parent ingredient quantity used as-is.
+- **Hybrid aggregation**: Formulas for [relative quantities](/docs/reference/syntax/relative-quantities) are kept separate from absolute quantities until scaling.
 
-:::tip[Pre-Database Shopping List]
-Kitchen operates purely on text syntax, without consulting `ingredients.yaml`. As a result, `@butter` and `@beurre` are treated as distinct items, and volume measurements are not converted to mass. Canonical merging and unit standardization occur in the next pipeline stage via `@gram-lang/analyzer`. See [Shopping List Aggregation](/docs/explanation/shopping-list-aggregation).
+:::tip[Pre-database shopping list]
+Kitchen operates purely on text syntax, without consulting `ingredients.yaml`. As a result, `@butter` and `@beurre` are treated as distinct items, and volume measurements are not converted to mass. Canonical merging and unit standardization occur in the next pipeline stage via `@gram-lang/analyzer`. See [Shopping list aggregation](/docs/explanation/shopping-list-aggregation).
 :::
 
-:::tip[Per-Section Ingredient Aggregation]
+:::tip[Per-section ingredient aggregation]
 The `section.ts` module provides `aggregateSectionIngredients`, specifically designed for displaying ingredients *per section* (for prep stations). Its rules differ from the global shopping list: each mention of an ingredient is listed as its step wrote it, never added to the others (`100 g + 100 g`, since two mentions are often two portions to weigh), while the shopping list adds them up (`200 g`, or `18 tbsp` for `1 cup` and `2 tbsp`). The section's mass and baker's percentage are still totals.
 :::
 
@@ -75,12 +75,12 @@ The `section.ts` module provides `aggregateSectionIngredients`, specifically des
 
 Kitchen outputs the `CompilationResult` object (the compiled recipe). While structurally validated and chronologically scheduled, this JSON is **not yet physically standardized**.
 
-For instance, Kitchen notes that `1 cup` of flour is needed, but does not know its mass in grams. Physical enrichment is handled by the next stage: the **Analyzer**.
+For instance, Kitchen notes that `1 cup` of flour is needed, but does not know its mass in grams. Physical enrichment is handled by the next stage: the **analyzer**.
 
 ## Other responsibilities
 
-- **Dynamic Scaling**: When a scale factor is provided during compilation, all numeric quantities are multiplied proportionally, except fixed quantities marked with `=` (e.g. `@salt{=5g}`) and non-numeric descriptions.
-- **Baker's Percentage Validation**: The compiler validates that at most one ingredient is marked as the baker's percentage reference (`*`). Multiple references throw a fatal compilation error.
+- **Dynamic scaling**: When a scale factor is provided during compilation, all numeric quantities are multiplied proportionally, except fixed quantities marked with `=` (e.g. `@=salt{5g}`) and non-numeric descriptions.
+- **Baker's percentage validation**: The compiler checks that at most one ingredient is marked as the baker's percentage reference (`*`). If several are marked, the first stays the base, the others lose their `*`, and a `MULTIPLE_BAKERS_PERCENTAGE` warning is emitted.
 
 ## Related resources
 

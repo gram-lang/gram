@@ -6,20 +6,20 @@ const { currentLang = "en" } = Astro.props;
 const t = {
 	en: {
 		tagline:
-			"Code your recipes. An open-source declarative and computational recipe DSL.",
+			"Code your recipes. An open-source recipe DSL for developers who cook, and for anyone building recipe tooling.",
 		resources: "Resources",
-		ecosystemTooling: "Ecosystem & Tooling",
+		tooling: "Tooling",
 		community: "Community",
 		documentation: "Docs",
 		playground: "Playground",
 		blog: "Blog",
 		changelog: "Changelog",
-		vscode: "VSCode Extension",
+		editors: "Editors & IDEs",
 		cli: "CLI",
 		languageServer: "Language Server",
 		kitchenApi: "Kitchen API",
-		reportIssue: "Report an Issue",
-		contributing: "Contributing Guide",
+		reportIssue: "Report an issue",
+		contributing: "Contributing guide",
 		discord: "Discord",
 		reddit: "Reddit",
 		copyright:
@@ -27,15 +27,15 @@ const t = {
 	},
 	fr: {
 		tagline:
-			"Codez vos recettes. Un DSL déclaratif open-source pour la cuisine.",
+			"Codez vos recettes. Un langage de recettes open-source pour les développeurs qui cuisinent, et pour qui veut bâtir des outils culinaires.",
 		resources: "Ressources",
-		ecosystemTooling: "Écosystème & Outils",
+		tooling: "Outillage",
 		community: "Communauté",
 		documentation: "Docs",
 		playground: "Playground",
 		blog: "Blog",
 		changelog: "Changelog",
-		vscode: "Extension VSCode",
+		editors: "Éditeurs & IDE",
 		cli: "CLI",
 		languageServer: "Serveur de langage (LSP)",
 		kitchenApi: "API Kitchen",
@@ -82,15 +82,15 @@ const prefix = currentLang === "fr" ? "/fr" : "";
         </ul>
       </div>
 
-      <!-- Column 3: Ecosystem & Tooling -->
+      <!-- Column 3: Tooling -->
       <div class="footer-col">
-        <h3>{langText.ecosystemTooling}</h3>
+        <h3>{langText.tooling}</h3>
         <ul>
           <li>
-            <a href={`${prefix}/docs/reference/tooling/vscode-extension`}
+            <a href={`${prefix}/docs/reference/tooling/editors`}
               data-umami-event="click-tooling"
-              data-umami-event-target="vscode"
-              >{langText.vscode}</a
+              data-umami-event-target="editors"
+              >{langText.editors}</a
             >
           </li>
           <li>
@@ -167,9 +167,9 @@ const prefix = currentLang === "fr" ? "/fr" : "";
 
 <style>
   .gram-footer {
-    background-color: hsl(30, 16%, 5%);
+    background-color: #111110;
     padding: 4rem 1.5rem 1.5rem;
-    color: hsl(30, 8%, 77%);
+    color: #dcd8d0;
     font-family: var(--sl-font);
     margin-top: auto; /* Push to bottom if content is short */
   }
@@ -221,7 +221,7 @@ const prefix = currentLang === "fr" ? "/fr" : "";
   }
 
   .footer-col a {
-    color: hsl(30, 8%, 56%);
+    color: #a8a49d;
     font-size: 0.95rem;
   }
 
@@ -246,7 +246,7 @@ const prefix = currentLang === "fr" ? "/fr" : "";
   }
 
   .brand-col .tagline {
-    color: hsl(30, 8%, 56%);
+    color: #a8a49d;
     font-size: 0.95rem;
     line-height: 1.5;
     margin-bottom: 1.5rem;
@@ -255,11 +255,11 @@ const prefix = currentLang === "fr" ? "/fr" : "";
 
   .footer-bottom {
     padding-top: 1.5rem;
-    border-top: 1px solid hsl(30, 16%, 16%);
+    border-top: 1px solid #262524;
   }
 
   .footer-bottom p {
-    color: hsl(30, 8%, 56%);
+    color: #a8a49d;
     font-size: 0.85rem;
     margin: 0;
   }
@@ -271,7 +271,7 @@ const prefix = currentLang === "fr" ? "/fr" : "";
   }
 
   :global(.license-link) {
-    color: hsl(30, 8%, 56%);
+    color: #a8a49d;
   }
 
   :global(.license-link:hover) {

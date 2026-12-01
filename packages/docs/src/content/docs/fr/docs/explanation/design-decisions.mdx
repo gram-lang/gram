@@ -1,0 +1,32 @@
+---
+title: "Choix techniques et feuille de route"
+description: "Pourquoi le cœur de Gram est déterministe et hors-ligne, pourquoi TypeScript passe avant Rust, comment la pérennité des données est assurée et comment le code est vérifié."
+---
+
+Gram est un projet open-source indépendant (GPL-3.0). Le développement principal a lieu sur [Forgejo](https://git.gram-lang.org/gram-lang/gram), avec des miroirs automatiques en lecture seule sur [GitHub](https://github.com/gram-lang/gram) et [Codeberg](https://codeberg.org/gram-lang/gram).
+
+Cette page explique quelques choix délibérés derrière la base de code et la direction prévue pour la suite.
+
+## Hors-ligne et déterministe
+
+Tout le [pipeline de compilation](/fr/docs/explanation/engine/lifecycle/) (parsing, résolution de modules, mise à l'échelle, ordonnancement ALAP, analyse des masses et de la nutrition, rendu) tourne en local, sans appel réseau ni IA. Pour un même fichier `.gram` et une même base `ingredients.yaml`, le compilateur sort toujours exactement le même JSON. Il ne devine aucune quantité manquante et ne réécrit pas vos instructions.
+
+Les seules commandes assistées par IA se trouvent dans la CLI : `gram import` (pour convertir une page web, un bloc JSON-LD ou une vidéo YouTube en `.gram`), `gram db enrich` (pour proposer des densités ou valeurs nutritionnelles manquantes) et `gram db lint` (pour repérer les doublons ou incohérences de pluriel dans `ingredients.yaml`), toujours avec validation interactive avant écriture. Toutes trois sont strictement optionnelles et utilisent votre propre clé API (BYOK). Ni le compilateur, ni le serveur de langage, ni le moteur de rendu n'en dépendent.
+
+## TypeScript aujourd'hui, Rust ensuite
+
+Gram est volontairement écrit en TypeScript tant que la spécification du langage continue d'évoluer. Garder une seule implémentation accélère les allers-retours sur la grammaire et l'ordonnancement, partage les mêmes types entre CLI, LSP et bibliothèques, et permet au compilateur complet de tourner nativement dans le [Playground](/fr/play/) sans serveur ni binaire WebAssembly lourd.
+
+Un portage Rust du cœur (`parser`, `kitchen`, `analyzer`, `i18n`) est prévu une fois la spécification stabilisée, sans changement cassant de grammaire sur plusieurs versions. Le terrain est déjà posé : une suite de conformance indépendante du langage dans `conformance/` fige exactement l'AST, le JSON compilé et le JSON analysé, et [`tree-sitter-gram`](https://git.gram-lang.org/gram-lang/tree-sitter-gram) valide déjà ce même corpus pour Neovim, Helix et Zed. Lors de cette bascule, les contrats JSON et les interfaces des paquets npm `@gram-lang/*` resteront compatibles.
+
+## Texte brut et GPL-3.0
+
+Une collection de recettes survit souvent aux applications qui la stockent. Avec Gram, les recettes sont de simples fichiers `.gram` dans Git : lisibles sans aucun outil, sans cloud, sans compte et sans base propriétaire.
+
+Le langage, le compilateur, l'outillage et la suite de conformance sont sous licence [GPL-3.0](https://git.gram-lang.org/gram-lang/gram/src/branch/main/LICENSE), tandis que les recettes écrites en `.gram` appartiennent intégralement à leurs auteurs. Même si le développement s'arrêtait demain, vos fichiers resteraient lisibles à l'œil nu et n'importe qui pourrait forker le dépôt ou réimplémenter le compilateur à partir de la suite de conformance.
+
+## Tests et transparence IA
+
+Chaque push et chaque pull request passe par Forgejo Actions : lint Biome, vérification TypeScript stricte, tests unitaires par paquet, suite de conformance *golden* et fuzzer déterministe (qui injecte des fichiers `.gram` mutés dans le parseur, le compilateur, l'analyseur, le linter et le formateur pour vérifier l'absence de crash, l'idempotence et l'équivalence CRLF/LF).
+
+Des outils de codage assisté par IA sont utilisés tout au long du développement pour construire et maintenir la base de code, sous le contrôle de la suite de conformance, du fuzzer et des tests CI.

@@ -1,0 +1,29 @@
+---
+title: 'Pizza napolitaine'
+description: 'Pâte à pizza fermentée 24 h au froid en pourcentages boulangers, garnie façon Margherita.'
+category: 'Plat'
+makes: '1 pizza'
+tags: ['italien', 'pizza', 'pâte', 'fermentation']
+
+portions: 1
+---
+
+## Pâte ~{-1d} ->&pâte
+
+[Mélanger] Réunir la @*farine T00{170 g}, l'@eau{62% @&farine T00}, le @sel{2.8% @&farine T00} et la @levure fraîche{0.6% @&farine T00} dans un #saladier. // Essayez de passer 170 g à 500 g pour voir les proportions se recalculer
+
+[Pétrir] Déposer sur le plan de travail et pétrir pendant ~{10 min} jusqu'à obtenir une pâte ={lisse et souple}.
+
+[Pointer] Couvrir et laisser pousser à ^{température ambiante} pendant ~_{1 h}.
+
+[Bouler] Former un pâton bien lisse et laisser maturer au réfrigérateur pendant ~_frigo{18-24 h}.
+
+## Cuisson
+
+[Détendre] Sortir la &pâte du réfrigérateur et la laisser revenir à ^{température ambiante} pendant ~_{2 h}.
+
+[Préchauffer] Chauffer le #four à pizza{} à ^{450°C} pendant ~_four{30 min}.
+
+[Garnir] Étirer le pâton à la main, étaler les @tomates concassées{80 g}, répartir la @mozzarella{85 g}(déchirée), quelques feuilles de @basilic frais{4 g} et un filet d'@huile d'olive{2 càc}.
+
+[Cuire] Enfourner dans le #&four à pizza{} pendant ~_four{60-90 s} jusqu'à ce que la croûte soit ={bien soufflée et tachetée}.

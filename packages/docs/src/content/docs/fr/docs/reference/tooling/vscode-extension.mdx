@@ -5,29 +5,34 @@ description: "Aperçu de l'extension VS Code Gram : aperçu en direct, panneau n
 
 import { LinkCard, CardGrid } from '@astrojs/starlight/components';
 import Term from '../../../../../../components/Term.astro';
-import Since from '../../../../../../components/Since.astro';
 
-L'extension officielle Gram pour VS Code transforme votre éditeur en un véritable environnement de développement dédié aux recettes. Propulsée par `@gram-lang/language-server`, elle offre des diagnostics en temps réel, une assistance à la saisie avancée et un rendu dynamique en direct.
+L'extension officielle Gram pour VS Code embarque `@gram-lang/language-server` et ajoute la coloration syntaxique, l'aperçu en direct de la recette et du <Term id="runSheet" />, ainsi que les diagnostics dans l'éditeur.
 
 ## Capacités principales
 
-### 1. Aperçu en direct dynamique & nutrition
-- **Rendu côte à côte** : Au fil de votre frappe, l'extension compile à la volée votre `.gram` en HTML dans un panneau WebView dédié. Elle embarque les styles officiels du Playground, garantissant un rendu fidèle au pixel près par rapport à la production. Vous pouvez l'ouvrir depuis le CodeLens `▶ Preview` en haut du fichier, l'icône de la barre d'outils de l'éditeur ou la commande `Gram: Live Preview`.
-- **Récapitulatif nutritionnel intégré** : L'aperçu affiche en permanence le bilan nutritionnel de la recette (comme dans le Playground) : une pastille énergétique dans l'en-tête renvoie vers le tableau complet en bas de page (calories, protéines, glucides, lipides, etc.), accompagné de l'indice de couverture et du détail des ingrédients dépourvus de données nutritionnelles dans votre base. La commande `Gram: Macros` de la palette de commandes ouvre l'aperçu et fait défiler directement jusqu'à ce tableau.
-- **Mise en pause sur erreur** : Lorsqu'une erreur de syntaxe ou de compilation survient, les panneaux ouverts conservent leur dernier rendu valide (estompé sous un bandeau d'avertissement) au lieu d'être vidés. Un bouton **Voir l'erreur** repositionne directement le curseur sur la ligne fautive dans l'éditeur, tandis que les détails complets restent consultables dans le panneau Problèmes. L'affichage s'actualise automatiquement dès que la recette est corrigée, évitant ainsi toute interruption brutale en cours de frappe.
+### 1. Aperçu en direct et nutrition
+
+![Aperçu en direct Gram côte à côte avec une recette .gram, recalculant les quantités et les macros en temps réel](/media/vscode-live-preview.gif)
+
+- **Rendu côte à côte** : au fil de votre frappe, l'extension compile à la volée votre `.gram` en HTML dans un panneau WebView dédié, avec les mêmes styles que le Playground et l'export HTML. Vous pouvez l'ouvrir depuis le CodeLens `▶ Aperçu` (`▶ Preview`) en haut du fichier, l'icône de la barre d'outils de l'éditeur ou la commande `Gram: Live Preview`.
+- **Récapitulatif nutritionnel intégré** : l'aperçu affiche en permanence le bilan nutritionnel de la recette (comme dans le Playground) : une pastille énergétique dans l'en-tête renvoie vers le tableau complet en bas de page (calories, protéines, glucides, lipides, etc.), accompagné de l'indice de couverture et du détail des ingrédients dépourvus de données nutritionnelles dans votre base. La commande `Gram: Macros` de la palette de commandes ouvre l'aperçu et fait défiler directement jusqu'à ce tableau.
+- **Mise en pause sur erreur** : lorsqu'une erreur de syntaxe ou de compilation survient, les panneaux ouverts conservent leur dernier rendu valide (estompé sous un bandeau d'avertissement) au lieu d'être vidés. Un bouton **Voir l'erreur** repositionne directement le curseur sur la ligne fautive dans l'éditeur, tandis que les détails complets restent consultables dans le panneau Problèmes. L'affichage s'actualise automatiquement dès que la recette est corrigée, évitant ainsi toute interruption brutale en cours de frappe.
 
 ### 2. Toutes les vues et tous les inspecteurs
-- **`Gram: Show View...`** : Affiche la liste des sorties disponibles fournies par le serveur de langage et ouvre la vue sélectionnée dans un panneau dédié : la recette, le <Term id="runSheet" /> ou les inspecteurs techniques (l'AST de la recette avec imports résolus et son JSON compilé, sous forme de texte brut ou d'arborescence interactive repliable). Ces inspecteurs s'actualisent en direct au fil de votre saisie, dévoilant avec précision l'interprétation du compilateur.
-- **Synchronisation avec l'éditeur actif** : Tous les panneaux ouverts s'ajustent automatiquement au fichier `.gram` en cours de modification. Seules les vues actives sont calculées par le serveur, éliminant tout traitement superflu en arrière-plan.
-- **Raccourcis dédiés** : Les commandes `Gram: Live Preview`, `Gram: Run Sheet` et `Gram: Macros` permettent d'ouvrir rapidement la vue recette, le plan de marche ou la recette directement positionnée sur son récapitulatif nutritionnel.
-- **Échelle et stock** : La section **Échelle et stock**, en haut des panneaux de la recette et du plan de marche, ajuste la séance en cours, comme les options `--scale`, `--stock` et `--bakers-reference` du CLI : une échelle en pourcentage (`200` pour doubler la recette) ou la quantité visée d'un ingrédient (le reste suit) ; la référence boulangère, quand `gram.bakersMath` est actif ; et les imports `@use` déjà prêts, dont les étapes quittent alors le plan de marche. Son résumé indique ce qui est actif, et une échelle impossible à appliquer (un ingrédient absent de la recette, une unité qui ne se convertit pas) y est signalée, la recette gardant alors ses quantités d'origine. Comme l'heure de service, ces choix valent pour tous les panneaux de la recette, sont conservés tant que VS Code reste ouvert et ne sont jamais enregistrés ; les diagnostics, le survol et les annotations en ligne restent sur la recette telle qu'elle est écrite.
+- **`Gram: Show View...`** : affiche la liste des sorties disponibles fournies par le serveur de langage et ouvre la vue sélectionnée dans un panneau dédié : la recette, le plan de marche ou les inspecteurs techniques (l'AST de la recette avec imports résolus et son JSON compilé, sous forme de texte brut ou d'arborescence interactive repliable). Ces inspecteurs s'actualisent en direct au fil de votre saisie, dévoilant avec précision l'interprétation du compilateur.
+- **Synchronisation avec l'éditeur actif** : tous les panneaux ouverts s'ajustent automatiquement au fichier `.gram` en cours de modification. Seules les vues actives sont calculées par le serveur, éliminant tout traitement superflu en arrière-plan.
+- **Raccourcis dédiés** : les commandes `Gram: Live Preview`, `Gram: Run Sheet` et `Gram: Macros` permettent d'ouvrir rapidement la vue recette, le plan de marche ou la recette directement positionnée sur son récapitulatif nutritionnel.
+- **Échelle et stock** : la section **Échelle et stock**, en haut des panneaux de la recette et du plan de marche, ajuste la séance en cours, comme les options `--scale`, `--stock` et `--bakers-reference` de la CLI : une échelle en pourcentage (`200` pour doubler la recette), un nombre de portions quand la recette en indique (l'échelle suit), ou la quantité visée d'un ingrédient (le reste suit) ; la référence boulangère, quand `gram.bakersMath` est actif ; et les imports `@use` déjà prêts, dont les étapes quittent alors le plan de marche. Son résumé indique ce qui est actif, et une échelle impossible à appliquer (un ingrédient absent de la recette, une unité qui ne se convertit pas) y est signalée, la recette gardant alors ses quantités d'origine. Comme l'heure de service, ces choix valent pour tous les panneaux de la recette, sont conservés tant que VS Code reste ouvert et ne sont jamais enregistrés ; les diagnostics, le survol et les annotations en ligne restent sur la recette telle qu'elle est écrite.
 
 ### 3. Vue plan de marche
-- **Panneau dédié au plan de marche** : Exécutez la commande `Gram: Run Sheet` (ou cliquez sur l'icône de liste de tâches dans la barre d'outils de l'éditeur) pour afficher le plan de marche complet dans une WebView dédiée, indépendante de l'aperçu standard. Il détaille pour chaque journée les plages de présence en cuisine, les ingrédients et le matériel à sortir, les tâches à réaliser et les temps de repos passifs.
-- **Décompte relatif (`J-2`, `J-1`, `Jour J`)** : Sans heure de service, le plan de marche prend la forme d'un compte à rebours relatif, avec des durées estimées par journée (ex. : « environ 55 min »).
-- **Heure de service** : Le champ **Service le**, en haut du panneau, cale le plan de marche sur le calendrier, avec les dates, les horaires et les marges, dans le fuseau horaire du projet et selon ses disponibilités (`timezone` et `availability` dans `.gram/config.yaml`). **Quand servir ?** propose les heures qui conviennent sur les sept prochains jours aux heures de repas du projet (`mealTimes`), la plus proche en tête, et explique pourquoi les autres ne conviennent pas : un clic suffit pour en choisir une. **Effacer** ramène au compte à rebours. L'heure choisie est conservée pour chaque recette tant que VS Code reste ouvert, puis oubliée à la fermeture du fichier ou de la fenêtre : le plan de marche n'est ainsi jamais calé sur une heure déjà passée.
-- **Prise en compte des réglages de projet** : La vue s'adapte instantanément aux paramètres d'ordonnancement `gram.miseEnPlace`, `gram.rests` et `gram.comments` (détaillés ci-dessous).
-- **Remplacement du diagramme de Gantt** : La commande historique `Gram: Gantt Chart` est dépréciée depuis la version 1.4.0 (elle ouvre désormais le plan de marche avec un avertissement informatif) et sera définitivement retirée en version 2.0.0.
+
+![Vue plan de marche Gram recalculant les passages en cuisine et les temps de repos selon l'heure de service](/media/vscode-run-sheet.gif)
+
+- **Panneau dédié au plan de marche** : exécutez la commande `Gram: Run Sheet` (ou cliquez sur l'icône de liste de tâches dans la barre d'outils de l'éditeur) pour afficher le plan de marche complet dans une WebView dédiée, indépendante de l'aperçu standard. Il détaille pour chaque journée les plages de présence en cuisine, les ingrédients et le matériel à sortir, les tâches à réaliser et les temps de repos passifs.
+- **Décompte relatif (`J-2`, `J-1`, `Jour J`)** : sans heure de service, le plan de marche prend la forme d'un compte à rebours relatif, avec des durées estimées par journée (ex. : « environ 55 min »).
+- **Heure de service** : le champ **Service le**, en haut du panneau, cale le plan de marche sur le calendrier, avec les dates, les horaires et les marges, dans le fuseau horaire du projet et selon ses disponibilités (`timezone` et `availability` dans `.gram/config.yaml`). **Quand servir ?** propose les heures qui conviennent sur les sept prochains jours aux heures de repas du projet (`mealTimes`), la plus proche en tête, et explique pourquoi les autres ne conviennent pas : un clic suffit pour en choisir une. **Effacer** ramène au compte à rebours. L'heure choisie est conservée pour chaque recette tant que VS Code reste ouvert, puis oubliée à la fermeture du fichier ou de la fenêtre : le plan de marche n'est ainsi jamais calé sur une heure déjà passée.
+- **Prise en compte des réglages de projet** : la vue s'adapte instantanément aux paramètres d'ordonnancement `gram.miseEnPlace`, `gram.rests` et `gram.comments` (détaillés ci-dessous).
+- **Remplacement du diagramme de Gantt** : la commande historique `Gram: Gantt Chart` est dépréciée depuis la version 1.4.0 (elle ouvre désormais le plan de marche avec un avertissement informatif) et sera définitivement retirée en version 2.0.0.
 
 #### Le réglage `gram.miseEnPlace`
 
@@ -63,7 +68,7 @@ Ce paramètre s'applique instantanément à tous les fichiers ouverts (toute val
 | Réglage | Valeurs | Effet |
 |---|---|---|
 | `gram.stepQuantities` | `show` (par défaut), `hide` | Détermine si la quantité de chaque ingrédient est rappelée dans le texte des étapes, immédiatement après son nom, avec sa masse en grammes lorsque celle-ci est standardisée : `farine (250 ml, ~148 g)`. Les listes d'ingrédients de chaque section l'affichent systématiquement. |
-| `gram.clock` <Since v="1.5.0" /> | `auto` (par défaut), `12h`, `24h` | La façon dont le plan de marche et les horaires suggérés écrivent l'heure : `1:00 PM` ou `13:00`. `auto` reprend le réglage `clock` du fichier `.gram/config.yaml` du projet s'il en définit un, sinon la région de la locale du système. |
+| `gram.clock` | `auto` (par défaut), `12h`, `24h` | La façon dont le plan de marche et les horaires suggérés écrivent l'heure : `1:00 PM` ou `13:00`. `auto` reprend le réglage `clock` du fichier `.gram/config.yaml` du projet s'il en définit un, sinon la région de la locale du système. |
 | `gram.nutritionBasis` | `auto` (par défaut), `total`, `perPortion`, `per100g` | Référentiel de calcul du panneau nutritionnel. En mode `auto`, l'aperçu montre toutes les bases côte à côte (pour 100 g, par portion) ; toute autre valeur limite le tableau à la base choisie. |
 | `gram.bakersMathOnly` | `false` (par défaut), `true` | Affiche uniquement les pourcentages du boulanger, en masquant les masses absolues. |
 
@@ -71,7 +76,7 @@ Les réglages de l'analyseur déterminent les calculs effectués à partir de la
 
 | Réglage | Effet quand il est activé |
 |---|---|
-| `gram.bakersMath` | Calcule les pourcentages du boulanger à partir de l'ingrédient marqué d'une astérisque `*`. |
+| `gram.bakersMath` | Calcule les pourcentages du boulanger à partir de l'ingrédient marqué d'un astérisque `*`. |
 | `gram.massStandardization` | Standardise les quantités en grammes à partir des masses volumiques de la base d'ingrédients. |
 | `gram.yieldCalculation` | Prend en compte les pertes à la préparation (épluchures, noyaux), distinguant la masse brute à acheter de la masse nette mise en œuvre. |
 | `gram.nutritionEstimation` | Estime les valeurs nutritionnelles affichées dans l'aperçu. |
@@ -80,19 +85,22 @@ Chacun de ces réglages est disponible avec les mêmes valeurs dans la [CLI](/fr
 
 Une journée de travail qu'une phase passive prolongée repousse au-delà du cycle normal de 24 heures déclenche un avertissement explicite sur la section concernée (`DAY_OVERFLOW`), affiché au même titre que les diagnostics du compilateur.
 
-### 4. Gestion intelligente des ingrédients
-- **Le même verdict que la nutrition** : un ingrédient est signalé comme inconnu exactement quand l'estimation nutritionnelle ne le trouve pas dans votre base. Majuscules, accents, tirets et apostrophes n'y changent rien (`@Huile-d’Olive` trouve `huile d'olive`), mais un pluriel reste un autre nom : écrivez `@carotte`, ou ajoutez `carottes` aux `aliases` de l'entrée (voir [Gérer une base d'ingrédients](/fr/docs/how-to/manage-database/)).
-- **Appariement flou (*Fuzzy Matching*)** : En cas de faute de frappe sur un ingrédient, un algorithme basé sur la distance de Levenshtein suggère la correspondance la plus probable via les actions de code (*Quick Fixes*).
-- **Informations au survol** : Survolez un ingrédient pour inspecter son profil nutritionnel et les conversions volume-masse (`1 c.à.s → 15 g`). Survolez un minuteur pour voir la durée interprétée (`~{1:30 h}` → `1 h 30 min`), une ancre de section pour connaître son anticipation, ou une somme/proportion pour consulter la valeur calculée.
+### 4. Gestion des ingrédients
+- **Le même verdict que la nutrition** : un ingrédient est signalé comme inconnu exactement quand l'estimation nutritionnelle ne le trouve pas dans votre base. Majuscules, accents, tirets et apostrophes n'y changent rien (`@Huile-d'Olive` trouve `huile d'olive`), mais un pluriel reste un autre nom : écrivez `@carotte`, ou ajoutez `carottes` aux `aliases` de l'entrée (voir [Gérer une base d'ingrédients](/fr/docs/how-to/manage-database/)).
+- **Appariement flou (*Fuzzy Matching*)** : en cas de faute de frappe sur un ingrédient, un algorithme basé sur la distance de Levenshtein suggère la correspondance la plus probable via les actions de code (*Quick Fixes*).
+- **Informations au survol** : survolez un ingrédient pour inspecter son profil nutritionnel et les conversions volume-masse (`1 c.à.s → 15 g`). Survolez un minuteur pour voir la durée interprétée (`~{1:30 h}` → `1 h 30 min`), une ancre de section pour connaître son anticipation, ou une somme/proportion pour consulter la valeur calculée.
 
 :::tip[Détection automatique de la base de données]
 L'extension trouve la base comme `gram` : le fichier indiqué par `database:` dans le `.gram/config.yaml` de l'espace de travail, sinon le fichier `.gram/ingredients.yaml` à sa racine. Pour utiliser un autre fichier dans l'éditeur seulement, renseignez `gram.ingredientDatabase.path` dans vos paramètres VS Code : ce réglage passe avant les deux autres.
 :::
 
 ### 5. Assistance à l'édition & navigation
-- **Jetons sémantiques (*Semantic Tokens*)** : La coloration syntaxique s'appuie directement sur l'AST du compilateur. Les modificateurs, unités imbriquées, opérateurs de proportion et ingrédients composites (`<@`) sont colorés selon leur rôle syntaxique.
-- **Inlay hints** : Affiche la durée totale de la recette en fin de ligne `title:` (actualisée en temps réel selon `gram.miseEnPlace` et `gram.rests`), ainsi que les valeurs résolues après les proportions avec unités et temps proportionnels (`= 5`, `= 24 min`).
-- **Autocomplétion intelligente** :
+
+![Serveur de langage Gram affichant l'autocomplétion, les infobulles au survol, les diagnostics et les annotations en ligne dans VS Code](/media/vscode-lsp.gif)
+
+- **Jetons sémantiques (*Semantic Tokens*)** : la coloration syntaxique s'appuie directement sur l'AST du compilateur. Les modificateurs, unités imbriquées, opérateurs de proportion et ingrédients composites (`<@`) sont colorés selon leur rôle syntaxique.
+- **Inlay hints** : affiche la durée totale de la recette en fin de ligne `title:` (actualisée en temps réel selon `gram.miseEnPlace` et `gram.rests`), ainsi que les valeurs résolues après les proportions avec unités et temps proportionnels (`= 5`, `= 24 min`).
+- **Autocomplétion contextuelle** :
   - `@` suggère les ingrédients déclarés dans votre base, en encapsulant automatiquement les dénominations composées entre accolades `{}`.
   - `&` suggère les variables intermédiaires déclarées en amont (ex. `->&pâte`).
   - `{}` suggère les unités canoniques (masse, volume) et leurs alias dès la saisie d'un chiffre ; dans un minuteur (`~{}`), seules les unités de temps sont proposées.
@@ -106,15 +114,15 @@ L'extension trouve la base comme `gram` : le fichier indiqué par `database:` da
 | `F2` | Renommer le symbole | Renomme de manière atomique et sûre une variable sur l'ensemble du document. |
 
 ### 6. Diagnostics & refactorisation
-- **Validation en temps réel** : Le serveur de langage signale instantanément les références orphelines, les déclarations inutilisées et les anomalies d'ordonnancement.
-- **Actions de code 💡** :
+- **Validation en temps réel** : le serveur de langage signale instantanément les références orphelines, les déclarations inutilisées et les anomalies d'ordonnancement.
+- **Actions de code** :
   - Insérer la propriété `title:` manquante dans le frontmatter.
   - Supprimer les déclarations intermédiaires inutilisées.
   - Déclarer une variable manquante pour une référence orpheline.
   - Convertir une quantité volumique en masse directement dans le code source (si la densité est connue).
 
 ### 7. Formatage automatique
-Déclenchez le formatage du document (`Alt+Maj+F` ou `Maj+Option+F` sous macOS) pour normaliser la syntaxe en appliquant les règles canoniques :
+Déclenchez le formatage du document (`Alt+Maj+F` ou `Maj+Option+F` sous macOS) pour normaliser la syntaxe en appliquant les 13 règles canoniques :
 
 ```diff
 - ##    Pâte   ->&pâte
@@ -124,21 +132,26 @@ Déclenchez le formatage du document (`Alt+Maj+F` ou `Maj+Option+F` sous macOS) 
 ```
 
 ## Améliorations de l'interface de l'éditeur
-- **Vue Plan (*Outline*)** : Le panneau natif *Outline* de VS Code restitue la hiérarchie des sections et des variables intermédiaires, facilitant la navigation dans les recettes volumineuses.
-- **Repliage de code (*Folding*)** : Le frontmatter et le contenu de chaque section peuvent être repliés pour aérer la zone d'édition.
-- **Extraits de code (*Snippets*)** : Utilisez des déclencheurs rapides comme `recipe`, `##`, `step`, `@ing` ou `#cw` pour générer instantanément des structures de recette complètes.
+- **Vue Plan (*Outline*)** : le panneau natif *Outline* de VS Code restitue la hiérarchie des sections et des variables intermédiaires, facilitant la navigation dans les recettes volumineuses.
+- **Repliage de code (*Folding*)** : le frontmatter et le contenu de chaque section peuvent être repliés pour aérer la zone d'édition.
+- **Extraits de code (*Snippets*)** : utilisez des déclencheurs comme `recipe`, `##`, `step`, `@ing` ou `#cw` pour insérer des modèles de recettes et des éléments courants.
 
 ## Ressources associées
 
 <CardGrid>
+  <LinkCard
+    title="Éditeurs pris en charge"
+    description="Utilisez Gram dans Neovim, Helix, Emacs, Sublime Text ou un IDE JetBrains."
+    href="/fr/docs/reference/tooling/editors/"
+  />
   <LinkCard
     title="Serveur de langage"
     description="Découvrez comment le processus LSP alimente l'autocomplétion, les diagnostics et les infobulles."
     href="/fr/docs/reference/tooling/language-server/"
   />
   <LinkCard
-    title="Référence du CLI"
-    description="Exploitez l'interface en ligne de commande pour compiler, comparer et planifier en dehors de l'éditeur."
+    title="Référence de la CLI"
+    description="Utilisez l'interface en ligne de commande pour compiler, comparer et planifier en dehors de l'éditeur."
     href="/fr/docs/reference/tooling/cli/"
   />
   <LinkCard
@@ -148,7 +161,7 @@ Déclenchez le formatage du document (`Alt+Maj+F` ou `Maj+Option+F` sous macOS) 
   />
   <LinkCard
     title="Aide-mémoire syntaxique"
-    description="Gardez sous la main la référence exhaustive de la notation Gram pendant la rédaction."
+    description="Gardez sous la main la référence complète de la notation Gram pendant la rédaction."
     href="/fr/docs/reference/syntax/cheatsheet/"
   />
 </CardGrid>

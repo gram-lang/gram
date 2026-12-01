@@ -4,7 +4,6 @@ description: "The canonical code formatter for .gram files: one deterministic pa
 ---
 
 import { Card, CardGrid, LinkCard, Tabs, TabItem } from '@astrojs/starlight/components';
-import Since from '../../../../../components/Since.astro';
 
 The canonical code formatter for `.gram` files. It powers the `gram format` CLI command, the language server's formatting (and so the VS Code extension), and the AI importer's output. Every rule only changes whitespace or spelling, and running it twice changes nothing more. Three of them (6, 7 and 8) can go further, on purpose: they repair a common slip into the syntax the author meant, so the recipe may read differently afterwards. The compiler flags the first one before formatting (`SPACED_COMPOSITE`).
 
@@ -20,7 +19,7 @@ interface FormatterChanges {
   spacesBeforeBrace: number;
   spacesInsideBraces: number;
   trailingZeros: number;
-  quantityOperatorSpacing: number; // since 1.5.0
+  quantityOperatorSpacing: number;
   temperatureSpacing: number;
   compositeSeparatorSpacing: number;
   arrowDeclarationSpacing: number;
@@ -87,7 +86,7 @@ Rules 1 to 5 touch the elements the parser finds (ingredients, references, cookw
     - **2. No space before a brace** (`spacesBeforeBrace`): `@flour {200g}` → `@flour{200g}`.
     - **3. No space inside braces** (`spacesInsideBraces`): `{ 200g }` → `{200g}`.
     - **4. Trailing zeros** (`trailingZeros`): `{500.0g}` → `{500g}`, `{1,50 kg}` → `{1,5 kg}`. `{1,000 g}` is left as written: the compiler flags it (`AMBIGUOUS_NUMBER`).
-    - **4b. Sums of quantities** <Since v="1.5.0" /> (`quantityOperatorSpacing`): one space around each `+` or `-` of a sum, and rule 4 term by term (`{1.50 cup+2.0 tbsp}` → `{1.5 cup + 2 tbsp}`).
+    - **4b. Sums of quantities** (`quantityOperatorSpacing`): one space around each `+` or `-` of a sum, and rule 4 term by term (`{1.50 cup+2.0 tbsp}` → `{1.5 cup + 2 tbsp}`).
   </Card>
   <Card title="Other tokens" icon="list-format">
     - **5. Temperatures** (`temperatureSpacing`): `^{180 °C}` → `^{180°C}`.
@@ -104,8 +103,6 @@ Rules 1 to 5 touch the elements the parser finds (ingredients, references, cookw
 </CardGrid>
 
 ### Sums of quantities
-
-<Since v="1.5.0" />
 
 Rule 4b only touches the braces of an ingredient, a composite parent or a reference (`@…{`, `<@…{`, `&…{`), never a timer or a temperature: `~{1h30-2h}` stays as written. A `-` gets its spaces only after a unit, so a range stays a range: `{1 cup-2 tbsp}` becomes `{1 cup - 2 tbsp}`, while `{1-2 cups}` is left alone. A `+` gets its spaces only before a number (`{salt+pepper}` is left alone). Outside a sum, rule 4 keeps its own scope: `{1.50 cup}` stays as written.
 

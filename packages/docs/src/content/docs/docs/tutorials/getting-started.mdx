@@ -5,8 +5,9 @@ description: "Install the Gram CLI, set up your editor, and compile your first r
 
 import { Steps, LinkCard, CardGrid } from '@astrojs/starlight/components';
 import { CodeTabs, CodeTabItem } from 'starlight-theme-nova/components';
+import Term from '../../../../components/Term.astro';
 
-This guide will help you install the Gram ecosystem and compile your first recipe. If you're looking for the philosophy and big picture first, read [What is Gram?](/docs/explanation/philosophy/).
+This guide will help you install the Gram CLI and editor tooling, and compile your first recipe. If you're looking for the philosophy and big picture first, read [What is Gram?](/docs/explanation/philosophy/).
 
 :::tip[Just want to try Gram first?]
 You don't have to install anything to get a feel for the language: open the browser [Playground](/play/) to edit live examples, inspect the compiled JSON, and switch between recipe, run sheet, and print views right away.
@@ -16,7 +17,7 @@ You don't have to install anything to get a feel for the language: open the brow
 
 1.  **Installation**
 
-    Install the `gram` CLI globally with your package manager of choice — it runs on both Node.js (>=22) and [Bun](https://bun.sh/):
+    Install the `gram` CLI globally with your package manager of choice. It runs on both Node.js (>=22) and [Bun](https://bun.sh/):
 
     <CodeTabs syncKey="code-group-installation">
       <CodeTabItem label="npm" lang="shell" code="npm install -g @gram-lang/cli" themes={{ light: 'github-light', dark: 'github-dark' }} />
@@ -27,19 +28,19 @@ You don't have to install anything to get a feel for the language: open the brow
     Want to build the CLI from source instead (e.g. to contribute to the project)? See [CONTRIBUTING.md](https://git.gram-lang.org/gram-lang/gram/src/branch/main/CONTRIBUTING.md).
     :::
 
-2.  **Editor Setup**
+2.  **Editor setup**
 
-    Because Gram treats recipes as code, having the right editor makes a huge difference.
+    Because Gram treats recipes as code, having the right editor makes a big difference.
 
-    :::note[Gram VS Code Extension]
-    Installing the **Gram VS Code Extension** is highly recommended. It provides:
+    :::note[Gram VS Code extension]
+    Installing the **Gram VS Code extension** is recommended. It provides:
     - Syntax highlighting
     - Auto-completion
     - Inline diagnostics and error checking
     - Real-time compiler feedback
     :::
 
-    Search for **"Gram - Recipe Language"** in the Extensions view (`Ctrl+Shift+X` / `Cmd+Shift+X`) and install it, or grab it directly from the [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=gram-lang.gram-lang).
+    Search for **"Gram - Recipe Language"** in the Extensions view (`Ctrl+Shift+X` / `Cmd+Shift+X`) and install it, or grab it directly from the [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=gram-lang.gram-lang). (For Neovim, Helix, Zed, or Sublime Text, see [Supported editors](/docs/reference/tooling/editors/).)
 
     <details>
     <summary>Building from source instead</summary>
@@ -59,9 +60,9 @@ You don't have to install anything to get a feel for the language: open the brow
 
     </details>
 
-3.  **Initializing a Project**
+3.  **Initializing a project**
 
-    Before writing any recipe, it's highly recommended to initialize a Gram workspace. Run this command in a **new folder**:
+    Before writing a recipe, initialize a Gram workspace in a **new folder**:
 
     ```bash
     gram init
@@ -69,15 +70,13 @@ You don't have to install anything to get a feel for the language: open the brow
 
     This command scaffolds a `.gram/` directory with a configuration file and a starter database. 
 
-    :::tip[Interactive Setup]
-    The CLI will ask you a few questions to configure your AI provider (used later for advanced features like database enrichment or importing recipes). You don't need this for your first recipe! Feel free to just press `Enter` to skip or accept the defaults for now.
+    :::tip[Interactive setup]
+    The CLI will ask a few optional questions to configure an AI provider (only used for `gram import`, `gram db enrich`, and `gram db lint`). The core compiler is offline and deterministic, so you don't need an API key: press `Enter` to skip and keep the defaults.
     :::
 
-4.  **Writing a Simple Recipe**
+4.  **Writing a simple recipe**
 
-    Let's make some pancakes, shall we? 
-
-    Create a new file named `pancakes.gram`, open it in the editor, and add the following basic recipe:
+    Ready for pancakes? Create a new file named `pancakes.gram`, open it in your editor, and paste this recipe:
 
     ```gram title="pancakes.gram"
     ---
@@ -98,17 +97,15 @@ You don't have to install anything to get a feel for the language: open the brow
 
     The `->&batter` and `->&dry mix{}` markers capture a section or step's output so you can reuse it later as `&batter` or `&dry mix{}` without repeating its ingredients (explored in detail in [Your first recipe](/docs/tutorials/first-recipe/)).
 
-5.  **Compiling the Recipe**
+5.  **Compiling the recipe**
 
-    Time to see the compiler in action! 
-
-    Run the following command in the terminal to compile the recipe into a structured JSON format:
+    Time to see the compiler in action! Run this command in your terminal to compile the recipe into structured JSON:
 
     ```bash
     gram build pancakes.gram
     ```
 
-    This command will parse the recipe and output its structured JSON representation. By default, it prints to the console, but you can save it to a file:
+    By default, it prints to the console, or you can save it to a file:
 
     ```bash
     gram build pancakes.gram -o pancakes.json
@@ -116,22 +113,24 @@ You don't have to install anything to get a feel for the language: open the brow
 
     While the JSON output is incredibly useful for building applications around Gram, it is not the most readable format for humans!
 
-    To see your recipe rendered directly in your terminal, you can use the `view` command:
+    To render the recipe directly in your terminal, use `gram view` (or add `--serve` to open a live preview in your browser that reloads every time you save):
 
     ```bash
     gram view pancakes.gram
+    gram view pancakes.gram --serve
     ```
 
     :::tip[Try the playground]
-    If you don't want to install anything yet, you can try writing Gram directly in the web-based [Playground](/play/) (or open the recipe using the [VS Code Extension](https://marketplace.visualstudio.com/items?itemName=gram-lang.gram-lang)).
+    If you don't want to install anything yet, you can try Gram directly in the browser [Playground](/play/) (or preview recipes locally with `gram view --serve` or the [VS Code extension](https://marketplace.visualstudio.com/items?itemName=gram-lang.gram-lang)).
     :::
 
 </Steps>
 
 ## Next steps
 
-Now that you have seen the basics, it's time to discover the true power of Gram's relational variables, timers, and automatic math scaling by writing a more complex recipe:
+Now that you have seen the basics, take Gram further by writing a fuller recipe with relational variables, passive timers, and automatic scaling:
+
 <CardGrid>
-  <LinkCard title="Tutorial: Your first recipe" description="Learn how to use intermediate variables, passive timers, target states, and composite ingredients." href="/docs/tutorials/first-recipe/" />
+  <LinkCard title="Tutorial: your first recipe" description="Learn how to use intermediate variables, passive timers, target states, and composite ingredients." href="/docs/tutorials/first-recipe/" />
   <LinkCard title="Document structure" description="Learn how a Gram file is structured." href="/docs/reference/syntax/document-structure/" />
 </CardGrid>

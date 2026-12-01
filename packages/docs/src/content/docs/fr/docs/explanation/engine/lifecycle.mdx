@@ -18,33 +18,33 @@ La compilation d'une recette Gram s'effectue au travers d'un flux de traitement 
 
 1. ### Analyse syntaxique (`@gram-lang/parser`)
    Le processus débute ici. Le parseur reçoit le texte source brut (le fichier `.gram`) et s'appuie sur une grammaire Ohm.js pour en valider la conformité lexicale et syntaxique.
-   Si la syntaxe est valide, il produit un **Arbre Syntaxique Abstrait (AST)**. Cet AST ne contient aucune logique métier : il s'agit d'une représentation arborescente neutre du document.
+   Si la syntaxe est valide, il produit un **arbre syntaxique abstrait (AST)**. Cet AST ne contient aucune logique métier : il s'agit d'une représentation arborescente neutre du document.
 
 2. ### Résolution et composition de modules (`@gram-lang/modules`)
    Lorsque la recette comporte des directives d'importation `@use`, `@gram-lang/modules` explore le graphe de dépendances, désamorce les cycles, évalue les rendements des sous-recettes et encapsule les variables pour fusionner l'ensemble en un **AST composé** unique et autonome. Une recette mono-fichier sans import franchit cette étape sans la moindre altération.
 
 3. ### Compilation structurelle (`@gram-lang/kitchen`)
    L'AST composé est transmis au compilateur Kitchen, garant de la logique structurelle de la recette :
-   - **Variables et dépendances** : Déclaration des intermédiaires (`->&nom`) et résolution de leurs dépendances avales (`&nom`).
-   - **Métriques temporelles fondamentales** : Calcul des durées actives (`activeTime`), de la mise en place globale (`preparationTime`) et ventilation par section (`miseEnPlace`).
-   - **Graphe de tâches agnostique** : Formalisation de chaque tâche (`prep`, `step`, `passive`), de ses durées nominales et bornes d'élasticité, et de ses dépendances d'ordonnancement (`tasks`).
-   - **Ordonnancement par défaut** : Calcul de la chronologie de référence via `@gram-lang/scheduler` (`schedule` : mise en place par section, durées passives au plus court). Tout ordonnancement alternatif (mise en place groupée au départ, par journée, durées passives maximales) est calculé à la demande à partir du même graphe, sans nécessiter de recompilation.
-   - **Liste de courses initiale** : Fusion syntaxique des ingrédients par identifiant textuel brut et résolution des ingrédients composites.
+   - **Variables et dépendances** : déclaration des intermédiaires (`->&nom`) et résolution de leurs dépendances avales (`&nom`).
+   - **Métriques temporelles fondamentales** : calcul des durées actives (`activeTime`), de la mise en place globale (`preparationTime`) et ventilation par section (`miseEnPlace`).
+   - **Graphe de tâches agnostique** : formalisation de chaque tâche (`prep`, `step`, `passive`), de ses durées nominales et bornes d'élasticité, et de ses dépendances d'ordonnancement (`tasks`).
+   - **Ordonnancement par défaut** : calcul de la chronologie de référence via `@gram-lang/scheduler` (`schedule` : mise en place par section, durées passives au plus court). Tout ordonnancement alternatif (mise en place groupée au départ, par journée, durées passives maximales) est calculé à la demande à partir du même graphe, sans nécessiter de recompilation.
+   - **Liste de courses initiale** : fusion syntaxique des ingrédients par identifiant textuel brut et résolution des ingrédients composites.
 
    L'étape produit un objet `CompilationResult` (ou `ComposedCompilationResult`).
 
 4. ### Enrichissement physique (`@gram-lang/analyzer`)
-   L'Analyseur reçoit la recette compilée et la croise avec votre base de données d'ingrédients (`ingredients.yaml`). C'est l'étape où les grandeurs physiques viennent enrichir le modèle de données :
-   - **Standardisation des masses** : Conversion des unités de volume (tasses, cuillères) en masses réelles en grammes via la densité propre à chaque ingrédient.
-   - **Calcul des rendements** : Évaluation de la masse brute à l'achat selon la masse nette comestible requise.
-   - **Liste de courses consolidée** : Résolution des synonymes canoniques (ex. `beurre` = `butter`) et agrégation multi-unités en un poids total unique.
-   - **Estimation nutritionnelle** : Calcul des calories et macronutriments sur la base des masses standardisées.
-   - **Pourcentages du boulanger** : Calcul des proportions massiques par rapport à l'ingrédient de référence (généralement la farine).
+   L'analyseur reçoit la recette compilée et la croise avec votre base de données d'ingrédients (`ingredients.yaml`). C'est l'étape où les grandeurs physiques viennent enrichir le modèle de données :
+   - **Standardisation des masses** : conversion des unités de volume (tasses, cuillères) en masses réelles en grammes via la densité propre à chaque ingrédient.
+   - **Calcul des rendements** : évaluation de la masse brute à l'achat selon la masse nette comestible requise.
+   - **Liste de courses consolidée** : résolution des synonymes canoniques (ex. : `beurre` = `butter`) et agrégation multi-unités en un poids total unique.
+   - **Estimation nutritionnelle** : calcul des calories et macronutriments sur la base des masses standardisées.
+   - **Pourcentages du boulanger** : calcul des proportions massiques par rapport à l'ingrédient de référence (généralement la farine).
 
    Chaque fonctionnalité de cette étape peut être activée ou désactivée à la demande par l'application hôte.
 
 5. ### Présentation et rendu (`@gram-lang/renderer` ou interface dédiée)
-   La recette enrichie est prête pour l'affichage. Vous pouvez exploiter `@gram-lang/renderer` pour générer du Markdown, un fragment HTML interactif ou un document optimisé pour l'impression — ou consommer directement l'objet JSON au sein de votre propre interface applicative (React, Vue ou mobile).
+   La recette enrichie est prête pour l'affichage. Vous pouvez exploiter `@gram-lang/renderer` pour générer du Markdown, un fragment HTML interactif ou un document optimisé pour l'impression, ou consommer directement l'objet JSON au sein de votre propre interface applicative (React, Vue ou mobile).
 
 </Steps>
 
@@ -55,8 +55,8 @@ La compilation d'une recette Gram s'effectue au travers d'un flux de traitement 
 - **`project()`** projette cet ordonnancement sur le calendrier réel à partir d'une heure de service cible, d'un fuseau horaire et de plages de disponibilité. Ensuite, `runSheet()` structure l'ensemble en journées, passages en cuisine et processus passifs : ce sont les données fondamentales du <Term id="runSheet" />. La responsabilité du moteur s'arrête là : le plan de marche, le playground et les extensions d'éditeur constituent des **vues** en aval qui consomment ces structures (notamment via le paquet `@gram-lang/renderer`). Consultez [Planification et plan de marche](/fr/docs/explanation/planning/) et [Le moteur d'ordonnancement](/fr/docs/explanation/engine/scheduler/).
 
 ### Infrastructure transversale (`@gram-lang/i18n` et `@gram-lang/format`)
-- **`@gram-lang/i18n`** : Référentiel centralisé pour la normalisation linguistique, les tables de conversion d'unités (`UNIT_CONVERSIONS`), les durées (`TIME_TO_MINUTES`) et les clés de catégorisation (`CATEGORY_KEYS`).
-- **`@gram-lang/format`** : Moteur de formatage déterministe (13 règles syntaxiques strictes), partagé entre le CLI et le serveur de langage (LSP).
+- **`@gram-lang/i18n`** : référentiel centralisé pour la normalisation linguistique, les tables de conversion d'unités (`UNIT_CONVERSIONS`), les durées (`TIME_TO_MINUTES`) et les clés de catégorisation (`CATEGORY_KEYS`).
+- **`@gram-lang/format`** : moteur de formatage déterministe (13 règles syntaxiques strictes), partagé entre la CLI et le serveur de langage (LSP).
 
 ## Architecture des paquets
 

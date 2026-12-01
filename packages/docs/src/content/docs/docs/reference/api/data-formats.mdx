@@ -7,11 +7,11 @@ import Since from '../../../../../components/Since.astro';
 import { LinkCard, CardGrid, Tabs, TabItem } from '@astrojs/starlight/components';
 import Term from '../../../../../components/Term.astro';
 
-The JSON shapes that flow between pipeline stages, and the YAML schema for the ingredient database. This page complements the per-package references — it illustrates what the data concretely looks like when processed by Gram functions.
+The JSON shapes that flow between pipeline stages, and the YAML schema for the ingredient database. This page complements the per-package references: it illustrates what the data concretely looks like when processed by Gram functions.
 
 ## 1. The AST (`@gram-lang/parser`)
 
-The parser transforms raw recipe text into an Abstract Syntax Tree:
+The parser transforms raw recipe text into an abstract syntax tree:
 
 <Tabs>
   <TabItem label="Source .gram">
@@ -80,7 +80,7 @@ Mix @flour{200g} and @milk{200ml}.
   </TabItem>
 </Tabs>
 
-`getAST()` returns this structure. Byte offsets (`loc`) are omitted above for brevity — every node except `RecipeAST` carries a `loc` object. See the [parser API reference](/docs/reference/api/parser) for the complete list of node interfaces and the `ASTNodeType` enum.
+`getAST()` returns this structure. Byte offsets (`loc`) are omitted above for brevity: every node except `RecipeAST` carries a `loc` object. See the [parser API reference](/docs/reference/api/parser) for the complete list of node interfaces and the `ASTNodeType` enum.
 
 ## 2. Compiled & analyzed recipes (`@gram-lang/kitchen`, `@gram-lang/analyzer`)
 
@@ -90,7 +90,7 @@ Mix @flour{200g} and @milk{200ml}.
   <TabItem label="Compiled recipe (Kitchen)">
 ```json
 {
-  "generator": "@gram-lang/kitchen@1.5.0",
+  "generator": "@gram-lang/kitchen@1.6.0",
   "title": "Crepes",
   "slug": "crepes",
   "meta": { "title": "Crepes" },
@@ -175,7 +175,7 @@ Mix @flour{200g} and @milk{200ml}.
   <TabItem label="Analyzed recipe (Analyzer)">
 ```json
 {
-  "generator": "@gram-lang/kitchen@1.5.0",
+  "generator": "@gram-lang/kitchen@1.6.0",
   "title": "Crepes",
   "slug": "crepes",
   "meta": { "title": "Crepes" },
@@ -285,13 +285,13 @@ The compiled recipe exposes `generator` (which compiler generated it), `miseEnPl
 <Since type="deprecated" v="1.4.0" /> Legacy per-step `timings` and `backgroundTasks`, along with `metrics.totalTime`, `metrics.idleTime`, and time breakdowns are deprecated: they remain populated until removed in version 2.0.0, but are omitted from the example above for clarity. The [Kitchen API reference](/docs/reference/api/kitchen) documents each field and its modern counterpart.
 :::
 
-Note the compiler's `StepToken` vocabulary inside `content`: narrative text is a bare `string`; ingredients, cookware, and intermediate references share the `Usage` structure (no `type` field, identified by the presence of an `id`); timers, temperatures, target states (`checkpoint`, since 1.5.0: `{ type, state, note? }`), comments, and declarations each carry an explicit lowercase `type`. This distinction from the parser's PascalCase `ASTNodeType` is intentional: it describes compiled *output*, not parsed source syntax. See [How to build a custom UI](/docs/how-to/build-custom-ui) for a tutorial on consuming this structure in frontend frameworks.
+Note the compiler's `StepToken` vocabulary inside `content`: narrative text is a bare `string`; ingredients, cookware, and intermediate references share the `Usage` structure (no `type` field, identified by the presence of an `id`); timers, temperatures, target states (`checkpoint`: `{ type, state, note? }`), comments, and declarations each carry an explicit lowercase `type`. This distinction from the parser's PascalCase `ASTNodeType` is intentional: it describes compiled *output*, not parsed source syntax. See [How to build a custom UI](/docs/how-to/build-custom-ui) for a tutorial on consuming this structure in frontend frameworks.
 
 :::caution[Internal fields: `_usageId` and `_usageIds`]
 `_usageId` identifies one mention of an ingredient or piece of cookware: the token in a step's `content` and its entry in the section's `ingredients` or `cookware` share it. `_usageIds`, on an entry that merges several mentions (the shopping list, the analyzed ingredient lists), lists the mentions it gathers. The leading underscore marks them as internal: they may be renumbered whenever the recipe changes, their shape may change, and an upcoming version replaces them with a public identifier. Don't store them or rely on their values.
 :::
 
-<Since v="1.5.0" /> A timer token carries `raw` (the duration as written inside the braces) and `minutes` (the scheduled duration, or the midpoint of a range). `quantity` and `unit` remain populated in the smallest written unit (`1h20` produces `80` `min`) for backwards compatibility, while pre-1.5 single-unit formats (`1.5h`) stay unchanged. Unrecognized timers keep only `raw` (plus `name` and `isPassive`) so views can display them as written.
+A timer token carries `raw` (the duration as written inside the braces) and `minutes` (the scheduled duration, or the midpoint of a range). `quantity` and `unit` remain populated in the smallest written unit (`1h20` produces `80` `min`) for backwards compatibility, while pre-1.5 single-unit formats (`1.5h`) stay unchanged. Unrecognized timers keep only `raw` (plus `name` and `isPassive`) so views can display them as written.
 
 ```json
 { "type": "timer", "raw": "1h30", "quantity": { "type": "single", "value": 90 }, "unit": "min", "minutes": 90 }
@@ -299,7 +299,7 @@ Note the compiler's `StepToken` vocabulary inside `content`: narrative text is a
 { "type": "timer", "raw": "1:30" }
 ```
 
-<Since v="1.5.0" /> A [sum of quantities](/docs/reference/syntax/ingredients/#sums-of-quantities) (`@flour{1 cup + 1 tbsp}`) adds `parts` to its `Usage`: each written term with `qty` (a number or `QuantityValue`), `unit`, and `minus: true` for subtracted terms. **`parts` is the source of truth**; `qty` and `unit` retain a compatibility summary:
+A [sum of quantities](/docs/reference/syntax/ingredients/#sums-of-quantities) (`@flour{1 cup + 1 tbsp}`) adds `parts` to its `Usage`: each written term with `qty` (a number or `QuantityValue`), `unit`, and `minus: true` for subtracted terms. **`parts` is the source of truth**; `qty` and `unit` retain a compatibility summary:
 
 - **Single unit family**: `qty` and `unit` hold the total, in the smallest written unit when terms share a scale (`{1 cup + 1 tbsp}` → `17` `tbsp`), or in `ml` / `g` otherwise. Any range term makes the total a range.
 - **Multiple families** (a volume and a weight, or unknown units): `qty` is omitted and `unit` holds the written expression (`"1 cup + 20 g"`), similar to text quantities (`{a pinch}`). Read `parts` instead of parsing this string.
@@ -367,8 +367,8 @@ ingredients:
     aliases: ["farine"]
     category: "Grains"
     physical:
-      density: 0.59       # g/mL — bridges volume units ("1 cup") to mass in grams
-      yield: 1.0          # fraction (0, 1] — net/gross ratio after peeling or trimming
+      density: 0.59       # g/mL: bridges volume units ("1 cup") to mass in grams
+      yield: 1.0          # fraction (0, 1]: net/gross ratio after peeling or trimming
       unit_weight: 120    # grams per "unit" (e.g. "1 flour" if used bare)
     nutrition:            # all values per 100 g of raw ingredient
       calories: 364       # in kcal
@@ -391,9 +391,9 @@ flour:
   </TabItem>
 </Tabs>
 
-`physical` and `nutrition` blocks are both optional — an entry without either remains valid (it simply contributes no mass or nutritional data, surfacing as `missingMassIngredients` or a `MISSING_MACROS` warning). Only `name` is strictly required. The sub-fields `nutrition.calories`, `protein`, `carbs`, and `fat` are required whenever `nutrition` is declared; `sugar`, `fiber`, `sodium`, `sat_fat`, `mono_fat`, `poly_fat`, and `alcohol` are optional.
+`physical` and `nutrition` blocks are both optional: an entry without either remains valid (it simply contributes no mass or nutritional data, surfacing as `missingMassIngredients` or a `MISSING_MACROS` warning). Only `name` is strictly required. The sub-fields `nutrition.calories`, `protein`, `carbs`, and `fat` are required whenever `nutrition` is declared; `sugar`, `fiber`, `sodium`, `sat_fat`, `mono_fat`, `poly_fat`, and `alcohol` are optional.
 
-**Units matter and must be strictly observed**: `calories` is kcal, `sodium` is in **milligrams (mg)**, and every other nutrient is in grams (g) — all evaluated per 100 g of the raw ingredient. The canonical set, units, and ordering are governed by the `NUTRIENTS` table exported by `@gram-lang/analyzer`.
+**Units matter and must be strictly observed**: `calories` is kcal, `sodium` is in **milligrams (mg)**, and every other nutrient is in grams (g), all evaluated per 100 g of the raw ingredient. The canonical set, units, and ordering are governed by the `NUTRIENTS` table exported by `@gram-lang/analyzer`.
 
 <span id="5-the-run-sheet"></span>
 

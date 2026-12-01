@@ -4,7 +4,6 @@ description: "Définissez des ^températures exactes ou sémantiques en Celsius 
 ---
 
 import { CardGrid, LinkCard, Tabs, TabItem } from '@astrojs/starlight/components';
-import Since from '../../../../../../components/Since.astro';
 
 Les consignes thermiques de cuisson se déclarent au sein des étapes de recette à l'aide du symbole `^`.
 
@@ -48,7 +47,6 @@ Lorsque le compilateur Gram traite un élément `^température` :
 :::
 
 ## Mode de cuisson et précisions
-<Since v="1.5.0" />
 
 Ajoutez une précision entre parenthèses juste après l'accolade fermante pour indiquer le mode du four, le point de mesure ou une condition de cuisson. Cela fonctionne sur les températures exactes comme sémantiques, nommées ou non, à la manière d'une préparation d'ingrédient :
 
@@ -68,8 +66,8 @@ Comme pour les ingrédients et le matériel, gardez la parenthèse ouvrante coll
 
 Seules les échelles Celsius et Fahrenheit sont prises en charge. Le compilateur émet des avertissements structurés en présence de formats inattendus :
 
-- **`MISSING_UNIT`** : déclenché lorsqu'une température numérique est écrite sans unité explicite (ex. `^{200}`).
-- **`INVALID_UNIT`** : déclenché lorsqu'une unité non reconnue est employée (ex. `^{200K}`). Le compilateur conserve alors le texte brut d'origine.
+- **`MISSING_UNIT`** : déclenché lorsqu'une température numérique est écrite sans unité explicite (ex. : `^{200}`).
+- **`INVALID_UNIT`** : déclenché lorsqu'une unité non reconnue est employée (ex. : `^{200K}`). Le compilateur conserve alors le texte brut d'origine.
 
 ## Ressources associées
 

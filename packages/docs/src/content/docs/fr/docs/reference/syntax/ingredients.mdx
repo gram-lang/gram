@@ -51,23 +51,23 @@ Cela maintient le sel à 1 c.à.c, peu importe le nombre de portions calculé pa
 
 ## Modificateurs d'ingrédient
 
-Gram propose toute une batterie de modificateurs pour altérer le comportement d'un `@ingrédient` lors du *parsing* et dans la liste de courses. Ces modificateurs se collent immédiatement après le symbole `@`.
+Gram propose plusieurs modificateurs pour ajuster le comportement d'un `@ingrédient` lors de l'analyse et dans la liste de courses. Ils se collent immédiatement après le symbole `@`.
 
 | Modificateur | Nom | Effet |
 |---|---|---|
-| `&` | **Référence** | Fait référence à un `@ingrédient` précédemment déclaré. Ne l'ajoute PAS une seconde fois à la liste de courses. |
+| `&` | **Référence** | Fait référence à un `@ingrédient` précédemment déclaré. Ne l'ajoute pas une seconde fois à la liste de courses. |
 | `=` | **Fixe** | Marque la quantité comme fixe (elle ne variera pas avec le nombre de portions). |
 | `?` | **Optionnel** | Marque l'`@ingrédient` comme facultatif. |
 | `-` | **Masqué** | Masque l'`@ingrédient` dans la liste de courses générée. |
-| `*` | **% du Boulanger** | Marque l'`@ingrédient` comme référence (100 %) pour calculer les pourcentages du boulanger. |
+| `*` | **% du boulanger** | Marque l'`@ingrédient` comme référence (100 %) pour calculer les pourcentages du boulanger. |
 
-:::caution[Combinaison de Modificateurs]
-Vous pouvez combiner des modificateurs (ex : `@?-thym`). Cependant, les combinaisons absurdes (ex : `?*`, `-*`, `-&`) ou les doublons (`**`) généreront un avertissement du compilateur (`INVALID_MODIFIER_COMBINATION`).
+:::caution[Combinaison de modificateurs]
+Vous pouvez combiner des modificateurs (ex. : `@?-thym`). Les combinaisons incompatibles (ex. : `?*`, `-*`, `-&`) ou les doublons (`**`) lèvent un avertissement du compilateur (`INVALID_MODIFIER_COMBINATION`).
 :::
 
 ### Les modificateurs optionnel et masqué (`?`, `-`)
 
-Utilisez `?` pour estampiller un `@ingrédient` comme facultatif (idéal pour une garniture que le cuisinier peut choisir d'ignorer). Utilisez `-` pour masquer délibérément un `@ingrédient` de la liste de courses (pratique pour les denrées que l'on a toujours dans ses placards, comme l'eau ou le poivre).
+Utilisez `?` pour marquer un `@ingrédient` comme facultatif (utile pour une garniture que l'on peut omettre). Utilisez `-` pour masquer un `@ingrédient` de la liste de courses (pratique pour les basiques déjà dans les placards, comme l'eau ou le poivre).
 
 ```gram
 [Garnir] Parsemer de @?thym{} et d'une pincée de @-sel{} selon le goût.
@@ -79,16 +79,16 @@ Le modificateur de référence est essentiel pour les recettes multi-étapes. **
 
 Le comportement du compilateur change selon que vous indiquez ou non une nouvelle quantité avec votre référence :
 
-1. **Référence Pure (Sans Quantité)**
-Lorsque vous demandez à l'utilisateur d'utiliser un `@ingrédient` déjà déclaré, utilisez `@&` pour éviter qu'il ne soit compté deux fois dans la liste de courses.
+1. **Référence pure (sans quantité)**
+Lorsque vous demandez d'utiliser un `@ingrédient` déjà déclaré, employez `@&` pour éviter qu'il ne soit compté deux fois dans la liste de courses.
 ```gram
 [Ajouter] La @farine{200 g} dans le bol.
 
 [Fleurer] Le plan de travail avec la @&farine.
 ```
 
-2. **Référence Additive (Avec Quantité)**
-Parfois, il arrive de piocher plusieurs fois dans le *même* `@ingrédient` tout au long de la recette. La syntaxe `@&ingrédient{quantité}` chuchote au compilateur : "C'est bien le même `@ingrédient`, merci d'additionner cette nouvelle quantité au total de la liste de courses."
+2. **Référence additive (avec quantité)**
+Il arrive d'utiliser le *même* `@ingrédient` à plusieurs endroits de la recette avec des quantités distinctes. La syntaxe `@&ingrédient{quantité}` indique au compilateur : « C'est le même `@ingrédient`, additionne cette quantité au total de la liste de courses. »
 ```gram
 [Ajouter] Le @beurre{100 g} à la pâte.
 
@@ -97,31 +97,31 @@ Parfois, il arrive de piocher plusieurs fois dans le *même* `@ingrédient` tout
 
 ### Pourcentage du boulanger (`*`)
 
-En boulangerie, les recettes sont souvent construites autour du **Pourcentage du Boulanger**, où l'`@ingrédient` principal (généralement la farine) représente 100 %, et tous les autres éléments sont exprimés en pourcentage de ce poids.
+En boulangerie, les recettes reposent souvent sur le **pourcentage du boulanger**, où l'`@ingrédient` principal (en général la farine) représente 100 %, et tous les autres sont exprimés en pourcentage de ce poids.
 
-Gram fournit un modificateur dédié pour marquer l'`@ingrédient` de référence. En plaçant un `*` après le symbole `@`, vous indiquez au Compilateur Gram : *"Ceci est le point de référence à 100 %"*.
+En plaçant `*` après `@`, vous indiquez au compilateur Gram : *« Ceci est le point de référence à 100 %. »*
 
 ```gram
 [Ajouter] La @*farine{500 g}, l'@eau{350 g} et le @sel{10 g}.
 ```
 
-Cela permet aux outils (comme le CLI ou les interfaces web) de calculer et d'afficher automatiquement les pourcentages du boulanger pour tous les autres éléments (ex : Eau : 70 %, Sel : 2 %) sans que vous n'ayez à les définir manuellement comme quantités relatives.
+Les outils (comme la CLI ou les rendus web) peuvent ainsi calculer et afficher les pourcentages du boulanger de chaque élément (ex. : eau : 70 %, sel : 2 %) sans avoir à les déclarer manuellement comme quantités relatives.
 
 :::note
-Pour un guide complet sur l'utilisation de cette fonctionnalité, consultez le guide sur l'[Ajustement dynamique des proportions des recettes](/fr/docs/how-to/scale-recipes#pourcentage-du-boulanger-bakers-math).
+Pour un guide complet sur le pourcentage du boulanger, consultez [Ajuster dynamiquement les proportions des recettes](/fr/docs/how-to/scale-recipes#pourcentage-du-boulanger-bakers-math).
 :::
 
 ## Syntaxe avancée
 
 ### Préparations courtes
-Souvent, un `@ingrédient` nécessite une préparation avant utilisation. Vous pouvez définir cela directement dans la déclaration à l'aide de parenthèses `()`.
+Souvent, un `@ingrédient` nécessite une préparation avant utilisation. Vous pouvez la définir directement dans la déclaration à l'aide de parenthèses `()`.
 
 ```gram
 [Mélanger] Le @beurre{1 plaquette}(à température ambiante) et l'@ail{2 gousses}(épluchées et hachées).
 ```
 
-:::tip[Bonne Pratique : Étapes en ligne vs Étapes complètes]
-Gram prône des recettes denses et très orientées données. Au lieu de multiplier les étapes pour la *mise en place* de base (ex : `[Éplucher] L'ail.` suivi de `[Hacher] L'ail.`), nous vous encourageons vivement à déclarer ces états directement *inline* via `(...)`. Cela préserve la concision de votre recette, allège la lecture des étapes, et permet aux interfaces front-end de grouper intelligemment ces notes de préparation directement dans la liste des ingrédients !
+:::tip[Préparations en ligne ou étapes séparées]
+Plutôt que de créer des étapes dédiées pour la *mise en place* courante (ex. : `[Éplucher] L'ail.` suivi de `[Hacher] L'ail.`), déclarez ces préparations en ligne via `(...)`. La recette reste concise, le déroulé des étapes plus lisible, et les moteurs de rendu peuvent regrouper ces notes directement dans la liste des ingrédients.
 :::
 
 :::note[Où compte une préparation]
@@ -145,26 +145,28 @@ Vous pouvez surcharger le nom d'affichage d'un `@ingrédient` en utilisant les d
 
 **Format** : `@Vrai Nom:Nom d'Affichage{Quantité}`
 
+Le nom d'affichage se colle aux deux-points, sans espace. Suivis d'une espace, les deux-points redeviennent une simple ponctuation : dans `Faites fondre le @beurre: puis ajoutez les oignons.`, la suite `: puis ajoutez les oignons.` reste du texte <Since v="1.6.0" />. Si une quantité suit (`@sel: fin{2 g}`), Gram le signale ([`ALIAS_AFTER_BLANK`](/fr/docs/reference/api/warnings#alias_after_blank)) : l'éditeur recolle le nom d'affichage en un clic, et `gram check --fix` aussi.
+
 <CodeTabs>
 ```gram title="Code"
 [Déglacer] Avec le @vin blanc sec:vin{100 ml}.
 ```
-```markdown title="Recette Rendu"
+```markdown title="Recette rendue"
 1. **[Déglacer]** Avec le **vin** (100 ml).
 ```
-```markdown title="Liste de Courses"
+```markdown title="Liste de courses"
 - **vin blanc sec**: 100 ml
 ```
 </CodeTabs>
 
-La liste de courses fera l'agrégation sous "vin blanc sec", mais la recette affichée indiquera simplement "vin".
+La liste de courses fera l'agrégation sous « vin blanc sec », mais la recette affichée indiquera simplement « vin ».
 
 :::tip[Réutiliser des ingrédients avec alias]
-Les alias sont appliqués localement. Pour mentionner à nouveau ce même `@ingrédient` plus tard dans la recette, vous devez référencer son **vrai nom**, et non l'alias (ex : `@&vin blanc sec`). Si vous écrivez `@vin`, Gram le considérera comme un tout nouvel `@ingrédient`.
+Les alias sont appliqués localement. Pour mentionner à nouveau ce même `@ingrédient` plus tard dans la recette, vous devez référencer son **vrai nom**, et non l'alias (ex. : `@&vin blanc sec`). Si vous écrivez `@vin`, Gram le considérera comme un tout nouvel `@ingrédient`.
 :::
 
 :::tip[Ce n'est pas la même chose qu'un alias de base de données]
-Attention, la syntaxe `:` ne fait que maquiller l'*affichage* de l'ingrédient dans les étapes lues par l'utilisateur : elle n'a strictement aucune incidence sur la consolidation de la liste de courses. Cette dernière (tout comme l'ID canonique de l'ingrédient) se base exclusivement sur le **vrai nom** (celui avant les deux-points), lequel est ensuite confronté aux `aliases` de la base `ingredients.yaml` (un mécanisme distinct servant à fusionner les synonymes inter-recettes, cf. [Gérer une Base de Données d'Ingrédients](/fr/docs/how-to/manage-database)). Par conséquent, déclarer `@jaunes d'œufs:œufs{2}` et `@blancs d'œufs:œufs{4}` ne les fusionnera **jamais** dans votre liste de courses, malgré leur alias d'affichage commun `œufs` — leurs vrais noms diffèrent.
+La syntaxe `:` change uniquement l'*affichage* de l'ingrédient dans les étapes rendues : elle n'a aucune incidence sur le regroupement de la liste de courses. Celle-ci (tout comme l'identifiant canonique) repose exclusivement sur le **vrai nom** (avant les deux-points), rapproché des `aliases` de `ingredients.yaml` (un mécanisme distinct servant à fusionner les synonymes et doublons multilingues comme `sugar`/`sucre`/`azúcar` ; voir [Gérer une base de données d'ingrédients](/fr/docs/how-to/manage-database)). Écrire `@jaunes d'œufs:œufs{2}` et `@blancs d'œufs:œufs{4}` ne les fusionnera **jamais** dans la liste de courses malgré leur alias d'affichage commun `œufs`, car leurs vrais noms diffèrent.
 :::
 
 ### Alternatives (substitutions)
@@ -188,7 +190,7 @@ La cuisine n'est pas toujours une science exacte. Vous pouvez spécifier une fou
 ```
 
 ### Fractions
-Les quantités acceptent les fractions sous trois formes — fraction simple, nombre mixte, ou glyphe de fraction Unicode — toutes normalisées vers la même valeur décimale.
+Les quantités acceptent les fractions sous trois formes (fraction simple, nombre mixte ou glyphe de fraction Unicode), toutes normalisées vers la même valeur décimale.
 
 ```gram
 [Ajouter] Le @sucre{1/2 tasse}.
@@ -199,7 +201,6 @@ Les quantités acceptent les fractions sous trois formes — fraction simple, no
 ```
 
 ### Nombres décimaux
-<Since v="1.5.0" />
 
 Les nombres décimaux acceptent indifféremment la virgule ou le point : `{1,5 kg}` et `{1.5 kg}` désignent la même quantité. Cela vaut pour tous les nombres entre accolades : ingrédients, fourchettes (`{0,5-0,75 l}`), quantités relatives (`{12,5% &pâte}`), ustensiles, températures (`^{37,5°C}`), minuteurs et ancres de section.
 
@@ -214,7 +215,6 @@ Gram n'a pas de séparateur de milliers : écrivez `{1500 g}`, jamais `{1,500 g}
 :::
 
 ### Sommes de quantités
-<Since v="1.5.0" />
 
 Quand une mesure associe plusieurs unités, écrivez-la en somme avec `+`, ou `-` pour une quantité retirée :
 
@@ -254,7 +254,7 @@ Le compilateur vérifie également la cohérence sémantique de vos déclaration
 - **Base de données manquante** : un `@ingrédient` introuvable dans la base fournie lève `MISSING_INGREDIENT`.
 - **Macros manquants** : une entrée sans données nutritionnelles lève `MISSING_MACROS`.
 - **Masse inconnue** : un volume ou une pièce impossible à convertir en grammes lève `UNKNOWN_MASS`.
-- **Quantité invalide / Nombre ambigu** : une somme incorrecte lève `INVALID_QUANTITY`, et une virgule suivie de trois chiffres (`{1,000 g}`) lève `AMBIGUOUS_NUMBER`.
+- **Quantité invalide / nombre ambigu** : une somme incorrecte lève `INVALID_QUANTITY`, et une virgule suivie de trois chiffres (`{1,000 g}`) lève `AMBIGUOUS_NUMBER`.
 
 ## Ressources associées
 

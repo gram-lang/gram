@@ -1,7 +1,7 @@
 {
   "name": "@gram-lang/renderer",
   "version": "1.5.2",
-  "description": "Universal Markdown and HTML AST renderer for the Gram recipe language.",
+  "description": "Display layer for Gram recipes: recipe and run sheet views in HTML, Markdown, plain text, and print.",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "exports": {
@@ -32,7 +32,7 @@
     "markdown",
     "html"
   ],
-  "author": "abiwab",
+  "author": "gram-lang",
   "license": "GPL-3.0-or-later",
   "repository": {
     "type": "git",

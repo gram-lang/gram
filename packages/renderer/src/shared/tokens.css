@@ -5,7 +5,10 @@
  *
  * Dark mode is the host's to switch on (a `.dark` class, VS Code's
  * `body.vscode-dark`, or `data-theme="dark"`), and derives its surfaces from
- * `--bg-dark-anchor`: a host feeds it its own background through `--vp-c-bg`.
+ * `--bg-dark-anchor`: a host feeds it its own background through `--vp-c-bg`,
+ * and may feed its strongest text color (headings, quantities) through
+ * `--vp-c-text-1`. A host that feeds neither (VS Code, `gram view`) keeps the
+ * defaults: a #1a1a1a background and pure white.
  */
 :root {
 	--gram-font-sans: system-ui, -apple-system, sans-serif;
@@ -75,5 +78,5 @@ body.vscode-dark,
 	--color-border-strong: oklch(from var(--bg-dark-anchor) calc(l + 0.22) c h);
 	--color-text-muted: oklch(from var(--bg-dark-anchor) calc(l + 0.42) c h);
 	--color-text: oklch(from var(--bg-dark-anchor) calc(l + 0.6) c h);
-	--color-text-strong: oklch(100% 0 0);
+	--color-text-strong: var(--vp-c-text-1, oklch(100% 0 0));
 }

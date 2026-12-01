@@ -66,10 +66,10 @@ export const homepageCopy: Record<"en" | "fr", HomepageCopy> = {
 		heroTitle: "Gram",
 		heroSubtitle: "Code your recipes.",
 		heroDescription:
-			"An open-source declarative and computational recipe DSL. Built to handle complex culinary logic, Gram compiles your plain-text instructions into structured, calculated, and relational data.",
+			"An open-source recipe DSL (GPL-3.0) for developers who cook, and for anyone building recipe tooling. Gram compiles plain-text .gram files into structured, calculated, deterministic JSON.",
 		metaDescription:
-			"Code your recipes. Gram compiles plain-text instructions into structured, calculated data.",
-		heroGetStarted: "Get Started",
+			"Code your recipes. An open-source recipe DSL that compiles plain-text .gram files into structured, calculated, deterministic JSON.",
+		heroGetStarted: "Get started",
 		heroPlayground: "Playground",
 
 		recipeFileName: "lemon-curd.gram",
@@ -81,60 +81,60 @@ export const homepageCopy: Record<"en" | "fr", HomepageCopy> = {
 
 [Emulsify] Remove from heat and blend in the @butter{120 g}. Chill for ~_fridge{2h}.`,
 
-		whyGram: "Design Philosophy",
+		whyGram: "Design philosophy",
 		whyGramDesc:
-			"Gram is built to be simple to write, easy to version, and powerful to parse.",
+			"Plain-text source files, a deterministic compiler, and tooling built around the JSON output.",
 		learnMore: "Learn more",
 		philosophy: [
 			{
-				title: "Plain Text & Git",
+				title: "Plain text & Git",
 				icon: "document",
 				details:
-					"No proprietary database or vendor lock-in. Your recipes are simple text files that can be versioned with Git, shared easily, and edited in any text editor.",
+					"No cloud, no account, and no proprietary database. Recipes stay readable text files you own, version with Git, and edit anywhere.",
 				link: "/docs/explanation/philosophy",
 			},
 			{
-				title: "Automatic Calculations",
+				title: "Deterministic calculations",
 				icon: "setting",
 				details:
-					"Stop calculating hydration or portion sizes manually. The language natively handles arithmetic expressions, variable declarations, and unit conversions.",
+					"Baker's percentages, unit ratios, intermediate references, and unit conversions are resolved at compile time, offline and without guesswork.",
 				link: "/docs/explanation/scaling",
 			},
 			{
-				title: "Modular Recipes (@use)",
+				title: "Modular recipes",
 				icon: "code-branch",
 				details:
-					"Stop duplicating doughs, stocks, and sauces across files. Break shared sub-recipes into standalone files and import them anywhere with a single line.",
+					"Keep base recipes (doughs, stocks, sauces) in their own files and import them with @use. Gram resolves dependencies, scales yields, and merges shopping lists.",
 				link: "/docs/how-to/organize-modular-recipes",
 			},
 			{
-				title: "Retro-planning & timelines",
+				title: "Backward scheduling (ALAP)",
 				icon: "clock",
 				details:
-					"Gram analyzes passive cooking, chilling, and prep times to calculate the exact moment to start each step. Everything converges hot and ready at serving time.",
+					"Separate active work from passive time (resting, fermenting, slow baking). Working backward from your serving time, Gram groups steps into kitchen visits and produces a day-by-day run sheet.",
 				link: "/docs/explanation/alap-scheduling",
 			},
 			{
-				title: "Dedicated IDE Support",
+				title: "Editor & LSP support",
 				icon: "laptop",
 				details:
-					"Powered by a dedicated Language Server (LSP) giving you real-time diagnostics, semantic highlighting, and autocomplete directly in your IDE.",
-				link: "/docs/reference/tooling/vscode-extension",
+					"A standalone Language Server (LSP) for diagnostics, autocomplete, and hover info, with extensions for VS Code / Open VSX (with live preview) and Zed, plus tree-sitter support for Neovim and Helix.",
+				link: "/docs/reference/tooling/editors",
 			},
 			{
-				title: "Powerful CLI",
+				title: "Command-line interface",
 				icon: "rocket",
 				details:
-					"Manage your workspace directly from the terminal. The official CLI lets you initialize projects, format files, and compile your recipes with ease.",
+					"Check, format, compile, scale, diff, plan, and cook from the terminal. Works offline on Node.js and Bun, with optional BYOK commands for importing web recipes.",
 				link: "/docs/reference/tooling/cli",
 			},
 		],
 
-		discoverGram: "Gram in Practice",
+		discoverGram: "Gram in practice",
 		discoverDesc:
-			"A few examples of how the compiler parses plain text into structured recipe data.",
+			"Examples of how the compiler turns plain text into structured JSON.",
 
-		tabNutritionTitle: "Database & Nutrition",
+		tabNutritionTitle: "Database & nutrition",
 		tabNutritionDesc:
 			"Standardize measurements and calculate nutrition using a local database generated automatically from your workspace.",
 		tabNutritionLink: "/docs/how-to/manage-database/",
@@ -142,18 +142,18 @@ export const homepageCopy: Record<"en" | "fr", HomepageCopy> = {
 		tabScheduleDesc:
 			"Gram computes your schedule from the durations you write: working backward from the service, as late as possible, it works out the days, the visits to the kitchen and what to take out.",
 		tabScheduleLink: "/docs/explanation/alap-scheduling",
-		tabScaleTitle: "Baker's Math & Precision",
+		tabScaleTitle: "Relative quantities & baker's math",
 		tabScaleDesc:
-			"Supports baker's percentages. Declare ingredients relative to a base ingredient to easily scale your recipes.",
+			"Express ingredients as percentages or ratios of another ingredient, and mark a base mass (@*) for baker's percentages. Change one weight and the compiler recalculates the rest.",
 		tabScaleLink: "/docs/how-to/scale-recipes/",
-		tabModulesTitle: "Modular Recipes (@use)",
+		tabModulesTitle: "Modular recipes",
 		tabModulesDesc:
 			"Import shared base preparations with @use. Gram resolves dependencies, inlines preparation steps into the recipe, and scales quantities automatically.",
 		tabModulesLink: "/docs/how-to/organize-modular-recipes",
 		tryPlaygroundBtn: "Try it in the Playground",
 
-		tabInput: "Gram Syntax",
-		tabOutput: "Parsed Result",
+		tabInput: "Gram source",
+		tabOutput: "Compiled JSON",
 
 		nutritionInput: `---\nportions: 4\n---\n\n## Chantilly Cream\n\n[Whisk] The @heavy cream{1 cup} and @powdered sugar{2 tbsp} until ={soft peaks} form.\n\n[Fold] Gently incorporate the @vanilla extract{1 tsp}.`,
 		nutritionOutput: JSON.stringify(
@@ -234,7 +234,7 @@ export const homepageCopy: Record<"en" | "fr", HomepageCopy> = {
 			2,
 		),
 
-		scaleInput: `## Country Loaf\n\n[Mix] The @*bread flour{400g}, @whole wheat flour{100g}, @water{75% @&bread flour}, @salt{2% @&bread flour}, and @levain{20% @&bread flour}.`,
+		scaleInput: `## Country Loaf\n\n[Mix] The @*bread flour{400g}, @whole wheat flour{100g}, @water{75% @&bread flour}, @salt{2% @&bread flour}, @levain{20% @&bread flour}, and @rosemary{1 sprig / 200g @&bread flour}.`,
 		scaleOutput: JSON.stringify(
 			{
 				shopping_list: [
@@ -261,7 +261,7 @@ export const homepageCopy: Record<"en" | "fr", HomepageCopy> = {
 					},
 					{
 						id: "water",
-						name: "Water",
+						name: "water",
 						relative: true,
 						normalizedMass: 300,
 						isEstimate: false,
@@ -272,7 +272,7 @@ export const homepageCopy: Record<"en" | "fr", HomepageCopy> = {
 					},
 					{
 						id: "salt",
-						name: "Salt",
+						name: "salt",
 						relative: true,
 						normalizedMass: 8,
 						isEstimate: false,
@@ -291,6 +291,13 @@ export const homepageCopy: Record<"en" | "fr", HomepageCopy> = {
 						qty: 80,
 						unit: "g",
 						bakersPercentage: 20,
+					},
+					{
+						id: "rosemary",
+						name: "rosemary",
+						relative: true,
+						qty: 2,
+						unit: "sprig",
 					},
 				],
 			},
@@ -337,28 +344,28 @@ export const homepageCopy: Record<"en" | "fr", HomepageCopy> = {
 			2,
 		),
 
-		getInvolved: "Get Involved",
-		readBookTitle: "Explore the Language",
+		getInvolved: "Get involved",
+		readBookTitle: "Documentation",
 		readBookDesc:
-			"The official documentation provides a complete guide to Gram's syntax, tooling, and inner workings. Ideal for getting started or deep-diving into the language.",
+			"Syntax reference, compiler internals, CLI commands, and editor setup, from your first .gram file to modular workspaces.",
 		readBookLink: "Read the docs",
 
 		contributeTitle: "Contribute",
 		contributeDesc:
-			"Gram is built openly and collaboratively. You can browse the source code, report issues, or submit patches to the compiler and documentation.",
-		contributeLink: "View on official repository",
+			"Independent open-source software (GPL-3.0), self-hosted on Forgejo. Browse the source, report bugs, or open a pull request.",
+		contributeLink: "View on Forgejo",
 
-		tryTitle: "Start Cooking",
+		tryTitle: "Start a local workspace",
 		tryDesc:
-			"Scaffold a new recipe workspace in seconds. The CLI sets up everything you need to start writing Gram locally.",
+			"Initialize a local recipe workspace with the CLI: config file and ingredient database ready for your .gram files.",
 	},
 	fr: {
 		heroTitle: "Gram",
 		heroSubtitle: "Codez vos recettes.",
 		heroDescription:
-			"Un DSL déclaratif open-source pour la cuisine. Conçu pour la logique culinaire, Gram compile vos instructions en texte brut en données structurées, calculées et relationnelles.",
+			"Un langage de recettes open-source (GPL-3.0) pour les développeurs qui cuisinent, et pour qui veut bâtir des outils culinaires. Gram compile des fichiers texte .gram en JSON structuré, calculé et déterministe.",
 		metaDescription:
-			"Codez vos recettes. Gram compile vos instructions texte en données structurées et relationnelles.",
+			"Codez vos recettes. Un langage de recettes open-source qui compile des fichiers texte .gram en JSON structuré, calculé et déterministe.",
 		heroGetStarted: "Démarrer",
 		heroPlayground: "Playground",
 
@@ -373,76 +380,76 @@ export const homepageCopy: Record<"en" | "fr", HomepageCopy> = {
 
 		whyGram: "Philosophie",
 		whyGramDesc:
-			"Pensé pour être fluide à écrire, intuitif à versionner et rapide à analyser.",
+			"Des fichiers texte en entrée, un compilateur déterministe, et des outils bâtis autour du JSON produit.",
 		learnMore: "En savoir plus",
 		philosophy: [
 			{
 				title: "Fichiers texte & Git",
 				icon: "document",
 				details:
-					"Aucun verrouillage propriétaire. Vos recettes sont de simples fichiers texte, faciles à versionner avec Git, à partager et à éditer dans l'éditeur de votre choix.",
+					"Ni cloud, ni compte, ni base propriétaire. Vos recettes restent des fichiers texte lisibles qui vous appartiennent, versionnés dans Git et éditables partout.",
 				link: "/fr/docs/explanation/philosophy",
 			},
 			{
-				title: "Calculs automatiques",
+				title: "Calculs déterministes",
 				icon: "setting",
 				details:
-					"Ajustez les portions sans calculs mentaux. Gram gère nativement l'arithmétique, les variables et la conversion d'unités.",
+					"Pourcentages du boulanger, ratios d'unités, préparations intermédiaires et conversions sont résolus à la compilation, hors-ligne et sans approximation.",
 				link: "/fr/docs/explanation/scaling",
 			},
 			{
-				title: "Recettes modulaires (@use)",
+				title: "Recettes modulaires",
 				icon: "code-branch",
 				details:
-					"Ne dupliquez plus vos pâtes, bouillons ou sauces. Découpez vos préparations de base dans des fichiers dédiés et importez-les dans n'importe quelle recette en une seule ligne.",
+					"Gardez vos préparations de base (pâtes, fonds, sauces) dans des fichiers dédiés et importez-les avec @use. Gram résout les dépendances, adapte les quantités et unifie la liste de courses.",
 				link: "/fr/docs/how-to/organize-modular-recipes",
 			},
 			{
-				title: "Rétroplanning & synchronisation",
+				title: "Rétroplanning (ALAP)",
 				icon: "clock",
 				details:
-					"Gram analyse les temps de repos, cuissons et préparations pour calculer l'instant idéal où démarrer chaque étape. Fini le stress : tout converge à l'heure du service.",
+					"Distinguez le travail actif des temps passifs (repos, fermentation, cuisson longue). En partant de l'heure du service, Gram regroupe les étapes par passages en cuisine dans un plan de marche.",
 				link: "/fr/docs/explanation/alap-scheduling",
 			},
 			{
-				title: "Support IDE dédié",
+				title: "Éditeurs & LSP",
 				icon: "laptop",
 				details:
-					"Grâce à son serveur de langage (LSP) dédié, profitez de l'autocomplétion, de la coloration sémantique et des diagnostics en temps réel, directement dans votre éditeur favori.",
-				link: "/fr/docs/reference/tooling/vscode-extension",
+					"Un serveur de langage (LSP) indépendant pour les diagnostics et l'autocomplétion, avec des extensions pour VS Code / Open VSX (avec aperçu en direct) et Zed, plus le support tree-sitter pour Neovim et Helix.",
+				link: "/fr/docs/reference/tooling/editors",
 			},
 			{
-				title: "CLI puissante",
+				title: "Interface en ligne de commande",
 				icon: "rocket",
 				details:
-					"Pilotez votre espace de travail directement depuis le terminal. La CLI officielle permet d'initialiser un projet, de formater et de compiler vos recettes en une seule commande.",
+					"Vérifiez, formatez, compilez, ajustez, comparez et planifiez depuis le terminal. Fonctionne hors-ligne sous Node.js et Bun, avec des commandes d'import optionnelles (BYOK).",
 				link: "/fr/docs/reference/tooling/cli",
 			},
 		],
 
 		discoverGram: "Gram en pratique",
 		discoverDesc:
-			"Découvrez comment le compilateur transforme vos instructions texte en données typées et exploitables.",
+			"Quelques exemples de ce que le compilateur produit à partir d'un fichier texte.",
 		tabNutritionTitle: "Base de données & nutrition",
 		tabNutritionDesc:
-			"Standardisez vos mesures et calculez vos macros grâce à une base de données locale auto-générée à partir de vos fichiers.",
+			"Standardisez les unités en grammes et estimez les valeurs nutritionnelles à partir d'une base locale générée depuis vos fichiers.",
 		tabNutritionLink: "/fr/docs/how-to/manage-database/",
 		tabScheduleTitle: "Votre planning, calculé (ALAP)",
 		tabScheduleDesc:
 			"Gram calcule votre planning à partir des durées que vous écrivez : à rebours depuis le service, au plus tard, il en déduit les jours, les passages en cuisine et ce qu'il faut sortir.",
 		tabScheduleLink: "/fr/docs/explanation/alap-scheduling",
-		tabScaleTitle: "Le pourcentage du boulanger",
+		tabScaleTitle: "Quantités relatives & pourcentages",
 		tabScaleDesc:
-			"Gérez nativement le pourcentage du boulanger. Liez vos ingrédients à une masse de référence pour recalculer n'importe quelle recette en un instant.",
+			"Exprimez un ingrédient en pourcentage ou en ratio d'un autre, et marquez une base (@*) pour le pourcentage du boulanger. Modifiez un poids et le compilateur recalcule le reste.",
 		tabScaleLink: "/fr/docs/how-to/scale-recipes/",
-		tabModulesTitle: "Recettes modulaires (@use)",
+		tabModulesTitle: "Recettes modulaires",
 		tabModulesDesc:
 			"Importez vos préparations de base avec @use. Gram résout les dépendances, imbrique les étapes dans la recette et adapte automatiquement les quantités au besoin.",
 		tabModulesLink: "/fr/docs/how-to/organize-modular-recipes",
 		tryPlaygroundBtn: "Tester dans le Playground",
 
-		tabInput: "Syntaxe Gram",
-		tabOutput: "Résultat compilé",
+		tabInput: "Source Gram",
+		tabOutput: "JSON compilé",
 
 		nutritionInput: `---\nportions: 4\n---\n\n## Crème Chantilly\n\n[Fouetter] La @crème liquide{1 tasse} et le @sucre glace{2 c.à.s} jusqu'à obtenir un ={bec d'oiseau}.\n\n[Incorporer] Ajouter délicatement l'@extrait de vanille{1 c.à.c}.`,
 		nutritionOutput: JSON.stringify(
@@ -523,7 +530,7 @@ export const homepageCopy: Record<"en" | "fr", HomepageCopy> = {
 			2,
 		),
 
-		scaleInput: `## Pain de Campagne\n\n[Mélanger] La @*farine T65{400g}, la @farine complète{100g}, l'@eau{75% @&farine T65}, le @sel{2% @&farine T65}, et le @levain{20% @&farine T65}.`,
+		scaleInput: `## Pain de Campagne\n\n[Mélanger] La @*farine T65{400g}, la @farine complète{100g}, l'@eau{75% @&farine T65}, le @sel{2% @&farine T65}, le @levain{20% @&farine T65}, et le @romarin{1 branche / 200g @&farine T65}.`,
 		scaleOutput: JSON.stringify(
 			{
 				shopping_list: [
@@ -550,7 +557,7 @@ export const homepageCopy: Record<"en" | "fr", HomepageCopy> = {
 					},
 					{
 						id: "eau",
-						name: "Eau",
+						name: "eau",
 						relative: true,
 						normalizedMass: 300,
 						isEstimate: false,
@@ -561,7 +568,7 @@ export const homepageCopy: Record<"en" | "fr", HomepageCopy> = {
 					},
 					{
 						id: "sel",
-						name: "Sel",
+						name: "sel",
 						relative: true,
 						normalizedMass: 8,
 						isEstimate: false,
@@ -580,6 +587,13 @@ export const homepageCopy: Record<"en" | "fr", HomepageCopy> = {
 						qty: 80,
 						unit: "g",
 						bakersPercentage: 20,
+					},
+					{
+						id: "romarin",
+						name: "romarin",
+						relative: true,
+						qty: 2,
+						unit: "branche",
 					},
 				],
 			},
@@ -626,19 +640,19 @@ export const homepageCopy: Record<"en" | "fr", HomepageCopy> = {
 			2,
 		),
 
-		getInvolved: "Rejoindre le projet",
-		readBookTitle: "Découvrir le langage",
+		getInvolved: "Aller plus loin",
+		readBookTitle: "Documentation",
 		readBookDesc:
-			"Le guide de référence pour tout comprendre de Gram : sa syntaxe, son outillage et son moteur. Le point d'entrée idéal pour démarrer ou approfondir les concepts avancés.",
+			"Référence syntaxique, fonctionnement du compilateur, commandes CLI et configuration des éditeurs, de la première recette aux projets modulaires.",
 		readBookLink: "Lire la documentation",
 
 		contributeTitle: "Contribuer",
 		contributeDesc:
-			"Gram est un projet open-source et collaboratif. N'hésitez pas à explorer le code, signaler des anomalies ou proposer une contribution (PR) sur le compilateur ou la documentation.",
-		contributeLink: "Voir sur le dépôt officiel",
+			"Logiciel libre indépendant (GPL-3.0), auto-hébergé sur Forgejo. Le code source, les tickets et les pull requests y sont ouverts.",
+		contributeLink: "Voir sur Forgejo",
 
-		tryTitle: "Créer un projet",
+		tryTitle: "Démarrer en local",
 		tryDesc:
-			"Initialisez votre espace de travail en quelques secondes. La CLI génère tout le nécessaire pour que vous puissiez rédiger votre première recette.",
+			"Initialisez un espace de travail local avec la CLI : fichier de configuration et base d'ingrédients prêts pour vos fichiers .gram.",
 	},
 };

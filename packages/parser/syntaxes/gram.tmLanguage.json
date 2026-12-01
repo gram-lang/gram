@@ -104,7 +104,7 @@
       "patterns": [
         {
           "name": "meta.ingredient.gram",
-          "begin": "(@)([-?&*=]*)((?:(?!=\\{)[^\\{\\[@#~^&:<])+?)(?:(:)([\\w\\s]+))?(\\{)",
+          "begin": "(@)([-?&*=]*)((?:(?!=\\{)[^\\{\\[@#~^&:<])+?)(?:(:)([\\w][\\w\\s]*))?(\\{)",
           "beginCaptures": {
             "1": { "name": "keyword.control.ingredient.gram" },
             "2": { "name": "storage.modifier.gram" },
@@ -140,7 +140,7 @@
       "patterns": [
         {
           "name": "meta.cookware.gram",
-          "begin": "(#)([-?&*=]*)((?:(?!=\\{)[^\\{\\[@#~^&:<])+?)(?:(:)([\\w\\s]+))?(\\{)",
+          "begin": "(#)([-?&*=]*)((?:(?!=\\{)[^\\{\\[@#~^&:<])+?)(?:(:)([\\w][\\w\\s]*))?(\\{)",
           "beginCaptures": {
             "1": { "name": "keyword.control.cookware.gram" },
             "2": { "name": "storage.modifier.gram" },

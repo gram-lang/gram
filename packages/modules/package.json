@@ -4,6 +4,20 @@
   "description": "Module resolution and composition for Gram's @use import directive",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./lint": {
+      "types": "./dist/lint/index.d.ts",
+      "import": "./dist/lint/index.js"
+    },
+    "./node": {
+      "types": "./dist/node.d.ts",
+      "import": "./dist/node.js"
+    }
+  },
   "sideEffects": false,
   "files": [
     "dist"
@@ -14,7 +28,7 @@
     "modules",
     "imports"
   ],
-  "author": "abiwab",
+  "author": "gram-lang",
   "license": "GPL-3.0-or-later",
   "repository": {
     "type": "git",
@@ -29,7 +43,7 @@
     "access": "public"
   },
   "scripts": {
-    "build": "tsup src/index.ts --format esm --dts --tsconfig ../../tsconfig.build.json",
+    "build": "tsup src/index.ts src/lint/index.ts src/node.ts --format esm --dts --tsconfig ../../tsconfig.build.json",
     "typecheck": "tsc --noEmit",
     "test": "bun test --only-failures",
     "prepublishOnly": "npm run build"
@@ -38,6 +52,9 @@
     "@gram-lang/parser": "workspace:*",
     "@gram-lang/kitchen": "workspace:*",
     "@gram-lang/analyzer": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^26.1.1"
   },
   "type": "module"
 }

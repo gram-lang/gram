@@ -1,12 +1,12 @@
 ---
 title: "Ajustement dynamique des proportions des recettes"
-description: "Utilisez les Quantités Relatives et le Pourcentage du Boulanger pour écrire des recettes par ratios qui se recalculent automatiquement."
+description: "Utilisez les quantités relatives et le pourcentage du boulanger pour écrire des recettes par ratios qui se recalculent automatiquement."
 ---
 
 import { Steps, LinkCard, CardGrid } from '@astrojs/starlight/components';
 import Term from '../../../../../components/Term.astro';
 
-Gram est conçu pour que les recettes se recalculent (*scale*) avec une précision mathématique parfaite dans tout l'écosystème. Que vous utilisiez le Playground interactif, génériez des documents HTML/Markdown ou lanciez des commandes CLI, Gram intègre nativement deux fonctionnalités taillées pour la cuisine basée sur les proportions (boulangerie, pâtisserie, rôtisserie) : les **quantités relatives** (pourcentages et la <Term id="ratio" /> `a / b`) et le **pourcentage du boulanger** (*Baker's Math*).
+Gram est conçu pour recalculer vos recettes avec précision dans le Playground, les vues HTML/Markdown et la CLI. Il intègre nativement deux mécanismes pensés pour la cuisine par proportions (boulangerie, pâtisserie, rôtisserie) : les **quantités relatives** (pourcentages et la <Term id="ratio" /> `a / b`) et le **pourcentage du boulanger** (*Baker's Math*).
 
 Ce guide montre comment exploiter les **quantités relatives** (`%` et `a / b`) pour concevoir des recettes dynamiques et auto-documentées, et comment utiliser le **pourcentage du boulanger** pour analyser des recettes traditionnelles en pourcentages.
 
@@ -48,13 +48,13 @@ Gram permet d'exprimer ces relations directement dans le code source via des **q
    ```
    
    :::tip
-   Vous pouvez aussi définir une variable intermédiaire (ex: un mélange) avec `->&pâte` et calculer ensuite une quantité relative par rapport à elle en utilisant `&pâte` (ex: `@sel{2% &pâte}`). La syntaxe suit tout naturellement la façon dont vous référencez habituellement les éléments dans Gram !
+   Vous pouvez aussi définir une variable intermédiaire (ex. : un mélange) avec `->&pâte` et calculer ensuite une quantité relative par rapport à elle en utilisant `&pâte` (ex. : `@sel{2% &pâte}`). La syntaxe suit tout naturellement la façon dont vous référencez habituellement les éléments dans Gram !
    :::
 </Steps>
 
 ### Proportions avec unités
 
-Les pourcentages raisonnent toujours en grammes de masse — parfaits pour l'hydratation ou le sel, moins naturels lorsqu'une recette indique « 1 œuf par 100 g de farine » ou « 15 min par 500 g de rôti ». Écrivez dans ce cas une proportion avec unités (`quantité / quantitéCible @&cible`) pour conserver l'unité ou le comptage d'origine :
+Les pourcentages raisonnent toujours en grammes de masse : parfaits pour l'hydratation ou le sel, moins naturels lorsqu'une recette indique « 1 œuf par 100 g de farine » ou « 15 min par 500 g de rôti ». Écrivez dans ce cas une proportion avec unités (`quantité / quantitéCible @&cible`) pour conserver l'unité ou le comptage d'origine :
 
 ```gram
 [Mélanger] La @farine{500 g} avec @œufs{1 / 100 g @&farine}. // 5 œufs
@@ -74,28 +74,28 @@ Et Gram s'occupe du reste. Fini le calcul mental fastidieux des poids absolus po
 
 ### Ajustement universel des proportions
 
-Vous pouvez ajuster les proportions des recettes visuellement dans le Playground, ou depuis le CLI en utilisant le paramètre `--scale` (disponible sur `view`, `build`, `print`, `export`, `cook`, et `plan`) :
+Vous pouvez ajuster les proportions des recettes visuellement dans le Playground, ou depuis la CLI en utilisant le paramètre `--scale` (disponible sur `view`, `build`, `print`, `export`, `cook`, et `plan`) :
 
 ```bash
 gram view pain.gram --scale farine=400g
 ```
 
-Gram résout le facteur global (400/500 = 0,8), ajuste l'ancre `farine` à 400 g, et tous les ingrédients relatifs ou temps proportionnels s'évaluent sur cette nouvelle base (Eau : 70 % de 400 g = 280 g ; `@œufs{1 / 100 g @&farine}` passe à 4 œufs ; `~{15 min / 500 g @&rôti}` met à jour la durée et le planning).
+Gram résout le facteur global (400/500 = 0,8), ajuste l'ancre `farine` à 400 g, et tous les ingrédients relatifs ou temps proportionnels s'évaluent sur cette nouvelle base (eau : 70 % de 400 g = 280 g ; `@œufs{1 / 100 g @&farine}` passe à 4 œufs ; `~{15 min / 500 g @&rôti}` met à jour la durée et le planning).
 
 ### Les limites de l'ajustement par ingrédient repère
 
-Puisque l'ajustement par ingrédient repère dérive le facteur depuis la quantité d'un ingrédient, tout n'est pas éligible comme cible — seul un ingrédient doté d'une quantité absolue explicite fait l'affaire. Si vous tentez de passer l'un des cas suivants, Gram renvoie une erreur explicite plutôt que de calculer silencieusement un facteur aberrant :
+Puisque l'ajustement par ingrédient repère dérive le facteur depuis la quantité d'un ingrédient, tout n'est pas éligible comme cible : seul un ingrédient doté d'une quantité absolue explicite fait l'affaire. Si vous tentez de passer l'un des cas suivants, Gram renvoie une erreur explicite plutôt que de calculer silencieusement un facteur aberrant :
 
 | Vous avez tenté d'utiliser... | Pourquoi c'est rejeté | Que faire à la place |
 | :--- | :--- | :--- |
-| Une **quantité relative ou proportion** (ex : `eau` en `70% @&farine`, ou `œufs` en `1 / 100 g @&farine`) | Sa valeur est *dérivée* d'un autre ingrédient — elle ne peut pas non plus servir de référence | Ajustez les proportions de l'ingrédient ancre (`--scale farine=400g`) |
+| Une **quantité relative ou proportion** (ex. : `eau` en `70% @&farine`, ou `œufs` en `1 / 100 g @&farine`) | Sa valeur est *dérivée* d'un autre ingrédient : elle ne peut pas aussi servir de référence | Ajustez les proportions de l'ingrédient ancre (`--scale farine=400g`) |
 | Un **ingrédient fixe** (`@=`) ou une quantité textuelle comme `une pincée` | Il ne s'ajuste jamais par définition, il ne peut donc pas non plus décrire un facteur d'ajustement | Choisissez un autre ingrédient qui évolue effectivement avec la recette |
-| Un ingrédient utilisé **uniquement à l'intérieur** d'une sous-recette (ex : `zeste-de-citron`, partie d'un composite `<@citron`) | Il n'est pas directement déclaré avec sa propre quantité — seul le parent composite en possède une | Ajustez les proportions du parent composite (ex : `--scale citron=4`) — son propre total est une cible valide |
-| Une option au sein d'un groupe d'**ingrédients alternatifs** (`@beurre{100 g}\|@margarine{100 g}`) | Choisir une option de manière isolée ne représente pas le choix "soit l'un soit l'autre" qu'exprime la recette | Ajustez les proportions d'un ingrédient différent et non ambigu, ailleurs dans la recette |
-| Un ingrédient fragmenté sur **deux unités incompatibles** dans la recette (ex : `300 g` dans une étape, `2 tasses` dans une autre) | Le total de la liste de courses ne peut pas être réduit à un seul chiffre par lequel diviser | Réécrivez la recette en utilisant une seule unité pour cet ingrédient, ou ajustez les proportions par rapport à un autre ingrédient |
-| Une unité appartenant à une famille physique différente (ex : `eau=1L` contre une recette écrite en `g`) sans aucune densité disponible | Convertir de la masse au volume requiert une densité spécifique à l'ingrédient | Ajoutez une densité via `gram db enrich`, ou déclarez-en une directement dans le bloc `densities:` du frontmatter de la recette |
+| Un ingrédient utilisé **uniquement à l'intérieur** d'une sous-recette (ex. : `zeste-de-citron`, partie d'un composite `<@citron`) | Il n'est pas directement déclaré avec sa propre quantité ; seul le parent composite en possède une | Ajustez les proportions du parent composite (ex. : `--scale citron=4`), dont le total est une cible valide |
+| Une option au sein d'un groupe d'**ingrédients alternatifs** (`@beurre{100 g}\|@margarine{100 g}`) | Choisir une option de manière isolée ne représente pas le choix « soit l'un soit l'autre » qu'exprime la recette | Ajustez les proportions d'un ingrédient différent et non ambigu, ailleurs dans la recette |
+| Un ingrédient fragmenté sur **deux unités incompatibles** dans la recette (ex. : `300 g` dans une étape, `2 tasses` dans une autre) | Le total de la liste de courses ne peut pas être réduit à un seul chiffre par lequel diviser | Réécrivez la recette en utilisant une seule unité pour cet ingrédient, ou ajustez les proportions par rapport à un autre ingrédient |
+| Une unité appartenant à une famille physique différente (ex. : `eau=1L` contre une recette écrite en `g`) sans aucune densité disponible | Convertir de la masse au volume requiert une densité spécifique à l'ingrédient | Ajoutez une densité via `gram db enrich`, ou déclarez-en une directement dans le bloc `densities:` du frontmatter de la recette |
 
-Les unités d'une *même* famille se convertissent automatiquement — `--scale farine=1kg` pour une recette écrite en `500 g` fonctionne directement (facteur `2`), sans recourir à la base de données. Croiser les familles (masse ↔ volume) fonctionne également, tant qu'une densité est disponible : soit via votre `ingredients.yaml` (`gram db enrich`), soit via une surcharge ponctuelle au sein de la recette elle-même :
+Les unités d'une *même* famille se convertissent automatiquement : `--scale farine=1kg` pour une recette écrite en `500 g` fonctionne directement (facteur `2`), sans recourir à la base de données. Croiser les familles (masse ↔ volume) fonctionne également, tant qu'une densité est disponible : soit via votre `ingredients.yaml` (`gram db enrich`), soit via une surcharge ponctuelle au sein de la recette elle-même :
 
 ```gram
 ---
@@ -103,13 +103,13 @@ densities: ["eau:1.0"]
 ---
 ```
 
-Avec cela, `--scale eau=150g` sur une recette écrite en `ml` se résout correctement — pas besoin de base de données pour cet ingrédient précis.
+Avec cela, `--scale eau=150g` sur une recette écrite en `ml` se résout correctement, sans avoir besoin de base de données pour cet ingrédient précis.
 
 ## Pourcentage du boulanger (*Baker's Math*)
 
 Si les quantités relatives sont idéales pour *concevoir* des recettes dynamiques, les professionnels s'appuient souvent sur le **pourcentage du boulanger** (*Baker's Math*) pour lire et analyser des recettes *statiques*. Dans ce modèle, l'ingrédient principal (généralement la farine) fait office de référence (100 %), et tous les autres ingrédients s'expriment en pourcentage de son poids.
 
-Si vous avez une recette classique avec des poids absolus, vous pouvez utiliser le **modificateur de pourcentage du boulanger** (`*`) pour indiquer explicitement à Gram : *« Cet ingrédient est le point de référence de 100 % »*.
+Si vous avez une recette classique avec des poids absolus, vous pouvez utiliser le **modificateur de pourcentage du boulanger** (`*`) pour indiquer explicitement à Gram : *« Cet ingrédient est le point de référence de 100 %. »*
 
 ```gram
 [Ajouter] La @*farine{500 g}, l'@eau{350 g} et le @sel{10 g}.
@@ -117,7 +117,7 @@ Si vous avez une recette classique avec des poids absolus, vous pouvez utiliser 
 
 La recette compilée calculera automatiquement ces pourcentages afin que n'importe quelle interface (frontend) puisse les afficher. 
 
-Lorsque vous utilisez le CLI, vous pouvez afficher ces pourcentages en ajoutant l'argument `--bakers-math` :
+Lorsque vous utilisez la CLI, vous pouvez afficher ces pourcentages en ajoutant l'argument `--bakers-math` :
 
 ```bash
 gram view pain.gram --bakers-math
