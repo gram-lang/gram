@@ -159,9 +159,11 @@ Voici la section du crémeux au citron :
 ```gram title="Code"
 ## Crémeux au citron
 
-[Fouetter] Dans une #casserole{}, fouetter le @zeste de citron{1 c.à.s}<@citron, le @jus de citron{120 g}<@citrons{2}, le @sucre{150 g}, et les @œufs{3}.
+[Fouetter] Dans une #casserole{}, fouetter le @zeste de citron{1 c.à.s}<@citron, le @jus de citron{120 g}<@citron{3}, le @sucre{150 g}, et les @œufs{3}.
 
-[Cuire] Cuire à ^{feu moyen} pendant ~{8 min} jusqu'à ={la nappe}(un doigt passé sur le dos de la cuillère laisse une trace nette).
+[Cuire] Cuire à ^{feu doux à moyen} pendant ~{8 min} jusqu'à ={la nappe}(un doigt passé sur le dos de la cuillère laisse une trace nette).
+
+[Émulsionner] Retirer du feu et incorporer le @beurre{120 g}(froid, en dés).
 ```
 ```markdown title="Aperçu"
 ### Crémeux au citron
@@ -171,13 +173,15 @@ Voici la section du crémeux au citron :
 - **jus de citron** (120 g)
 - **sucre** (150 g)
 - **œufs** (3)
+- **beurre** (120 g) — froid, en dés
 
 1. **[Fouetter]** Dans une *casserole*, fouetter le **zeste de citron** (1 c.à.s), le **jus de citron** (120 g), le **sucre** (150 g), et les **œufs** (3).
-2. **[Cuire]** Cuire à 🌡️ feu moyen pendant ⏲️ 8 min jusqu'à 🎯 la nappe (un doigt passé sur le dos de la cuillère laisse une trace nette).
+2. **[Cuire]** Cuire à 🌡️ feu doux à moyen pendant ⏲️ 8 min jusqu'à 🎯 la nappe (un doigt passé sur le dos de la cuillère laisse une trace nette).
+3. **[Émulsionner]** Retirer du feu et incorporer le **beurre** (120 g) (froid, en dés).
 ```
 </CodeTabs>
 
-Comme le zeste et le jus font référence à `<@citron` (ou `<@citrons`), le compilateur identifie qu'ils proviennent d'un même ingrédient parent. Sans nécessiter de base de données complexe pour estimer les rendements, il applique la **règle du MAX** : il compare la quantité d'ingrédient parent requise par chaque sous-élément (`<@citron` équivaut à 1 citron pour le zeste, `<@citrons{2}` équivaut à 2 citrons pour le jus) et retient la valeur maximale. Dans cet exemple, `max(1, 2) = 2` : la liste de courses indiquera ainsi qu'il faut prévoir 2 citrons entiers.
+Comme le zeste et le jus font référence à `<@citron`, le compilateur identifie qu'ils proviennent d'un même ingrédient parent. Sans nécessiter de base de données complexe pour estimer les rendements, il applique la **règle du MAX** : il compare la quantité d'ingrédient parent requise par chaque sous-élément (`<@citron` équivaut à 1 citron pour le zeste, `<@citron{3}` équivaut à 3 citrons pour le jus) et retient la valeur maximale. Dans cet exemple, `max(1, 3) = 3` : la liste de courses indiquera ainsi qu'il faut prévoir 3 citrons entiers.
 
 ## Étape 6 : quantités relatives
 
@@ -187,7 +191,7 @@ C'est le rôle des **quantités relatives** (`% @&cible`) :
 
 <CodeTabs>
 ```gram title="Code"
-[Fouetter] Dans une #casserole{}, le @zeste de citron{1 c.à.s}<@citron, le @jus de citron{120 g}<@citrons{2}, le @sucre{125% @&jus de citron}, et les @œufs{3}.
+[Fouetter] Dans une #casserole{}, le @zeste de citron{1 c.à.s}<@citron, le @jus de citron{120 g}<@citron{3}, le @sucre{125% @&jus de citron}, et les @œufs{3}.
 ```
 ```markdown title="Aperçu"
 1. **[Fouetter]** Dans une *casserole*, le **zeste de citron** (1 c.à.s), le **jus de citron** (120 g), le **sucre** (150 g), et les **œufs** (3).
@@ -219,9 +223,11 @@ portions: 8
 
 ## Crémeux au citron ->&crémeux
 
-[Fouetter] Dans une #casserole{}, le @zeste de citron{1 c.à.s}<@citron, le @jus de citron{120 g}<@citrons{2}, le @sucre{125% @&jus de citron}, et les @œufs{3}.
+[Fouetter] Dans une #casserole{}, le @zeste de citron{1 c.à.s}<@citron, le @jus de citron{120 g}<@citron{3}, le @sucre{125% @&jus de citron}, et les @œufs{3}.
 
-[Cuire] À ^{feu moyen} pendant ~{8 min} jusqu'à ={la nappe}(un doigt passé sur le dos de la cuillère laisse une trace nette).
+[Cuire] À ^{feu doux à moyen} pendant ~{8 min} jusqu'à ={la nappe}(un doigt passé sur le dos de la cuillère laisse une trace nette).
+
+[Émulsionner] Retirer du feu et incorporer le @beurre{120 g}(froid, en dés).
 
 ## Cuisson du fond de tarte ->&fond cuit{}
 
@@ -240,8 +246,8 @@ portions: 8
 
 > **Métadonnées**
 > - **Temps total** : 3 h 41 min
-> - **Actif** : 22 min 30 s
-> - **Préparation** : 21 min (est.)
+> - **Actif** : 24 min 30 s
+> - **Préparation** : 23 min (est.)
 > - portions : 8
 
 ## Liste de courses
@@ -249,12 +255,12 @@ portions: 8
 - **farine** (180 g)
 - **sucre glace** (55 g)
 - **sel** (1/4 c.à.c)
-- **beurre** (115 g) — froid, coupé en petits dés
+- **beurre** (235 g)
 - **œuf** (1)
 - **extrait de vanille** (1/2 c.à.c) (optionnel)
 - **sucre** (150 g)
 - **œufs** (3)
-- **citron** (2) **(Composite)** :
+- **citron** (3) **(Composite)** :
   - **zeste de citron** (1 c.à.s)
   - **jus de citron** (120 g)
 
@@ -287,12 +293,14 @@ portions: 8
 
 **Ingrédients** :
 - **zeste de citron** (citron) (1 c.à.s)
-- **jus de citron** (citrons) (120 g)
+- **jus de citron** (citron) (120 g)
 - **sucre** (150 g)
 - **œufs** (3)
+- **beurre** (120 g) — froid, en dés
 
 1. **[Fouetter]** Dans une *casserole*, le **zeste de citron** (1 c.à.s), le **jus de citron** (120 g), le **sucre** (150 g), et les **œufs** (3).
-2. **[Cuire]** À 🌡️ feu moyen pendant ⏲️ 8 min jusqu'à 🎯 la nappe (un doigt passé sur le dos de la cuillère laisse une trace nette).
+2. **[Cuire]** À 🌡️ feu doux à moyen pendant ⏲️ 8 min jusqu'à 🎯 la nappe (un doigt passé sur le dos de la cuillère laisse une trace nette).
+3. **[Émulsionner]** Retirer du feu et incorporer le **beurre** (120 g) (froid, en dés).
 
 ### Cuisson du fond de tarte
 
@@ -316,9 +324,9 @@ portions: 8
 ### Ce qu'a réalisé le compilateur
 
 En lançant `gram view tarte-citron.gram`, le compilateur s'est chargé des calculs, du graphe de dépendances et du formatage :
-- **Temps et planification** : il a calculé `22 min 30 s` de temps actif (en excluant les 3 heures passives de réfrigérateur et de four) et `3 h 41 min` au total, avec la mise en place de chaque section planifiée juste avant elle (le comportement par défaut ; on peut aussi tout planifier au début, voir [Quand se fait la mise en place](/fr/docs/reference/syntax/times#quand-se-fait-la-mise-en-place)).
+- **Temps et planification** : il a calculé `24 min 30 s` de temps actif (en excluant les 3 heures passives de réfrigérateur et de four) et `3 h 41 min` au total, avec la mise en place de chaque section planifiée juste avant elle (le comportement par défaut ; on peut aussi tout planifier au début, voir [Quand se fait la mise en place](/fr/docs/reference/syntax/times#quand-se-fait-la-mise-en-place)).
 - **Graphe de dépendances** : il a relié `&pâte sucrée`, `&crémeux` et `&fond cuit` d'une section à l'autre, les a exclus de la liste de courses et en a déduit l'ordre d'exécution pour que `gram plan` puisse ordonnancer la recette automatiquement.
-- **Liste de courses et matériel** : il a extrait les 5 ustensiles, calculé les `2` citrons entiers nécessaires pour le zeste et le jus, et résolu `@sucre{125% @&jus de citron}` en `150 g` de sucre. Notez qu'`œuf` et `œufs` restent séparés tant que vous ne fusionnez pas les variantes singulier/pluriel en alias dans `ingredients.yaml` (voir [Gérer sa base de données d'ingrédients](/fr/docs/how-to/manage-database/)).
+- **Liste de courses et matériel** : il a extrait les 5 ustensiles, fusionné le beurre de la pâte et du crémeux (`235 g`), calculé les `3` citrons entiers nécessaires pour le zeste et le jus, et résolu `@sucre{125% @&jus de citron}` en `150 g` de sucre. Notez qu'`œuf` et `œufs` restent séparés tant que vous ne fusionnez pas les variantes singulier/pluriel en alias dans `ingredients.yaml` (voir [Gérer sa base de données d'ingrédients](/fr/docs/how-to/manage-database/)).
 
 Bravo ! Vous venez de concevoir une recette complète, structurée et adaptable.
 
