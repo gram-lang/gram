@@ -248,18 +248,55 @@ import {
 	makeRange,
 } from "./numbers";
 
+// Frontmatter looks like YAML, so its quotes read as YAML's do: inside single
+// quotes `''` is an apostrophe (`'baker''s'`), inside double quotes `\"` and
+// `\\` are a quote and a backslash. Only these escapes: the grammar takes flat
+// `key: value` lines, and a whole YAML parser would bring its implicit typing
+// (`no` read as false, `1.10` as 1.1) for nothing it could read.
+const unquote = (s: string): string => {
+	if (s.length < 2 || s[0] !== s[s.length - 1]) return s;
+	if (s[0] === "'") return s.slice(1, -1).replaceAll("''", "'");
+	if (s[0] === '"') return s.slice(1, -1).replace(/\\(["\\])/g, "$1");
+	return s;
+};
+
+// Splits an inline list on the commas outside quotes: `['salt, pepper', 'x']`
+// has two items. A quote opens only at the start of an item, so `baker's`
+// unquoted stays one word; an unclosed quote falls back to every comma.
+const splitList = (inner: string): string[] => {
+	const items: string[] = [];
+	let current = "";
+	let quote: string | null = null;
+	for (let i = 0; i < inner.length; i++) {
+		const c = inner[i] as string;
+		if (quote) {
+			current += c;
+			if (quote === '"' && c === "\\" && i + 1 < inner.length) {
+				current += inner[++i];
+			} else if (c === quote) {
+				if (quote === "'" && inner[i + 1] === "'") current += inner[++i];
+				else quote = null;
+			}
+		} else if (c === ",") {
+			items.push(current);
+			current = "";
+		} else {
+			if ((c === "'" || c === '"') && current.trim() === "") quote = c;
+			current += c;
+		}
+	}
+	if (quote) return inner.split(",");
+	items.push(current);
+	return items;
+};
+
 const parseFrontmatterValue = (val: string): string | string[] => {
 	val = val.trim();
-	const strip = (s: string) =>
-		s && (s.startsWith("'") || s.startsWith('"')) && s[0] === s[s.length - 1]
-			? s.slice(1, -1)
-			: s;
-
 	if (val.startsWith("[") && val.endsWith("]")) {
 		const inner = val.slice(1, -1).trim();
-		return inner ? inner.split(",").map((s) => strip(s.trim())) : [];
+		return inner ? splitList(inner).map((s) => unquote(s.trim())) : [];
 	}
-	return strip(val);
+	return unquote(val);
 };
 
 // ----------------------------------------------------------------------------

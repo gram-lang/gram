@@ -17,7 +17,7 @@ Un fichier de recette Gram (`.gram`) se compose de quatre blocs : les métadonn�
 Le *frontmatter* est un bloc de configuration **YAML** situé tout en haut du fichier et délimité par `---`.
 
 :::caution[Des lignes à plat, rien d'autre]
-Ça ressemble à du YAML, mais Gram ne lit que des lignes `clé: valeur` à plat (les lignes vides passent), avec les listes écrites sur une ligne (`tags: ['brownie', 'matcha']`). Une ligne de commentaire (`# …`) ou une ligne indentée rend tout le bloc illisible : il est alors lu comme une étape de texte, sans aucune métadonnée. Un `#` en fin de ligne fait partie de la valeur.
+Ça ressemble à du YAML, mais Gram ne lit que des lignes `clé: valeur` à plat (les lignes vides passent), avec les listes écrites sur une ligne (`tags: ['brownie', 'matcha']`). Une ligne de commentaire (`# …`) ou une ligne indentée rend tout le bloc illisible : il est alors lu comme une étape de texte, sans aucune métadonnée. Un `#` en fin de ligne fait partie de la valeur. Les guillemets se lisent comme en YAML : entre apostrophes, `''` donne une apostrophe (`'pâte d''amande'`) ; entre guillemets doubles, `\"` donne un guillemet et `\\` une barre oblique inverse. Sans guillemets, la valeur est lue telle quelle, apostrophes comprises.
 :::
 
 Le *parser* Gram accepte **n'importe quelle** paire clé-valeur dans ce bloc : une clé que Gram ne connaît pas est une métadonnée à vous, affichée telle quelle sous le titre de la recette. Les clés ci-dessous sont celles de Gram. Les clés **fonctionnelles** changent ce que calculent le compilateur, l'analyseur ou les vues ; les clés **informatives** sont affichées, jamais utilisées dans un calcul.

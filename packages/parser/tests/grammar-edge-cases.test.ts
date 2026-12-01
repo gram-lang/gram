@@ -1034,3 +1034,38 @@ describe("a colon followed by a blank is punctuation, not an alias", () => {
 		]);
 	});
 });
+
+// Frontmatter quotes read as YAML's: `''` inside single quotes, `\"` and `\\`
+// inside double quotes, and a list splits only on commas outside quotes.
+describe("frontmatter quotes", () => {
+	const meta = (line: string) => getAST(`---\n${line}\n---\n\nMix.\n`).meta;
+
+	for (const [line, expected] of [
+		["description: 'baker''s percentages'", "baker's percentages"],
+		[`description: "baker's percentages"`, "baker's percentages"],
+		["description: baker's percentages", "baker's percentages"],
+		[`description: "say \\"hi\\" twice"`, 'say "hi" twice'],
+		[`description: "C:\\\\recipes"`, "C:\\recipes"],
+		[`description: 'a \\" stays'`, 'a \\" stays'],
+		["description: ''", ""],
+		["description: '", "'"],
+	] as const) {
+		it(`reads ${line}`, () => {
+			expect(meta(line).description).toBe(expected);
+		});
+	}
+
+	it("splits a list only on commas outside quotes", () => {
+		expect(
+			meta(`tags: ['salt, pepper', "a, \\"b\\"", 'it''s', plain]`).tags,
+		).toEqual(["salt, pepper", 'a, "b"', "it's", "plain"]);
+	});
+
+	it("keeps an unquoted apostrophe inside a list item", () => {
+		expect(meta("tags: [baker's, bread]").tags).toEqual(["baker's", "bread"]);
+	});
+
+	it("falls back to every comma when a quote is never closed", () => {
+		expect(meta("tags: ['a, b]").tags).toEqual(["'a", "b"]);
+	});
+});
