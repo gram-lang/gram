@@ -31,7 +31,7 @@ interface Props {
 const { lang } = Astro.props;
 const isFr = lang === "fr";
 const allPosts = await getCollection("blog");
-const releasePost = resolveReleasePostsByVersion(allPosts, lang).get("1.5.0");
+const releasePost = resolveReleasePostsByVersion(allPosts, lang).get("1.6.0");
 
 const copy = isFr
 	? {
@@ -45,7 +45,7 @@ const copy = isFr
 			overviewLinkLabel: "C'est quoi Gram ?",
 			overviewHref: "/fr/docs/explanation/philosophy/",
 			pillarsHeading: "Explorer par section",
-			newHeading: "Nouveautés de la v1.5",
+			newHeading: "Nouveautés de la v1.6",
 			newSub: "Un aperçu de quelques nouveautés de cette version.",
 			newLinks: [
 				{
@@ -155,32 +155,32 @@ const copy = isFr
 			] satisfies Pillar[],
 			highlights: [
 				{
-					badge: "={…}",
-					title: "États attendus",
+					badge: "LSP",
+					title: "Gram dans tout éditeur",
 					description:
-						"Indiquez quand une étape est prête (couleur, texture, odeur) et comment le vérifier.",
-					href: "/fr/docs/reference/syntax/target-states/",
+						"Serveur de langage autonome et configurations prêtes à l'emploi pour Neovim, Helix, Zed, Emacs et Sublime Text.",
+					href: "/fr/docs/reference/tooling/editors/",
 				},
 				{
-					badge: "a + b",
-					title: "Sommes de quantités",
+					badge: "--serve",
+					title: "Aperçu en direct",
 					description:
-						"Combinez plusieurs unités pour un même ingrédient, comme 1 tasse + 1 càc.",
-					href: "/fr/docs/reference/syntax/ingredients/#sommes-de-quantités",
+						"Lancez gram view --serve pour afficher recettes et plans de marche avec rechargement automatique dans le navigateur.",
+					href: "/fr/docs/reference/tooling/cli/#gram-view-fichier",
 				},
 				{
-					badge: "a / b",
-					title: "Proportions avec unités",
+					badge: "--fix",
+					title: "Lint unifié et --fix",
 					description:
-						"Indexez un ingrédient ou une cuisson sur le poids ou le nombre d'un autre (ex. 15 min / 500 g).",
-					href: "/fr/docs/reference/syntax/relative-quantities/#proportions-avec-unités",
+						"Même moteur de lint dans l'éditeur et gram check --fix, configurable dans .gram/config.yaml avec sortie JSON.",
+					href: "/fr/docs/reference/tooling/cli/#gram-check-motif",
 				},
 				{
-					badge: "1h30",
-					title: "Durées naturelles",
+					badge: "lint",
+					title: "Aides à l'écriture",
 					description:
-						"Écrivez les minuteurs comme on les lit au quotidien : 1h30, 1:30 h ou 5'30\".",
-					href: "/fr/docs/reference/syntax/times/#écrire-une-durée",
+						"Complétion et survol du frontmatter, navigation @use, surbrillance des symboles et nouveaux diagnostics.",
+					href: "/fr/docs/reference/tooling/language-server/",
 				},
 			] satisfies Highlight[],
 			cli: {
@@ -230,7 +230,7 @@ const copy = isFr
 			overviewLinkLabel: "What is Gram?",
 			overviewHref: "/docs/explanation/philosophy/",
 			pillarsHeading: "Browse by section",
-			newHeading: "What's new in v1.5",
+			newHeading: "What's new in v1.6",
 			newSub: "A look at some of what's new in this release.",
 			newLinks: [
 				{
@@ -331,32 +331,32 @@ const copy = isFr
 			] satisfies Pillar[],
 			highlights: [
 				{
-					badge: "={…}",
-					title: "Target states",
+					badge: "LSP",
+					title: "Gram in any editor",
 					description:
-						"Note when a step is ready (color, texture, smell) and how to tell.",
-					href: "/docs/reference/syntax/target-states/",
+						"Standalone gram-language-server and ready-to-use setups for Neovim, Helix, Zed, Emacs, and Sublime Text.",
+					href: "/docs/reference/tooling/editors/",
 				},
 				{
-					badge: "a + b",
-					title: "Sums of quantities",
+					badge: "--serve",
+					title: "Live browser preview",
 					description:
-						"Combine multiple units for one ingredient, such as 1 cup + 1 tsp.",
-					href: "/docs/reference/syntax/ingredients/#sums-of-quantities",
+						"Run gram view --serve to preview recipes and run sheets with live reload from any editor.",
+					href: "/docs/reference/tooling/cli/#gram-view-file",
 				},
 				{
-					badge: "a / b",
-					title: "Ratios with units",
+					badge: "--fix",
+					title: "Unified linting & --fix",
 					description:
-						"Base an ingredient or cooking time on another ingredient's weight or count (e.g. 15 min / 500 g).",
-					href: "/docs/reference/syntax/relative-quantities/#ratios-with-units",
+						"Same lint engine in your editor and gram check --fix, configurable in .gram/config.yaml with JSON output for CI.",
+					href: "/docs/reference/tooling/cli/#gram-check-pattern",
 				},
 				{
-					badge: "1h30",
-					title: "Natural durations",
+					badge: "lint",
+					title: "Smarter editing aids",
 					description:
-						"Write timers the way people read them: 1h30, 1:30 h, or 5'30\".",
-					href: "/docs/reference/syntax/times/#writing-a-duration",
+						"Frontmatter completion and hover, @use navigation, symbol highlighting, and new writing diagnostics.",
+					href: "/docs/reference/tooling/language-server/",
 				},
 			] satisfies Highlight[],
 			cli: {
