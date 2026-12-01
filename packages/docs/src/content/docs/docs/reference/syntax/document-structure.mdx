@@ -17,7 +17,7 @@ A Gram recipe file (`.gram`) has four parts: metadata, sections, steps, and comm
 The frontmatter is a **YAML** block at the very start of the file, enclosed by `---`.
 
 :::caution[Flat lines only]
-It looks like YAML, but Gram only reads flat `key: value` lines (blank lines are fine), with lists written inline (`tags: ['brownie', 'matcha']`). A comment line (`# …`) or an indented line makes the whole block unreadable: it is then read as a step of text, with no metadata. A `#` at the end of a line is part of the value.
+It looks like YAML, but Gram only reads flat `key: value` lines (blank lines are fine), with lists written inline (`tags: ['brownie', 'matcha']`). A comment line (`# …`) or an indented line makes the whole block unreadable: it is then read as a step of text, with no metadata. A `#` at the end of a line is part of the value. Quotes read as in YAML: inside single quotes, `''` writes an apostrophe (`'baker''s'`); inside double quotes, `\"` writes a quote and `\\` a backslash. A value without quotes is read as is, apostrophes included.
 :::
 
 The Gram parser accepts **any** key-value pair in this block: a key Gram does not know is your own metadata, shown as is in the recipe's byline. The keys below are Gram's own. **Functional** keys change what the compiler, the analyzer or the views compute; **informational** keys are shown, never computed with.
