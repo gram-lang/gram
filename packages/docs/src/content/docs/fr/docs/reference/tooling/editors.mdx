@@ -60,6 +60,8 @@ Installez l'extension **Gram - Recipe Language** depuis le [VS Code Marketplace]
 
 Bientôt disponible : l'extension **Gram** attend sa place dans le catalogue d'extensions de Zed. Une fois qu'elle y sera, installez-la depuis la page des extensions de Zed, puis ouvrez une recette :
 
+![Recette Gram éditée dans Zed avec coloration Tree-sitter, autocomplétion, infobulles au survol et diagnostics en direct](/media/zed-demo.gif)
+
 - les couleurs et le plan des sections viennent de la grammaire [tree-sitter-gram](https://github.com/gram-lang/tree-sitter-gram), que Zed compile lui-même ;
 - diagnostics, complétion, survol, formatage et renommage viennent du serveur de langage. L'extension prend le `gram-language-server` de votre `PATH` s'il y en a un ; sinon, elle télécharge d'elle-même `@gram-lang/language-server` depuis npm et le lance avec le Node de Zed. Il lui faut la version 1.6.0 ou plus récente.
 
@@ -84,6 +86,8 @@ Toutes envoient aussi `views: false` : ces éditeurs n'ont pas de panneau d'aper
 Un éditeur lancé depuis un menu ne voit pas toujours le `PATH` de votre terminal. S'il ne trouve pas `gram-language-server`, donnez-lui le chemin complet qu'affiche `which gram-language-server` (`where gram-language-server` sous Windows).
 
 ### Neovim
+
+![Édition d'une recette .gram dans Neovim à gauche avec aperçu en direct gram view --serve dans le navigateur à droite](/media/neovim-serve-demo.gif)
 
 À partir de Neovim 0.11. Enregistrez ce fichier sous `~/.config/nvim/plugin/gram.lua` :
 
