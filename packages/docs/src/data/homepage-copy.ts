@@ -75,11 +75,11 @@ export const homepageCopy: Record<"en" | "fr", HomepageCopy> = {
 		recipeFileName: "lemon-curd.gram",
 		recipeCode: `## Lemon Curd
 
-[Mix] Whisk the @lemon juice{100 g}<@lemons{3}, @eggs{2}, and @sugar{120% @&lemon juice} in a #saucepan{}. ->&base
+[Mix] Whisk the @lemon juice{1/2 cup}<@lemons{3}, @eggs{3}, and @sugar{120% @&lemon juice} in a #saucepan{}. ->&base
 
-[Cook] Heat the &base to ^{180°F} over medium heat for ~{5min}, until ={thickened}.
+[Cook] Heat the &base to ^{180°F} over medium-low heat for ~{5min}, until ={thickened}.
 
-[Emulsify] Remove from heat and blend in the @butter{120 g}. Chill for ~_fridge{2h}.`,
+[Emulsify] Remove from heat and blend in the @butter{120 g}(cold, cubed). Chill for ~_fridge{2h}.`,
 
 		whyGram: "Design philosophy",
 		whyGramDesc:
@@ -372,11 +372,11 @@ export const homepageCopy: Record<"en" | "fr", HomepageCopy> = {
 		recipeFileName: "cremeux-citron.gram",
 		recipeCode: `## Crémeux Citron
 
-[Mélanger] Fouetter le @jus de citron{100 g}<@citrons{3}, les @œufs{2}, et le @sucre{120% @&jus de citron} dans une #casserole{}. ->&base
+[Mélanger] Fouetter le @jus de citron{100 g}<@citrons{3}, les @œufs{3}, et le @sucre{120% @&jus de citron} dans une #casserole{}. ->&base
 
-[Cuire] Chauffer la &base à ^{82°C} sur feu moyen pendant ~{5 min}, jusqu'à ={épaississement}.
+[Cuire] Chauffer la &base à ^{82°C} sur feu doux à moyen pendant ~{5 min}, jusqu'à ={épaississement}.
 
-[Emulsionner] Retirer du feu et incorporer le @beurre{120 g}. Réserver au frais pendant ~_frigo{2h}.`,
+[Émulsionner] Retirer du feu et incorporer le @beurre{120 g}(froid, en dés). Réserver au frais pendant ~_frigo{2h}.`,
 
 		whyGram: "Philosophie",
 		whyGramDesc:

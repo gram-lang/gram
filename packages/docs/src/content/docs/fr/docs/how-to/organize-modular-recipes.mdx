@@ -51,7 +51,7 @@ Si vous avez suivi le guide [Votre première recette](/fr/docs/tutorials/first-r
     ```
 
     *   **Nom de variable libre à l'import** : lorsqu'un module ne produit qu'une seule préparation, l'annotation `->&pâte sucrée{}` dans le titre de section devient facultative. C'est la recette qui importe le module qui choisit librement le nom de sa variable locale via `as &pâte` (`@use "..." as &pâte`). En revanche, pour un fichier qui génère plusieurs préparations distinctes, déclarer `->&` sur chaque section reste le moyen privilégié d'exporter chaque composant sous un nom précis (voir [Ce qu'un module exporte](/fr/docs/reference/syntax/modules#ce-quun-module-exporte)).
-    *   **Calcul automatique du rendement** : lorsque la recette hôte demande une quantité précise (comme `&pâte{450g}` ou `&pâte{250g}`), Gram additionne automatiquement le poids des ingrédients du fichier pour calculer le rendement total de la base, puis applique la règle de trois sur chaque proportion.
+    *   **Calcul automatique du rendement** : lorsque la recette hôte demande une quantité précise (comme `&pâte{400g}` ou `&pâte{250g}`), Gram additionne automatiquement le poids des ingrédients du fichier pour calculer le rendement total de la base, puis applique la règle de trois sur chaque proportion.
 
 2.  **Importer la base dans la recette principale**
 
@@ -67,15 +67,17 @@ Si vous avez suivi le guide [Votre première recette](/fr/docs/tutorials/first-r
 
     ## Crémeux au citron ->&crémeux
 
-    [Fouetter] Dans une #casserole{}, le @zeste de citron{1 c.à.s}<@citron, le @jus de citron{120 g}<@citrons{2}, le @sucre{125% @&jus de citron}, et les @œufs{3}.
+    [Fouetter] Dans une #casserole{}, le @zeste de citron{1 c.à.s}<@citron, le @jus de citron{120 g}<@citron{3}, le @sucre{125% @&jus de citron}, et les @œufs{3}.
 
-    [Cuire] À ^{feu moyen} pendant ~{8 min} jusqu'à ={la nappe}(un doigt passé sur le dos de la cuillère laisse une trace nette).
+    [Cuire] À ^{feu doux à moyen} pendant ~{8 min} jusqu'à ={la nappe}(un doigt passé sur le dos de la cuillère laisse une trace nette).
+
+    [Émulsionner] Retirer du feu et incorporer le @beurre{120 g}(froid, en dés).
 
     ## Cuisson du fond de tarte ->&fond cuit{}
 
     [Préchauffer] Le #four à ^{180°C}.
 
-    [Étaler] La &pâte{450g} pendant ~{5 min} et la foncer dans un #cercle à tarte{}.
+    [Étaler] La &pâte{400g} pendant ~{5 min} et la foncer dans un #cercle à tarte{}.
 
     [Cuire] Pendant ~_{20 min} jusqu'à coloration ={dorée}. Laisser refroidir.
 
@@ -99,11 +101,11 @@ Si vous avez suivi le guide [Votre première recette](/fr/docs/tutorials/first-r
 
     ## Tartelettes
 
-    [Répartir] La &pâte{450g} dans des #moules à tartelettes{12}.
+    [Répartir] La &pâte{400g} dans des #moules à tartelettes{12}.
 
-    [Cuire] À ^{180°C} pendant ~_{15 min} jusqu'à coloration dorée.
+    [Cuire] À ^{180°C} pendant ~_{15 min} jusqu'à coloration ={dorée}.
 
-    [Garnir] Chaque fond d'une cuillère de @confiture{15 g}.
+    [Garnir] Les 12 fonds de @confiture{180 g}.
     ```
 
     Dès que vous modifiez `bases/pate-sucree.gram`, toutes vos recettes en bénéficient immédiatement lors de la prochaine compilation.
@@ -182,7 +184,7 @@ Par exemple, la pâte feuilletée inversée nécessite de réaliser d'un côté 
 title: 'Éléments pour feuilletage inversé'
 ---
 
-## Détrempe ->&detrempe
+## Détrempe ->&détrempe
 
 [Mélanger] La @farine{250g}, l'@eau{120ml}, le @sel{5g} et le @beurre{50g}(fondu) pendant ~{5min}. [Former] un carré.
 
