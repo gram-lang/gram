@@ -1,5 +1,12 @@
 # @gram-lang/format
 
+## 1.6.1
+
+### Patch Changes
+
+- 3a19124: **Format**: Fixed trailing whitespace on a closing frontmatter fence (`---`) at the end of a file without a trailing newline being left behind on the first format pass.
+- @gram-lang/parser@1.6.1
+
 ## 1.6.0
 
 ### Patch Changes
