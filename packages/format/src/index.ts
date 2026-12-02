@@ -706,7 +706,8 @@ export function formatGram(source: string): {
 	}
 	segments.push({ text: repaired.slice(cursor), verbatim: false });
 
-	const last = segments.length - 1;
+	let last = segments.length - 1;
+	while (last >= 0 && segments[last]?.text.length === 0) last--;
 	const normalized = segments.map(({ text, verbatim }, i) => {
 		if (verbatim) {
 			// Every line break as LF, the only change a verbatim text gets: the
