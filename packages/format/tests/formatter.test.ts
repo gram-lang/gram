@@ -880,3 +880,26 @@ describe("rules 9-11 leave an element's text alone (#218)", () => {
 		expect(formatGram("x /* a\r\nb */ y\r\n").content).toBe("x /* a\nb */ y\n");
 	});
 });
+
+describe("frontmatter at EOF without trailing newline", () => {
+	it("trims trailing whitespace on the closing fence in a single pass", () => {
+		const first = formatGram("---\n--- ");
+		expect(first.content).toBe("---\n---\n");
+		expect(first.changes.trailingWhitespace).toBe(1);
+		expect(first.changes.eofNewline).toBe(true);
+
+		const second = formatGram(first.content);
+		expect(second.content).toBe(first.content);
+		expect(hasChanges(second.changes)).toBe(false);
+	});
+
+	it("trims trailing tabs on the closing fence in a single pass", () => {
+		const first = formatGram("---\ntitle: Test\n---\t");
+		expect(first.content).toBe("---\ntitle: Test\n---\n");
+		expect(first.changes.trailingWhitespace).toBe(1);
+
+		const second = formatGram(first.content);
+		expect(second.content).toBe(first.content);
+		expect(hasChanges(second.changes)).toBe(false);
+	});
+});
