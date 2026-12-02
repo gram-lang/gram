@@ -1,6 +1,6 @@
 {
   "name": "@gram-lang/renderer",
-  "version": "1.6.0",
+  "version": "1.6.1",
   "description": "Display layer for Gram recipes: recipe and run sheet views in HTML, Markdown, plain text, and print.",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",

@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.6.1](https://git.gram-lang.org/gram-lang/gram/compare/v.1.6.0...v.1.6.1) - 2026-12-02
+
+### Bug fixes and improvements
+- **Format**: Fixed trailing whitespace on a closing frontmatter fence (`---`) at the end of a file without a trailing newline being left behind on the first format pass.
+- **VS Code / Marketplace**: Republished the extension, which should fix installing 1.6.0 from the Extensions view ("Failed to fetch"); the failure apparently came from a file the Marketplace's CDN served incorrectly. Installing from the command line, Open VSX or a `.vsix` was not affected.
+
+---
+
 ## [1.6.0](https://git.gram-lang.org/gram-lang/gram/compare/v.1.5.2...v.1.6.0) - 2026-12-01
 
 ### New features

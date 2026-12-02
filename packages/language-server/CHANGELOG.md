@@ -1,5 +1,9 @@
 # @gram-lang/language-server
 
+## 1.6.1
+
+No changes in this release.
+
 ## 1.6.0
 
 ### Minor Changes

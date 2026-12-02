@@ -1,5 +1,13 @@
 # @gram-lang/analyzer
 
+## 1.6.1
+
+### Patch Changes
+
+- @gram-lang/i18n@1.6.1
+  - @gram-lang/kitchen@1.6.1
+  - @gram-lang/parser@1.6.1
+
 ## 1.6.0
 
 ### Minor Changes

@@ -1,5 +1,20 @@
 # @gram-lang/cli
 
+## 1.6.1
+
+### Patch Changes
+
+- Updated dependencies [3a19124]
+  - @gram-lang/format@1.6.1
+  - @gram-lang/language-server@1.6.1
+  - @gram-lang/analyzer@1.6.1
+  - @gram-lang/i18n@1.6.1
+  - @gram-lang/kitchen@1.6.1
+  - @gram-lang/modules@1.6.1
+  - @gram-lang/parser@1.6.1
+  - @gram-lang/renderer@1.6.1
+  - @gram-lang/scheduler@1.6.1
+
 ## 1.6.0
 
 ### Minor Changes

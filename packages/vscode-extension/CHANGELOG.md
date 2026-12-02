@@ -1,5 +1,13 @@
 # @gram-lang/vscode-extension
 
+## 1.6.1
+
+### Patch Changes
+
+- 809cfdc: **VS Code / Marketplace**: Republished the extension, which should fix installing 1.6.0 from the Extensions view ("Failed to fetch"); the failure apparently came from a file the Marketplace's CDN served incorrectly. Installing from the command line, Open VSX or a `.vsix` was not affected.
+- @gram-lang/language-server@1.6.1
+  - @gram-lang/renderer@1.6.1
+
 ## 1.6.0
 
 ### Patch Changes
