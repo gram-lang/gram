@@ -44,6 +44,7 @@
     "deprecations:check": "bun run scripts/check-deprecations.ts --check",
     "audit": "bun run --cwd audit audit",
     "fuzz": "bun run --cwd fuzz fuzz",
+    "bench": "bun run scripts/bench-pipeline.ts",
     "audit:fix": "bun audit fix",
     "audit:check": "bun audit",
     "dedupe:check": "bun dedupe --check",

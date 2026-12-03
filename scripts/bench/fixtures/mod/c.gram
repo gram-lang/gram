@@ -1,0 +1,16 @@
+---
+title: Risotto C
+portions: 4
+language: fr
+---
+@use "./d.gram" as &bouillon
+
+## Risotto C ->&risotto
+
+[Suer] Faire suer @oignon{80 g} dans @huile d'olive{20 ml} pendant ~poele{4 min}.
+
+[Nacrer] Nacrer @riz{300 g} pendant ~poele{2 min}.
+
+[Cuire] Ajouter &bouillon{600 g} louche par louche pendant ~poele{18 min}.
+
+[Lier] Incorporer @parmesan{60 g} et @beurre{30 g} hors du feu pendant ~_{2 min}.
