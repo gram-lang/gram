@@ -61,12 +61,32 @@ function normalizeText(text: string, isLast: boolean): string {
 	return isLast ? out.replace(/[ \t]+$/, "") : out;
 }
 
-export function normalize(value: unknown): unknown {
+/**
+ * Whether the children of `key` (inside `parent`) name ingredients as the
+ * author wrote them: the registry's ingredients, the shopping list and a
+ * composite's `{ parent }`. Rule 1 lowercases ingredient ids only, so only
+ * there may a `name` or a `parent` differ in case; a cookware, a timer or a
+ * reference (`&Dough`) keeps its case, and a change of it is a formatter bug.
+ */
+function namesIngredients(
+	key: string,
+	parent: Record<string, unknown>,
+): boolean {
+	if (key === "shopping_list" || key === "composite") return true;
+	// `registry.ingredients`, not a section's `ingredients`: a section lists
+	// its references (`&Dough`) there too, whose case rule 1 never touches.
+	return key === "ingredients" && "cookware" in parent;
+}
+
+/** Rule 1's ingredient id, `@` included, as packages/format matches it. */
+const RULE_1_ID = /@[a-zA-Z][a-zA-Z0-9_-]*/g;
+
+export function normalize(value: unknown, inIngredient = false): unknown {
 	if (Array.isArray(value)) {
 		return value.map((v, i) =>
 			typeof v === "string"
 				? normalizeText(v, i === value.length - 1)
-				: normalize(v),
+				: normalize(v, inIngredient),
 		);
 	}
 	if (value && typeof value === "object") {
@@ -81,18 +101,32 @@ export function normalize(value: unknown): unknown {
 			// its `code` and the rest of its fields are still compared.
 			if (key === "message" && "code" in record) continue;
 			// Rule 1 lowercases ingredient ids (`@Farine` → `@farine`), and
-			// the displayed name follows the source's case.
+			// an ingredient's displayed name follows the source's case.
 			// The same goes for a composite's parent as written (`<@Flour`,
 			// shown as is in a section's list: an id would show `citron-vert`)
 			// and for the reference a warning quotes (`&@Flour`), which
 			// follows the source's spelling like its `message` (#208).
+			// Only in an ingredient's context (`namesIngredients`): any other
+			// `name` is compared as written.
 			if (
-				(key === "name" ||
-					key === "parent" ||
+				((inIngredient && (key === "name" || key === "parent")) ||
 					(key === "item" && "code" in record)) &&
 				typeof v === "string"
 			) {
 				out[key] = v.toLowerCase();
+				continue;
+			}
+			// A reference to an ingredient keeps its `@` in its name (`&@Flour`,
+			// #208), and rule 1 lowercases the id after it, whatever the author
+			// typed before (`&#@Flour`, an invisible mark): canonicalize that id
+			// exactly as rule 1 does. A reference with no `@` (`&Dough`) is
+			// compared as written.
+			if (
+				key === "name" &&
+				record.type === "reference" &&
+				typeof v === "string"
+			) {
+				out[key] = v.replace(RULE_1_ID, (id) => id.toLowerCase());
 				continue;
 			}
 			// Rule 1 again: the glued parent a SPACED_COMPOSITE suggests
@@ -137,7 +171,7 @@ export function normalize(value: unknown): unknown {
 				});
 				continue;
 			}
-			out[key] = normalize(v);
+			out[key] = normalize(v, inIngredient || namesIngredients(key, record));
 		}
 		return out;
 	}
