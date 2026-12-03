@@ -2765,8 +2765,8 @@ const warningInfo: Record<WarningCode, WarningCodeInfo>;
 | [`UNKNOWN_MASS`](#unknown_mass) | info | `Cannot calculate mass for "{id}" — omitted from nutritional totals.` |
 | [`INVALID_MODIFIER_COMBINATION`](#invalid_modifier_combination) | warning | `Incompatible modifiers on "{item}": {combination}.` |
 | [`COMPOSITE_PARENT_CONFLICT`](#composite_parent_conflict) | error | `Composite child "{childName}" was already linked to parent "{previousParent}" — using it with a different parent "{newParent}" here means both will share the same database entry, which is very likely wrong.` |
-| [`INVALID_BAKERS_REFERENCE`](#invalid_bakers_reference) | warning | `'{item}' cannot be used as the Baker's percentage reference (*).` |
-| [`NO_BAKERS_REFERENCE`](#no_bakers_reference) | warning | `Baker's percentages (%) are used but no base flour (*) was designated.` |
+| [`INVALID_BAKERS_REFERENCE`](#invalid_bakers_reference) | warning | `'{item}' cannot be the Baker's percentage reference: its quantity is computed from another ingredient, not an absolute mass.` |
+| [`NO_BAKERS_REFERENCE`](#no_bakers_reference) | warning | `Baker's percentages were requested, but no ingredient of the recipe is their reference: mark one as their base (*).` |
 | [`MULTIPLE_BAKERS_PERCENTAGE`](#multiple_bakers_percentage) | warning | `'{item}' is also marked as the baker's percentage base (*), but '{reference}' already is: only one ingredient can be. '{reference}' stays the base.` |
 | [`TIME_PARADOX`](#time_paradox) | warning | `Timeline conflict: {cause} is pulled earlier than recipe start to satisfy {conflict}.` |
 | [`TRACK_CONTENTION`](#track_contention) | info | `Resource contention on track '{trackName}': delayed by {delay} min for '{item}'.` |

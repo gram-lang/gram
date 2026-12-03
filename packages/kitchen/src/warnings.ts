@@ -410,13 +410,12 @@ export const warningTemplates: {
 		`Incompatible modifiers on "${p.item}": ${p.combination}.`,
 	[WarningCode.COMPOSITE_PARENT_CONFLICT]: (p) =>
 		`Composite child "${p.childName}" was already linked to parent "${p.previousParent}" — using it with a different parent "${p.newParent}" here means both will share the same database entry, which is very likely wrong.`,
-	// These two are pushed directly (by @gram-lang/analyzer) as ready-made
-	// Warning objects rather than through pushWarning(), so their templates are
-	// never actually invoked — they exist only to keep WarningPayloads exhaustive.
+	// Raised by @gram-lang/analyzer, once Baker's percentages are asked for
+	// (by any surface: no surface's own option is named here).
 	[WarningCode.INVALID_BAKERS_REFERENCE]: (p) =>
-		`'${p.item}' cannot be used as the Baker's percentage reference (*).`,
+		`'${p.item}' cannot be the Baker's percentage reference: its quantity is computed from another ingredient, not an absolute mass.`,
 	[WarningCode.NO_BAKERS_REFERENCE]: () =>
-		`Baker's percentages (%) are used but no base flour (*) was designated.`,
+		"Baker's percentages were requested, but no ingredient of the recipe is their reference: mark one as their base (*).",
 	[WarningCode.MULTIPLE_BAKERS_PERCENTAGE]: (p) =>
 		`'${p.item}' is also marked as the baker's percentage base (*), but '${p.reference}' already is: only one ingredient can be. '${p.reference}' stays the base.`,
 	[WarningCode.TIME_PARADOX]: (p) =>
