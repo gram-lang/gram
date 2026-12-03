@@ -1,6 +1,6 @@
 import { describe, it, expect } from "bun:test";
 import { getAST } from "@gram-lang/parser";
-import { compile } from "@gram-lang/kitchen";
+import { compile, WarningCode, warningTemplates } from "@gram-lang/kitchen";
 import { analyze } from "../src/index";
 import type { IngredientData } from "../src/types";
 
@@ -34,5 +34,41 @@ describe("Baker's Percentage propagation to inline step mentions", () => {
 			(i: any) => i.id === "flour",
 		) as any;
 		expect(sectionFlour.bakersPercentage).toBe(flourToken.bakersPercentage);
+	});
+});
+
+describe("Baker's Percentage warnings", () => {
+	const warningOf = (source: string, bakersReference?: string) => {
+		const { result } = analyze(compile(getAST(source)), database, {
+			enableBakersMath: true,
+			...(bakersReference !== undefined ? { bakersReference } : {}),
+		});
+		return result.warnings;
+	};
+
+	// The documented message (warningTemplates, read by allDiagnosticInfo())
+	// is the one raised, and it names no surface's own option: the editor
+	// and the playground show it as is.
+	it("NO_BAKERS_REFERENCE says what happened, in the documented words", () => {
+		const warning = warningOf(
+			"## Section\n\nAdd @flour{200g}.\n",
+			"nonexistent",
+		).find((w) => w.code === WarningCode.NO_BAKERS_REFERENCE);
+		expect(warning?.message).toBe(
+			warningTemplates[WarningCode.NO_BAKERS_REFERENCE]({}),
+		);
+		expect(warning?.message).not.toContain("--");
+	});
+
+	it("INVALID_BAKERS_REFERENCE says what happened, in the documented words", () => {
+		const warning = warningOf(
+			"## Section\n\nMix @flour{200g} and @*water{70% @&flour}.\n",
+		).find((w) => w.code === WarningCode.INVALID_BAKERS_REFERENCE);
+		expect(warning?.item).toBe("Water");
+		expect(warning?.message).toBe(
+			warningTemplates[WarningCode.INVALID_BAKERS_REFERENCE]({
+				item: "Water",
+			}),
+		);
 	});
 });

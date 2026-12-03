@@ -1017,20 +1017,15 @@ function applyBakersMath(
 			// can't also be the base — that's a circular definition, not a bug in
 			// the math, so we refuse, disable Baker's Math for this run, and
 			// explain why.
-			warnings.push({
-				code: WarningCode.INVALID_BAKERS_REFERENCE,
-				message: `Cannot use '${bakersReferenceItem.name || bakersReferenceItem.id}' as the Baker's Percentage reference: its quantity is itself computed from another ingredient's percentage, not an absolute mass.`,
+			pushWarning(warnings, WarningCode.INVALID_BAKERS_REFERENCE, {
 				item: bakersReferenceItem.name || bakersReferenceItem.id,
 			});
 		} else if (bakersReferenceItem) {
 			bakersReferenceMass = bakersReferenceItem.normalizedMass || null;
 		} else if (opts.bakersReference !== undefined) {
-			// Baker's Math was explicitly requested (bare --bakers-math or
-			// --bakers-reference=<id>) but nothing matched.
-			warnings.push({
-				code: WarningCode.NO_BAKERS_REFERENCE,
-				message: `No Baker's Percentage reference found. Mark an ingredient with the \`*\` modifier, or pass --bakers-reference=<id>.`,
-			});
+			// Baker's Math was explicitly requested (with or without a reference
+			// id) but nothing matched.
+			pushWarning(warnings, WarningCode.NO_BAKERS_REFERENCE, {});
 		}
 
 		if (bakersReferenceMass !== null && bakersReferenceMass > 0) {

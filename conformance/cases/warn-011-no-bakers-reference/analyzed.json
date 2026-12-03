@@ -77,7 +77,7 @@
   "warnings": [
     {
       "code": "NO_BAKERS_REFERENCE",
-      "message": "No Baker's Percentage reference found. Mark an ingredient with the `*` modifier, or pass --bakers-reference=<id>."
+      "message": "Baker's percentages were requested, but no ingredient of the recipe is their reference: mark one as their base (*)."
     },
     {
       "code": "MISSING_INGREDIENT",
