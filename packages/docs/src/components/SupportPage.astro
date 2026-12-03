@@ -1,0 +1,489 @@
+---
+export interface Props {
+	lang: "en" | "fr";
+}
+
+const { lang } = Astro.props;
+
+// Update this slug once your Open Collective Europe page URL is finalized.
+const OPEN_COLLECTIVE_URL = "https://opencollective.com/gram-lang";
+
+interface CostRow {
+	item: string;
+	details: string;
+	paidThrough: string;
+	cost: string;
+}
+
+const content = {
+	en: {
+		title: "Support Gram",
+		intro:
+			"Gram is an independent open-source project (GPL-3.0) that I build and maintain in my spare time. The language, tooling, and documentation are free and will stay that way: there is no paid tier, no account wall, and no commercial plan behind it.",
+		introSecond:
+			"Running the project's infrastructure does come with a modest fixed cost each year. If you find Gram useful and want to help cover those expenses, the project is hosted on Open Collective Europe.",
+		oceHeading: "How Open Collective Europe works",
+		oceLead:
+			'Unlike a personal tip jar or a "Buy Me a Coffee" page, Open Collective Europe is a European non-profit fiscal host (based in Brussels). In practice:',
+		ocePoints: [
+			{
+				label: "Funds do not go to my personal account",
+				text: "donations are held by Open Collective Europe on behalf of the project.",
+			},
+			{
+				label: "Invoice-only reimbursements",
+				text: "money can only be paid out against real invoices for project expenses.",
+			},
+			{
+				label: "Fully public ledger",
+				text: "every incoming contribution and every reimbursed expense is publicly visible on the collective's page.",
+			},
+		],
+		costsHeading: "What donations cover today",
+		costsLead: "Current running costs are intentionally small:",
+		tableHeaders: {
+			item: "Item",
+			details: "Details",
+			paidThrough: "Paid through",
+			cost: "Estimated cost",
+		},
+		costs: [
+			{
+				item: "Hosting",
+				details: "OVH VPS (website, playground, Forgejo & CI)",
+				paidThrough: "Nov 2027",
+				cost: "~€100 / year",
+			},
+			{
+				item: "gram-lang.org",
+				details: "Primary domain name",
+				paidThrough: "Jul 2027",
+				cost: "~€15 / year",
+			},
+			{
+				item: "gramlang.org",
+				details: "Redirect domain (typo protection)",
+				paidThrough: "Dec 2027",
+				cost: "~€15 / year",
+			},
+		] as CostRow[],
+		totalLabel: "Current total",
+		totalCost: "~€130 / year",
+		runwayNote:
+			"Everything above is already paid for on my own through 2027, so there is no urgency at all: any contributions received simply stay in the collective's account for upcoming renewals.",
+		excludedNote:
+			"What these donations do not pay for: personal income, hardware, or tools and subscriptions that I also use for other work. If contributions ever exceed a year's expenses, the balance simply stays in the collective's account for future renewals or infrastructure growth (backups, larger CI capacity if the community grows).",
+		ctaLabel: "Contribute or view the public budget",
+		ctaSub: "on Open Collective Europe",
+		otherHeading: "Other ways to help",
+		otherLead:
+			"There is zero expectation to donate — and with hosting costs this small, non-financial help often makes a bigger difference:",
+		otherItems: [
+			{
+				before: "Report bugs or suggest improvements on ",
+				linkText: "Forgejo",
+				href: "https://git.gram-lang.org/gram-lang/gram/issues",
+				after: ".",
+			},
+			{
+				before: "Share .gram recipes and feedback on ",
+				linkText: "Discord",
+				href: "https://discord.gg/nsCBkhjuAR",
+				middle: " or ",
+				secondLinkText: "r/gramlang",
+				secondHref: "https://www.reddit.com/r/gramlang/",
+				after: ".",
+			},
+			{
+				before: "Contribute code, documentation, or translations (see the ",
+				linkText: "contributing guide",
+				href: "https://git.gram-lang.org/gram-lang/gram/src/branch/main/CONTRIBUTING.md",
+				after: ").",
+			},
+			{
+				before: "Simply tell someone about Gram if you enjoy using it.",
+			},
+		],
+	},
+	fr: {
+		title: "Soutenir Gram",
+		intro:
+			"Gram est un projet open-source indépendant (sous licence GPL-3.0) que je développe et maintiens sur mon temps libre. Le langage, les outils et la documentation sont gratuits et le resteront : il n'y a ni version payante, ni compte obligatoire, ni modèle commercial derrière le projet.",
+		introSecond:
+			"En revanche, faire tourner l'infrastructure du projet a un petit coût fixe chaque année. Si Gram vous est utile et que vous souhaitez aider à couvrir ces frais, le projet dispose désormais d'une page sur Open Collective Europe.",
+		oceHeading: "Pourquoi Open Collective Europe",
+		oceLead:
+			"Contrairement à une cagnotte personnelle ou un lien « Buy Me a Coffee », Open Collective Europe est un hôte fiscal européen à but non lucratif (ASBL basée à Bruxelles). Concrètement :",
+		ocePoints: [
+			{
+				label: "L'argent ne va pas sur mon compte personnel",
+				text: "les dons sont détenus par Open Collective Europe au nom du projet.",
+			},
+			{
+				label: "Aucun versement libre",
+				text: "les fonds ne peuvent être débloqués que sur présentation d'une facture correspondant à une dépense réelle liée à Gram.",
+			},
+			{
+				label: "Comptabilité 100 % publique",
+				text: "chaque euro entrant et chaque facture remboursée sont consultables librement sur la page du collectif.",
+			},
+		],
+		costsHeading: "Ce que couvrent les dons aujourd'hui",
+		costsLead: "Les frais actuels sont volontairement très limités :",
+		tableHeaders: {
+			item: "Poste",
+			details: "Détail",
+			paidThrough: "Payé jusqu'en",
+			cost: "Coût estimé",
+		},
+		costs: [
+			{
+				item: "Hébergement",
+				details: "VPS OVH (site, playground, Forgejo & CI)",
+				paidThrough: "nov. 2027",
+				cost: "~100 € / an",
+			},
+			{
+				item: "gram-lang.org",
+				details: "Nom de domaine principal",
+				paidThrough: "juil. 2027",
+				cost: "~15 € / an",
+			},
+			{
+				item: "gramlang.org",
+				details: "Domaine de redirection (protection fautes de frappe)",
+				paidThrough: "déc. 2027",
+				cost: "~15 € / an",
+			},
+		] as CostRow[],
+		totalLabel: "Total actuel",
+		totalCost: "~130 € / an",
+		runwayNote:
+			"L'ensemble de ces postes est déjà réglé sur mes fonds propres jusqu'en 2027, il n'y a donc aucune urgence : les dons éventuellement reçus restent simplement sur le compte du collectif pour couvrir les prochains renouvellements.",
+		excludedNote:
+			"Ce qui n'est pas financé par ces dons : ni rémunération personnelle, ni matériel informatique, ni abonnements ou outils que j'utilise aussi pour d'autres projets. Si les contributions dépassent les frais de l'année, le solde reste simplement sur le compte du collectif pour couvrir les renouvellements suivants ou d'éventuels besoins d'infrastructure futurs (sauvegardes, montée en charge du serveur si la communauté grandit).",
+		ctaLabel: "Contribuer ou consulter le budget public",
+		ctaSub: "sur Open Collective Europe",
+		otherHeading: "Aider sans donner d'argent",
+		otherLead:
+			"Il n'y a aucune obligation de contribuer financièrement — et, vu le faible montant des frais actuels, le plus utile reste souvent ailleurs :",
+		otherItems: [
+			{
+				before: "Signaler un bug ou proposer une amélioration sur ",
+				linkText: "Forgejo",
+				href: "https://git.gram-lang.org/gram-lang/gram/issues",
+				after: ".",
+			},
+			{
+				before: "Partager vos recettes .gram ou vos retours sur ",
+				linkText: "Discord",
+				href: "https://discord.gg/nsCBkhjuAR",
+				middle: " ou ",
+				secondLinkText: "r/gramlang",
+				secondHref: "https://www.reddit.com/r/gramlang/",
+				after: ".",
+			},
+			{
+				before:
+					"Contribuer au code, à la documentation ou aux traductions (voir le ",
+				linkText: "guide de contribution",
+				href: "https://git.gram-lang.org/gram-lang/gram/src/branch/main/CONTRIBUTING.md",
+				after: ").",
+			},
+			{
+				before:
+					"Tout simplement parler de Gram autour de vous si l'outil vous plaît.",
+			},
+		],
+	},
+};
+
+const t = content[lang];
+---
+
+<article class="support-page">
+	<header class="support-header">
+		<h1>{t.title}</h1>
+		<p class="lead">{t.intro}</p>
+		<p>{t.introSecond}</p>
+	</header>
+
+	<section class="support-section">
+		<h2>{t.oceHeading}</h2>
+		<p>{t.oceLead}</p>
+		<ul class="support-list">
+			{
+				t.ocePoints.map((point) => (
+					<li>
+						<strong>{point.label}</strong>
+						{lang === "fr" ? " : " : ": "}
+						{point.text}
+					</li>
+				))
+			}
+		</ul>
+	</section>
+
+	<section class="support-section">
+		<h2>{t.costsHeading}</h2>
+		<p>{t.costsLead}</p>
+
+		<div class="table-wrapper">
+			<table class="costs-table">
+				<thead>
+					<tr>
+						<th>{t.tableHeaders.item}</th>
+						<th>{t.tableHeaders.details}</th>
+						<th class="date-col">{t.tableHeaders.paidThrough}</th>
+						<th class="num">{t.tableHeaders.cost}</th>
+					</tr>
+				</thead>
+				<tbody>
+					{
+						t.costs.map((row) => (
+							<tr>
+								<td class="item-col">{row.item}</td>
+								<td>{row.details}</td>
+								<td class="date-col">{row.paidThrough}</td>
+								<td class="num">{row.cost}</td>
+							</tr>
+						))
+					}
+				</tbody>
+				<tfoot>
+					<tr>
+						<td colspan="3" class="total-label">{t.totalLabel}</td>
+						<td class="num total-value">{t.totalCost}</td>
+					</tr>
+				</tfoot>
+			</table>
+		</div>
+
+		<p>{t.runwayNote}</p>
+		<p class="excluded-note">{t.excludedNote}</p>
+
+		<div class="cta-block">
+			<a
+				href={OPEN_COLLECTIVE_URL}
+				target="_blank"
+				rel="noopener"
+				class="cta-button"
+				data-umami-event="click-open-collective"
+			>
+				<span class="cta-text">
+					<span>{t.ctaLabel}</span>
+					<span class="cta-sub">{t.ctaSub}</span>
+				</span>
+				<svg
+					xmlns="http://www.w3.org/2000/svg"
+					width="18"
+					height="18"
+					viewBox="0 0 256 256"
+					fill="currentColor"
+					aria-hidden="true"
+				>
+					<path d="M224,104a8,8,0,0,1-16,0V59.32l-66.33,66.34a8,8,0,0,1-11.32-11.32L196.68,48H152a8,8,0,0,1,0-16h64a8,8,0,0,1,8,8Zm-40,24a8,8,0,0,0-8,8v72H48V80h72a8,8,0,0,0,0-16H48A16,16,0,0,0,32,80V208a16,16,0,0,0,16,16H176a16,16,0,0,0,16-16V136A8,8,0,0,0,184,128Z" />
+				</svg>
+			</a>
+		</div>
+	</section>
+
+	<section class="support-section">
+		<h2>{t.otherHeading}</h2>
+		<p>{t.otherLead}</p>
+		<ul class="support-list">
+			{
+				t.otherItems.map((item) => (
+					<li>
+						{item.before}
+						{item.linkText && item.href && (
+							<a href={item.href} target="_blank" rel="noopener">
+								{item.linkText}
+							</a>
+						)}
+						{item.middle}
+						{item.secondLinkText && item.secondHref && (
+							<a href={item.secondHref} target="_blank" rel="noopener">
+								{item.secondLinkText}
+							</a>
+						)}
+						{item.after}
+					</li>
+				))
+			}
+		</ul>
+	</section>
+</article>
+
+<style>
+	.support-page {
+		max-width: 760px;
+		width: 100%;
+		margin: 0 auto;
+		padding: 3.5rem 1.5rem 5rem;
+		font-size: 1.05rem;
+		line-height: 1.7;
+		color: var(--sl-color-text);
+	}
+
+	.support-header {
+		margin-bottom: 2.75rem;
+	}
+
+	.support-header h1 {
+		font-size: clamp(2rem, 4vw, 2.6rem);
+		font-weight: 700;
+		color: var(--sl-color-white);
+		line-height: 1.2;
+		margin: 0 0 1.25rem;
+	}
+
+	.support-header .lead {
+		font-size: 1.125rem;
+		color: var(--sl-color-gray-1);
+	}
+
+	.support-page p {
+		margin: 0 0 1.25rem;
+	}
+
+	.support-section {
+		margin-top: 2.75rem;
+	}
+
+	.support-section h2 {
+		font-size: 1.5rem;
+		font-weight: 600;
+		color: var(--sl-color-white);
+		line-height: 1.3;
+		margin: 0 0 1rem;
+	}
+
+	.support-list {
+		margin: 0 0 1.25rem;
+		padding-left: 1.4rem;
+	}
+
+	.support-list li {
+		margin-bottom: 0.6rem;
+	}
+
+	.support-list strong {
+		color: var(--sl-color-white);
+		font-weight: 600;
+	}
+
+	.support-page a:not(.cta-button) {
+		color: var(--sl-color-text);
+		text-decoration: underline;
+		text-decoration-color: var(--gram-orange);
+		text-decoration-thickness: 2px;
+		text-underline-offset: 3px;
+	}
+
+	.support-page a:not(.cta-button):hover {
+		color: var(--sl-color-accent);
+	}
+
+	.table-wrapper {
+		overflow-x: auto;
+		margin: 1.25rem 0 1.5rem;
+		border: 1px solid var(--sl-color-hairline-light);
+		background-color: var(--sl-color-gray-6);
+	}
+
+	.costs-table {
+		width: 100%;
+		border-collapse: collapse;
+		font-size: 0.95rem;
+		text-align: left;
+	}
+
+	.costs-table th,
+	.costs-table td {
+		padding: 0.85rem 1rem;
+		border-bottom: 1px solid var(--sl-color-hairline);
+	}
+
+	.costs-table thead th {
+		font-size: 0.85rem;
+		font-weight: 600;
+		color: var(--sl-color-gray-3);
+		background-color: var(--sl-color-gray-7);
+	}
+
+	.costs-table .item-col {
+		font-weight: 600;
+		color: var(--sl-color-white);
+		white-space: nowrap;
+	}
+
+	.costs-table .date-col {
+		white-space: nowrap;
+		color: var(--sl-color-gray-3);
+	}
+
+	.costs-table .num {
+		text-align: right;
+		white-space: nowrap;
+		font-variant-numeric: tabular-nums;
+	}
+
+	.costs-table tfoot td {
+		border-bottom: none;
+		border-top: 1px solid var(--sl-color-hairline-light);
+		font-weight: 600;
+		color: var(--sl-color-white);
+	}
+
+	.excluded-note {
+		color: var(--sl-color-gray-3);
+		font-size: 0.95rem;
+	}
+
+	.cta-block {
+		margin-top: 1.75rem;
+	}
+
+	.cta-button {
+		display: flex;
+		width: 100%;
+		box-sizing: border-box;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.75rem;
+		padding: 0.95rem 1.25rem;
+		background-color: var(--gram-orange-soft);
+		border: 1px solid var(--gram-orange);
+		color: var(--sl-color-white);
+		text-decoration: none;
+		font-weight: 600;
+		font-size: 1rem;
+	}
+
+	.cta-text {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		gap: 0.45rem;
+	}
+
+	.cta-button svg {
+		flex-shrink: 0;
+		color: var(--gram-orange);
+	}
+
+	.cta-button:hover {
+		border-color: var(--gram-orange);
+		color: var(--sl-color-accent-high);
+	}
+
+	.cta-sub {
+		color: var(--sl-color-text);
+		font-weight: 400;
+	}
+
+	.cta-button:hover .cta-sub {
+		color: var(--sl-color-white);
+	}
+</style>

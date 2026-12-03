@@ -22,6 +22,7 @@ const t = {
 		contributing: "Contributing guide",
 		discord: "Discord",
 		reddit: "Reddit",
+		support: "Support Gram",
 		copyright:
 			"© 2026 Gram Language. Proudly crafted in <a href='https://www.youtube.com/watch?v=P9Woz1g0jnM' target='_blank' class='easter-egg'>Rennes</a>, France 🇪🇺. Licensed under <a href='https://git.gram-lang.org/gram-lang/gram/src/branch/main/LICENSE' target='_blank' class='license-link'>GPL-3.0</a>.",
 	},
@@ -43,6 +44,7 @@ const t = {
 		contributing: "Guide de contribution",
 		discord: "Discord",
 		reddit: "Reddit",
+		support: "Soutenir Gram",
 		copyright:
 			"© 2026 Gram Language. Fièrement conçu à <a href='https://www.youtube.com/watch?v=P9Woz1g0jnM' target='_blank' class='easter-egg'>Rennes</a>, France 🇪🇺. Sous licence <a href='https://git.gram-lang.org/gram-lang/gram/src/branch/main/LICENSE' target='_blank' class='license-link'>GPL-3.0</a>.",
 	},
@@ -153,6 +155,13 @@ const prefix = currentLang === "fr" ? "/fr" : "";
               rel="noopener"
               data-umami-event="click-reddit"
               >{langText.reddit}</a
+            >
+          </li>
+          <li>
+            <a
+              href={`${prefix}/support`}
+              data-umami-event="click-support"
+              >{langText.support}</a
             >
           </li>
         </ul>

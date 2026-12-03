@@ -71,7 +71,8 @@ export default defineConfig({
             '/play', '/play/', '/fr/play', '/fr/play/',
             '/en/docs', '/en/docs/',
             '/blog', '/blog/', '/blog/**', '/fr/blog', '/fr/blog/', '/fr/blog/**',
-            '/changelog', '/changelog/', '/changelog/**', '/fr/changelog', '/fr/changelog/', '/fr/changelog/**'
+            '/changelog', '/changelog/', '/changelog/**', '/fr/changelog', '/fr/changelog/', '/fr/changelog/**',
+            '/support', '/support/', '/fr/support', '/fr/support/'
           ]
         })
       ],

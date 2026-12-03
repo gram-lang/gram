@@ -224,6 +224,11 @@ starlight-lang-select label {
 	width: 120px !important;
 }
 
+.custom-header starlight-lang-select label {
+	--sl-select-width: 3.5em !important;
+	width: 60px !important;
+}
+
 gram-theme-select label {
 	width: 60px !important;
 }
