@@ -1,0 +1,16 @@
+---
+title: Plat complet (diamant 5 fichiers)
+portions: 4
+language: fr
+---
+@use "./b.gram" as &sauce_b
+@use "./c.gram" as &risotto
+@use "./stock.gram" as &pate_stock
+
+## Assemblage et service
+
+[Cuire] Cuire &pate_stock{250 g} au #four{} à ^{200°C} pendant ~four{15 min}.
+
+[Dresser] Dresser &risotto{500 g} dans les assiettes chaudes pendant ~_{3 min}.
+
+[Napper] Napper de &sauce_b{200 g} et ajouter @persil{5 g} pendant ~_{2 min}.
