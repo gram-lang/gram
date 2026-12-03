@@ -30,23 +30,43 @@ export function buildOpenReverseIndex(
 }
 
 /**
- * Every currently *open* document that transitively depends on `changedUri`
- * — the set that needs a fresh `refresh()` when `changedUri`'s content
- * changes. This is the invalidation the RFC's own example calls for: with
- * `A -> B -> C`, editing `C` (even unsaved) must refresh `A`'s diagnostics
- * through `B`, not just `B`'s own. A dependency that shows up in the
- * reverse index but isn't itself an open document (e.g. a leaf base nobody
- * has opened as its own tab) is filtered out — there's no live editor state
- * to refresh for it.
+ * What a change to `changedUri` makes stale, from one reverse index:
+ *
+ * - `staleMeasurements`: every module whose cached yield measurement
+ *   (`moduleMeasureCache`) must go. A cached entry is the analysis of the
+ *   module's *composed* AST, its own imports spliced in, so with
+ *   `A -> B -> C` an edit to `C` makes the entry of `B` as wrong as the
+ *   entry of `C`, and `A` would keep composing the old `B` (and so the old
+ *   `C`) for as long as `B` stays closed. `changedUri` itself and all of its
+ *   transitive dependents, open or not.
+ * - `openImporters`: every currently *open* document that transitively
+ *   depends on `changedUri`, the set that needs a fresh `refresh()`. This is
+ *   the invalidation the RFC's own example calls for: editing `C` (even
+ *   unsaved) must refresh `A`'s diagnostics through `B`, not just `B`'s own.
+ *   A dependent that isn't itself an open document (e.g. a base nobody has
+ *   opened as its own tab) is filtered out: there's no live editor state to
+ *   refresh for it.
  */
+export function moduleInvalidation(
+	graphs: ReadonlyMap<string, ModuleGraph>,
+	openUris: Iterable<string>,
+	changedUri: string,
+): { staleMeasurements: string[]; openImporters: string[] } {
+	const dependents = [
+		...transitiveDependents(buildOpenReverseIndex(graphs), changedUri),
+	];
+	const open = new Set(openUris);
+	return {
+		staleMeasurements: [changedUri, ...dependents],
+		openImporters: dependents.filter((uri) => open.has(uri)),
+	};
+}
+
+/** The `openImporters` half of {@link moduleInvalidation}. */
 export function affectedOpenImporters(
 	graphs: ReadonlyMap<string, ModuleGraph>,
 	openUris: Iterable<string>,
 	changedUri: string,
 ): string[] {
-	const index = buildOpenReverseIndex(graphs);
-	const open = new Set(openUris);
-	return [...transitiveDependents(index, changedUri)].filter((uri) =>
-		open.has(uri),
-	);
+	return moduleInvalidation(graphs, openUris, changedUri).openImporters;
 }

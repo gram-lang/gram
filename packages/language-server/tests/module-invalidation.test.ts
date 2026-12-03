@@ -1,10 +1,16 @@
 import { describe, it, expect } from "bun:test";
+import type { AnalyzedCompilationResult } from "@gram-lang/analyzer";
+import { compile } from "@gram-lang/kitchen";
 import {
+	composeRecipe,
 	loadModuleGraph,
 	type ModuleHost,
 	type ModuleGraph,
 } from "@gram-lang/modules";
-import { affectedOpenImporters } from "../src/utils/module-invalidation";
+import {
+	affectedOpenImporters,
+	moduleInvalidation,
+} from "../src/utils/module-invalidation";
 
 /** A minimal in-memory ModuleHost, POSIX-style absolute uris, no real filesystem. */
 function createFakeHost(files: Record<string, string>): ModuleHost {
@@ -82,5 +88,63 @@ describe("buildOpenReverseIndex / affectedOpenImporters", () => {
 			"/c.gram",
 		);
 		expect(affected).not.toContain("/solo.gram");
+	});
+});
+
+describe("moduleInvalidation: the shared yield-measurement cache", () => {
+	// B's yield depends on C's: B uses the whole of &c, so a cached measurement
+	// of B is only right for the C it was measured with.
+	const files = (flour: string): Record<string, string> => ({
+		"/a.gram": '@use "./b.gram" as &b\n\n## A\n\n[Use] the &b{100g}.\n',
+		"/b.gram":
+			'@use "./c.gram" as &c\n\n## B\n\n[Mix] the &c with @sugar{100g}.\n',
+		"/c.gram": `## C\n\n[Mix] the @flour{${flour}}.\n`,
+	});
+
+	async function shoppingOfA(
+		source: Record<string, string>,
+		cache: Map<string, AnalyzedCompilationResult>,
+	): Promise<{ graph: ModuleGraph; list: [string, unknown][] }> {
+		const graph = await loadModuleGraph("/a.gram", createFakeHost(source));
+		const { ast } = composeRecipe(graph, { db: {}, lang: "en", cache });
+		const list = compile(ast).shopping_list.map(
+			(item) => [item.id, item.qty] as [string, unknown],
+		);
+		return { graph, list };
+	}
+
+	it("marks the changed module and every module importing it, open or not", async () => {
+		const graphs = await chainGraphs();
+		const { staleMeasurements, openImporters } = moduleInvalidation(
+			graphs,
+			["/a.gram"],
+			"/c.gram",
+		);
+		expect(new Set(staleMeasurements)).toEqual(
+			new Set(["/c.gram", "/b.gram", "/a.gram"]),
+		);
+		expect(openImporters).toEqual(["/a.gram"]);
+	});
+
+	it("an edit to C, with B closed, reaches A through B's measurement", async () => {
+		const cache = new Map<string, AnalyzedCompilationResult>();
+		const { graph } = await shoppingOfA(files("100g"), cache);
+		expect(cache.has("/b.gram")).toBe(true);
+
+		const edited = files("300g");
+		const { staleMeasurements } = moduleInvalidation(
+			new Map([["/a.gram", graph]]),
+			["/a.gram"],
+			"/c.gram",
+		);
+		for (const uri of staleMeasurements) cache.delete(uri);
+
+		const fresh = await shoppingOfA(edited, new Map());
+		const afterEdit = await shoppingOfA(edited, cache);
+		expect(afterEdit.list).toEqual(fresh.list);
+		expect(afterEdit.list).toEqual([
+			["flour", 75],
+			["sugar", 25],
+		]);
 	});
 });

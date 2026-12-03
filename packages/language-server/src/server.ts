@@ -26,7 +26,7 @@ import {
 	readProjectConfigSync,
 } from "./utils/project-config";
 import { LatestRefresh } from "./utils/latest-refresh";
-import { affectedOpenImporters } from "./utils/module-invalidation";
+import { moduleInvalidation } from "./utils/module-invalidation";
 import { provideDocumentSymbols } from "./features/document-symbols";
 import { provideDiagnostics } from "./features/diagnostics";
 import type { LintConfig, LintIngredientsFile } from "@gram-lang/modules/lint";
@@ -318,6 +318,16 @@ async function reloadDbAndRefreshDiagnostics(): Promise<void> {
 	ingredientDbPath = outcome.ingredientDbPath;
 	for (const [uri, diagnostics] of outcome.diagnosticsByUri) {
 		connection.sendDiagnostics({ uri, diagnostics });
+	}
+	// Every cached module measurement was analyzed against the old database
+	// (its yield in grams, its masses): none of it holds any more, and an open
+	// importer composed with it is recomposed now rather than at its next edit.
+	if (moduleMeasureCache.size > 0) {
+		moduleMeasureCache.clear();
+		for (const uri of graphs.keys()) {
+			const doc = documents.get(uri);
+			if (doc) scheduleRefresh(uri, doc.getText(), doc.version);
+		}
 	}
 }
 
@@ -714,10 +724,11 @@ function scheduleRefresh(uri: string, text: string, version: number): void {
  * Propagates a change in `changedUri` to every currently open document that
  * transitively `@use`s it (module-imports RFC §F.1) — the A -> B -> C case:
  * editing C, even unsaved, must refresh A's diagnostics through B. Also
- * invalidates `changedUri`'s own entry in the shared yield-measurement
- * cache, since that cached `AnalyzedCompilationResult` is now stale — left
- * unfixed, an importer would keep reusing C's *old* measured yield/scale
- * factor forever, having no other reason to ever recompute it.
+ * invalidates, in the shared yield-measurement cache, the entry of
+ * `changedUri` and of every module that transitively imports it (B's entry
+ * is the analysis of B with C spliced in): left unfixed, an importer would
+ * keep reusing C's *old* measured yield/scale factor forever, having no
+ * other reason to ever recompute it.
  *
  * Called from three places: an open document's own content changing, the
  * `**\/*.gram` file-watcher (an on-disk change to a file that may not even
@@ -726,9 +737,14 @@ function scheduleRefresh(uri: string, text: string, version: number): void {
  * pick up).
  */
 function invalidateDependents(changedUri: string): void {
-	moduleMeasureCache.delete(changedUri);
 	const openUris = documents.all().map((d) => d.uri);
-	for (const uri of affectedOpenImporters(graphs, openUris, changedUri)) {
+	const { staleMeasurements, openImporters } = moduleInvalidation(
+		graphs,
+		openUris,
+		changedUri,
+	);
+	for (const uri of staleMeasurements) moduleMeasureCache.delete(uri);
+	for (const uri of openImporters) {
 		const doc = documents.get(uri);
 		if (doc) scheduleRefresh(uri, doc.getText(), doc.version);
 	}
