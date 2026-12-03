@@ -152,6 +152,7 @@ Gram started in TypeScript, and keeping a single implementation while the langua
 
 - **Bugs and feature requests**: open an issue on [Forgejo](https://git.gram-lang.org/gram-lang/gram/issues).
 - **Discussions**: there is a [Discord server](https://discord.gg/nsCBkhjuAR) and [r/gramlang](https://www.reddit.com/r/gramlang/) for questions, recipes, and feedback.
+- **Infrastructure funding**: hosting and domain costs are transparently covered via Open Collective Europe — details at [gram-lang.org/support](https://gram-lang.org/support).
 
 ## License
 
