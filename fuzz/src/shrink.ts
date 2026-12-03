@@ -3,18 +3,18 @@
  * same way, first by whole lines, then by characters. `stillFails` decides
  * what "the same way" means (in practice: same signature).
  */
-export function shrink(
+export async function shrink(
 	input: string,
-	stillFails: (candidate: string) => boolean,
+	stillFails: (candidate: string) => boolean | Promise<boolean>,
 	maxChecks = 5000,
-): string {
+): Promise<string> {
 	let checks = 0;
 	const test = (candidate: string) => {
 		checks++;
 		return stillFails(candidate);
 	};
 
-	const ddmin = (units: string[], join: string): string[] => {
+	const ddmin = async (units: string[], join: string): Promise<string[]> => {
 		let current = units;
 		let granularity = 2;
 		while (current.length >= 2 && checks < maxChecks) {
@@ -29,7 +29,7 @@ export function shrink(
 					...current.slice(0, start),
 					...current.slice(start + chunk),
 				];
-				if (complement.length > 0 && test(complement.join(join))) {
+				if (complement.length > 0 && (await test(complement.join(join)))) {
 					current = complement;
 					granularity = Math.max(granularity - 1, 2);
 					reduced = true;
@@ -44,7 +44,7 @@ export function shrink(
 		return current;
 	};
 
-	const byLines = ddmin(input.split("\n"), "\n").join("\n");
+	const byLines = (await ddmin(input.split("\n"), "\n")).join("\n");
 	// Array.from keeps surrogate pairs whole; a lone surrogate stays one unit.
-	return ddmin(Array.from(byLines), "").join("");
+	return (await ddmin(Array.from(byLines), "")).join("");
 }

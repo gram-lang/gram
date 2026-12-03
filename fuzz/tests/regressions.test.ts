@@ -6,8 +6,8 @@ describe("fuzz regressions", () => {
 	const cases = regressions();
 	it.skipIf(cases.length > 0)("none yet", () => {});
 	for (const { name, content } of cases) {
-		it(name, () => {
-			expect(checkInput(content).map((v) => v.signature)).toEqual([]);
+		it(name, async () => {
+			expect((await checkInput(content)).map((v) => v.signature)).toEqual([]);
 		});
 	}
 });
