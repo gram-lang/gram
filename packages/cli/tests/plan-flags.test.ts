@@ -137,6 +137,16 @@ describe("parseNow", () => {
 		expect(messageOf(() => parseNow("2026-02-30T10:00", "UTC"))).toContain(
 			"--now",
 		);
+		// With a Z or an offset too, instead of rolling over to March 2.
+		for (const value of [
+			"2026-02-30T10:00Z",
+			"2026-10-11Z",
+			"1/2/2026 10:00 +0100",
+		]) {
+			expect(messageOf(() => parseNow(value, "UTC"))).toContain(
+				`got "${value}"`,
+			);
+		}
 	});
 });
 
