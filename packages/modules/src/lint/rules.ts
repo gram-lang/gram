@@ -6,6 +6,7 @@ import {
 	collectReferences,
 	collectRelativeTargets,
 } from "./ast-walker";
+import { scanFrontmatter } from "./frontmatter-text";
 import {
 	addToIngredientsFix,
 	type LintIngredientsFile,
@@ -26,12 +27,14 @@ interface RuleContext {
 
 /**
  * `MISSING_TITLE`: no `title:` in the frontmatter. The fix adds one when the
- * file opens a frontmatter.
+ * file opens a frontmatter: `---` alone on its first line, after an optional
+ * byte order mark, as the grammar reads it (`scanFrontmatter`).
  */
 export function missingTitle(ctx: RuleContext): RuleDiagnostic[] {
 	if (ctx.ast.meta && (ctx.ast.meta as { title?: unknown }).title) return [];
 	const fixes: LintFix[] = [];
-	if (ctx.text.startsWith("---")) {
+	if (scanFrontmatter(ctx.text)) {
+		// After the opening line: a BOM in front holds no line break.
 		const nl = ctx.text.indexOf("\n");
 		const at = nl === -1 ? ctx.text.length : nl + 1;
 		fixes.push({
