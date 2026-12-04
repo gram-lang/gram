@@ -16,6 +16,12 @@
  *   bun run run.ts             # verify all cases against their goldens
  *   bun run run.ts --update    # (re)write goldens from the current pipeline
  *   bun run run.ts 004         # only run cases whose dirname contains "004"
+ *   bun run run.ts --strict-prose  # also compare error.json's `message`
+ *
+ * An error.json is compared on its portable fields (`offset`, `expected`,
+ * `code`, `file`); its `message` is indicative, since another
+ * implementation need not word it the same way. A differing message is
+ * reported as a note, and fails the case only under --strict-prose.
  */
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -46,12 +52,20 @@ const ENTRY_URI = "input.gram";
 
 const args = process.argv.slice(2);
 const update = args.includes("--update");
+const strictProse = args.includes("--strict-prose");
 const onlyFailures =
 	args.includes("--only-failures") ||
 	args.includes("-q") ||
 	args.includes("--quiet");
 const filters = args.filter(
-	(a) => !["--update", "--only-failures", "-q", "--quiet"].includes(a),
+	(a) =>
+		![
+			"--update",
+			"--strict-prose",
+			"--only-failures",
+			"-q",
+			"--quiet",
+		].includes(a),
 );
 
 function toJSON(value: unknown): string {
@@ -157,13 +171,52 @@ function writeOrCompare(
 	}
 }
 
+interface ErrorInfo {
+	message: string;
+	offset: number | null;
+	expected: string | null;
+	code: string | null;
+	file: string | null;
+}
+
+/**
+ * The fields of error.json every implementation must reproduce. `message` is
+ * left out: it is prose (an implementation is free to word it its own way),
+ * compared only under --strict-prose.
+ */
+const PORTABLE_ERROR_FIELDS = ["offset", "expected", "code", "file"] as const;
+
+function compareError(
+	path: string,
+	actual: ErrorInfo,
+	diffs: string[],
+	notes: string[],
+): void {
+	if (update || !existsSync(path) || strictProse) {
+		writeOrCompare(path, toJSON(actual), diffs, "error.json");
+		return;
+	}
+	const golden = JSON.parse(readFileSync(path, "utf-8")) as ErrorInfo;
+	for (const field of PORTABLE_ERROR_FIELDS) {
+		if (golden[field] !== actual[field]) {
+			diffs.push(
+				`error.json: ${field} is ${JSON.stringify(actual[field])}, golden has ${JSON.stringify(golden[field])} (${path})`,
+			);
+		}
+	}
+	if (golden.message !== actual.message) {
+		notes.push("error.json: message differs from golden (indicative)");
+	}
+}
+
 async function runCase(
 	name: string,
-): Promise<{ ok: boolean; diffs: string[] }> {
+): Promise<{ ok: boolean; diffs: string[]; notes: string[] }> {
 	const caseDir = join(CASES_DIR, name);
 	const source = readFileSync(join(caseDir, ENTRY_URI), "utf-8");
 	const errorGoldenPath = join(caseDir, "error.json");
 	const diffs: string[] = [];
+	const notes: string[] = [];
 
 	const caseOptions = loadCaseOptions(caseDir);
 	// Empty by default: exercises the deterministic "no data available" path
@@ -231,7 +284,7 @@ async function runCase(
 			"analyzed.json",
 		);
 	} catch (e) {
-		const info = {
+		const info: ErrorInfo = {
 			message: e instanceof Error ? e.message : String(e),
 			offset: e instanceof GramParseError ? e.offset : null,
 			expected: e instanceof GramParseError ? e.expected : null,
@@ -239,12 +292,12 @@ async function runCase(
 			// Always present (never omitted) so error.json keeps one shape
 			// across every case — null except when a thrown error can be
 			// attributed to a specific module file rather than the entry.
-			file: null as string | null,
+			file: null,
 		};
-		writeOrCompare(errorGoldenPath, toJSON(info), diffs, "error.json");
+		compareError(errorGoldenPath, info, diffs, notes);
 	}
 
-	return { ok: diffs.length === 0, diffs };
+	return { ok: diffs.length === 0, diffs, notes };
 }
 
 const allCases = readdirSync(CASES_DIR, { withFileTypes: true })
@@ -263,14 +316,15 @@ if (cases.length === 0) {
 
 let failed = 0;
 for (const name of cases) {
-	const { ok, diffs } = await runCase(name);
+	const { ok, diffs, notes } = await runCase(name);
 	if (ok) {
-		if (!onlyFailures) console.log(`  ok    ${name}`);
+		if (!onlyFailures || notes.length > 0) console.log(`  ok    ${name}`);
 	} else {
 		failed++;
 		console.log(`  FAIL  ${name}`);
 		for (const d of diffs) console.log(`          - ${d}`);
 	}
+	for (const n of notes) console.log(`          note: ${n}`);
 }
 
 const verb = update ? "updated" : "checked";
