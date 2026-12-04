@@ -38,7 +38,7 @@ import {
 	type Weekday,
 	WEEKDAYS,
 } from "@gram-lang/scheduler";
-import { analyze } from "@gram-lang/analyzer";
+import { analyze, type IngredientData } from "@gram-lang/analyzer";
 import {
 	loadModuleGraph,
 	composeRecipe,
@@ -73,6 +73,7 @@ import {
 } from "./outputs";
 import "@gram-lang/renderer/gram.css";
 import { DATABASE_TAB, EXAMPLE_DATABASE } from "./db";
+import { parseDatabaseYaml } from "./database";
 import {
 	type OPTION_SETTING_KEYS,
 	type PlaygroundOptions,
@@ -160,7 +161,7 @@ const hasBlocking = computed(() => blockingDiagnostics.value.length > 0);
 
 // biome-ignore lint/correctness/noUnusedVariables: errorFiles is used in the <template> block below, which Biome's Vue support doesn't see.
 const errorFiles = computed(() => {
-	return new Set(
+	const set = new Set(
 		diagnostics.value
 			// A scale-target error taints the current file's `uri` even though the
 			// `.gram` source itself is valid — it's a scale-configuration problem,
@@ -168,6 +169,8 @@ const errorFiles = computed(() => {
 			.filter((d) => d.severity === "error" && d.source !== "scale" && d.uri)
 			.map((d) => d.uri!),
 	);
+	if (databaseError.value) set.add(DATABASE_TAB);
+	return set;
 });
 
 // The output shown (an id of the renderer's `outputs`: a view or an
@@ -450,7 +453,61 @@ const fileTabsRef = ref<InstanceType<typeof GramFileTabs> | null>(null);
 const outputContent = ref<string | null>("");
 const jsonData = shallowRef<any>({});
 
-const fullDatabase = EXAMPLE_DATABASE;
+const fullDatabase =
+	shallowRef<Record<string, IngredientData>>(EXAMPLE_DATABASE);
+const defaultDatabaseSource = ref<string | null>(null);
+const databaseSource = ref<string | null>(null);
+const databaseDirty = ref(false);
+const databaseError = ref<string | null>(null);
+const databaseErrorOffset = ref<number | null>(null);
+const databaseMounted = ref(false);
+let databaseParseTimer: ReturnType<typeof setTimeout> | null = null;
+
+watch(databaseOpen, (open) => {
+	if (open) databaseMounted.value = true;
+});
+
+// biome-ignore lint/correctness/noUnusedVariables: used in <template>.
+function handleDatabaseLoaded(raw: string) {
+	defaultDatabaseSource.value = raw;
+	if (databaseSource.value === null) {
+		databaseSource.value = raw;
+	}
+}
+
+// biome-ignore lint/correctness/noUnusedVariables: used in <template>.
+function handleDatabaseChange(raw: string) {
+	databaseSource.value = raw;
+	databaseDirty.value =
+		defaultDatabaseSource.value !== null && raw !== defaultDatabaseSource.value;
+	if (databaseParseTimer !== null) clearTimeout(databaseParseTimer);
+	databaseParseTimer = setTimeout(async () => {
+		const parsed = await parseDatabaseYaml(
+			raw,
+			t.value.playground.database.expectedObject,
+		);
+		if (!parsed.ok) {
+			databaseError.value = parsed.error;
+			databaseErrorOffset.value = parsed.offset ?? null;
+			return;
+		}
+		fullDatabase.value = parsed.database;
+		databaseError.value = null;
+		databaseErrorOffset.value = null;
+		updateGram();
+	}, 180);
+}
+
+// biome-ignore lint/correctness/noUnusedVariables: used in <template>.
+function handleDatabaseReset() {
+	if (databaseParseTimer !== null) clearTimeout(databaseParseTimer);
+	databaseSource.value = defaultDatabaseSource.value;
+	databaseDirty.value = false;
+	databaseError.value = null;
+	databaseErrorOffset.value = null;
+	fullDatabase.value = EXAMPLE_DATABASE;
+	updateGram();
+}
 
 const manifestData = ref<any[]>([]);
 const examples = computed(() => [
@@ -600,7 +657,7 @@ async function updateGram() {
 
 		stage = "compile";
 		const composed = composeRecipe(graph, {
-			db: fullDatabase,
+			db: fullDatabase.value,
 			lang: currentLang.value,
 			stock: stockedUris.value,
 		});
@@ -613,7 +670,10 @@ async function updateGram() {
 		// down can actually find it instead of reporting MISSING_INGREDIENT.
 		// `fullDatabase` spread last: real DB entries always win on id
 		// collision (MODULE_BINDING_SHADOWS_INGREDIENT), same as pipeline.ts.
-		const database = { ...composed.syntheticIngredients, ...fullDatabase };
+		const database = {
+			...composed.syntheticIngredients,
+			...fullDatabase.value,
+		};
 
 		const scaled = scaleRecipe(
 			result,
@@ -1226,7 +1286,17 @@ onUnmounted(() => {
                 :aria-labelledby="activeTabId"
                 tabindex="-1"
               >
-                <GramDatabase v-if="databaseOpen" />
+                <GramDatabase
+                  v-if="databaseMounted"
+                  v-show="databaseOpen"
+                  :source="databaseSource"
+                  :dirty="databaseDirty"
+                  :error="databaseError"
+                  :error-offset="databaseErrorOffset"
+                  @loaded="handleDatabaseLoaded"
+                  @change="handleDatabaseChange"
+                  @reset="handleDatabaseReset"
+                />
                 <GramEditor
                   v-show="!databaseOpen"
                   ref="editorRef"

@@ -517,11 +517,15 @@ export const en = {
 			line: "Line",
 		},
 		database: {
-			tabLabel: "Ingredient database, read-only",
+			tabLabel: "Ingredient database",
 			project:
-				"In a project, this is your own ingredients.yaml, which the CLI fills for you. Here it is read-only.",
+				"Editable in this session (changes stay in your browser). In a project, this is your own ingredients.yaml.",
 			docLink: "How to manage an ingredient database",
 			docHref: "/docs/how-to/manage-database",
+			reset: "Reset",
+			editorLabel: "Ingredient database YAML",
+			parseError: "Invalid YAML — keeping the last valid database:",
+			expectedObject: "Root value must be a YAML mapping of ingredients.",
 		},
 		tabs: {
 			addFile: "Add file",
