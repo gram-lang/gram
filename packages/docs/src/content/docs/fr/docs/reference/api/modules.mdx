@@ -170,6 +170,51 @@ const enrichedDb = { ...database, ...composed.syntheticIngredients };
 const { result: analyzed } = analyze(result, enrichedDb);
 ```
 
+## `compileComposedGraph`
+
+<Since v="1.7.0" />
+
+```typescript
+function compileComposedGraph(
+  graph: ModuleGraph,
+  options?: {
+    db?: Record<string, IngredientData>;
+    recipeLanguageFallback?: string;
+    cache?: Map<string, AnalyzedCompilationResult>;
+    stock?: Set<string>;
+    compile?: CompilerOptions;
+    analyzer?: Omit<AnalyzerOptions, "lang"> | null;
+    scale?: (compiled: CompilationResult, db: Record<string, IngredientData>) => CompilationResult;
+  }
+): {
+  composed: ComposeResult;
+  compiled: ComposedCompilationResult;
+  analyzed: AnalysisResult | null;
+  usedStock: Set<string>;
+  recipeLanguage?: string;
+  scaleError?: string;
+}
+```
+
+Enchaîne tout le pipeline sur un graphe chargé, toujours dans le même ordre : `composeRecipe`, `compile`, le crochet `scale` s'il est fourni, `finalizeComposed`, puis `analyze`. Mieux vaut l'appeler que d'enchaîner les appels à la main :
+- **Langue de la recette** : le `language:` du frontmatter de l'entrée, à défaut `recipeLanguageFallback` (le réglage du projet), sinon aucune. Elle part vers la composition et l'analyzer, et revient dans `recipeLanguage`. `resolveRecipeLanguage(meta, fallback)` applique la même règle à part. La langue de votre interface n'y joue aucun rôle : c'est celle du lecteur, pas celle de la recette.
+- **Base d'ingrédients** : une vraie entrée de `db` l'emporte toujours sur un import en stock lié au même nom. Si aucun import en stock n'ajoute d'entrée, `db` est transmise telle quelle.
+- **Mise à l'échelle** : `scale` reçoit la recette compilée et la base que verra l'analyzer, de quoi calculer un facteur à partir d'une quantité cible. S'il lève une erreur, elle revient dans `scaleError` et la recette reste à l'échelle 1. `compile.scaleFactor`, lui, met à l'échelle dès la compilation.
+- **Analyse** : seulement si `analyzer` est fourni (`{}` pour les réglages par défaut).
+
+```typescript
+import { loadModuleGraph, compileComposedGraph } from '@gram-lang/modules';
+import { applyScale } from '@gram-lang/kitchen';
+
+const graph = await loadModuleGraph('/tarte.gram', host);
+const { analyzed, scaleError } = compileComposedGraph(graph, {
+  db: database,
+  recipeLanguageFallback: 'fr',
+  analyzer: {},
+  scale: (compiled) => applyScale(compiled, 2),
+});
+```
+
 ## Utilitaires & fonctions avancées
 
 ### Extraction d'exports & calcul de proportions
