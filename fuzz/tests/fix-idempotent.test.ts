@@ -4,7 +4,7 @@ import { invariantsById, mapSpan } from "../src/invariants";
 import { FUZZ_URI, type Outcome, Prepared } from "../src/prepared";
 
 const [invariant] = invariantsById(["fix-idempotent"]);
-const check = (p: Prepared) => invariant!.check(p);
+const check = async (p: Prepared) => await invariant!.check(p);
 
 const TITLE = "---\ntitle: T\n---\n\n## A\n\n";
 
@@ -81,16 +81,16 @@ describe("mapSpan", () => {
 });
 
 describe("fix-idempotent", () => {
-	it("holds on fixes that do their job, over two passes' worth of problems", () => {
+	it("holds on fixes that do their job, over two passes' worth of problems", async () => {
 		const p = new Prepared(
 			`${TITLE}Mix @flour{1} ->&d\n&flour again ~{15%min}.\n\nServe &d.\n`,
 			{},
 		);
 		expect(p.fixed!.applied.length).toBeGreaterThan(0);
-		expect(check(p)).toBeNull();
+		expect(await check(p)).toBeNull();
 	});
 
-	it("does not take a line moving up to where a removed one began for the removed one", () => {
+	it("does not take a line moving up to where a removed one began for the removed one", async () => {
 		// Removing `servings:` brings `yields:` (the same code, another key) to
 		// the very offset where `servings` was.
 		const source =
@@ -102,10 +102,10 @@ describe("fix-idempotent", () => {
 			"Remove 'servings' ('portions' is the key read)",
 		]);
 		expect(p.fixed!.after.source).toContain("\nyields: 2\n");
-		expect(check(p)).toBeNull();
+		expect(await check(p)).toBeNull();
 	});
 
-	it("catches a fix after which the same code is still there, whatever its message", () => {
+	it("catches a fix after which the same code is still there, whatever its message", async () => {
 		const source = `${TITLE}Boil ~{15%min}.\n`;
 		const at = source.indexOf("15%min");
 		const p = new WithLint(source, () => [
@@ -115,12 +115,12 @@ describe("fix-idempotent", () => {
 				patch(at, at + 6, "16%min"),
 			),
 		]);
-		expect(check(p)?.message).toBe(
+		expect((await check(p))?.message).toBe(
 			"INVALID_DURATION comes back after its preferred fix",
 		);
 	});
 
-	it("catches a fix that breaks the parse", () => {
+	it("catches a fix that breaks the parse", async () => {
 		const source = `${TITLE}Mix.\n`;
 		const end = source.length;
 		const p = new WithLint(source, () => [
@@ -130,7 +130,7 @@ describe("fix-idempotent", () => {
 				patch(end, end, "\n[U]"),
 			),
 		]);
-		expect(check(p)?.message).toBe(
+		expect((await check(p))?.message).toBe(
 			"the preferred fixes of MERGED_STEP_LINE break the parse",
 		);
 	});

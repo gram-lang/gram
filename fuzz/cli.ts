@@ -1,6 +1,8 @@
 #!/usr/bin/env bun
 /**
- * Deterministic fuzzing of the parser, the compiler, the analyzer and the formatter.
+ * Deterministic fuzzing of the parser, the compiler, the analyzer, the formatter
+ * and the lint, then of scaling, the scheduler's modes, the differ and the
+ * composition of a two-file project.
  *
  *   bun run fuzz                          # 2 000 inputs, random seed (printed)
  *   bun run fuzz --seed 1735549293 --iterations 200000 --minimize
@@ -49,7 +51,7 @@ if (values.index !== undefined) {
 	);
 	console.log(`mutations: ${generated.mutations.join(", ")}`);
 	console.log(`input: ${JSON.stringify(generated.input)}`);
-	const violations = checkInput(generated.input, invariants);
+	const violations = await checkInput(generated.input, invariants);
 	for (const v of violations)
 		console.log(`\n✗ ${v.signature}\n${v.stack ?? v.message}`);
 	if (violations.length === 0) console.log("\n✓ no violation");
@@ -62,8 +64,8 @@ const label = values.corpus
 console.log(`fuzz: ${label}, ${invariants.length} invariants`);
 const start = performance.now();
 const findings: Finding[] = values.corpus
-	? scanCorpus(corpus, invariants)
-	: runFuzz({
+	? await scanCorpus(corpus, invariants)
+	: await runFuzz({
 			seed,
 			iterations,
 			corpus,
@@ -90,8 +92,10 @@ for (const f of findings) {
 		);
 	else console.log(`        from:   ${f.corpusId}`);
 	const input = values.minimize
-		? shrink(f.input, (c) =>
-				checkInput(c, invariants).some((v) => v.signature === f.signature),
+		? await shrink(f.input, async (c) =>
+				(await checkInput(c, invariants)).some(
+					(v) => v.signature === f.signature,
+				),
 			)
 		: f.input;
 	console.log(

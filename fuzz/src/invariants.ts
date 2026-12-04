@@ -23,7 +23,8 @@ export interface Violation {
 
 export interface Invariant {
 	id: string;
-	check(input: Prepared): Violation | null;
+	/** Asynchronous only when a stage it reads is (`compose-memory-host`). */
+	check(input: Prepared): Violation | null | Promise<Violation | null>;
 }
 
 function violation(
@@ -228,6 +229,19 @@ function lineEndingsViolation(p: Prepared): Violation | null {
 	return null;
 }
 
+/** The lists of a `DiffResult` that are changes: all of them must be empty. */
+const DIFF_LISTS = [
+	"meta",
+	"ingredients",
+	"preparations",
+	"timings",
+	"sections",
+	"temperatures",
+	"timers",
+	"checkpoints",
+	"modules",
+] as const;
+
 export const INVARIANTS: readonly Invariant[] = [
 	{
 		id: "parse-contract",
@@ -403,6 +417,68 @@ export const INVARIANTS: readonly Invariant[] = [
 	{
 		id: "line-endings",
 		check: lineEndingsViolation,
+	},
+	{
+		id: "scale-no-throw",
+		check: (p) => {
+			const failed = p.scaled?.find(({ outcome }) => !outcome.ok);
+			return failed
+				? noThrow(
+						"scale-no-throw",
+						failed.outcome,
+						`applyScale ×${failed.factor}`,
+					)
+				: null;
+		},
+	},
+	{
+		id: "scheduler-modes-no-throw",
+		check: (p) => {
+			const failed = p.laidOut?.find(({ outcome }) => !outcome.ok);
+			return failed
+				? noThrow(
+						"scheduler-modes-no-throw",
+						failed.outcome,
+						`layout + runSheet (${failed.choice.miseEnPlace}, ${failed.choice.rests})`,
+					)
+				: null;
+		},
+	},
+	{
+		id: "diff-reflexive",
+		check: (p) => {
+			const diffed = p.selfDiff;
+			const thrown = noThrow("diff-reflexive", diffed, "diffRecipes");
+			if (thrown || !diffed?.ok) return thrown;
+			const diff = diffed.value;
+			const changed = [
+				...(diff.titleChanged ? ["title"] : []),
+				...DIFF_LISTS.filter((key) => diff[key].length > 0),
+			];
+			if (changed.length > 0)
+				return violation(
+					"diff-reflexive",
+					`diffRecipes(r, r) reports changes in ${changed.join(", ")}`,
+				);
+			if (diff.hasChanges)
+				return violation(
+					"diff-reflexive",
+					"diffRecipes(r, r) has hasChanges with every list empty",
+				);
+			return null;
+		},
+	},
+	{
+		id: "compose-memory-host",
+		check: async (p) => {
+			const composed = await p.composed;
+			if (!composed || composed.ok) return null;
+			return violation(
+				"compose-memory-host",
+				`${composed.stage} threw ${describe(composed.error)} (${composed.shape})`,
+				composed.error,
+			);
+		},
 	},
 	{
 		id: "time-budget",
