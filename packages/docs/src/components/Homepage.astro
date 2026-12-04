@@ -5,6 +5,8 @@ import { Code } from "astro:components";
 import Icon from "./Icon.astro";
 import gramGrammar from "@gram-lang/parser/textmate";
 import FeaturePanel from "./FeaturePanel.astro";
+import NewsletterConfirmedBanner from "./NewsletterConfirmedBanner.astro";
+import NewsletterForm from "./NewsletterForm.astro";
 import { GRAM_VERSION } from "../lib/gram-version";
 import { getHomeOgSlug, ogPathFromSlug } from "../lib/og/catalog";
 import { getHomepageAnnouncement } from "../lib/releases";
@@ -71,6 +73,7 @@ const mockNutrientRows = portionRows
 ---
 
 <Layout title="Gram" description={t.metaDescription} currentLang={lang} ogImage={ogPathFromSlug(getHomeOgSlug(lang))}>
+  <NewsletterConfirmedBanner lang={lang} />
   <!-- Hero Section -->
   <section class="section hero" aria-labelledby="hero-heading">
     <div class="homepage-container">
@@ -516,6 +519,17 @@ const mockNutrientRows = portionRows
           <span class="sr-only" aria-live="polite" id="copy-status"></span>
         </button>
       </div>
+    </div>
+  </section>
+
+  <!-- Newsletter -->
+  <section
+    id="newsletter"
+    class="section newsletter alt-bg"
+    aria-labelledby="newsletter-heading"
+  >
+    <div class="homepage-container">
+      <NewsletterForm lang={lang} variant="section" placement="homepage" />
     </div>
   </section>
 </Layout>

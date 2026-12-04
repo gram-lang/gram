@@ -1,0 +1,393 @@
+---
+export interface Props {
+	lang: "en" | "fr";
+	variant?: "section" | "compact";
+	placement?: string;
+}
+
+const { lang, variant = "section", placement = variant } = Astro.props;
+
+const BREVO_ACTION = {
+	en: "https://81f5444a.sibforms.com/serve/MUIFAO2tcw0rgslxGuDO9sK95-3unBB4SNL__J4MjWjwgRvUGRfAcWhKz8eFCW_haE2wAYTl9nVRdD1_zjy1aS22o-h_SuxmxAK_V7CTTnUs73BesWn9JL5rMuQT_sj5y7IiNfZ28RupYHzRLBYC_epLDDz99e_tlfqDjL4yZINUJHXnTX7NHp6Kg0QZaNwgnzwK86fwcjtqHxwX3w==",
+	fr: "https://81f5444a.sibforms.com/serve/MUIFACy3QuyKhA8GSNPJR0MkaxJ76o9sG3joCqxFeIf9JpkkMpmpoBpRJlt9hShyFBXG67beqBBOE6Y-ROZToA-ZRIZ9GVXNmzYV3GQqHQpi1piGjc0LfrF641bTzcLGsqJlmTLdak6Jgq-XGpYag7CIUJN3dYk959kBlyxI-RRbJeEjAIhhKodhy0WuU08KsqJ14r_XcLLZ_8Gulw==",
+} as const;
+
+const copy = {
+	en: {
+		heading: "Stay in the loop",
+		compactHeading: "Stay in the loop",
+		description:
+			"Occasional updates from Gram, only when there is something worth sharing. No spam, unsubscribe in one click.",
+		compactDescription:
+			"Enjoyed this post? Get occasional updates from Gram, only when there is something worth sharing.",
+		emailLabel: "Email address",
+		emailPlaceholder: "Your email address",
+		submit: "Subscribe",
+		submitting: "Subscribing...",
+		consentBefore:
+			"By subscribing, I agree to receive occasional updates from Gram and accept the ",
+		privacyLinkText: "privacy policy",
+		consentAfter: ".",
+		privacyHref: "/privacy",
+		invalidEmail: "Please enter a valid email address.",
+		success:
+			"Almost done! Check your inbox and click the confirmation link to finish subscribing.",
+		error:
+			"Could not reach the newsletter service. Please try again in a moment.",
+	},
+	fr: {
+		heading: "Suivre le projet",
+		compactHeading: "Suivre le projet",
+		description:
+			"Des nouvelles de Gram de temps en temps, uniquement quand il y a quelque chose d'intéressant à partager. Zéro spam, désinscription en un clic.",
+		compactDescription:
+			"Cet article vous a plu ? Recevez des nouvelles de Gram de temps en temps, uniquement quand il y a quelque chose d'intéressant à partager.",
+		emailLabel: "Adresse email",
+		emailPlaceholder: "Votre adresse email",
+		submit: "S'inscrire",
+		submitting: "Inscription...",
+		consentBefore:
+			"En m'inscrivant, j'accepte de recevoir ponctuellement des nouvelles de Gram et la ",
+		privacyLinkText: "politique de confidentialité",
+		consentAfter: ".",
+		privacyHref: "/fr/privacy",
+		invalidEmail: "Veuillez saisir une adresse email valide.",
+		success:
+			"Presque terminé ! Vérifiez votre boîte mail et cliquez sur le lien de confirmation pour valider votre inscription.",
+		error:
+			"Impossible de joindre le service de newsletter. Veuillez réessayer dans un instant.",
+	},
+} as const;
+
+const t = copy[lang];
+const formId = `gram-newsletter-${placement}-${lang}`;
+const emailId = `${formId}-email`;
+const statusId = `${formId}-status`;
+---
+
+<div class:list={["newsletter-box", `newsletter-box--${variant}`]}>
+	<div class="newsletter-copy">
+		{
+			variant === "section" ? (
+				<h2 id="newsletter-heading">{t.heading}</h2>
+			) : (
+				<h3>{t.compactHeading}</h3>
+			)
+		}
+		<p class="newsletter-desc">
+			{variant === "section" ? t.description : t.compactDescription}
+		</p>
+	</div>
+
+	<form
+		id={formId}
+		class="newsletter-form"
+		method="POST"
+		action={BREVO_ACTION[lang]}
+		data-newsletter-form
+		data-lang={lang}
+		data-placement={placement}
+		data-msg-invalid={t.invalidEmail}
+		data-msg-success={t.success}
+		data-msg-error={t.error}
+		data-label-submit={t.submit}
+		data-label-submitting={t.submitting}
+		novalidate
+	>
+		<div class="newsletter-row">
+			<label for={emailId} class="sr-only">{t.emailLabel}</label>
+			<input
+				id={emailId}
+				name="EMAIL"
+				type="email"
+				inputmode="email"
+				autocomplete="email"
+				placeholder={t.emailPlaceholder}
+				required
+				aria-describedby={statusId}
+			/>
+			<button type="submit" class="newsletter-submit">{t.submit}</button>
+		</div>
+
+		<!-- Brevo honeypot and simple-HTML metadata -->
+		<input
+			type="text"
+			name="email_address_check"
+			value=""
+			tabindex="-1"
+			autocomplete="off"
+			aria-hidden="true"
+			class="newsletter-hp"
+		/>
+		<input type="hidden" name="locale" value={lang} />
+		<input type="hidden" name="html_type" value="simple" />
+
+		<p class="newsletter-consent">
+			{t.consentBefore}<a href={t.privacyHref}>{t.privacyLinkText}</a>{t.consentAfter}
+		</p>
+
+		<p
+			id={statusId}
+			class="newsletter-status"
+			role="status"
+			aria-live="polite"
+			hidden
+		></p>
+	</form>
+</div>
+
+<script>
+	import { trackEvent } from "../lib/umami";
+
+	const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+	function initNewsletterForms() {
+		const forms = document.querySelectorAll<HTMLFormElement>(
+			"form[data-newsletter-form]",
+		);
+
+		forms.forEach((form) => {
+			if (form.dataset.bound === "true") return;
+			form.dataset.bound = "true";
+
+			const emailInput = form.querySelector<HTMLInputElement>(
+				'input[name="EMAIL"]',
+			);
+			const honeypotInput = form.querySelector<HTMLInputElement>(
+				'input[name="email_address_check"]',
+			);
+			const submitBtn = form.querySelector<HTMLButtonElement>(
+				'button[type="submit"]',
+			);
+			const statusEl = form.querySelector<HTMLElement>(".newsletter-status");
+
+			if (!emailInput || !submitBtn || !statusEl) return;
+
+			const showStatus = (message: string, kind: "success" | "error") => {
+				statusEl.textContent = message;
+				statusEl.dataset.kind = kind;
+				statusEl.hidden = false;
+			};
+
+			form.addEventListener("submit", async (event) => {
+				event.preventDefault();
+
+				// Silently ignore bot submissions that fill the honeypot.
+				if (honeypotInput && honeypotInput.value.trim() !== "") {
+					showStatus(form.dataset.msgSuccess || "", "success");
+					form.reset();
+					return;
+				}
+
+				const email = emailInput.value.trim();
+				if (!email || !EMAIL_RE.test(email)) {
+					showStatus(form.dataset.msgInvalid || "", "error");
+					emailInput.focus();
+					return;
+				}
+
+				submitBtn.disabled = true;
+				submitBtn.textContent = form.dataset.labelSubmitting || "";
+				statusEl.hidden = true;
+
+				try {
+					const body = new URLSearchParams();
+					body.set("EMAIL", email);
+					body.set("email_address_check", "");
+					body.set("locale", form.dataset.lang || "en");
+					body.set("html_type", "simple");
+
+					await fetch(form.action, {
+						method: "POST",
+						mode: "no-cors",
+						headers: {
+							"Content-Type": "application/x-www-form-urlencoded",
+						},
+						body: body.toString(),
+					});
+
+					showStatus(form.dataset.msgSuccess || "", "success");
+					form.reset();
+					trackEvent("newsletter-subscribe", {
+						lang: form.dataset.lang || "en",
+						placement: form.dataset.placement || "unknown",
+					});
+				} catch {
+					showStatus(form.dataset.msgError || "", "error");
+				} finally {
+					submitBtn.disabled = false;
+					submitBtn.textContent = form.dataset.labelSubmit || "";
+				}
+			});
+		});
+	}
+
+	if (document.readyState === "loading") {
+		document.addEventListener("DOMContentLoaded", initNewsletterForms);
+	} else {
+		initNewsletterForms();
+	}
+</script>
+
+<style>
+	.newsletter-box {
+		display: flex;
+		flex-direction: column;
+		gap: 1.5rem;
+	}
+
+	.newsletter-box--section {
+		max-width: 680px;
+	}
+
+	.newsletter-box--compact {
+		margin-top: 3.5rem;
+		padding: 1.75rem;
+		border: 1px solid var(--sl-color-hairline-light);
+		background-color: var(--sl-color-bg-nav);
+	}
+
+	.newsletter-copy h2 {
+		font-size: 2.2rem;
+		font-weight: 600;
+		color: var(--sl-color-white);
+		line-height: 1.2;
+		margin: 0 0 0.75rem;
+	}
+
+	.newsletter-copy h3 {
+		font-size: 1.35rem;
+		font-weight: 600;
+		color: var(--sl-color-white);
+		line-height: 1.3;
+		margin: 0 0 0.5rem;
+	}
+
+	.newsletter-desc {
+		margin: 0;
+		color: var(--sl-color-gray-3);
+		font-size: 1.05rem;
+		line-height: 1.6;
+		text-wrap: pretty;
+	}
+
+	.newsletter-box--compact .newsletter-desc {
+		font-size: 0.98rem;
+	}
+
+	.newsletter-form {
+		display: flex;
+		flex-direction: column;
+		gap: 0.85rem;
+	}
+
+	.newsletter-row {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.75rem;
+		align-items: stretch;
+	}
+
+	.newsletter-row input[type="email"] {
+		flex: 1 1 260px;
+		min-width: 0;
+		padding: 0.75rem 1rem;
+		font-family: var(--sl-font);
+		font-size: 1rem;
+		color: var(--sl-color-white);
+		background-color: var(--sl-color-bg);
+		border: 1px solid var(--sl-color-border);
+		border-radius: 0;
+		transition: border-color 0.15s ease;
+	}
+
+	.newsletter-row input[type="email"]::placeholder {
+		color: var(--sl-color-gray-4);
+	}
+
+	.newsletter-row input[type="email"]:focus {
+		outline: none;
+		border-color: var(--sl-color-accent);
+	}
+
+	.newsletter-submit {
+		padding: 0.75rem 1.5rem;
+		font-family: var(--sl-font);
+		font-size: 1rem;
+		font-weight: 700;
+		color: var(--gram-on-accent);
+		background-color: var(--sl-color-accent);
+		border: 1px solid transparent;
+		border-radius: 0;
+		cursor: pointer;
+		white-space: nowrap;
+		transition: background-color 0.15s ease, opacity 0.15s ease;
+	}
+
+	.newsletter-submit:hover:not(:disabled) {
+		background-color: var(--gram-orange-light, #ff952b);
+	}
+
+	.newsletter-submit:disabled {
+		opacity: 0.7;
+		cursor: wait;
+	}
+
+	.newsletter-hp {
+		position: absolute;
+		left: -9999px;
+		width: 1px;
+		height: 1px;
+		opacity: 0;
+		pointer-events: none;
+	}
+
+	.newsletter-consent {
+		margin: 0;
+		font-size: 0.85rem;
+		line-height: 1.5;
+		color: var(--sl-color-gray-3);
+	}
+
+	.newsletter-consent a {
+		color: var(--sl-color-text);
+		text-decoration: underline;
+		text-decoration-color: var(--gram-orange);
+		text-decoration-thickness: 2px;
+		text-underline-offset: 3px;
+	}
+
+	.newsletter-consent a:hover {
+		color: var(--sl-color-accent);
+	}
+
+	.newsletter-status {
+		margin: 0.25rem 0 0;
+		padding: 0.75rem 1rem;
+		font-size: 0.95rem;
+		line-height: 1.5;
+		border: 1px solid var(--sl-color-border);
+	}
+
+	.newsletter-status[data-kind="success"] {
+		background-color: var(--gram-orange-soft);
+		border-color: var(--gram-orange);
+		color: var(--sl-color-white);
+	}
+
+	.newsletter-status[data-kind="error"] {
+		background-color: var(--sl-color-red-low);
+		border-color: var(--sl-color-red);
+		color: var(--sl-color-red-high);
+	}
+
+	@media (max-width: 600px) {
+		.newsletter-box--compact {
+			padding: 1.25rem;
+		}
+
+		.newsletter-submit {
+			width: 100%;
+		}
+	}
+</style>

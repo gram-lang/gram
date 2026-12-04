@@ -1,0 +1,169 @@
+---
+export interface Props {
+	lang: "en" | "fr";
+}
+
+const { lang } = Astro.props;
+
+const CONTACT_EMAIL = "newsletter@gram-lang.org";
+
+const content = {
+	en: {
+		title: "Privacy policy",
+		intro:
+			"Gram is an independent open-source project maintained from France. This site collects as little personal data as possible: no advertising, no tracking cookies, and no data resale.",
+		sections: [
+			{
+				heading: "Newsletter",
+				paragraphs: [
+					"When subscribing to the Gram newsletter, only the email address entered in the form is collected (along with the language of the signup page, so emails are sent in English or French).",
+					"Subscriptions use double opt-in and are managed through Brevo (a French email provider hosting data in the European Union). Email addresses are used solely to send occasional updates from Gram, and are never shared with or sold to third parties.",
+					"Every email includes a one-click unsubscribe link. Complete deletion can also be requested at any time.",
+				],
+			},
+			{
+				heading: "Website analytics",
+				paragraphs: [
+					"A self-hosted instance of Umami runs on the project's own OVH server in Europe to measure which documentation pages are read and which releases generate interest.",
+					"Umami does not set any cookies, does not collect personal profiles, and does not track visitors across websites.",
+				],
+			},
+			{
+				heading: "Browser playground",
+				paragraphs: [
+					"The Gram playground runs entirely in your browser. Any recipes you write or edit there stay on your device and are never sent to a server.",
+				],
+			},
+			{
+				heading: "Your rights and contact",
+				paragraphs: [
+					"Under the GDPR, you can request access to, correction of, or deletion of any personal data held about you (such as your newsletter email address).",
+				],
+				contactBefore: "To exercise these rights or ask a question, write to ",
+				contactAfter: ".",
+			},
+		],
+	},
+	fr: {
+		title: "Politique de confidentialité",
+		intro:
+			"Gram est un projet open-source indépendant maintenu depuis la France. Ce site collecte le strict minimum de données : aucune publicité, aucun cookie de suivi et aucune revente de données.",
+		sections: [
+			{
+				heading: "Newsletter",
+				paragraphs: [
+					"Lors de l'inscription à la newsletter de Gram, seule l'adresse email saisie dans le formulaire est collectée (ainsi que la langue de la page d'inscription, afin d'envoyer les emails en français ou en anglais).",
+					"L'inscription repose sur un double opt-in et est gérée via Brevo (prestataire français hébergeant les données dans l'Union européenne). Les adresses servent uniquement à envoyer ponctuellement des nouvelles de Gram ; elles ne sont jamais cédées ni vendues à des tiers.",
+					"Chaque email contient un lien de désinscription en un clic. La suppression complète d'une adresse peut également être demandée à tout moment.",
+				],
+			},
+			{
+				heading: "Mesure d'audience",
+				paragraphs: [
+					"Une instance auto-hébergée d'Umami fonctionne sur le serveur OVH du projet en Europe pour connaître les pages de documentation les plus consultées.",
+					"Umami ne dépose aucun cookie, ne crée pas de profil personnel et ne suit pas les visiteurs d'un site à l'autre.",
+				],
+			},
+			{
+				heading: "Playground dans le navigateur",
+				paragraphs: [
+					"Le playground Gram s'exécute intégralement dans votre navigateur. Les recettes que vous y écrivez ou modifiez restent sur votre appareil et ne sont envoyées à aucun serveur.",
+				],
+			},
+			{
+				heading: "Vos droits et contact",
+				paragraphs: [
+					"Conformément au RGPD, vous pouvez demander l'accès, la rectification ou la suppression des données vous concernant (notamment votre adresse email d'inscription à la newsletter).",
+				],
+				contactBefore:
+					"Pour exercer ces droits ou poser une question, il suffit d'écrire à ",
+				contactAfter: ".",
+			},
+		],
+	},
+} as const;
+
+const t = content[lang];
+---
+
+<article class="privacy-page">
+	<header class="privacy-header">
+		<h1>{t.title}</h1>
+		<p class="lead">{t.intro}</p>
+	</header>
+
+	{
+		t.sections.map((section) => (
+			<section class="privacy-section">
+				<h2>{section.heading}</h2>
+				{section.paragraphs.map((paragraph) => (
+					<p>{paragraph}</p>
+				))}
+				{"contactBefore" in section && (
+					<p>
+						{section.contactBefore}
+						<a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
+						{section.contactAfter}
+					</p>
+				)}
+			</section>
+		))
+	}
+</article>
+
+<style>
+	.privacy-page {
+		max-width: 760px;
+		width: 100%;
+		margin: 0 auto;
+		padding: 3.5rem 1.5rem 5rem;
+		font-size: 1.05rem;
+		line-height: 1.7;
+		color: var(--sl-color-text);
+	}
+
+	.privacy-header {
+		margin-bottom: 2.75rem;
+	}
+
+	.privacy-header h1 {
+		font-size: clamp(2rem, 4vw, 2.6rem);
+		font-weight: 700;
+		color: var(--sl-color-white);
+		line-height: 1.2;
+		margin: 0 0 1.25rem;
+	}
+
+	.privacy-header .lead {
+		font-size: 1.125rem;
+		color: var(--sl-color-gray-1);
+	}
+
+	.privacy-page p {
+		margin: 0 0 1.25rem;
+	}
+
+	.privacy-section {
+		margin-top: 2.5rem;
+	}
+
+	.privacy-section h2 {
+		font-size: 1.5rem;
+		font-weight: 600;
+		color: var(--sl-color-white);
+		line-height: 1.3;
+		margin: 0 0 1rem;
+	}
+
+	.privacy-page a {
+		color: var(--sl-color-text);
+		text-decoration: underline;
+		text-decoration-color: var(--gram-orange);
+		text-decoration-thickness: 2px;
+		text-underline-offset: 3px;
+	}
+
+	.privacy-page a:hover {
+		color: var(--sl-color-accent);
+	}
+</style>
