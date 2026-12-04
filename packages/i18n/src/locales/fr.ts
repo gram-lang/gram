@@ -475,11 +475,15 @@ export const fr: GramLocale = {
 			line: "Ligne",
 		},
 		database: {
-			tabLabel: "Base d'ingrédients, en lecture seule",
+			tabLabel: "Base d'ingrédients",
 			project:
-				"Base d'exemple en lecture seule. Dans un projet, ce fichier ingredients.yaml est le vôtre (modifiable à la main ou aidé par le CLI).",
+				"Modifiable dans cette session (les changements restent dans votre navigateur). Dans un projet, ce fichier ingredients.yaml est le vôtre.",
 			docLink: "Gérer sa base de données d'ingrédients",
 			docHref: "/fr/docs/how-to/manage-database",
+			reset: "Réinitialiser",
+			editorLabel: "YAML de la base d'ingrédients",
+			parseError: "YAML invalide — la dernière base valide reste active :",
+			expectedObject: "La racine doit être un mapping YAML d'ingrédients.",
 		},
 		tabs: {
 			addFile: "Ajouter un fichier",
