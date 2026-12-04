@@ -20,8 +20,13 @@ function formatter(lang: string | undefined, maxDecimals: number) {
 		};
 		try {
 			format = new Intl.NumberFormat(lang || "en", options);
-		} catch {
-			format = new Intl.NumberFormat("en", options);
+		} catch (error) {
+			// What English refuses is the options, not the tag: let it surface.
+			if ((lang || "en") === "en") throw error;
+			// An invalid tag reads as English, through the English entry: caching
+			// it under its own key would grow the map with every bad tag a
+			// long-running server is handed.
+			return formatter("en", maxDecimals);
 		}
 		formatters.set(key, format);
 	}

@@ -1,7 +1,7 @@
 // GRAM_SPEC_VERSION: 10
 // Last synced against @gram-lang/parser@1.0.0-beta.3 (grammar.ohm + kitchen processor.ts).
 // Update this version and the prompt body whenever the .gram syntax evolves.
-// Each top-level section maps 1-to-1 to a spec document in packages/docs/src/reference/syntax/.
+// Each top-level section maps 1-to-1 to a spec document in packages/docs/src/content/docs/docs/reference/syntax/.
 // To add a new syntactic feature: locate the matching section below and append.
 
 export const GRAM_SPEC_PROMPT = `\

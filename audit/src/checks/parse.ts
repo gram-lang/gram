@@ -1,3 +1,4 @@
+import { formatGram } from "@gram-lang/format";
 import { getAST } from "@gram-lang/parser";
 import type { RecipeAST } from "@gram-lang/parser";
 import type { Finding, Snippet } from "../types";
@@ -21,15 +22,29 @@ export function checkParse(snippet: Snippet): ParseOutcome {
 		errorMessage = e instanceof Error ? e.message : String(e);
 	}
 
+	// formatGram's input is the text before its repairs (`{ 200 g}`, `^ < @`):
+	// what has to parse is what it produces, which is what its tests assert.
+	if (threw && snippet.label === "formatGram") {
+		try {
+			ast = getAST(formatGram(snippet.content).content);
+			threw = false;
+		} catch (e) {
+			errorMessage = e instanceof Error ? e.message : String(e);
+		}
+	}
+
 	// parseDocument's whole contract is to catch a parse error internally and
 	// return a null AST rather than throw (used by language-server/CLI tests
 	// to exercise graceful error handling); tmpfile writes commonly feed a CLI
 	// service (checker/differ) with its own error handling too — a raw
 	// getAST() throw on either's input is plausible, intentional content for
 	// those tests, not necessarily a mistake, so it's only worth a look, not
-	// a flag.
+	// a flag. formatGram never throws either, and its tests feed it text that
+	// stays unparsable on purpose (a no-break space it must leave in braces).
 	const isNonThrowingWrapper =
-		snippet.label === "parseDocument" || snippet.sourceKind === "inline-test-tmpfile";
+		snippet.label === "parseDocument" ||
+		snippet.label === "formatGram" ||
+		snippet.sourceKind === "inline-test-tmpfile";
 
 	if (snippet.expectation === "must-throw" && !threw) {
 		findings.push({

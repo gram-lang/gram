@@ -1,17 +1,12 @@
 <script setup lang="ts">
 import { computed, useId } from "vue";
-// biome-ignore lint/correctness/noUnusedImports: NutritionBasis types a cast in the <template> block below, which Biome's Vue support doesn't see.
 import type { NutritionBasis } from "@gram-lang/renderer";
-// biome-ignore lint/correctness/noUnusedImports: OptionsSection is used as a component in the <template> block below
 import OptionsSection from "./OptionsSection.vue";
-// biome-ignore lint/correctness/noUnusedImports: PlaygroundTooltip is used in the <template> block below
 import PlaygroundTooltip from "./PlaygroundTooltip.vue";
-// biome-ignore lint/correctness/noUnusedImports: used as a component in the template block below
 import GramSelect from "./GramSelect.vue";
 import {
 	isPhysicsModified,
 	physicsBadgeTitle,
-	// biome-ignore lint/correctness/noUnusedImports: used in the <template> block below, which Biome's Vue support doesn't see.
 	resetPhysics,
 } from "./optionSections";
 import { settingChoices } from "./settingLabels";
@@ -31,12 +26,9 @@ const emit = defineEmits<{
 
 const { t } = useI18n();
 
-// biome-ignore lint/correctness/noUnusedVariables: modified is used in the <template> block below, which Biome's Vue support doesn't see.
 const modified = computed(() => isPhysicsModified(props.options));
-// biome-ignore lint/correctness/noUnusedVariables: badgeTitle is used in the <template> block below, which Biome's Vue support doesn't see.
 const badgeTitle = computed(() => physicsBadgeTitle(props.options, t.value));
 
-// biome-ignore lint/correctness/noUnusedVariables: massEnabled is used in the <template> block below, which Biome's Vue support doesn't see.
 const massEnabled = computed({
 	get: () => props.options.massStandardization,
 	set: (val) =>
@@ -46,14 +38,12 @@ const massEnabled = computed({
 		}),
 });
 
-// biome-ignore lint/correctness/noUnusedVariables: yieldEnabled is used in the <template> block below, which Biome's Vue support doesn't see.
 const yieldEnabled = computed({
 	get: () => props.options.yieldCalculation,
 	set: (val) =>
 		emit("update:options", { ...props.options, yieldCalculation: val }),
 });
 
-// biome-ignore lint/correctness/noUnusedVariables: nutritionEnabled is used in the <template> block below, which Biome's Vue support doesn't see.
 const nutritionEnabled = computed({
 	get: () => props.options.nutritionEstimation,
 	set: (val) =>
@@ -63,10 +53,8 @@ const nutritionEnabled = computed({
 		}),
 });
 
-// biome-ignore lint/correctness/noUnusedVariables: nutritionBasisId is used in the <template> block below, which Biome's Vue support doesn't see.
 const nutritionBasisId = useId();
 
-// biome-ignore lint/correctness/noUnusedVariables: nutritionBasisOptions is used in the <template> block below, which Biome's Vue support doesn't see.
 const nutritionBasisOptions = computed(() =>
 	settingChoices("nutritionBasis", t.value),
 );

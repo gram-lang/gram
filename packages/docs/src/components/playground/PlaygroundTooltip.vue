@@ -67,7 +67,6 @@ function show() {
 	});
 }
 
-// biome-ignore lint/correctness/noUnusedVariables: hide is used in the <template> block below
 function hide() {
 	if (hoverTimeout) clearTimeout(hoverTimeout);
 	hoverTimeout = setTimeout(() => {
@@ -75,12 +74,10 @@ function hide() {
 	}, 120);
 }
 
-// biome-ignore lint/correctness/noUnusedVariables: cancelHide is used in the <template> block below
 function cancelHide() {
 	if (hoverTimeout) clearTimeout(hoverTimeout);
 }
 
-// biome-ignore lint/correctness/noUnusedVariables: toggle is used in the <template> block below
 function toggle() {
 	if (isOpen.value) {
 		isOpen.value = false;
