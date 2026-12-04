@@ -1,0 +1,5 @@
+@use "/bases/pate.gram" as &pate
+
+## Section
+
+Use &pate{100 g}.
