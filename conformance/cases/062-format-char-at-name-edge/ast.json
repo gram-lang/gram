@@ -1,0 +1,196 @@
+{
+  "type": "Recipe",
+  "meta": {},
+  "imports": [],
+  "children": [
+    {
+      "type": "Comment",
+      "value": "A U+200F (right-to-left mark) follows each sigil below: it is left out",
+      "kind": "line",
+      "loc": {
+        "start": 0,
+        "end": 73
+      }
+    },
+    {
+      "type": "Comment",
+      "value": "of every name, as the id already leaves it out.",
+      "kind": "line",
+      "loc": {
+        "start": 74,
+        "end": 124
+      }
+    },
+    {
+      "type": "Section",
+      "title": "Dough",
+      "retroPlanning": null,
+      "intermediateDecl": {
+        "type": "IntermediateDecl",
+        "name": "dough",
+        "loc": {
+          "start": 135,
+          "end": 144
+        }
+      },
+      "children": [
+        {
+          "type": "Step",
+          "action": null,
+          "children": [
+            {
+              "type": "Text",
+              "value": "Mix ",
+              "loc": {
+                "start": 146,
+                "end": 150
+              }
+            },
+            {
+              "type": "Ingredient",
+              "name": "flour",
+              "modifiers": [],
+              "quantity": {
+                "type": "Quantity",
+                "value": {
+                  "type": "single",
+                  "value": 500,
+                  "text": "500"
+                },
+                "unit": "g",
+                "fixed": false,
+                "loc": {
+                  "start": 158,
+                  "end": 163
+                }
+              },
+              "alias": null,
+              "preparation": null,
+              "composite": null,
+              "loc": {
+                "start": 150,
+                "end": 164
+              }
+            },
+            {
+              "type": "Text",
+              "value": "in ",
+              "loc": {
+                "start": 165,
+                "end": 168
+              }
+            },
+            {
+              "type": "Cookware",
+              "name": "bowl",
+              "modifiers": [],
+              "alias": null,
+              "quantity": {
+                "type": "Quantity",
+                "value": null,
+                "unit": null,
+                "fixed": false,
+                "loc": {
+                  "start": 174,
+                  "end": 176
+                }
+              },
+              "preparation": null,
+              "loc": {
+                "start": 168,
+                "end": 176
+              }
+            },
+            {
+              "type": "Text",
+              "value": ".",
+              "loc": {
+                "start": 176,
+                "end": 177
+              }
+            }
+          ],
+          "loc": {
+            "start": 146,
+            "end": 179
+          }
+        }
+      ],
+      "loc": {
+        "start": 126,
+        "end": 179
+      }
+    },
+    {
+      "type": "Section",
+      "title": "Bake",
+      "retroPlanning": null,
+      "intermediateDecl": null,
+      "children": [
+        {
+          "type": "Step",
+          "action": null,
+          "children": [
+            {
+              "type": "Text",
+              "value": "Bake the ",
+              "loc": {
+                "start": 188,
+                "end": 197
+              }
+            },
+            {
+              "type": "Reference",
+              "name": "dough",
+              "quantity": null,
+              "loc": {
+                "start": 197,
+                "end": 204
+              }
+            },
+            {
+              "type": "Timer",
+              "name": "bake",
+              "raw": "30 min",
+              "quantity": {
+                "type": "Quantity",
+                "value": {
+                  "type": "single",
+                  "value": 30,
+                  "text": "30"
+                },
+                "unit": "min",
+                "fixed": false,
+                "loc": {
+                  "start": 212,
+                  "end": 218
+                }
+              },
+              "isPassive": false,
+              "loc": {
+                "start": 205,
+                "end": 219
+              }
+            },
+            {
+              "type": "Text",
+              "value": ".",
+              "loc": {
+                "start": 219,
+                "end": 220
+              }
+            }
+          ],
+          "loc": {
+            "start": 188,
+            "end": 221
+          }
+        }
+      ],
+      "loc": {
+        "start": 179,
+        "end": 221
+      }
+    }
+  ]
+}

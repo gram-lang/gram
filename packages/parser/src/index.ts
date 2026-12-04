@@ -65,6 +65,17 @@ const grammar = ohm.grammar(grammarContent);
 const clean = (str: string) => str.trim();
 
 /**
+ * An element's name, its edges cleaned: blanks, and the invisible format
+ * characters (`\p{Cf}`: U+200F, U+200B, U+FEFF…) an author may type next to
+ * a sigil. The id already loses them (kitchen's slugify); kept in the name,
+ * a bidi mark could flip how it is shown. One inside the name stays (a ZWJ
+ * joins an emoji, a ZWNJ is Persian spelling), and a name made only of them
+ * is kept as written rather than left empty.
+ */
+const cleanName = (str: string) =>
+	str.replace(/^[\s\p{Cf}]+|[\s\p{Cf}]+$/gu, "") || clean(str);
+
+/**
  * Drops the blanks (`sp`: spaces, tabs) ending a step's line: they are not
  * content, since the formatter strips them (rule 10). Kept, `n \nS` read
  * "n " where its formatted `n\nS` read "n" (#200).
@@ -229,7 +240,7 @@ const buildRatioAST = (
 		numerator,
 		denominator: denominator ?? { value: null, unit: null },
 		...(durationRaw !== undefined ? { durationRaw } : {}),
-		target: clean(name.sourceString),
+		target: cleanName(name.sourceString),
 		referenceType: marker.sourceString === "&" ? "variable" : "ingredient",
 		raw: clean(raw),
 		loc,
@@ -510,11 +521,11 @@ semantics.addOperation("toAST", {
 	},
 
 	bindingName_bare(name): string {
-		return clean(name.sourceString);
+		return cleanName(name.sourceString);
 	},
 
 	bindingName_full(name, _braces): string {
-		return clean(name.sourceString);
+		return cleanName(name.sourceString);
 	},
 
 	invalidUseDirective(_at, _sp, _q) {
@@ -586,7 +597,7 @@ semantics.addOperation("toAST", {
 	intermediateDecl_bare(_1, name): IntermediateDecl {
 		return {
 			type: ASTNodeType.IntermediateDecl,
-			name: clean(name.sourceString),
+			name: cleanName(name.sourceString),
 			loc: { start: this.source.startIdx, end: this.source.endIdx },
 		};
 	},
@@ -594,7 +605,7 @@ semantics.addOperation("toAST", {
 	intermediateDecl_full(_1, name, _2): IntermediateDecl {
 		return {
 			type: ASTNodeType.IntermediateDecl,
-			name: clean(name.sourceString),
+			name: cleanName(name.sourceString),
 			loc: { start: this.source.startIdx, end: this.source.endIdx },
 		};
 	},
@@ -671,7 +682,7 @@ semantics.addOperation("toAST", {
 
 		return {
 			type: ASTNodeType.Ingredient,
-			name: _name.sourceString.trim(),
+			name: cleanName(_name.sourceString),
 			modifiers,
 			quantity: qtyAST,
 			alias: getOpt(_alias),
@@ -684,7 +695,7 @@ semantics.addOperation("toAST", {
 	simpleIngredient_malformed(_at, _mods, name, _alias, braces) {
 		throwMalformedQuantity(
 			"ingredient",
-			clean(name.sourceString),
+			cleanName(name.sourceString),
 			braces,
 			"{200 g} or {1/2 c.à.s}",
 		);
@@ -703,7 +714,7 @@ semantics.addOperation("toAST", {
 			.filter((m) => m !== "=") as Modifier[];
 		return {
 			type: ASTNodeType.Ingredient,
-			name: _name.sourceString.trim(),
+			name: cleanName(_name.sourceString),
 			modifiers,
 			quantity: null,
 			alias: getOpt(_alias),
@@ -721,7 +732,7 @@ semantics.addOperation("toAST", {
 	composite_full(_ltat, _mods, name, _qty, _prep): CompositeAST {
 		return {
 			type: ASTNodeType.Composite,
-			parent: clean(name.sourceString),
+			parent: cleanName(name.sourceString),
 			quantity: _qty.toAST(),
 			preparation: getOpt(_prep),
 			loc: { start: this.source.startIdx, end: this.source.endIdx },
@@ -731,7 +742,7 @@ semantics.addOperation("toAST", {
 	composite_malformed(_ltat, _mods, name, braces) {
 		throwMalformedQuantity(
 			"composite parent",
-			clean(name.sourceString),
+			cleanName(name.sourceString),
 			braces,
 			"{200 g}",
 		);
@@ -740,7 +751,7 @@ semantics.addOperation("toAST", {
 	composite_bare(_ltat, _mods, name, _prep): CompositeAST {
 		return {
 			type: ASTNodeType.Composite,
-			parent: clean(name.sourceString),
+			parent: cleanName(name.sourceString),
 			quantity: null,
 			preparation: getOpt(_prep),
 			loc: { start: this.source.startIdx, end: this.source.endIdx },
@@ -748,7 +759,7 @@ semantics.addOperation("toAST", {
 	},
 
 	alias(_colon, name): string {
-		return clean(name.sourceString);
+		return cleanName(name.sourceString);
 	},
 	preparation(_lp, text, _rp): string {
 		return clean(text.sourceString);
@@ -833,7 +844,7 @@ semantics.addOperation("toAST", {
 			// and `invalidNumber` lets the compiler say so.
 			percent: value?.value ?? readDecimal(val.sourceString),
 			text: val.sourceString,
-			target: clean(name.sourceString),
+			target: cleanName(name.sourceString),
 			referenceType: marker.sourceString === "&" ? "variable" : "ingredient",
 			...refusedNumber(val, value),
 			loc: { start: this.source.startIdx, end: this.source.endIdx },
@@ -951,7 +962,7 @@ semantics.addOperation("toAST", {
 
 		return {
 			type: ASTNodeType.Cookware,
-			name: clean(name.sourceString),
+			name: cleanName(name.sourceString),
 			modifiers,
 			alias: getOpt(alias),
 			quantity: qtyAST, // Mandatory
@@ -961,7 +972,7 @@ semantics.addOperation("toAST", {
 	},
 
 	simpleCookware_malformed(_hash, _mods, name, _alias, braces) {
-		const cookware = clean(name.sourceString);
+		const cookware = cleanName(name.sourceString);
 		const raw = braces.sourceString;
 		// `#oven{180°C}`: a temperature, which has its own element.
 		if (raw.endsWith("}") && TEMPERATURE_UNIT.test(raw)) {
@@ -987,7 +998,7 @@ semantics.addOperation("toAST", {
 			.filter((m) => m !== "=");
 		return {
 			type: ASTNodeType.Cookware,
-			name: clean(name.sourceString),
+			name: cleanName(name.sourceString),
 			modifiers,
 			alias: getOpt(alias),
 			quantity: {
@@ -1005,7 +1016,7 @@ semantics.addOperation("toAST", {
 	reference_full(_amp, _name, _qty): ReferenceAST {
 		return {
 			type: ASTNodeType.Reference,
-			name: _name.sourceString,
+			name: cleanName(_name.sourceString),
 			quantity: _qty.toAST(),
 			loc: { start: this.source.startIdx, end: this.source.endIdx },
 		};
@@ -1014,7 +1025,7 @@ semantics.addOperation("toAST", {
 	reference_malformed(_amp, name, braces) {
 		throwMalformedQuantity(
 			"reference",
-			clean(name.sourceString),
+			cleanName(name.sourceString),
 			braces,
 			"{200 g}",
 		);
@@ -1023,7 +1034,7 @@ semantics.addOperation("toAST", {
 	reference_bare(_amp, _name): ReferenceAST {
 		return {
 			type: ASTNodeType.Reference,
-			name: _name.sourceString,
+			name: cleanName(_name.sourceString),
 			quantity: null,
 			loc: { start: this.source.startIdx, end: this.source.endIdx },
 		};
@@ -1033,7 +1044,7 @@ semantics.addOperation("toAST", {
 		const child = name.children[0];
 		throwMalformedQuantity(
 			"timer",
-			child ? clean(child.sourceString) : "",
+			child ? cleanName(child.sourceString) : "",
 			braces,
 			"{10 min}",
 		);
@@ -1041,7 +1052,7 @@ semantics.addOperation("toAST", {
 
 	Timer_full(_1, passiveMod, name, qty): TimerAST {
 		const child = name.children[0];
-		const n = child ? clean(child.sourceString) : null;
+		const n = child ? cleanName(child.sourceString) : null;
 		return {
 			type: ASTNodeType.Timer,
 			name: n,
@@ -1056,7 +1067,7 @@ semantics.addOperation("toAST", {
 		const child = name.children[0];
 		return {
 			type: ASTNodeType.Timer,
-			name: child ? clean(child.sourceString) : null,
+			name: child ? cleanName(child.sourceString) : null,
 			raw: clean(ratio.sourceString.slice(1, -1)),
 			quantity: ratio.toAST(),
 			isPassive: passiveMod.children.length > 0,
@@ -1091,7 +1102,7 @@ semantics.addOperation("toAST", {
 
 	Timer_text(_1, passiveMod, name, text): TimerAST {
 		const child = name.children[0];
-		const n = child ? clean(child.sourceString) : null;
+		const n = child ? cleanName(child.sourceString) : null;
 		const raw = clean(text.sourceString.slice(1, -1));
 		return {
 			type: ASTNodeType.Timer,
@@ -1132,7 +1143,7 @@ semantics.addOperation("toAST", {
 		const child = name.children[0];
 		// `|| null`: the rule is lexical, so `^ {180°C}` reads a name of one
 		// space, which the syntactic rule used to skip.
-		const n = (child && clean(child.sourceString)) || null;
+		const n = (child && cleanName(child.sourceString)) || null;
 		const qAST = qty.toAST();
 		// Omitted when absent or empty (`^{160°C}()`), so a temperature
 		// without a note keeps the AST it had before 1.5.0.
