@@ -1,5 +1,14 @@
 # @gram-lang/kitchen
 
+## 1.6.2
+
+### Patch Changes
+
+- abfc49e: **Analyzer & Kitchen**: Clarified `NO_BAKERS_REFERENCE` and `INVALID_BAKERS_REFERENCE` warning messages and stopped suggesting the CLI-only `--bakers-reference` flag in the editor and playground.
+- @gram-lang/i18n@1.6.2
+  - @gram-lang/parser@1.6.2
+  - @gram-lang/scheduler@1.6.2
+
 ## 1.6.1
 
 ### Patch Changes

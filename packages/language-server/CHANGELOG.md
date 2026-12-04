@@ -1,5 +1,11 @@
 # @gram-lang/language-server
 
+## 1.6.2
+
+### Patch Changes
+
+- 66b5ea9: **Language Server**: Imported module yields in the editor now stay up to date when editing nested modules, updating the ingredient database, or opening a project.
+
 ## 1.6.1
 
 No changes in this release.
