@@ -1,0 +1,5 @@
+@use "https://example.com/pate.gram" as &pate
+
+## Section
+
+Use &pate{100 g}.

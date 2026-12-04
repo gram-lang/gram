@@ -380,9 +380,16 @@ export function composeRecipe(
 		// among the bindings *this* record itself is splicing side by side.
 		const claimedIds = new Set<string>();
 
-		for (const { decl, uri: depUri } of record.imports) {
-			const dep = resolved.get(depUri);
-			if (!dep) {
+		// Walked in source order over the AST's own imports, not over
+		// `record.imports`: an import `loadModuleGraph` refused before resolving
+		// it (MODULE_SPECIFIER_INVALID, MODULE_SCHEME_UNSUPPORTED) has no entry
+		// there, and skipping it dropped its binding, so every `&binding` in the
+		// body cascaded into UNDEFINED_REFERENCE.
+		const resolvedUris = new Map(record.imports.map((i) => [i.decl, i.uri]));
+		for (const decl of record.ast.imports ?? []) {
+			const depUri = resolvedUris.get(decl);
+			const dep = depUri === undefined ? undefined : resolved.get(depUri);
+			if (!dep || depUri === undefined) {
 				// Failed to load (diagnostic already recorded in graph.diagnostics) —
 				// keep the decl so kitchen's own §C.4 degraded path registers the
 				// binding as a plain intermediate instead of cascading

@@ -282,6 +282,49 @@ Use &m{100g}.
 			"UNDEFINED_REFERENCE",
 		);
 	});
+
+	// Refused before resolution, these imports never reached `record.imports`:
+	// their binding was dropped and each use cascaded into UNDEFINED_REFERENCE.
+	it.each([
+		["/bases/pate.gram", "MODULE_SPECIFIER_INVALID"],
+		["https://example.com/pate.gram", "MODULE_SCHEME_UNSUPPORTED"],
+		["./sub\\pate.gram", "MODULE_SPECIFIER_INVALID"],
+	])("keeps the binding of an import refused as %p", async (specifier, code) => {
+		const { result, composed } = await build({
+			"/recipe.gram": `@use "${specifier}" as &pate
+
+## Section
+
+Use &pate{100g}.
+
+Then &pate{50g} again.
+`,
+		});
+
+		const codes = result.warnings.map((w) => w.code);
+		expect(codes).toContain(code);
+		expect(codes).toContain("MODULE_NOT_FOUND");
+		expect(codes).not.toContain("UNDEFINED_REFERENCE");
+		expect(composed.ast.imports.map((d) => d.specifier)).toEqual([specifier]);
+	});
+
+	it("keeps refused and resolved imports in source order", async () => {
+		const { composed } = await build({
+			"/recipe.gram": `@use "https://example.com/a.gram" as &a
+@use "./missing.gram" as &m
+@use "/abs.gram" as &b
+
+## Section
+
+Use &a{1}, &m{1} and &b{1}.
+`,
+		});
+		expect(composed.ast.imports.map((d) => d.specifier)).toEqual([
+			"https://example.com/a.gram",
+			"./missing.gram",
+			"/abs.gram",
+		]);
+	});
 });
 
 describe("composeRecipe: stock mode (module-imports RFC, stock/retro-planning redesign)", () => {
