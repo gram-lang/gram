@@ -1,11 +1,21 @@
 ---
 title: "Design decisions and roadmap"
-description: "Why Gram is deterministic and offline-first, why it runs in TypeScript before a planned Rust port, how data longevity works, and how the codebase is verified."
+description: "Why Gram is deterministic and offline-first, how it differs from Cooklang, why it runs in TypeScript before a planned Rust port, how data longevity works, and how the codebase is verified."
 ---
 
 Gram is an independent open-source project (GPL-3.0). Primary development happens on [Forgejo](https://git.gram-lang.org/gram-lang/gram), with automatic read-only mirrors on [GitHub](https://github.com/gram-lang/gram) and [Codeberg](https://codeberg.org/gram-lang/gram).
 
 This page explains a few deliberate choices behind the codebase and where the implementation is headed.
+
+## How Gram differs from Cooklang
+
+Gram was originally inspired by [Cooklang](https://cooklang.org), which pioneered plain-text recipe markup and built a strong ecosystem of apps around it. The two projects share that plain-text DNA, but they make different architectural trade-offs (much like Markdown compared to Typst or LaTeX).
+
+Cooklang keeps its core specification intentionally minimal and flexible for everyday cooking: parsers extract annotated ingredients, cookware, and timers, while more advanced features (such as recipe references, positional step references, or alternate unit syntax) live in opt-in parser extensions that each app chooses whether to enable. Gram is deliberately more opinionated. As a strict, compiled DSL, it moves culinary semantics **off downstream apps and onto the language and its compiler**.
+
+Instead of toggling syntax extensions per app, Gram ships one unified specification: the compiler resolves calculations, modular sub-recipes, and scheduling into a single deterministic JSON contract backed by the golden conformance suite. Every consumer (CLI, editor preview, Playground, or a third-party app) gets the exact same calculated result without reimplementing culinary logic.
+
+Cooklang shines if you want lightweight markup with ready-made mobile apps. Gram shines if you want stricter structure, built-in calculations, and a deterministic data model you can build on.
 
 ## Offline and deterministic
 
