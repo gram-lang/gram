@@ -118,9 +118,9 @@ export function normalize(value: unknown, inIngredient = false): unknown {
 			}
 			// A reference to an ingredient keeps its `@` in its name (`&@Flour`,
 			// #208), and rule 1 lowercases the id after it, whatever the author
-			// typed before (`&#@Flour`, an invisible mark): canonicalize that id
-			// exactly as rule 1 does. A reference with no `@` (`&Dough`) is
-			// compared as written.
+			// typed before (`&#@Flour`, an invisible mark inside the name):
+			// canonicalize that id exactly as rule 1 does. A reference with no
+			// `@` (`&Dough`) is compared as written.
 			if (
 				key === "name" &&
 				record.type === "reference" &&
@@ -136,19 +136,27 @@ export function normalize(value: unknown, inIngredient = false): unknown {
 			// space before the fix) from reporting a case change as a change
 			// of meaning. The same goes for the `@&Flour` a
 			// REFERENCE_TO_INGREDIENT suggests for `&Flour`: it quotes the
-			// name as written, like `item`.
+			// name as written, like `item`. And for the name and the glued
+			// spelling an ALIAS_AFTER_BLANK suggests (`@Huile:d'olive{10ml}`):
+			// its `alias` stays compared as written, and so does the step's
+			// text that holds it.
 			if (
 				key === "data" &&
 				(record.code === "SPACED_COMPOSITE" ||
-					record.code === "REFERENCE_TO_INGREDIENT") &&
+					record.code === "REFERENCE_TO_INGREDIENT" ||
+					record.code === "ALIAS_AFTER_BLANK") &&
 				v &&
 				typeof v === "object" &&
 				typeof (v as { suggestion?: unknown }).suggestion === "string"
 			) {
-				const data = v as { suggestion: string };
+				const data = v as { suggestion: string; name?: unknown };
 				out[key] = normalize({
 					...data,
 					suggestion: data.suggestion.toLowerCase(),
+					...(record.code === "ALIAS_AFTER_BLANK" &&
+					typeof data.name === "string"
+						? { name: data.name.toLowerCase() }
+						: {}),
 				});
 				continue;
 			}

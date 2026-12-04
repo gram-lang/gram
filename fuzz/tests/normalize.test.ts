@@ -86,11 +86,12 @@ describe("normalize", () => {
 				RECIPE("[Mix] Mix @flour{200 g}.\n\n[Dust] Dust with &@flour."),
 			),
 		).toBeNull();
-		// Even behind an invisible mark the parser keeps in the name.
+		// Even behind an invisible mark the parser keeps in the name (one
+		// inside it: those at its edges are dropped since 1.6.3).
 		expect(
 			meaningDiff(
-				RECIPE("[Mix] Mix @flour{200 g}.\n\n[Dust] Dust with &\u200f@Flour."),
-				RECIPE("[Mix] Mix @flour{200 g}.\n\n[Dust] Dust with &\u200f@flour."),
+				RECIPE("[Mix] Mix @flour{200 g}.\n\n[Dust] Dust with &#\u200f@Flour."),
+				RECIPE("[Mix] Mix @flour{200 g}.\n\n[Dust] Dust with &#\u200f@flour."),
 			),
 		).toBeNull();
 		expect(
@@ -99,6 +100,25 @@ describe("normalize", () => {
 				RECIPE("[Mix] Mix @flour{200 g}.\n\n[Dust] Dust with &#@flour."),
 			),
 		).toBeNull();
+		// The name and the glued spelling an ALIAS_AFTER_BLANK suggests
+		// (`@Huile:d'olive{10ml}`) quote the ingredient as written.
+		expect(
+			meaningDiff(
+				RECIPE("[Fry] Fry in @Huile: d'olive{10ml}."),
+				RECIPE("[Fry] Fry in @huile: d'olive{10ml}."),
+			),
+		).toBeNull();
+	});
+
+	// What the suggestion adds to the ingredient is still compared: its
+	// alias, kept as written in the step's text and in `data.alias`.
+	it("sees a case change on the alias an ALIAS_AFTER_BLANK quotes", () => {
+		expect(
+			meaningDiff(
+				RECIPE("[Fry] Fry in @huile: D'olive{10ml}."),
+				RECIPE("[Fry] Fry in @huile: d'olive{10ml}."),
+			),
+		).not.toBeNull();
 	});
 
 	// A formatter that changed the case of anything else would be buggy:
