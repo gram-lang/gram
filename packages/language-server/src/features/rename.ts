@@ -17,13 +17,16 @@ import {
 // Returns the range covering only the name portion of a decl/ref token.
 // For ->&name{} or ->&name: name starts at offset+3 (after "->& ")
 // For &name: name starts at offset+1 (after "&")
+// The parser leaves out of a name the format characters (`\p{Cf}`) at its
+// edges, so a mark typed after the sigil (`&‏Dough`) is stepped over.
 function nameOnlyRange(
 	state: DocumentState,
 	tokenStart: number,
 	prefixLen: number,
 	name: string,
 ): Range {
-	const nameStart = tokenStart + prefixLen;
+	let nameStart = tokenStart + prefixLen;
+	while (/\p{Cf}/u.test(state.text[nameStart] ?? "")) nameStart++;
 	const nameEnd = nameStart + name.length;
 	return {
 		start: offsetToPosition(state.lineStarts, nameStart),

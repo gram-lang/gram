@@ -1,0 +1,10 @@
+// A U+200F (right-to-left mark) follows each sigil below: it is left out
+// of every name, as the id already leaves it out.
+
+## Dough ->&‏dough
+
+Mix @‏flour{500 g} in #‏bowl{}.
+
+## Bake
+
+Bake the &‏dough ~‏bake{30 min}.
