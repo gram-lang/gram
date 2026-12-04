@@ -195,13 +195,17 @@ export async function loadModuleGraph(
 		for (const decl of ast.imports) {
 			const validation = validateSpecifier(decl.specifier);
 			if (!validation.ok) {
-				pushModuleWarning(diagnostics, validation.code, {
-					specifier: decl.specifier,
-					...(validation.code === ModuleWarningCode.MODULE_SPECIFIER_INVALID
-						? { reason: validation.reason }
-						: {}),
-					loc: decl.loc ? { ...decl.loc, uri } : undefined,
-				} as never);
+				const specifier = decl.specifier;
+				const loc = decl.loc ? { ...decl.loc, uri } : undefined;
+				if (validation.code === ModuleWarningCode.MODULE_SPECIFIER_INVALID) {
+					pushModuleWarning(diagnostics, validation.code, {
+						specifier,
+						reason: validation.reason,
+						loc,
+					});
+				} else {
+					pushModuleWarning(diagnostics, validation.code, { specifier, loc });
+				}
 				continue;
 			}
 
