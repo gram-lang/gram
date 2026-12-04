@@ -70,6 +70,71 @@ describe("local time", () => {
 		);
 	});
 
+	it("keeps every ISO form of an instant with its zone", () => {
+		const accepted = [
+			"2026-10-11T11:00Z",
+			"2026-10-11 11:00Z",
+			"2026-10-11T11:00:00Z",
+			"2026-10-11T11:00:00.000Z",
+			"2026-10-11T11:00:00.5Z",
+			"2026-10-11T11:00:00.123456Z",
+			"2026-10-11T13:00+02:00",
+			"2026-10-11T13:00:00+0200",
+			"2026-10-11T08:30-02:30",
+			"2026-10-12T00:00+13:00",
+			"2028-02-29T12:00Z",
+			"2026-12-31T23:59:59.999Z",
+		];
+		for (const value of accepted) {
+			// Same instant as the engine reads it, to the millisecond.
+			expect(parseInstant(value, PARIS)).toBe(
+				Date.parse(value.replace(" ", "T")) / 60_000,
+			);
+		}
+		expect(toUtcIso(parseInstant("2026-10-11T13:00+02:00", PARIS))).toBe(
+			"2026-10-11T11:00:00Z",
+		);
+		// A year before 100 is not read as 19xx.
+		expect(parseInstant("0026-10-11T11:00Z", PARIS)).toBe(
+			Date.parse("0026-10-11T11:00Z") / 60_000,
+		);
+		// What `new Date().toISOString()` gives, the default `now`.
+		const stamp = new Date(Date.UTC(2026, 9, 11, 11, 0, 0, 42)).toISOString();
+		expect(parseInstant(stamp, PARIS) * 60_000).toBe(Date.parse(stamp));
+	});
+
+	it("refuses an instant the calendar does not have or that is not ISO", () => {
+		const refused = [
+			"2026-02-30T10:00Z",
+			"2026-02-29T10:00Z",
+			"2026-04-31T10:00+02:00",
+			"2026-13-01T10:00Z",
+			"2026-10-11T24:00Z",
+			"2026-10-11T23:60Z",
+			"2026-10-11T23:00:60Z",
+			"2026-10-11T10:00+24:00",
+			"2026-10-11T10:00+01:60",
+			"2026-10-11Z",
+			"2026-10Z",
+			"2026Z",
+			"2026-10-11T10Z",
+			"Sun Oct 11 2026 11:00 GMT+0200",
+			"11 Oct 2026 10:00 Z",
+			"2026/10/11 11:00Z",
+			"+002026-10-11T11:00Z",
+			"1/2/2026 10:00 +0100",
+			"2026-10-11T10:00:00.Z",
+			"2026-10-11T10:00+1",
+		];
+		for (const value of refused) {
+			expect(() => parseInstant(value, PARIS), value).toThrow(RangeError);
+		}
+		// A local time stays a wall-clock reading, minutes only.
+		expect(() => parseInstant("2026-10-11T13:00:00", PARIS)).toThrow(
+			RangeError,
+		);
+	});
+
 	it("refuses what is not a date-time or a zone", () => {
 		expect(() => parseLocalIso("tomorrow", PARIS)).toThrow(RangeError);
 		expect(() => parseLocalIso("2026-13-01T10:00", PARIS)).toThrow(RangeError);

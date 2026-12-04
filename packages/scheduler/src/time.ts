@@ -211,17 +211,67 @@ export function parseLocalIso(value: string, timeZone: string): number {
 }
 
 /**
+ * An ISO 8601 instant with its zone: date, `T` or a space, hours and minutes,
+ * optional seconds and fraction, then `Z`, `+HH:MM` or `+HHMM`.
+ */
+const INSTANT =
+	/^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})(?::(\d{2})(?:\.(\d+))?)?(?:Z|([+-])(\d{2}):?(\d{2}))$/;
+
+/** Ends like an instant that carries its zone: `Z` or an offset. */
+const ZONE_SUFFIX = /(Z|[+-]\d{2}:?\d{2})$/;
+
+/** 400 Gregorian years, a whole number of days: shifts years 0-99 past `Date.UTC`'s 1900 mapping. */
+const MS_PER_400_YEARS = 146_097 * MINUTES_PER_DAY * MS_PER_MINUTE;
+
+/** Reads an ISO instant with `Z` or an offset, to the millisecond, refusing what the calendar has not. */
+function parseZonedIso(value: string): number {
+	const m = INSTANT.exec(value);
+	if (!m) {
+		throw new RangeError(
+			`Expected an instant like "2026-10-11T11:00:00Z" or "2026-10-11T13:00+02:00", got "${value}"`,
+		);
+	}
+	const [year, month, day, hour, minute] = m.slice(1, 6).map(Number) as [
+		number,
+		number,
+		number,
+		number,
+		number,
+	];
+	const second = Number(m[6] ?? 0);
+	const ms = Number(`${m[7] ?? ""}000`.slice(0, 3));
+	const sign = m[8] === "-" ? -1 : 1;
+	const offsetHour = Number(m[9] ?? 0);
+	const offsetMinute = Number(m[10] ?? 0);
+	if (
+		hour > 23 ||
+		minute > 59 ||
+		second > 59 ||
+		offsetHour > 23 ||
+		offsetMinute > 59 ||
+		!isRealDay(year, month, day)
+	) {
+		throw new RangeError(`"${value}" is not a valid instant`);
+	}
+	const minutes = hour * 60 + minute - sign * (offsetHour * 60 + offsetMinute);
+	const total =
+		Date.UTC(year + 400, month - 1, day) -
+		MS_PER_400_YEARS +
+		(minutes * 60 + second) * 1000 +
+		ms;
+	return total / MS_PER_MINUTE;
+}
+
+/**
  * Parses an instant: an ISO date-time with `Z` or an offset, or, without
- * either, a local time in the zone.
+ * either, a local time in the zone. Seconds and a fraction are allowed only
+ * with `Z` or an offset; a day the month does not have, a 24:00 or an
+ * incomplete date are refused rather than rolled over.
  */
 export function parseInstant(value: string, timeZone: string): number {
-	if (/(Z|[+-]\d{2}:?\d{2})$/.test(value)) {
-		const ms = Date.parse(value);
-		if (Number.isNaN(ms))
-			throw new RangeError(`"${value}" is not a valid instant`);
-		return ms / MS_PER_MINUTE;
-	}
-	return parseLocalIso(value, timeZone);
+	return ZONE_SUFFIX.test(value)
+		? parseZonedIso(value)
+		: parseLocalIso(value, timeZone);
 }
 
 /** The instant of a local time of day ("08:00", or minutes) on a local date. */
