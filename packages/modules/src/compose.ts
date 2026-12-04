@@ -305,6 +305,242 @@ interface Resolved {
 	sectionOrigins: (ModuleInfo | undefined)[];
 }
 
+/** One resolved `@use` with at least one valid binding, as both splice modes see it. */
+interface ImportSite {
+	decl: ImportDecl;
+	dep: Resolved;
+	depUri: string;
+	depTitle: string | null;
+	/** The bindings whose export exists (MODULE_EXPORT_NOT_FOUND already raised for the others). */
+	bindings: ImportBinding[];
+	/** The composition's warning list, appended to in place. */
+	warnings: Warning[];
+}
+
+/**
+ * A `--stock`ed import: no AST splice at all, zero timeline cost. Returns the
+ * deferred import that registers the binding (as `is_module_synthetic`, via
+ * kitchen's degraded registration path) once it lands on the importer's
+ * `imports`, and one synthetic shopping-list leaf per binding, sourced from
+ * the module's own real composition (empty when the module has no nutrition
+ * data to source it from).
+ */
+function synthesizeStockedImport(
+	{ decl, dep, depTitle, bindings, warnings }: ImportSite,
+	depAnalyzed: AnalyzedCompilationResult,
+	db: Record<string, IngredientData>,
+): { deferred: DeferredImport; synthetic: Record<string, IngredientData> } {
+	if (decl.retroPlanning) {
+		pushModuleWarning(
+			warnings,
+			ModuleWarningCode.STOCKED_RETRO_PLANNING_IGNORED,
+			{
+				specifier: decl.specifier,
+				loc: decl.retroPlanning.loc ?? decl.loc,
+			},
+		);
+	}
+
+	bindings.forEach((binding) => {
+		if (slugify(cleanRegistryName(binding.local)) in db) {
+			pushModuleWarning(
+				warnings,
+				ModuleWarningCode.MODULE_BINDING_SHADOWS_INGREDIENT,
+				{
+					binding: binding.local,
+					specifier: decl.specifier,
+					loc: decl.loc,
+				},
+			);
+		}
+	});
+
+	const deferred: DeferredImport = {
+		type: ASTNodeType.ImportDecl,
+		specifier: decl.specifier,
+		bindings,
+		registryKind: "module_synthetic",
+		title: depTitle,
+		loc: decl.loc,
+	};
+
+	if (bindings.length > 1) {
+		pushModuleWarning(
+			warnings,
+			ModuleWarningCode.STOCKED_DESTRUCTURED_NUTRITION_BLENDED,
+			{ specifier: decl.specifier, loc: decl.loc },
+		);
+	}
+
+	const synthetic: Record<string, IngredientData> = {};
+	const depTotalMass = depAnalyzed.metrics.totalMass;
+	const depNutrition = depAnalyzed.metrics.nutrition;
+	// `basis.mass` is `accountedMass` (analyzer/nutrition.ts): the mass
+	// of only the base's own ingredients that actually carry nutrition
+	// data, which can be less than the base's full `totalMass`
+	// whenever one of its ingredients has no database entry.
+	const depAccountedMass = depNutrition?.basis?.mass;
+	// The *same* basis the import's own scale factor was computed against —
+	// only sound for a single binding, though: each export has its *own*
+	// yield basis (an undeclared one is measured per-section, not
+	// module-wide), and a destructured import already blends every bound
+	// export's mass into one shared profile
+	// (STOCKED_DESTRUCTURED_NUTRITION_BLENDED). Picking one export's own
+	// basis there would apply *its* yield to every other export's own usage
+	// too — worse than the flat `depTotalMass` the blended case already
+	// accepts as approximate.
+	const primaryExportInfo =
+		bindings.length === 1 ? dep.exports.get(bindings[0]!.exported) : undefined;
+	const yieldBasisMass =
+		(primaryExportInfo && resolveYield(depAnalyzed, primaryExportInfo).value) ??
+		depTotalMass;
+	if (
+		depNutrition?.per100g &&
+		depAccountedMass !== undefined &&
+		yieldBasisMass > 0
+	) {
+		// Deliberately not `depNutrition.per100g` as-is — it's per 100 g
+		// of `accountedMass`, not of `yieldBasisMass` (the mass the scale
+		// factor, and thus the *inlined* splice, actually scales against — see
+		// `resolveYield` above). Rescale by `accountedMass /
+		// yieldBasisMass` first, so a missing-nutrition-data ingredient's
+		// share of the mass isn't silently assumed to carry the same
+		// density as the rest. This keeps a stocked import's contribution
+		// within one rounding step of its inlined-and-scaled equivalent —
+		// the invariant the module-imports docs promise ("switching
+		// --stock on or off never changes what the recipe is").
+		const nutritionPerYieldBasis = Object.fromEntries(
+			Object.entries(depNutrition.per100g).map(([key, value]) => [
+				key,
+				value * (depAccountedMass / yieldBasisMass),
+			]),
+		) as typeof depNutrition.per100g;
+
+		bindings.forEach((binding) => {
+			synthetic[slugify(cleanRegistryName(binding.local))] = {
+				name: binding.local,
+				nutrition: nutritionPerYieldBasis,
+				// Discrete/bare references (`&pate{1}`, `&pate` with no
+				// unit) resolve via mass_standardization.ts's `unit_weight`
+				// path, not a mass unit — without this, standardizeMass
+				// returns null for anything but an explicit mass-unit
+				// quantity (`{300g}`), silently dropping the leaf from
+				// mass/nutrition totals. Uses the module's real measured
+				// mass, not `yieldBasisMass` — a bare/discrete reference is
+				// about how much the thing physically weighs, not about
+				// whichever export section drove the scale factor.
+				physical: { unit_weight: depTotalMass },
+			};
+		});
+	}
+
+	return { deferred, synthetic };
+}
+
+/**
+ * A non-stocked import: the module's sections, scaled by `factor`, renamed
+ * to the importer's bindings, stripped of baker's `*` and stamped with the
+ * module's uri, ready to prepend to the importer's own sections. Returns
+ * them with their origins (aligned 1:1) and the module's own deferred
+ * imports, which travel with its sections. `claimedIds` is the importer's,
+ * shared across its imports to detect SCOPE_CONFLICT between them.
+ */
+function spliceInlineImport(
+	{ decl, dep, depUri, depTitle, bindings, warnings }: ImportSite,
+	factor: number,
+	info: ModuleInfo,
+	claimedIds: Set<string>,
+): {
+	sections: SectionAST[];
+	origins: (ModuleInfo | undefined)[];
+	deferred: DeferredImport[];
+} {
+	const scaledAst = scaleAst(dep.ast, factor);
+	const scaledSections = scaledAst.children as SectionAST[];
+
+	bindings.forEach((binding) => {
+		const exportInfo = dep.exports.get(binding.exported);
+		if (exportInfo) ensureExportDecl(scaledSections, exportInfo);
+	});
+
+	const table = buildRenameTable(scaledSections, dep.exports, bindings);
+	const renamed = applyRename(scaledSections, table);
+	const { sections: debakered, dropped } = dropBakersReference(renamed);
+	if (dropped) {
+		pushModuleWarning(
+			warnings,
+			ModuleWarningCode.IMPORTED_BAKERS_REFERENCE_DROPPED,
+			{
+				specifier: decl.specifier,
+				loc: decl.loc,
+			},
+		);
+	}
+	stampUri(debakered, depUri);
+
+	const collisions = checkRenameCollisions(table.values(), claimedIds);
+	collisions.forEach((name) => {
+		pushWarning(warnings, WarningCode.SCOPE_CONFLICT, {
+			varName: name,
+			section: depTitle,
+			loc: decl.loc,
+		});
+	});
+
+	// `@use`-level retro-planning (Mechanism B) anchors the section(s)
+	// that actually *produce* the bound export(s), not `debakered[0]` —
+	// so ALAP's normal backward chaining pulls every earlier section of
+	// a multi-section module along with it instead of leaving the
+	// producing section stranded near the host's own T-zero.
+	if (decl.retroPlanning) {
+		const targetIndices = new Set(
+			bindings
+				.map((b) => dep.exports.get(b.exported)?.sectionIndex)
+				.filter((i): i is number => i !== undefined),
+		);
+		targetIndices.forEach((i) => {
+			const target = debakered[i];
+			if (!target) return;
+			if (target.retroPlanning) {
+				pushModuleWarning(
+					warnings,
+					ModuleWarningCode.RETRO_PLANNING_OVERRIDE_SHADOWED,
+					{
+						specifier: decl.specifier,
+						loc: decl.retroPlanning?.loc ?? decl.loc,
+					},
+				);
+			}
+			target.retroPlanning = decl.retroPlanning;
+		});
+	}
+
+	const origins = dep.sectionOrigins.map((existing) => existing ?? info);
+
+	// Prerequisite fix: without this, module B's own deferred/
+	// unresolved imports (it importing C itself) are silently
+	// dropped when B is spliced into A — any `&c` reference inside
+	// B's spliced sections then has nothing registering it once
+	// merged into A. No renaming needed: these names are internal to
+	// B and untouched by buildRenameTable/applyRename, which only
+	// rewrites B's *exported* names.
+	//
+	// Stamp `.uri` onto a propagated decl's own `.loc` (with `depUri`
+	// — the module it's propagated *from*) when it doesn't already
+	// carry one: a decl straight out of the parser never has one, so
+	// without this, the MODULE_NOT_FOUND (or similar) warning kitchen
+	// raises once this propagated decl reaches the degraded
+	// registration path loses its cross-file location — colliding
+	// (same code + message) with, and silently discarding via
+	// `finalizeComposed`'s dedup, the properly-`uri`'d diagnostic
+	// `loadModuleGraph` already raised for the exact same failure.
+	const deferred = (dep.ast.imports ?? []).map((d) =>
+		d.loc && !d.loc.uri ? { ...d, loc: { ...d.loc, uri: depUri } } : d,
+	);
+
+	return { sections: debakered, origins, deferred };
+}
+
 /**
  * Composes a loaded `ModuleGraph` into a single flat `RecipeAST` (Phase C/D
  * of the module-imports RFC): every module is visited leaves-first, its own
@@ -470,212 +706,25 @@ export function composeRecipe(
 				mode: isStocked ? "stocked" : "inline",
 			};
 
+			const site: ImportSite = {
+				decl,
+				dep,
+				depUri,
+				depTitle: depModuleTitle,
+				bindings: validBindings,
+				warnings,
+			};
 			if (isStocked) {
 				usedStock.add(depUri);
-
-				if (decl.retroPlanning) {
-					pushModuleWarning(
-						warnings,
-						ModuleWarningCode.STOCKED_RETRO_PLANNING_IGNORED,
-						{
-							specifier: decl.specifier,
-							loc: decl.retroPlanning.loc ?? decl.loc,
-						},
-					);
-				}
-
-				validBindings.forEach((binding) => {
-					if (slugify(cleanRegistryName(binding.local)) in options.db) {
-						pushModuleWarning(
-							warnings,
-							ModuleWarningCode.MODULE_BINDING_SHADOWS_INGREDIENT,
-							{
-								binding: binding.local,
-								specifier: decl.specifier,
-								loc: decl.loc,
-							},
-						);
-					}
-				});
-
-				// No AST splice at all — zero timeline cost. The binding still
-				// registers (as `is_module_synthetic`, via kitchen's degraded
-				// registration path) once this record's own `deferredImports`
-				// land on `composedAst.imports` below.
-				deferredImports.push({
-					type: ASTNodeType.ImportDecl,
-					specifier: decl.specifier,
-					bindings: validBindings,
-					registryKind: "module_synthetic",
-					title: depModuleTitle,
-					loc: decl.loc,
-				});
-
-				if (validBindings.length > 1) {
-					pushModuleWarning(
-						warnings,
-						ModuleWarningCode.STOCKED_DESTRUCTURED_NUTRITION_BLENDED,
-						{ specifier: decl.specifier, loc: decl.loc },
-					);
-				}
-
-				const depTotalMass = depAnalyzed.metrics.totalMass;
-				const depNutrition = depAnalyzed.metrics.nutrition;
-				// `basis.mass` is `accountedMass` (analyzer/nutrition.ts): the mass
-				// of only the base's own ingredients that actually carry nutrition
-				// data, which can be less than the base's full `totalMass`
-				// whenever one of its ingredients has no database entry.
-				const depAccountedMass = depNutrition?.basis?.mass;
-				// The *same* basis `factor` (this import's own scale factor, a few
-				// lines above) was computed against — only sound for a single
-				// binding, though: each export has its *own* yield basis (an
-				// undeclared one is measured per-section, not module-wide), and a
-				// destructured import already blends every bound export's mass
-				// into one shared profile (STOCKED_DESTRUCTURED_NUTRITION_BLENDED).
-				// Picking one export's own basis there would apply *its* yield to
-				// every other export's own usage too — worse than the flat
-				// `depTotalMass` the blended case already accepts as approximate.
-				const primaryExportInfo =
-					validBindings.length === 1
-						? dep.exports.get(validBindings[0]!.exported)
-						: undefined;
-				const yieldBasisMass =
-					(primaryExportInfo &&
-						resolveYield(depAnalyzed, primaryExportInfo).value) ??
-					depTotalMass;
-				if (
-					depNutrition?.per100g &&
-					depAccountedMass !== undefined &&
-					yieldBasisMass > 0
-				) {
-					// Deliberately not `depNutrition.per100g` as-is — it's per 100 g
-					// of `accountedMass`, not of `yieldBasisMass` (the mass `factor`,
-					// and thus the *inlined* splice, actually scales against — see
-					// `resolveYield` above). Rescale by `accountedMass /
-					// yieldBasisMass` first, so a missing-nutrition-data ingredient's
-					// share of the mass isn't silently assumed to carry the same
-					// density as the rest. This keeps a stocked import's contribution
-					// within one rounding step of its inlined-and-scaled equivalent —
-					// the invariant the module-imports docs promise ("switching
-					// --stock on or off never changes what the recipe is").
-					const nutritionPerYieldBasis = Object.fromEntries(
-						Object.entries(depNutrition.per100g).map(([key, value]) => [
-							key,
-							value * (depAccountedMass / yieldBasisMass),
-						]),
-					) as typeof depNutrition.per100g;
-
-					validBindings.forEach((binding) => {
-						syntheticIngredients[slugify(cleanRegistryName(binding.local))] = {
-							name: binding.local,
-							nutrition: nutritionPerYieldBasis,
-							// Discrete/bare references (`&pate{1}`, `&pate` with no
-							// unit) resolve via mass_standardization.ts's `unit_weight`
-							// path, not a mass unit — without this, standardizeMass
-							// returns null for anything but an explicit mass-unit
-							// quantity (`{300g}`), silently dropping the leaf from
-							// mass/nutrition totals. Uses the module's real measured
-							// mass, not `yieldBasisMass` — a bare/discrete reference is
-							// about how much the thing physically weighs, not about
-							// whichever export section drove the scale factor.
-							physical: { unit_weight: depTotalMass },
-						};
-					});
-				}
-
+				const stocked = synthesizeStockedImport(site, depAnalyzed, options.db);
+				deferredImports.push(stocked.deferred);
+				Object.assign(syntheticIngredients, stocked.synthetic);
 				stockedInfos.push(info);
 			} else {
-				const scaledAst = scaleAst(dep.ast, factor);
-				const scaledSections = scaledAst.children as SectionAST[];
-
-				validBindings.forEach((binding) => {
-					const exportInfo = dep.exports.get(binding.exported);
-					if (exportInfo) ensureExportDecl(scaledSections, exportInfo);
-				});
-
-				const table = buildRenameTable(
-					scaledSections,
-					dep.exports,
-					validBindings,
-				);
-				const renamed = applyRename(scaledSections, table);
-				const { sections: debakered, dropped } = dropBakersReference(renamed);
-				if (dropped) {
-					pushModuleWarning(
-						warnings,
-						ModuleWarningCode.IMPORTED_BAKERS_REFERENCE_DROPPED,
-						{
-							specifier: decl.specifier,
-							loc: decl.loc,
-						},
-					);
-				}
-				stampUri(debakered, depUri);
-
-				const collisions = checkRenameCollisions(table.values(), claimedIds);
-				collisions.forEach((name) => {
-					pushWarning(warnings, WarningCode.SCOPE_CONFLICT, {
-						varName: name,
-						section: depModuleTitle,
-						loc: decl.loc,
-					});
-				});
-
-				// `@use`-level retro-planning (Mechanism B) anchors the section(s)
-				// that actually *produce* the bound export(s), not `debakered[0]` —
-				// so ALAP's normal backward chaining pulls every earlier section of
-				// a multi-section module along with it instead of leaving the
-				// producing section stranded near the host's own T-zero.
-				if (decl.retroPlanning) {
-					const targetIndices = new Set(
-						validBindings
-							.map((b) => dep.exports.get(b.exported)?.sectionIndex)
-							.filter((i): i is number => i !== undefined),
-					);
-					targetIndices.forEach((i) => {
-						const target = debakered[i];
-						if (!target) return;
-						if (target.retroPlanning) {
-							pushModuleWarning(
-								warnings,
-								ModuleWarningCode.RETRO_PLANNING_OVERRIDE_SHADOWED,
-								{
-									specifier: decl.specifier,
-									loc: decl.retroPlanning?.loc ?? decl.loc,
-								},
-							);
-						}
-						target.retroPlanning = decl.retroPlanning;
-					});
-				}
-
-				prepended.push(...debakered);
-				dep.sectionOrigins.forEach((existing) => {
-					prependedOrigins.push(existing ?? info);
-				});
-
-				// Prerequisite fix: without this, module B's own deferred/
-				// unresolved imports (it importing C itself) are silently
-				// dropped when B is spliced into A — any `&c` reference inside
-				// B's spliced sections then has nothing registering it once
-				// merged into A. No renaming needed: these names are internal to
-				// B and untouched by buildRenameTable/applyRename, which only
-				// rewrites B's *exported* names.
-				//
-				// Stamp `.uri` onto a propagated decl's own `.loc` (with `depUri`
-				// — the module it's propagated *from*) when it doesn't already
-				// carry one: a decl straight out of the parser never has one, so
-				// without this, the MODULE_NOT_FOUND (or similar) warning kitchen
-				// raises once this propagated decl reaches the degraded
-				// registration path loses its cross-file location — colliding
-				// (same code + message) with, and silently discarding via
-				// `finalizeComposed`'s dedup, the properly-`uri`'d diagnostic
-				// `loadModuleGraph` already raised for the exact same failure.
-				deferredImports.push(
-					...(dep.ast.imports ?? []).map((d) =>
-						d.loc && !d.loc.uri ? { ...d, loc: { ...d.loc, uri: depUri } } : d,
-					),
-				);
+				const inline = spliceInlineImport(site, factor, info, claimedIds);
+				prepended.push(...inline.sections);
+				prependedOrigins.push(...inline.origins);
+				deferredImports.push(...inline.deferred);
 			}
 
 			meta = mergeDensities(
