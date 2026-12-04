@@ -5,6 +5,7 @@ export * from "./graph";
 export * from "./rename";
 export * from "./yield";
 export * from "./compose";
+export * from "./pipeline";
 export * from "./reverse-deps";
 export * from "./warnings";
 export * from "./types";
