@@ -1,0 +1,381 @@
+{
+  "meta": {},
+  "registry": {
+    "ingredients": {},
+    "cookware": {
+      "oven": {
+        "id": "oven",
+        "name": "oven"
+      }
+    }
+  },
+  "shopping_list": [],
+  "cookware": [
+    {
+      "id": "oven",
+      "_usageId": "1",
+      "fixed": false
+    },
+    {
+      "id": "oven",
+      "_usageId": "2",
+      "fixed": false
+    }
+  ],
+  "sections": [
+    {
+      "title": "Tarts",
+      "ingredients": [],
+      "cookware": [
+        {
+          "id": "oven",
+          "_usageId": "1",
+          "fixed": false
+        }
+      ],
+      "steps": [
+        {
+          "type": "step",
+          "content": [
+            "Bake the tarts in the ",
+            {
+              "id": "oven",
+              "_usageId": "1",
+              "fixed": false
+            },
+            "for ",
+            {
+              "type": "timer",
+              "isPassive": true,
+              "raw": "30min",
+              "quantity": {
+                "type": "single",
+                "value": 30,
+                "text": "30"
+              },
+              "unit": "min",
+              "minutes": 30
+            },
+            "."
+          ],
+          "timings": {
+            "start": 0,
+            "end": 0,
+            "activeDuration": 0
+          },
+          "backgroundTasks": [
+            {
+              "duration": 30,
+              "startOffset": 0
+            }
+          ]
+        }
+      ],
+      "metrics": {
+        "totalMass": 0,
+        "massStatus": "incomplete",
+        "missingMassIngredients": []
+      }
+    },
+    {
+      "title": "Bread",
+      "ingredients": [],
+      "cookware": [
+        {
+          "id": "oven",
+          "_usageId": "2",
+          "fixed": false
+        }
+      ],
+      "steps": [
+        {
+          "type": "step",
+          "content": [
+            "Bake the loaf in the ",
+            {
+              "id": "oven",
+              "_usageId": "2",
+              "fixed": false
+            },
+            "for ",
+            {
+              "type": "timer",
+              "isPassive": true,
+              "raw": "20min",
+              "quantity": {
+                "type": "single",
+                "value": 20,
+                "text": "20"
+              },
+              "unit": "min",
+              "minutes": 20
+            },
+            "."
+          ],
+          "timings": {
+            "start": 0,
+            "end": 0,
+            "activeDuration": 0
+          },
+          "backgroundTasks": [
+            {
+              "duration": 20,
+              "startOffset": 0
+            }
+          ]
+        }
+      ],
+      "metrics": {
+        "totalMass": 0,
+        "massStatus": "incomplete",
+        "missingMassIngredients": []
+      }
+    },
+    {
+      "title": "Serve",
+      "ingredients": [],
+      "cookware": [],
+      "steps": [
+        {
+          "type": "step",
+          "content": [
+            "Serve everything."
+          ],
+          "timings": {
+            "start": 0,
+            "end": 2,
+            "activeDuration": 2
+          }
+        }
+      ],
+      "metrics": {
+        "totalMass": 0,
+        "massStatus": "incomplete",
+        "missingMassIngredients": []
+      }
+    }
+  ],
+  "warnings": [
+    {
+      "code": "PASSIVE_OVERLAP_SAME_COOKWARE",
+      "message": "Two passive timers overlap and both use #oven: step 1 of section 'Tarts' and step 1 of section 'Bread'. If one is meant to follow the other, give them the same named track, for example ~_oven{…}, so they take turns.",
+      "item": "step 1 of section 'Tarts'",
+      "loc": {
+        "start": 0,
+        "end": 54
+      }
+    }
+  ],
+  "metrics": {
+    "totalTime": 31,
+    "totalBreakdown": [
+      {
+        "label": "section_active:Serve",
+        "duration": 2
+      },
+      {
+        "label": "timer_passive",
+        "duration": 28
+      }
+    ],
+    "idleTime": 28,
+    "activeTime": 2,
+    "activeBreakdown": [
+      {
+        "label": "section_active:Serve",
+        "duration": 2
+      }
+    ],
+    "preparationTime": 1,
+    "prepBreakdown": [
+      {
+        "label": "cookware_overhead",
+        "duration": 1
+      }
+    ],
+    "totalMass": 0,
+    "massStatus": "incomplete",
+    "missingMassIngredients": [],
+    "nutrition": {
+      "total": {
+        "calories": 0,
+        "fat": 0,
+        "carbs": 0,
+        "protein": 0
+      },
+      "isEstimate": false,
+      "coverage": 0
+    }
+  },
+  "miseEnPlace": [
+    {
+      "section": 0,
+      "duration": 1,
+      "items": [
+        {
+          "kind": "gather",
+          "target": "cookware",
+          "count": 1,
+          "duration": 1
+        }
+      ]
+    }
+  ],
+  "tasks": {
+    "tasks": [
+      {
+        "id": "s0.prep",
+        "kind": "prep",
+        "section": 0,
+        "duration": {
+          "nominal": 1
+        },
+        "items": [
+          {
+            "kind": "gather",
+            "target": "cookware",
+            "count": 1,
+            "duration": 1
+          }
+        ],
+        "after": []
+      },
+      {
+        "id": "s0.0",
+        "kind": "step",
+        "section": 0,
+        "step": 0,
+        "duration": {
+          "nominal": 0
+        },
+        "after": []
+      },
+      {
+        "id": "s0.0.t0",
+        "kind": "passive",
+        "section": 0,
+        "step": 0,
+        "offset": 0,
+        "duration": {
+          "nominal": 30
+        },
+        "after": [
+          "s0.0"
+        ]
+      },
+      {
+        "id": "s1.0",
+        "kind": "step",
+        "section": 1,
+        "step": 0,
+        "duration": {
+          "nominal": 0
+        },
+        "after": []
+      },
+      {
+        "id": "s1.0.t0",
+        "kind": "passive",
+        "section": 1,
+        "step": 0,
+        "offset": 0,
+        "duration": {
+          "nominal": 20
+        },
+        "after": [
+          "s1.0"
+        ]
+      },
+      {
+        "id": "s2.0",
+        "kind": "step",
+        "section": 2,
+        "step": 0,
+        "duration": {
+          "nominal": 2
+        },
+        "after": []
+      }
+    ],
+    "sections": [
+      {
+        "day": 0
+      },
+      {
+        "day": 0
+      },
+      {
+        "day": 0
+      }
+    ]
+  },
+  "schedule": {
+    "miseEnPlace": "perSection",
+    "rests": "shortest",
+    "totalTime": 31,
+    "activeTime": 2,
+    "preparationTime": 1,
+    "idleTime": 28,
+    "blocks": [
+      {
+        "kind": "prep",
+        "task": "s0.prep",
+        "section": 0,
+        "start": 0,
+        "end": 1
+      },
+      {
+        "kind": "step",
+        "task": "s0.0",
+        "section": 0,
+        "step": 0,
+        "start": 1,
+        "end": 1
+      },
+      {
+        "kind": "step",
+        "task": "s1.0",
+        "section": 1,
+        "step": 0,
+        "start": 1,
+        "end": 1
+      },
+      {
+        "kind": "step",
+        "task": "s2.0",
+        "section": 2,
+        "step": 0,
+        "start": 1,
+        "end": 3
+      },
+      {
+        "kind": "passive",
+        "task": "s1.0.t0",
+        "section": 1,
+        "step": 0,
+        "start": 1,
+        "end": 21
+      },
+      {
+        "kind": "passive",
+        "task": "s0.0.t0",
+        "section": 0,
+        "step": 0,
+        "start": 1,
+        "end": 31
+      }
+    ],
+    "days": [
+      {
+        "day": 0,
+        "start": 0,
+        "end": 3,
+        "sections": [
+          0,
+          1,
+          2
+        ]
+      }
+    ]
+  }
+}

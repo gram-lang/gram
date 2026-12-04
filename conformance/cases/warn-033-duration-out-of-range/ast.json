@@ -1,0 +1,142 @@
+{
+  "type": "Recipe",
+  "meta": {},
+  "imports": [],
+  "children": [
+    {
+      "type": "Section",
+      "title": "Vinegar",
+      "retroPlanning": null,
+      "intermediateDecl": null,
+      "children": [
+        {
+          "type": "Step",
+          "action": null,
+          "children": [
+            {
+              "type": "Text",
+              "value": "Leave the ",
+              "loc": {
+                "start": 12,
+                "end": 22
+              }
+            },
+            {
+              "type": "Ingredient",
+              "name": "wine",
+              "modifiers": [],
+              "quantity": {
+                "type": "Quantity",
+                "value": {
+                  "type": "single",
+                  "value": 1,
+                  "text": "1"
+                },
+                "unit": "l",
+                "fixed": false,
+                "loc": {
+                  "start": 28,
+                  "end": 31
+                }
+              },
+              "alias": null,
+              "preparation": null,
+              "composite": null,
+              "loc": {
+                "start": 22,
+                "end": 32
+              }
+            },
+            {
+              "type": "Text",
+              "value": "to turn for ",
+              "loc": {
+                "start": 33,
+                "end": 45
+              }
+            },
+            {
+              "type": "Timer",
+              "name": "turning",
+              "raw": "9000000h",
+              "quantity": {
+                "type": "Quantity",
+                "value": {
+                  "type": "single",
+                  "value": 9000000,
+                  "text": "9000000"
+                },
+                "unit": "h",
+                "fixed": false,
+                "loc": {
+                  "start": 54,
+                  "end": 62
+                }
+              },
+              "isPassive": false,
+              "loc": {
+                "start": 45,
+                "end": 63
+              }
+            },
+            {
+              "type": "Text",
+              "value": ".",
+              "loc": {
+                "start": 63,
+                "end": 64
+              }
+            }
+          ],
+          "loc": {
+            "start": 12,
+            "end": 66
+          }
+        }
+      ],
+      "loc": {
+        "start": 0,
+        "end": 66
+      }
+    },
+    {
+      "type": "Section",
+      "title": "Serve",
+      "retroPlanning": {
+        "raw": "-365001d",
+        "sign": -1,
+        "value": 365001,
+        "unit": "d",
+        "loc": {
+          "start": 75,
+          "end": 86
+        }
+      },
+      "intermediateDecl": null,
+      "children": [
+        {
+          "type": "Step",
+          "action": null,
+          "children": [
+            {
+              "type": "Text",
+              "value": "Serve the vinegar.",
+              "loc": {
+                "start": 88,
+                "end": 106
+              }
+            }
+          ],
+          "loc": {
+            "start": 88,
+            "end": 107
+          }
+        }
+      ],
+      "loc": {
+        "start": 66,
+        "end": 107
+      }
+    }
+  ]
+}

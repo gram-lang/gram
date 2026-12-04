@@ -1,0 +1,105 @@
+{
+  "type": "Recipe",
+  "meta": {},
+  "imports": [],
+  "children": [
+    {
+      "type": "Section",
+      "title": "Prep",
+      "retroPlanning": null,
+      "intermediateDecl": null,
+      "children": [
+        {
+          "type": "Step",
+          "action": null,
+          "children": [
+            {
+              "type": "Text",
+              "value": "Zest ",
+              "loc": {
+                "start": 9,
+                "end": 14
+              }
+            },
+            {
+              "type": "Ingredient",
+              "name": "lemon zest",
+              "modifiers": [],
+              "quantity": {
+                "type": "Quantity",
+                "value": {
+                  "type": "single",
+                  "value": 1,
+                  "text": "1"
+                },
+                "unit": null,
+                "fixed": false,
+                "loc": {
+                  "start": 26,
+                  "end": 27
+                }
+              },
+              "alias": null,
+              "preparation": null,
+              "composite": null,
+              "loc": {
+                "start": 14,
+                "end": 28
+              }
+            },
+            {
+              "type": "Text",
+              "value": "< ",
+              "loc": {
+                "start": 29,
+                "end": 31
+              }
+            },
+            {
+              "type": "Ingredient",
+              "name": "lemon",
+              "modifiers": [],
+              "quantity": {
+                "type": "Quantity",
+                "value": {
+                  "type": "single",
+                  "value": 2,
+                  "text": "2"
+                },
+                "unit": null,
+                "fixed": false,
+                "loc": {
+                  "start": 38,
+                  "end": 39
+                }
+              },
+              "alias": null,
+              "preparation": null,
+              "composite": null,
+              "loc": {
+                "start": 31,
+                "end": 40
+              }
+            },
+            {
+              "type": "Text",
+              "value": "finely.",
+              "loc": {
+                "start": 41,
+                "end": 48
+              }
+            }
+          ],
+          "loc": {
+            "start": 9,
+            "end": 49
+          }
+        }
+      ],
+      "loc": {
+        "start": 0,
+        "end": 49
+      }
+    }
+  ]
+}
