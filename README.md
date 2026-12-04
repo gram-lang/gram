@@ -11,7 +11,7 @@
     <img src="https://img.shields.io/badge/Made%20in-EU-003399?labelColor=003399&logo=europeanunion&logoColor=FFFFFF&style=flat-square" alt="Made in EU" />
   </p>
   <p>
-    An open-source recipe DSL (GPL-3.0) for developers who cook, and for anyone building recipe tooling. Gram compiles plain-text <code>.gram</code> files into strict, deterministic JSON, backed by a CLI, a Language Server (LSP), and editor integrations.
+    An open-source recipe DSL (GPL-3.0) for developers who cook and anyone building culinary tools. Keep your recipes in plain-text <code>.gram</code> files you own. Gram compiles them into structured, deterministic JSON, backed by a CLI, a Language Server (LSP), and editor integrations.
   </p>
   <p>
     <a href="https://gram-lang.org">Website</a> • <a href="https://gram-lang.org/play">Playground</a> • <a href="https://gram-lang.org/docs/">Documentation</a>
