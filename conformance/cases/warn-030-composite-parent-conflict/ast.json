@@ -1,0 +1,149 @@
+{
+  "type": "Recipe",
+  "meta": {},
+  "imports": [],
+  "children": [
+    {
+      "type": "Section",
+      "title": "Zest",
+      "retroPlanning": null,
+      "intermediateDecl": null,
+      "children": [
+        {
+          "type": "Step",
+          "action": null,
+          "children": [
+            {
+              "type": "Text",
+              "value": "Squeeze the ",
+              "loc": {
+                "start": 9,
+                "end": 21
+              }
+            },
+            {
+              "type": "Ingredient",
+              "name": "juice",
+              "modifiers": [],
+              "quantity": {
+                "type": "Quantity",
+                "value": {
+                  "type": "single",
+                  "value": 1,
+                  "text": "1"
+                },
+                "unit": null,
+                "fixed": false,
+                "loc": {
+                  "start": 28,
+                  "end": 29
+                }
+              },
+              "alias": null,
+              "preparation": null,
+              "composite": {
+                "type": "Composite",
+                "parent": "lemon",
+                "quantity": {
+                  "type": "Quantity",
+                  "value": {
+                    "type": "single",
+                    "value": 1,
+                    "text": "1"
+                  },
+                  "unit": null,
+                  "fixed": false,
+                  "loc": {
+                    "start": 38,
+                    "end": 39
+                  }
+                },
+                "preparation": null,
+                "loc": {
+                  "start": 30,
+                  "end": 40
+                }
+              },
+              "loc": {
+                "start": 21,
+                "end": 40
+              }
+            },
+            {
+              "type": "Text",
+              "value": "and the ",
+              "loc": {
+                "start": 41,
+                "end": 49
+              }
+            },
+            {
+              "type": "Ingredient",
+              "name": "juice",
+              "modifiers": [],
+              "quantity": {
+                "type": "Quantity",
+                "value": {
+                  "type": "single",
+                  "value": 1,
+                  "text": "1"
+                },
+                "unit": null,
+                "fixed": false,
+                "loc": {
+                  "start": 56,
+                  "end": 57
+                }
+              },
+              "alias": null,
+              "preparation": null,
+              "composite": {
+                "type": "Composite",
+                "parent": "orange",
+                "quantity": {
+                  "type": "Quantity",
+                  "value": {
+                    "type": "single",
+                    "value": 1,
+                    "text": "1"
+                  },
+                  "unit": null,
+                  "fixed": false,
+                  "loc": {
+                    "start": 67,
+                    "end": 68
+                  }
+                },
+                "preparation": null,
+                "loc": {
+                  "start": 58,
+                  "end": 69
+                }
+              },
+              "loc": {
+                "start": 49,
+                "end": 69
+              }
+            },
+            {
+              "type": "Text",
+              "value": ".",
+              "loc": {
+                "start": 69,
+                "end": 70
+              }
+            }
+          ],
+          "loc": {
+            "start": 9,
+            "end": 71
+          }
+        }
+      ],
+      "loc": {
+        "start": 0,
+        "end": 71
+      }
+    }
+  ]
+}

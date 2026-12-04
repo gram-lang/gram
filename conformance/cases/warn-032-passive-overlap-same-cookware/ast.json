@@ -1,0 +1,215 @@
+{
+  "type": "Recipe",
+  "meta": {},
+  "imports": [],
+  "children": [
+    {
+      "type": "Section",
+      "title": "Tarts",
+      "retroPlanning": null,
+      "intermediateDecl": null,
+      "children": [
+        {
+          "type": "Step",
+          "action": null,
+          "children": [
+            {
+              "type": "Text",
+              "value": "Bake the tarts in the ",
+              "loc": {
+                "start": 10,
+                "end": 32
+              }
+            },
+            {
+              "type": "Cookware",
+              "name": "oven",
+              "modifiers": [],
+              "alias": null,
+              "quantity": {
+                "type": "Quantity",
+                "fixed": false,
+                "loc": {
+                  "start": 32,
+                  "end": 37
+                }
+              },
+              "preparation": null,
+              "loc": {
+                "start": 32,
+                "end": 37
+              }
+            },
+            {
+              "type": "Text",
+              "value": "for ",
+              "loc": {
+                "start": 38,
+                "end": 42
+              }
+            },
+            {
+              "type": "Timer",
+              "name": null,
+              "raw": "30min",
+              "quantity": {
+                "type": "Quantity",
+                "value": {
+                  "type": "single",
+                  "value": 30,
+                  "text": "30"
+                },
+                "unit": "min",
+                "fixed": false,
+                "loc": {
+                  "start": 45,
+                  "end": 50
+                }
+              },
+              "isPassive": true,
+              "loc": {
+                "start": 42,
+                "end": 51
+              }
+            },
+            {
+              "type": "Text",
+              "value": ".",
+              "loc": {
+                "start": 51,
+                "end": 52
+              }
+            }
+          ],
+          "loc": {
+            "start": 10,
+            "end": 54
+          }
+        }
+      ],
+      "loc": {
+        "start": 0,
+        "end": 54
+      }
+    },
+    {
+      "type": "Section",
+      "title": "Bread",
+      "retroPlanning": null,
+      "intermediateDecl": null,
+      "children": [
+        {
+          "type": "Step",
+          "action": null,
+          "children": [
+            {
+              "type": "Text",
+              "value": "Bake the loaf in the ",
+              "loc": {
+                "start": 64,
+                "end": 85
+              }
+            },
+            {
+              "type": "Cookware",
+              "name": "oven",
+              "modifiers": [],
+              "alias": null,
+              "quantity": {
+                "type": "Quantity",
+                "fixed": false,
+                "loc": {
+                  "start": 85,
+                  "end": 90
+                }
+              },
+              "preparation": null,
+              "loc": {
+                "start": 85,
+                "end": 90
+              }
+            },
+            {
+              "type": "Text",
+              "value": "for ",
+              "loc": {
+                "start": 91,
+                "end": 95
+              }
+            },
+            {
+              "type": "Timer",
+              "name": null,
+              "raw": "20min",
+              "quantity": {
+                "type": "Quantity",
+                "value": {
+                  "type": "single",
+                  "value": 20,
+                  "text": "20"
+                },
+                "unit": "min",
+                "fixed": false,
+                "loc": {
+                  "start": 98,
+                  "end": 103
+                }
+              },
+              "isPassive": true,
+              "loc": {
+                "start": 95,
+                "end": 104
+              }
+            },
+            {
+              "type": "Text",
+              "value": ".",
+              "loc": {
+                "start": 104,
+                "end": 105
+              }
+            }
+          ],
+          "loc": {
+            "start": 64,
+            "end": 107
+          }
+        }
+      ],
+      "loc": {
+        "start": 54,
+        "end": 107
+      }
+    },
+    {
+      "type": "Section",
+      "title": "Serve",
+      "retroPlanning": null,
+      "intermediateDecl": null,
+      "children": [
+        {
+          "type": "Step",
+          "action": null,
+          "children": [
+            {
+              "type": "Text",
+              "value": "Serve everything.",
+              "loc": {
+                "start": 117,
+                "end": 134
+              }
+            }
+          ],
+          "loc": {
+            "start": 117,
+            "end": 135
+          }
+        }
+      ],
+      "loc": {
+        "start": 107,
+        "end": 135
+      }
+    }
+  ]
+}
