@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.6.2](https://git.gram-lang.org/gram-lang/gram/compare/v.1.6.1...v.1.6.2) - 2026-12-04
+
+### Bug fixes and improvements
+- **Analyzer & Kitchen**: Clarified `NO_BAKERS_REFERENCE` and `INVALID_BAKERS_REFERENCE` warning messages and stopped suggesting the CLI-only `--bakers-reference` flag in the editor and playground.
+- **Language Server**: Imported module yields in the editor now stay up to date when editing nested modules, updating the ingredient database, or opening a project.
+
+---
+
 ## [1.6.1](https://git.gram-lang.org/gram-lang/gram/compare/v.1.6.0...v.1.6.1) - 2026-12-02
 
 ### Bug fixes and improvements
