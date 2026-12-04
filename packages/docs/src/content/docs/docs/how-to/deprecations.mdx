@@ -19,6 +19,7 @@ This page documents all features currently deprecated across Gram, categorized b
 | Writing an editor client for the language server | See [Language server preview notification](#language-server-preview-notification). |
 | Programmatic integration of `@gram-lang/kitchen` or `@gram-lang/analyzer` | See [Compiled JSON fields](#compiled-json-fields), [`calculatePreparationTime`](#the-calculatepreparationtime-function), and [Backwards compatibility with older JSON](#backwards-compatibility-with-older-json). |
 | Rendering the HTML recipe with `toHTML()` options (`@gram-lang/renderer`) | See [The `interactiveNutrition` option](#the-interactivenutrition-option) and [The `interactiveScaling` option](#the-interactivescaling-option). |
+| Programmatic integration of `@gram-lang/scheduler` | See [The `scheduleALAP` export](#the-schedulealap-export). |
 | Reading the strings of `@gram-lang/i18n` to build a custom view | See [The `runSheetRange` string](#the-runsheetrange-string) and [Playground view labels](#playground-view-labels). |
 
 To audit your application code, see [Identify deprecated usages in your codebase](#identify-deprecated-usages-in-your-codebase).
@@ -281,6 +282,24 @@ const html = toHTML(recipe); // shows "6 portions ×1.5"
 
 The option keeps working until 2.0.0. In the playground, the portions are set in the **Quantities** settings, which a click on the portions of the recipe opens.
 
+### The `scheduleALAP` export
+
+<Since v="1.7.0" type="deprecated" />
+
+**Deprecated:** the `scheduleALAP` export of `@gram-lang/scheduler`. **Recommended replacement:** `layout()`.
+
+`scheduleALAP` is the backward pass of `layout()`: it writes the latest start of each step onto the schedules it is given. It was only exported for the legacy step timings of kitchen, which go in 2.0.0 too. `layout(graph, options)` runs the same pass on schedules of its own and never modifies the task graph it is given. The export keeps working until 2.0.0.
+
+```typescript
+// Before
+scheduleALAP(schedules, sections, diagnostics); // writes on schedules
+
+// After
+import { layout } from '@gram-lang/scheduler';
+
+const { schedule, diagnostics } = layout(recipe.tasks, { miseEnPlace: 'upfront' });
+```
+
 ### Backwards compatibility with older JSON
 
 <Since v="1.4.0" type="deprecated" />
@@ -296,7 +315,7 @@ To differentiate formats, inspect the `generator` metadata: recipes compiled wit
 Search your source code for deprecated identifier names. Object destructuring (`const { totalTime } = recipe.metrics`) is also detected:
 
 ```bash
-grep -rnE "\b(timings|backgroundTasks|totalTime|idleTime|activeTime|activeBreakdown|prepBreakdown|totalBreakdown|calculatePreparationTime)\b" src/
+grep -rnE "\b(timings|backgroundTasks|totalTime|idleTime|activeTime|activeBreakdown|prepBreakdown|totalBreakdown|calculatePreparationTime|scheduleALAP)\b" src/
 ```
 
 When writing TypeScript, deprecated properties and functions from `@gram-lang/kitchen` are automatically struck through in modern IDEs, with the recommended replacement indicated in hover tooltips.
