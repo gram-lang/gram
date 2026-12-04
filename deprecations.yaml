@@ -243,3 +243,13 @@ deprecations:
       - "packages/renderer/src/views/recipe/html.ts"
       - "packages/i18n/src/locales/en.ts"
       - "packages/i18n/src/locales/fr.ts"
+
+  - id: scheduler-schedule-alap-export
+    layer: api
+    deprecatedIn: "1.7.0"
+    targetRemoval: "2.0.0"
+    status: active
+    description: "The scheduleALAP export of @gram-lang/scheduler, the backward pass of layout(), which writes on the schedules it is given: it was only exported for the legacy step timings of kitchen, removed in 2.0.0 too"
+    replacement: "layout(graph, options), which runs the backward pass on schedules of its own and never modifies the task graph it is given"
+    files:
+      - "packages/scheduler/src/index.ts"

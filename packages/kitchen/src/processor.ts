@@ -160,6 +160,19 @@ function checkAmbiguousNumber(
  * percentage (`{1,000% &dough}`), a section anchor (`~{-1,000h}`). `text` is
  * the bare number, without sign, unit or `%`.
  */
+/**
+ * "1,000" → "1000": drops each comma between a digit and a group of exactly
+ * three digits. The digit after the group is checked by hand rather than
+ * with a lookahead, which the core packages do not use (see
+ * `conformance/portability.test.ts`).
+ */
+function dropThousandsCommas(text: string): string {
+	return text.replace(/(\d),(\d{3})/g, (match, before, group, at) => {
+		const next = text.charCodeAt(at + match.length);
+		return next >= 48 && next <= 57 ? match : before + group;
+	});
+}
+
 function checkAmbiguousText(
 	ctx: ProcessorContext,
 	text: string | undefined,
@@ -171,7 +184,7 @@ function checkAmbiguousText(
 	pushWarning(ctx, WarningCode.AMBIGUOUS_NUMBER, {
 		value: text,
 		read,
-		suggestion: text.replace(/(\d),(\d{3})(?!\d)/g, "$1$2"),
+		suggestion: dropThousandsCommas(text),
 		item,
 		loc,
 	});

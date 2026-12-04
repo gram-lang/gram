@@ -19,6 +19,7 @@ Cette page répertorie l'ensemble des éléments dépréciés dans Gram, organis
 | Développement d'un client d'éditeur pour le serveur de langage | Voir [Notification d'aperçu du serveur de langage](#notification-daperçu-du-serveur-de-langage). |
 | Intégration programmatique de `@gram-lang/kitchen` ou `@gram-lang/analyzer` | Consultez [Champs du JSON compilé](#champs-du-json-compilé), [`calculatePreparationTime`](#la-fonction-calculatepreparationtime) et [Compatibilité avec les versions antérieures](#compatibilité-avec-les-versions-antérieures). |
 | Rendu de la recette HTML avec les options de `toHTML()` (`@gram-lang/renderer`) | Consultez [L'option `interactiveNutrition`](#loption-interactivenutrition) et [L'option `interactiveScaling`](#loption-interactivescaling). |
+| Intégration programmatique de `@gram-lang/scheduler` | Voir [L'export `scheduleALAP`](#lexport-schedulealap). |
 | Lecture des chaînes de `@gram-lang/i18n` pour construire une vue personnalisée | Consultez [La chaîne `runSheetRange`](#la-chaîne-runsheetrange) et [Libellés des vues du playground](#libellés-des-vues-du-playground). |
 
 Pour vérifier l'état de votre code applicatif, reportez-vous à la section [Identifier les usages dépréciés dans votre code](#identifier-les-usages-dépréciés-dans-votre-code).
@@ -281,6 +282,24 @@ const html = toHTML(recipe); // affiche « 6 portions ×1,5 »
 
 L'option continue de fonctionner jusqu'à la 2.0.0. Dans le playground, les portions se règlent dans les réglages **Quantités**, qu'un clic sur les portions de la recette ouvre directement.
 
+### L'export `scheduleALAP`
+
+<Since v="1.7.0" type="deprecated" />
+
+**Déprécié :** l'export `scheduleALAP` de `@gram-lang/scheduler`. **Remplacement recommandé :** `layout()`.
+
+`scheduleALAP`, c'est la passe arrière de `layout()` : elle inscrit le début au plus tard de chaque étape directement dans les plannings qu'on lui passe. Elle n'était exportée que pour l'horodatage hérité des étapes de kitchen, qui disparaît lui aussi en 2.0.0. `layout(graph, options)` fait la même passe sur ses propres plannings, sans jamais toucher au graphe de tâches reçu. L'export reste disponible jusqu'à la 2.0.0.
+
+```typescript
+// Avant
+scheduleALAP(schedules, sections, diagnostics); // modifie schedules
+
+// Après
+import { layout } from '@gram-lang/scheduler';
+
+const { schedule, diagnostics } = layout(recipe.tasks, { miseEnPlace: 'upfront' });
+```
+
 ### Compatibilité avec les versions antérieures
 
 <Since v="1.4.0" type="deprecated" />
@@ -296,7 +315,7 @@ Pour distinguer les deux formats, examinez la métadonnée `generator` : une rec
 Vous pouvez rechercher les identifiants dépréciés au sein de votre base de code. La déstructuration d'objets (`const { totalTime } = recipe.metrics`) est également ciblée par cette commande :
 
 ```bash
-grep -rnE "\b(timings|backgroundTasks|totalTime|idleTime|activeTime|activeBreakdown|prepBreakdown|totalBreakdown|calculatePreparationTime)\b" src/
+grep -rnE "\b(timings|backgroundTasks|totalTime|idleTime|activeTime|activeBreakdown|prepBreakdown|totalBreakdown|calculatePreparationTime|scheduleALAP)\b" src/
 ```
 
 Si vous développez en TypeScript, les champs et fonctions dépréciés de `@gram-lang/kitchen` sont signalés visuellement (texte barré) dans votre environnement avec l'alternative recommandée affichée dans l'infobulle.

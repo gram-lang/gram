@@ -8,6 +8,7 @@ import type {
 } from "./projection";
 import { project } from "./project";
 import { runSheet } from "./runsheet";
+import { compareStrings } from "./compare";
 import { addDays, parseClock, parseInstant, toLocalIso } from "./time";
 
 /** The meals a service time is looked for at, when none is given. */
@@ -137,7 +138,7 @@ export function findServeTimes(
 		(a, b) =>
 			a.adjustments - b.adjustments ||
 			a.visits - b.visits ||
-			a.serveAt.localeCompare(b.serveAt),
+			compareStrings(a.serveAt, b.serveAt),
 	);
 	return { candidates: found.slice(0, options.limit ?? 5), rejected };
 }

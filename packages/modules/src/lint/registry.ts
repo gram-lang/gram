@@ -1,4 +1,5 @@
 import { allWarningInfo } from "../warnings";
+import { compilerSummaries, moduleSummaries } from "./summaries";
 import type { LintSeverity } from "./types";
 
 /**
@@ -110,12 +111,10 @@ export function docUrlOf(code: string): string {
 	return `${DIAGNOSTICS_DOC_BASE}#${code.toLowerCase()}`;
 }
 
-// A compiler template rendered with a stand-in payload, so the summary shows
-// the message's shape ("Variable '{targetName}' not found.").
-const payloadProxy = new Proxy(
-	{},
-	{ get: (_t, prop) => `{${String(prop)}}` },
-) as never;
+const summaries: Record<string, string> = {
+	...compilerSummaries,
+	...moduleSummaries,
+};
 
 let cache: DiagnosticInfo[] | null = null;
 
@@ -129,12 +128,12 @@ let cache: DiagnosticInfo[] | null = null;
 export function allDiagnosticInfo(): DiagnosticInfo[] {
 	cache ??= [
 		...allWarningInfo.map(
-			({ code, severity, deprecated, template }): DiagnosticInfo => ({
+			({ code, severity, deprecated }): DiagnosticInfo => ({
 				code,
 				severity,
 				...(deprecated ? { deprecated } : {}),
 				origin: "compiler",
-				summary: template(payloadProxy),
+				summary: summaries[code]!,
 			}),
 		),
 		...LINT_RULES.map(
