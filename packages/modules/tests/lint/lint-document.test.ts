@@ -277,6 +277,28 @@ describe("lintDocument — the rules moved from the language server", () => {
 		expect(d.fixes).toBeUndefined();
 	});
 
+	it.each([
+		["LF", "\n"],
+		["CRLF", "\r\n"],
+	])("MISSING_TITLE adds a title to a frontmatter after a byte order mark (%s)", (_name, eol) => {
+		// The parser reads a frontmatter after a BOM (`bom?` in the grammar):
+		// the fix must see it too, and keep the BOM in front.
+		const text = "﻿---\nportions: 2\n---\n\nMix.\n".replace(/\n/g, eol);
+		const d = lintSource(text).find((x) => x.code === "MISSING_TITLE")!;
+		expect(apply(text, d.fixes![0]!)).toBe(
+			"﻿---\ntitle: \nportions: 2\n---\n\nMix.\n".replace(/\n/g, eol),
+		);
+	});
+
+	it("MISSING_TITLE offers no fix when the first line only starts with `---`", () => {
+		// `--- x` opens no frontmatter for the parser: a `title:` written
+		// below it would be read as the text of a step.
+		const d = lintSource("--- x\nportions: 2\n---\n\nMix.\n").find(
+			(x) => x.code === "MISSING_TITLE",
+		)!;
+		expect(d.fixes).toBeUndefined();
+	});
+
 	it("UNUSED_INTERMEDIATE removes the step's `->&`", () => {
 		const text = `${TITLE}## A\n\nMix @a{1}. ->&mix\n`;
 		const d = lintSource(text).find((x) => x.code === "UNUSED_INTERMEDIATE")!;
