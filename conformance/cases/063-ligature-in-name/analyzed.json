@@ -1,0 +1,331 @@
+{
+  "meta": {},
+  "registry": {
+    "ingredients": {
+      "fine-farine": {
+        "id": "fine-farine",
+        "name": "ﬁne farine",
+        "default_unit": "g"
+      },
+      "souffle-glace": {
+        "id": "souffle-glace",
+        "name": "souﬄé glacé"
+      }
+    },
+    "cookware": {
+      "bol": {
+        "id": "bol",
+        "name": "bol"
+      }
+    }
+  },
+  "shopping_list": [
+    {
+      "id": "fine-farine",
+      "name": "ﬁne farine",
+      "_usageIds": [
+        "1",
+        "3"
+      ],
+      "qty": 150,
+      "unit": "g",
+      "normalizedMass": 150,
+      "isEstimate": false,
+      "conversionMethod": "physical"
+    },
+    {
+      "id": "souffle-glace",
+      "name": "souﬄé glacé",
+      "_usageIds": [
+        "4"
+      ],
+      "qty": 1
+    }
+  ],
+  "cookware": [
+    {
+      "id": "bol",
+      "_usageId": "2",
+      "fixed": false
+    }
+  ],
+  "sections": [
+    {
+      "ingredients": [
+        {
+          "id": "fine-farine",
+          "_usageId": "1",
+          "qty": 100,
+          "unit": "g",
+          "conversionMethod": "physical",
+          "isEstimate": false,
+          "normalizedMass": 100
+        },
+        {
+          "id": "fine-farine",
+          "_usageId": "3",
+          "qty": 50,
+          "unit": "g",
+          "conversionMethod": "physical",
+          "isEstimate": false,
+          "normalizedMass": 50
+        },
+        {
+          "id": "souffle-glace",
+          "_usageId": "4",
+          "qty": 1
+        }
+      ],
+      "cookware": [
+        {
+          "id": "bol",
+          "_usageId": "2",
+          "fixed": false
+        }
+      ],
+      "steps": [
+        {
+          "type": "step",
+          "content": [
+            "Tamiser la ",
+            {
+              "id": "fine-farine",
+              "_usageId": "1",
+              "qty": 100,
+              "unit": "g",
+              "normalizedMass": 100,
+              "conversionMethod": "physical",
+              "isEstimate": false
+            },
+            "dans un ",
+            {
+              "id": "bol",
+              "_usageId": "2",
+              "fixed": false
+            },
+            "."
+          ],
+          "timings": {
+            "start": 0,
+            "end": 2,
+            "activeDuration": 2
+          }
+        },
+        {
+          "type": "step",
+          "content": [
+            "Ajouter la ",
+            {
+              "id": "fine-farine",
+              "_usageId": "3",
+              "qty": 50,
+              "unit": "g",
+              "normalizedMass": 50,
+              "conversionMethod": "physical",
+              "isEstimate": false
+            },
+            "et le ",
+            {
+              "id": "souffle-glace",
+              "_usageId": "4",
+              "qty": 1
+            },
+            "."
+          ],
+          "timings": {
+            "start": 2,
+            "end": 4,
+            "activeDuration": 2
+          }
+        }
+      ],
+      "metrics": {
+        "totalMass": 150,
+        "massStatus": "incomplete",
+        "missingMassIngredients": [
+          "souffle-glace"
+        ]
+      }
+    }
+  ],
+  "warnings": [
+    {
+      "code": "MISSING_INGREDIENT",
+      "message": "Ingredient \"fine-farine\" not found in database — nutritional metrics and density conversions unavailable."
+    },
+    {
+      "code": "UNKNOWN_MASS",
+      "message": "Cannot calculate mass for \"souffle-glace\" — omitted from nutritional totals."
+    }
+  ],
+  "metrics": {
+    "totalTime": 7,
+    "totalBreakdown": [
+      {
+        "label": "section_active:unnamed",
+        "duration": 4
+      }
+    ],
+    "idleTime": 0,
+    "activeTime": 4,
+    "activeBreakdown": [
+      {
+        "label": "section_active:unnamed",
+        "duration": 4
+      }
+    ],
+    "preparationTime": 3,
+    "prepBreakdown": [
+      {
+        "label": "ingredients_overhead",
+        "duration": 2
+      },
+      {
+        "label": "cookware_overhead",
+        "duration": 1
+      }
+    ],
+    "totalMass": 150,
+    "massStatus": "incomplete",
+    "missingMassIngredients": [
+      "souffle-glace"
+    ],
+    "nutrition": {
+      "total": {
+        "calories": 0,
+        "fat": 0,
+        "carbs": 0,
+        "protein": 0
+      },
+      "isEstimate": false,
+      "coverage": 0,
+      "warnings": [
+        {
+          "code": "MISSING_INGREDIENT",
+          "message": "Ingredient \"fine-farine\" not found in database — nutritional metrics and density conversions unavailable."
+        },
+        {
+          "code": "UNKNOWN_MASS",
+          "message": "Cannot calculate mass for \"souffle-glace\" — omitted from nutritional totals."
+        }
+      ]
+    }
+  },
+  "miseEnPlace": [
+    {
+      "section": 0,
+      "duration": 3,
+      "items": [
+        {
+          "kind": "gather",
+          "target": "ingredient",
+          "count": 2,
+          "duration": 2
+        },
+        {
+          "kind": "gather",
+          "target": "cookware",
+          "count": 1,
+          "duration": 1
+        }
+      ]
+    }
+  ],
+  "tasks": {
+    "tasks": [
+      {
+        "id": "s0.prep",
+        "kind": "prep",
+        "section": 0,
+        "duration": {
+          "nominal": 3
+        },
+        "items": [
+          {
+            "kind": "gather",
+            "target": "ingredient",
+            "count": 2,
+            "duration": 2
+          },
+          {
+            "kind": "gather",
+            "target": "cookware",
+            "count": 1,
+            "duration": 1
+          }
+        ],
+        "after": []
+      },
+      {
+        "id": "s0.0",
+        "kind": "step",
+        "section": 0,
+        "step": 0,
+        "duration": {
+          "nominal": 2
+        },
+        "after": []
+      },
+      {
+        "id": "s0.1",
+        "kind": "step",
+        "section": 0,
+        "step": 1,
+        "duration": {
+          "nominal": 2
+        },
+        "after": [
+          "s0.0"
+        ]
+      }
+    ],
+    "sections": [
+      {
+        "day": 0
+      }
+    ]
+  },
+  "schedule": {
+    "miseEnPlace": "perSection",
+    "rests": "shortest",
+    "totalTime": 7,
+    "activeTime": 4,
+    "preparationTime": 3,
+    "idleTime": 0,
+    "blocks": [
+      {
+        "kind": "prep",
+        "task": "s0.prep",
+        "section": 0,
+        "start": 0,
+        "end": 3
+      },
+      {
+        "kind": "step",
+        "task": "s0.0",
+        "section": 0,
+        "step": 0,
+        "start": 3,
+        "end": 5
+      },
+      {
+        "kind": "step",
+        "task": "s0.1",
+        "section": 0,
+        "step": 1,
+        "start": 5,
+        "end": 7
+      }
+    ],
+    "days": [
+      {
+        "day": 0,
+        "start": 0,
+        "end": 7,
+        "sections": [
+          0
+        ]
+      }
+    ]
+  }
+}
