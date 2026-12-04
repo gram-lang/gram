@@ -37,7 +37,7 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Detect docs-relevant changes
+      - name: Detect changed scope
         id: filter
         run: |
           if [ "${{ github.event_name }}" = "pull_request" ]; then
@@ -45,14 +45,28 @@ jobs:
           else
             BASE="${{ github.event.before }}"
           fi
-          # No usable base (first push to a branch, force-push, shallow edge case): run docs build to be safe.
+          # No usable base (first push to a branch, force-push, shallow edge case): run full CI to be safe.
           if [ -z "$BASE" ] || ! git cat-file -e "$BASE" 2>/dev/null; then
-            echo "docs=true" >> "$GITHUB_OUTPUT"
-          elif git diff --name-only "$BASE" HEAD | grep -qE '^(packages/(docs|renderer)/|editors/)'; then
-            echo "docs=true" >> "$GITHUB_OUTPUT"
+            DOCS="true"
+            DOCS_ONLY="false"
           else
-            echo "docs=false" >> "$GITHUB_OUTPUT"
+            CHANGED=$(git diff --name-only "$BASE" HEAD)
+            if echo "$CHANGED" | grep -qE '^(packages/(docs|renderer)/|editors/)'; then
+              DOCS="true"
+            else
+              DOCS="false"
+            fi
+            # Every changed file is inside packages/docs/ (and at least one file changed):
+            # run the fast docs-only path instead of the full compiler/CLI/conformance/smoke suite.
+            if [ -n "$CHANGED" ] && ! echo "$CHANGED" | grep -qvE '^packages/docs/'; then
+              DOCS_ONLY="true"
+            else
+              DOCS_ONLY="false"
+            fi
           fi
+          echo "docs=$DOCS" >> "$GITHUB_OUTPUT"
+          echo "docs_only=$DOCS_ONLY" >> "$GITHUB_OUTPUT"
+          echo "CI scope: docs=$DOCS, docs_only=$DOCS_ONLY"
 
       - name: Cache Bun & Turbo
         uses: actions/cache@v4
@@ -68,15 +82,23 @@ jobs:
         run: bun install --frozen-lockfile --ignore-scripts
 
       - name: Build Core Packages
+        if: steps.filter.outputs.docs_only != 'true'
         run: |
           bun run build --filter='!@gram-lang/docs'
           git diff --exit-code packages/parser/src/grammar-content.ts packages/parser/syntaxes/gram.tmLanguage
 
       - name: Build Docs
         if: steps.filter.outputs.docs == 'true'
-        run: bun run build --filter='@gram-lang/docs'
+        run: bun run build --filter='@gram-lang/docs...'
+
+      - name: Lint & Typecheck (Docs)
+        if: steps.filter.outputs.docs_only == 'true'
+        run: |
+          bun run lint
+          bun run typecheck --filter='@gram-lang/docs'
 
       - name: Lint, Typecheck & Ratchet
+        if: steps.filter.outputs.docs_only != 'true'
         run: |
           bun run dedupe:check
           bun run lint
@@ -84,18 +106,26 @@ jobs:
           bun run any-ratchet
           bun run deprecations:check
 
+      - name: Unit Tests (Docs)
+        if: steps.filter.outputs.docs_only == 'true'
+        run: bun test packages/docs
+
       - name: Unit Tests
+        if: steps.filter.outputs.docs_only != 'true'
         run: bun test
 
       - name: Conformance Suite
+        if: steps.filter.outputs.docs_only != 'true'
         run: bun run conformance
 
       - name: Pack CLI Packages
+        if: steps.filter.outputs.docs_only != 'true'
         run: |
           mkdir -p .smoke
           for p in i18n format parser modules scheduler kitchen analyzer renderer language-server cli; do (cd packages/$p && bun pm pack --destination ../../.smoke); done
 
       - name: Node.js Smoke Tests
+        if: steps.filter.outputs.docs_only != 'true'
         run: |
           export REPO_DIR=$(pwd)
           mkdir -p /tmp/smoke-install && cd /tmp/smoke-install

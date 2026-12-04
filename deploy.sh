@@ -2,6 +2,10 @@
 set -e
 
 URL="https://gram-lang.org"
+FORCE=false
+if [ "${1:-}" = "--force" ]; then
+    FORCE=true
+fi
 
 echo "🚀 Starting deployment process..."
 
@@ -18,11 +22,19 @@ fi
 git checkout main
 
 # 2. Build & Run tests
-echo "🔨 Building project..."
-bunx turbo run build --force
+if [ "$FORCE" = true ]; then
+    echo "🔨 Force-rebuilding entire project..."
+    bunx turbo run build --force
 
-echo "🧪 Running tests before deployment…"
-bun test
+    echo "🧪 Running full test suite before deployment…"
+    bun test
+else
+    echo "🔨 Building docs and changed workspace dependencies..."
+    bunx turbo run build --filter=@gram-lang/docs...
+
+    echo "🧪 Running docs tests before deployment…"
+    bun test packages/docs
+fi
 
 # 3. Uploading documentation & playground to VPS via rsync
 echo "🚀 Uploading documentation & playground to VPS..."
