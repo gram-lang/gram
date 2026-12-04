@@ -1,11 +1,21 @@
 ---
 title: "Choix techniques et feuille de route"
-description: "Pourquoi le cœur de Gram est déterministe et hors-ligne, pourquoi TypeScript passe avant Rust, comment la pérennité des données est assurée et comment le code est vérifié."
+description: "Pourquoi le cœur de Gram est déterministe et hors-ligne, en quoi il diffère de Cooklang, pourquoi TypeScript passe avant Rust, comment la pérennité des données est assurée et comment le code est vérifié."
 ---
 
 Gram est un projet open-source indépendant (GPL-3.0). Le développement principal a lieu sur [Forgejo](https://git.gram-lang.org/gram-lang/gram), avec des miroirs automatiques en lecture seule sur [GitHub](https://github.com/gram-lang/gram) et [Codeberg](https://codeberg.org/gram-lang/gram).
 
 Cette page explique quelques choix délibérés derrière la base de code et la direction prévue pour la suite.
+
+## En quoi Gram diffère de Cooklang
+
+Gram s'est inspiré à l'origine de [Cooklang](https://cooklang.org), qui a ouvert la voie aux recettes en texte brut et rassemblé un bel écosystème d'applications. Les deux projets partagent cet ADN texte brut, mais font des compromis d'architecture différents (un peu comme Markdown face à Typst ou LaTeX).
+
+Cooklang garde volontairement sa spécification de base minimale et souple pour la cuisine du quotidien : ses parseurs extraient des ingrédients, ustensiles et minuteurs annotés, tandis que les comportements plus avancés (références vers une autre recette, références positionnelles à une étape précédente, syntaxe d'unités assouplie) passent par des extensions optionnelles que chaque application choisit d'activer ou non. Gram assume au contraire une approche plus directive (*opinionated*) : en tant que DSL compilé strict, il déplace la logique culinaire **des applications en aval vers le langage et son compilateur**.
+
+Plutôt que d'activer des extensions de syntaxe au cas par cas selon l'application, Gram repose sur une spécification unique : le compilateur résout les calculs, les sous-recettes modulaires et l'ordonnancement en un seul contrat JSON déterministe, validé par la suite de conformance *golden*. Chaque outil (CLI, aperçu éditeur, Playground ou application tierce) obtient exactement le même résultat calculé sans avoir à réinventer la logique culinaire.
+
+Cooklang brille si vous cherchez un balisage léger accompagné d'applications mobiles clés en main. Gram brille si vous cherchez une structure plus stricte, des calculs intégrés au langage et un modèle de données déterministe sur lequel construire.
 
 ## Hors-ligne et déterministe
 
