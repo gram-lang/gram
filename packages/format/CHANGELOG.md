@@ -1,5 +1,11 @@
 # @gram-lang/format
 
+## 1.6.2
+
+### Patch Changes
+
+- @gram-lang/parser@1.6.2
+
 ## 1.6.1
 
 ### Patch Changes
