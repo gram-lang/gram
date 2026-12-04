@@ -20,9 +20,7 @@ import { getHighlighter, SHIKI_THEMES } from "./shikiHighlighter";
 import { trackEvent } from "../../lib/umami";
 import type { PlaygroundDiagnostic } from "./diagnostics";
 import type { OutputOption, Pane } from "./outputs";
-// biome-ignore lint/correctness/noUnusedImports: used as a component in the template block below
 import GramErrorState from "./GramErrorState.vue";
-// biome-ignore lint/correctness/noUnusedImports: used as a component in the template block below
 import GramSelect from "./GramSelect.vue";
 
 const props = defineProps<{
@@ -55,7 +53,6 @@ const emit = defineEmits<{
 }>();
 
 const isDark = inject<Ref<boolean>>("isDark")!;
-// biome-ignore lint/correctness/noUnusedVariables: t is used in the template block below, which Biome's Vue support doesn't see.
 const { t } = useI18n();
 
 // The stylesheet of the JSON tree ships with the renderer as text: added to
@@ -68,7 +65,6 @@ onMounted(() => {
 	document.head.appendChild(style);
 });
 
-// biome-ignore lint/correctness/noUnusedVariables: inspector is used in the template block below, which Biome's Vue support doesn't see.
 const inspector = computed(() =>
 	props.inspectors.find((option) => option.value === props.outputId),
 );
@@ -76,12 +72,10 @@ const inspector = computed(() =>
 // The tabs: the views, then "Inspect", which opens the last inspector. Every
 // change of what is shown goes through them, and only them.
 const INSPECT = "inspect";
-// biome-ignore lint/correctness/noUnusedVariables: tabs is used in the template block below, which Biome's Vue support doesn't see.
 const tabs = computed<(OutputOption & { inspect?: boolean })[]>(() => [
 	...props.viewTabs,
 	{ value: INSPECT, label: t.value.playground.output.inspect, inspect: true },
 ]);
-// biome-ignore lint/correctness/noUnusedVariables: activeTab is used in the template block below, which Biome's Vue support doesn't see.
 const activeTab = computed(() => (inspector.value ? INSPECT : props.outputId));
 
 function selectTab(value: string) {
@@ -89,7 +83,6 @@ function selectTab(value: string) {
 }
 
 // The tabs move with the arrow keys, as a tab list does.
-// biome-ignore lint/correctness/noUnusedVariables: onTabKeydown is used in the template block below, which Biome's Vue support doesn't see.
 function onTabKeydown(e: KeyboardEvent, index: number) {
 	const step = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
 	if (!step) return;
@@ -133,20 +126,16 @@ const hasBlocking = computed(() => {
 	);
 });
 
-// biome-ignore lint/correctness/noUnusedVariables: isEmpty is used in the template block below, which Biome's Vue support doesn't see.
 const isEmpty = computed(() => props.content === null);
-// biome-ignore lint/correctness/noUnusedVariables: canCopy is used in the template block below, which Biome's Vue support doesn't see.
 const canCopy = computed(
 	() => !hasBlocking.value && props.pane.type === "code" && !!props.content,
 );
 
-// biome-ignore lint/correctness/noUnusedVariables: canShowPrint is used in the template block below, which Biome's Vue support doesn't see.
 const canShowPrint = computed(
 	() => !!props.canPrint && !hasBlocking.value && !isEmpty.value,
 );
 
 // The bar above the content: only when it has something to offer.
-// biome-ignore lint/correctness/noUnusedVariables: hasToolbar is used in the template block below, which Biome's Vue support doesn't see.
 const hasToolbar = computed(
 	() =>
 		!hasBlocking.value &&
@@ -157,7 +146,6 @@ const hasToolbar = computed(
 );
 
 const copied = ref(false);
-// biome-ignore lint/correctness/noUnusedVariables: copyOutput is used in the template block below, which Biome's Vue support doesn't see.
 function copyOutput() {
 	if (props.pane.type !== "code" || hasBlocking.value || !props.content) return;
 	navigator.clipboard.writeText(props.content).then(() => {
@@ -244,7 +232,6 @@ watch(
 	{ flush: "pre" },
 );
 
-// biome-ignore lint/correctness/noUnusedVariables: handlePreviewClick is used in the template block below, which Biome's Vue support doesn't see.
 function handlePreviewClick(e: MouseEvent) {
 	const target = e.target as HTMLElement;
 

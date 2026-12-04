@@ -1,8 +1,6 @@
 <script setup lang="ts">
 import { computed } from "vue";
-// biome-ignore lint/correctness/noUnusedImports: OptionsSection is used as a component in the <template> block below
 import OptionsSection from "./OptionsSection.vue";
-// biome-ignore lint/correctness/noUnusedImports: PlaygroundTooltip is used in the <template> block below
 import PlaygroundTooltip from "./PlaygroundTooltip.vue";
 import { isStockModified, stockBadgeTitle } from "./optionSections";
 import { useI18n } from "./useI18n";
@@ -21,12 +19,9 @@ const emit = defineEmits<{
 
 const { t } = useI18n();
 
-// biome-ignore lint/correctness/noUnusedVariables: modified is used in the <template> block below, which Biome's Vue support doesn't see.
 const modified = computed(() => isStockModified(props.stockedUris));
-// biome-ignore lint/correctness/noUnusedVariables: badgeTitle is used in the <template> block below, which Biome's Vue support doesn't see.
 const badgeTitle = computed(() => stockBadgeTitle(props.stockedUris, t.value));
 
-// biome-ignore lint/correctness/noUnusedVariables: resetSection is used in the <template> block below, which Biome's Vue support doesn't see.
 function resetSection() {
 	if (props.stockedUris) {
 		for (const uri of [...props.stockedUris]) {

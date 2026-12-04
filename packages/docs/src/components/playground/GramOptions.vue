@@ -2,17 +2,11 @@
 import { computed, ref, watch } from "vue";
 import type { MiseEnPlaceMode, RestChoice } from "@gram-lang/kitchen";
 import { resolveHourCycle } from "@gram-lang/renderer";
-// biome-ignore lint/correctness/noUnusedImports: used as a component in the <template> block below
 import BakersSection from "./BakersSection.vue";
-// biome-ignore lint/correctness/noUnusedImports: used as a component in the <template> block below
 import DisplaySection from "./DisplaySection.vue";
-// biome-ignore lint/correctness/noUnusedImports: used as a component in the <template> block below
 import PhysicsSection from "./PhysicsSection.vue";
-// biome-ignore lint/correctness/noUnusedImports: used as a component in the <template> block below
 import ScaleSection from "./ScaleSection.vue";
-// biome-ignore lint/correctness/noUnusedImports: used as a component in the <template> block below
 import ScheduleSection from "./ScheduleSection.vue";
-// biome-ignore lint/correctness/noUnusedImports: used as a component in the <template> block below
 import StockSection from "./StockSection.vue";
 import { type PlanSettings, browserLocale } from "./planSettings";
 import type { ShoppingItem } from "./scaleSection";
@@ -41,12 +35,10 @@ const props = defineProps<{
 }>();
 
 // The clock the serving time is written with in the section's badge, as in the run sheet.
-// biome-ignore lint/correctness/noUnusedVariables: hourCycle is used in the <template> block below, which Biome's Vue support doesn't see.
 const hourCycle = computed(() =>
 	resolveHourCycle(props.options.clock, browserLocale()),
 );
 
-// biome-ignore lint/correctness/noUnusedVariables: emit is used in the <template> block below, which Biome's Vue support doesn't see.
 const emit = defineEmits<{
 	"update:options": [options: typeof props.options];
 	"update:scaleFactorString": [val: string];
@@ -84,7 +76,6 @@ watch(
 	{ immediate: true },
 );
 
-// biome-ignore lint/correctness/noUnusedVariables: toggleSection is used in the <template> block below, which Biome's Vue support doesn't see.
 function toggleSection(sec: string) {
 	openSections.value[sec] = !openSections.value[sec];
 }

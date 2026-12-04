@@ -9,26 +9,17 @@ import {
 	provide,
 	nextTick,
 } from "vue";
-// biome-ignore lint/correctness/noUnusedImports: used as a component in the <template> block below, which Biome's Vue support doesn't see.
 import GramDatabase from "./GramDatabase.vue";
-// biome-ignore lint/style/useImportType: GramEditor is used as a component in the <template> block below, which Biome's Vue support doesn't see — a type-only import breaks the ref.
 import GramEditor from "./GramEditor.vue";
-// biome-ignore lint/style/useImportType: GramFileTabs is used as a component in the <template> block below.
 import GramFileTabs from "./GramFileTabs.vue";
-// biome-ignore lint/correctness/noUnusedImports: used as a component in the <template> block below, which Biome's Vue support doesn't see.
 import GramOptions from "./GramOptions.vue";
 import { type PlanSettings, browserLocale } from "./planSettings";
-// biome-ignore lint/correctness/noUnusedImports: used as a component in the <template> block below, which Biome's Vue support doesn't see.
 import GramDrawer from "./GramDrawer.vue";
-// biome-ignore lint/correctness/noUnusedImports: used as a component in the <template> block below, which Biome's Vue support doesn't see.
 import GramWarnings from "./GramWarnings.vue";
-// biome-ignore lint/correctness/noUnusedImports: used as a component in the <template> block below, which Biome's Vue support doesn't see.
 import GramOutput from "./GramOutput.vue";
-// biome-ignore lint/correctness/noUnusedImports: used as a component in the <template> block below, which Biome's Vue support doesn't see.
 import GramSelect from "./GramSelect.vue";
 import {
 	compile,
-	REST_CHOICES,
 	type MiseEnPlaceMode,
 	type RestChoice,
 } from "@gram-lang/kitchen";
@@ -159,7 +150,6 @@ const blockingDiagnostics = computed(() =>
 );
 const hasBlocking = computed(() => blockingDiagnostics.value.length > 0);
 
-// biome-ignore lint/correctness/noUnusedVariables: errorFiles is used in the <template> block below, which Biome's Vue support doesn't see.
 const errorFiles = computed(() => {
 	const set = new Set(
 		diagnostics.value
@@ -179,7 +169,6 @@ const errorFiles = computed(() => {
 const outputId = ref("recipe");
 const format = ref<Format>("html");
 const currentOutput = computed(() => outputById(outputId.value));
-// biome-ignore lint/correctness/noUnusedVariables: formatOptions is used in the <template> block below, which Biome's Vue support doesn't see.
 const formatOptions = computed(() =>
 	screenFormatsOf(currentOutput.value).map((value) => ({
 		value,
@@ -280,7 +269,6 @@ watch(
 	{ deep: true },
 );
 
-// biome-ignore lint/correctness/noUnusedVariables: clearPlan is used in the <template> block below, which Biome's Vue support doesn't see.
 function clearPlan() {
 	plan.value = {
 		...plan.value,
@@ -310,7 +298,6 @@ function handleWideMqlChange(e: MediaQueryListEvent | MediaQueryList) {
 	isWideScreen.value = e.matches;
 }
 
-// biome-ignore lint/correctness/noUnusedVariables: toggleStudio is used in the <template> block below, which Biome's Vue support doesn't see.
 function toggleStudio(section?: string) {
 	if (
 		isDrawerOpen.value &&
@@ -322,7 +309,6 @@ function toggleStudio(section?: string) {
 	}
 }
 
-// biome-ignore lint/correctness/noUnusedVariables: openStudio is used in the <template> block below, which Biome's Vue support doesn't see.
 function openStudio(section?: string) {
 	drawerInitialSection.value = section;
 	isDrawerOpen.value = true;
@@ -330,7 +316,6 @@ function openStudio(section?: string) {
 	trackEvent("playground-open-studio", { section: section || "all" });
 }
 
-// biome-ignore lint/correctness/noUnusedVariables: closeStudio is used in the <template> block below, which Biome's Vue support doesn't see.
 function closeStudio() {
 	isDrawerOpen.value = false;
 }
@@ -340,7 +325,6 @@ function closeStudio() {
  * they show. Beside a docked studio it is already in sight; over a narrow
  * screen, the studio closes so the plan can be seen.
  */
-// biome-ignore lint/correctness/noUnusedVariables: showRunSheet is used in the <template> block below, which Biome's Vue support doesn't see.
 function showRunSheet() {
 	outputId.value = "runSheet";
 	if (!isWideScreen.value) {
@@ -350,7 +334,6 @@ function showRunSheet() {
 	trackEvent("playground-show-run-sheet", { from: "schedule-note" });
 }
 
-// biome-ignore lint/correctness/noUnusedVariables: activeModifiersCount is used in the <template> block below, which Biome's Vue support doesn't see.
 const activeModifiersCount = computed(() => {
 	let count = 0;
 	if (
@@ -391,7 +374,6 @@ const activeModifiersCount = computed(() => {
 	return count;
 });
 
-// biome-ignore lint/correctness/noUnusedVariables: resetAllStudioOptions is used in the <template> block below, which Biome's Vue support doesn't see.
 function resetAllStudioOptions() {
 	schedule.value = VIEW_SETTINGS.miseEnPlace.default;
 	rests.value = VIEW_SETTINGS.rests.default;
@@ -423,7 +405,6 @@ const availableImports = ref<
 	{ uri: string; specifier: string; binding: string }[]
 >([]);
 
-// biome-ignore lint/correctness/noUnusedVariables: toggleStock is used in the <template> block below, which Biome's Vue support doesn't see.
 function toggleStock(uri: string) {
 	const next = new Set(stockedUris.value);
 	const stocked = !next.has(uri);
@@ -439,9 +420,7 @@ const scaleTargetQty = ref<number | null>(null);
 const scaleTargetUnit = ref("");
 
 // The views in tabs, the inspectors behind one "Inspect" tab.
-// biome-ignore lint/correctness/noUnusedVariables: tabs is used in the <template> block below, which Biome's Vue support doesn't see.
 const tabs = computed(() => viewTabs(t.value));
-// biome-ignore lint/correctness/noUnusedVariables: inspectorMenu is used in the <template> block below, which Biome's Vue support doesn't see.
 const inspectorMenu = computed(() => inspectorOptions(t.value));
 
 const editorRef = ref<InstanceType<typeof GramEditor> | null>(null);
@@ -467,7 +446,6 @@ watch(databaseOpen, (open) => {
 	if (open) databaseMounted.value = true;
 });
 
-// biome-ignore lint/correctness/noUnusedVariables: used in <template>.
 function handleDatabaseLoaded(raw: string) {
 	defaultDatabaseSource.value = raw;
 	if (databaseSource.value === null) {
@@ -475,7 +453,6 @@ function handleDatabaseLoaded(raw: string) {
 	}
 }
 
-// biome-ignore lint/correctness/noUnusedVariables: used in <template>.
 function handleDatabaseChange(raw: string) {
 	databaseSource.value = raw;
 	databaseDirty.value =
@@ -498,7 +475,6 @@ function handleDatabaseChange(raw: string) {
 	}, 180);
 }
 
-// biome-ignore lint/correctness/noUnusedVariables: used in <template>.
 function handleDatabaseReset() {
 	if (databaseParseTimer !== null) clearTimeout(databaseParseTimer);
 	databaseSource.value = defaultDatabaseSource.value;
@@ -850,7 +826,6 @@ function prepareInput(result: any) {
 	});
 }
 
-// biome-ignore lint/correctness/noUnusedVariables: canPrint is used in the <template> block below, which Biome's Vue support doesn't see.
 const canPrint = computed(
 	() =>
 		currentOutput.value?.kind === "renderer" &&
@@ -862,7 +837,6 @@ const canPrint = computed(
  * browser to print it (or save it as PDF). Written on the click itself, so the
  * new window is not taken for a popup.
  */
-// biome-ignore lint/correctness/noUnusedVariables: printCurrentView is used in the <template> block below, which Biome's Vue support doesn't see.
 function printCurrentView() {
 	const output = currentOutput.value;
 	const result = jsonData.value;
@@ -950,13 +924,11 @@ watch(
  * "Portions & Scale" settings: the compiled recipe carries the scaled
  * portions and the factor that scaled them.
  */
-// biome-ignore lint/correctness/noUnusedVariables: portionsNow is used in the <template> block below, which Biome's Vue support doesn't see.
 const portionsNow = computed<number | null>(() => {
 	const raw = jsonData.value?.meta?.portions;
 	const n = typeof raw === "number" ? raw : Number.parseFloat(String(raw));
 	return Number.isFinite(n) && n > 0 ? n : null;
 });
-// biome-ignore lint/correctness/noUnusedVariables: basePortions is used in the <template> block below, which Biome's Vue support doesn't see.
 const basePortions = computed<number | null>(() => {
 	const now = portionsNow.value;
 	if (now === null) return null;
@@ -964,13 +936,11 @@ const basePortions = computed<number | null>(() => {
 	return typeof factor === "number" && factor > 0 ? now / factor : now;
 });
 
-// biome-ignore lint/correctness/noUnusedVariables: handleScaleApply is used in the <template> block below, which Biome's Vue support doesn't see.
 function handleScaleApply() {
 	trackEvent("playground-scale", { factor: scaleFactorString.value });
 	updateGram();
 }
 
-// biome-ignore lint/correctness/noUnusedVariables: clearTarget is used in the <template> block below, which Biome's Vue support doesn't see.
 function clearTarget() {
 	scaleTargetId.value = null;
 	scaleTargetQty.value = null;
@@ -1029,7 +999,6 @@ watch(
 	{ deep: true },
 );
 
-// biome-ignore lint/correctness/noUnusedVariables: handleJump is used in the <template> block below, which Biome's Vue support doesn't see.
 async function handleJump(start: number, end: number, uri?: string) {
 	mobileTab.value = "editor";
 	databaseOpen.value = false;
@@ -1040,13 +1009,11 @@ async function handleJump(start: number, end: number, uri?: string) {
 	editorRef.value?.jump(start, end);
 }
 
-// biome-ignore lint/correctness/noUnusedVariables: selectFile is used in the <template> block below, which Biome's Vue support doesn't see.
 function selectFile(path: string) {
 	databaseOpen.value = path === DATABASE_TAB;
 	if (!databaseOpen.value) activeFile.value = path;
 }
 
-// biome-ignore lint/correctness/noUnusedVariables: showDatabase is used in the <template> block below, which Biome's Vue support doesn't see.
 function showDatabase() {
 	mobileTab.value = "editor";
 	databaseOpen.value = true;
@@ -1054,7 +1021,6 @@ function showDatabase() {
 
 let nextFileIndex = 1;
 
-// biome-ignore lint/correctness/noUnusedVariables: addFile is used in the <template> block below, which Biome's Vue support doesn't see.
 function addFile() {
 	let uri = `/file-${nextFileIndex}.gram`;
 	while (files.value.has(uri)) {
@@ -1069,7 +1035,6 @@ function addFile() {
 	databaseOpen.value = false;
 }
 
-// biome-ignore lint/correctness/noUnusedVariables: renameFile is used in the <template> block below, which Biome's Vue support doesn't see.
 function renameFile(oldPath: string, newPath: string) {
 	if (newPath === oldPath || files.value.has(newPath)) return;
 	const nextFiles = new Map<string, string>();
@@ -1082,7 +1047,6 @@ function renameFile(oldPath: string, newPath: string) {
 	if (activeFile.value === oldPath) activeFile.value = newPath;
 }
 
-// biome-ignore lint/correctness/noUnusedVariables: removeFile is used in the <template> block below, which Biome's Vue support doesn't see.
 function removeFile(path: string) {
 	if (path === entryFile.value) return; // entry is undeletable
 	const nextFiles = new Map(files.value);
@@ -1093,7 +1057,6 @@ function removeFile(path: string) {
 	if (activeFile.value === path) activeFile.value = entryFile.value;
 }
 
-// biome-ignore lint/correctness/noUnusedVariables: handleDoneRename is used in the <template> block below, which Biome's Vue support doesn't see.
 function handleDoneRename() {
 	editorRef.value?.focus();
 }
@@ -1102,7 +1065,6 @@ function handleDoneRename() {
 const leftPanelWidth = ref(50);
 const isDragging = ref(false);
 
-// biome-ignore lint/correctness/noUnusedVariables: startDrag is used in the <template> block below, which Biome's Vue support doesn't see.
 function startDrag(_e: MouseEvent) {
 	isDragging.value = true;
 	document.addEventListener("mousemove", onDrag);

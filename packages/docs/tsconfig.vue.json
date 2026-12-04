@@ -1,4 +1,5 @@
 {
   "extends": "./tsconfig.json",
+  "compilerOptions": { "noUnusedLocals": true },
   "include": [".astro/types.d.ts", "src/**/*"]
 }

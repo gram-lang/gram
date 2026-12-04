@@ -14,13 +14,11 @@ defineProps<{
 	badgeTitle?: string;
 }>();
 
-// biome-ignore lint/correctness/noUnusedVariables: emit is used in the <template> block below, which Biome's Vue support doesn't see.
 const emit = defineEmits<{
 	toggle: [];
 	reset: [];
 }>();
 
-// biome-ignore lint/correctness/noUnusedVariables: t is used in the <template> block below, which Biome's Vue support doesn't see.
 const { t } = useI18n();
 </script>
 

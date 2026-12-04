@@ -1,11 +1,8 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref, useId, watch } from "vue";
 import { formatDecimalToFraction } from "@gram-lang/renderer";
-// biome-ignore lint/correctness/noUnusedImports: OptionsSection is used as a component in the <template> block below
 import OptionsSection from "./OptionsSection.vue";
-// biome-ignore lint/correctness/noUnusedImports: PlaygroundTooltip is used in the <template> block below
 import PlaygroundTooltip from "./PlaygroundTooltip.vue";
-// biome-ignore lint/correctness/noUnusedImports: used as a component in the template block below
 import GramSelect from "./GramSelect.vue";
 import {
 	factorForPortions,
@@ -45,7 +42,6 @@ const emit = defineEmits<{
 }>();
 
 const { t } = useI18n();
-// biome-ignore lint/correctness/noUnusedVariables: portionsInputId is used in the <template> block below, which Biome's Vue support doesn't see.
 const portionsInputId = useId();
 
 const state = computed<ScaleState>(() => ({
@@ -55,12 +51,9 @@ const state = computed<ScaleState>(() => ({
 	scaleTargetQty: props.scaleTargetQty,
 	scaleTargetUnit: props.scaleTargetUnit,
 }));
-// biome-ignore lint/correctness/noUnusedVariables: modified is used in the <template> block below, which Biome's Vue support doesn't see.
 const modified = computed(() => isScaleModified(state.value));
-// biome-ignore lint/correctness/noUnusedVariables: badgeTitle is used in the <template> block below, which Biome's Vue support doesn't see.
 const badgeTitle = computed(() => scaleBadgeTitle(state.value, t.value));
 
-// biome-ignore lint/correctness/noUnusedVariables: globalScaleFactor is used in the <template> block below, which Biome's Vue support doesn't see.
 const globalScaleFactor = computed({
 	get: () => props.scaleFactorString || "100",
 	set: (val: string) => {
@@ -70,7 +63,6 @@ const globalScaleFactor = computed({
 });
 
 // The recipe's portions: setting a count sets the overall scale.
-// biome-ignore lint/correctness/noUnusedVariables: portionsField is used in the <template> block below, which Biome's Vue support doesn't see.
 const portionsField = computed({
 	get: () =>
 		props.portions === null
@@ -84,7 +76,6 @@ const portionsField = computed({
 	},
 });
 
-// biome-ignore lint/correctness/noUnusedVariables: targetId is used in the <template> block below, which Biome's Vue support doesn't see.
 const targetId = computed({
 	get: () => props.scaleTargetId || "",
 	set: (val: string) => {
@@ -95,7 +86,6 @@ const targetId = computed({
 	},
 });
 
-// biome-ignore lint/correctness/noUnusedVariables: targetQty is used in the <template> block below, which Biome's Vue support doesn't see.
 const targetQty = computed({
 	get: () => {
 		if (props.scaleTargetQty === null) return "";
@@ -111,8 +101,6 @@ const targetUnit = computed({
 
 // The unit field is a combobox: the list under it opens as the cook types.
 const unitWrapperRef = ref<HTMLElement | null>(null);
-// biome-ignore lint/correctness/noUnusedVariables: unitInputRef is used in the <template> block below
-const unitInputRef = ref<HTMLInputElement | null>(null);
 const isUnitDropdownOpen = ref(false);
 const highlightedUnitIndex = ref(-1);
 const unitListboxId = useId();
@@ -121,7 +109,6 @@ function unitOptionId(index: number): string {
 	return `${unitListboxId}-option-${index}`;
 }
 
-// biome-ignore lint/correctness/noUnusedVariables: activeUnitDescendant is used in the <template> block below
 const activeUnitDescendant = computed(() =>
 	isUnitDropdownOpen.value && highlightedUnitIndex.value >= 0
 		? unitOptionId(highlightedUnitIndex.value)
@@ -138,13 +125,11 @@ function selectUnit(u: string) {
 	highlightedUnitIndex.value = -1;
 }
 
-// biome-ignore lint/correctness/noUnusedVariables: onUnitFocus is used in the <template> block below
 function onUnitFocus() {
 	isUnitDropdownOpen.value = true;
 	highlightedUnitIndex.value = -1;
 }
 
-// biome-ignore lint/correctness/noUnusedVariables: onUnitInput is used in the <template> block below
 function onUnitInput() {
 	if (!isUnitDropdownOpen.value) {
 		isUnitDropdownOpen.value = true;
@@ -152,7 +137,6 @@ function onUnitInput() {
 	highlightedUnitIndex.value = 0;
 }
 
-// biome-ignore lint/correctness/noUnusedVariables: onUnitKeydown is used in the <template> block below
 function onUnitKeydown(e: KeyboardEvent) {
 	const result = unitKey(
 		e.key,
@@ -206,7 +190,6 @@ function submitScale() {
 	emit("scale-apply");
 }
 
-// biome-ignore lint/correctness/noUnusedVariables: resetSection is used in the <template> block below, which Biome's Vue support doesn't see.
 function resetSection() {
 	emit("update:scaleFactorString", "100");
 	emit("clear-target");
@@ -277,7 +260,6 @@ function resetSection() {
         />
         <div class="scale-unit-wrapper" ref="unitWrapperRef">
           <input
-            ref="unitInputRef"
             type="text"
             class="studio-input unit"
             v-model="targetUnit"

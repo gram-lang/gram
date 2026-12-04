@@ -2,7 +2,6 @@
 import { ref, computed, watch, onMounted, onUnmounted, nextTick } from "vue";
 import { useI18n } from "./useI18n";
 
-// biome-ignore lint/correctness/noUnusedVariables: t is used in the <template> block below
 const { t } = useI18n();
 
 const props = withDefaults(
@@ -84,12 +83,10 @@ function handleKeyDown(e: KeyboardEvent) {
 
 // Interactive touch & pointer drag handling for resizing / dismissing the mobile bottom-sheet
 const sheetHeight = ref<number | null>(null);
-// biome-ignore lint/correctness/noUnusedVariables: isDraggingSheet is used in the <template> block below
 const isDraggingSheet = ref(false);
 let touchStartY = 0;
 let startSheetHeight = 0;
 
-// biome-ignore lint/correctness/noUnusedVariables: mobileSheetStyle is used in the <template> block below
 const mobileSheetStyle = computed(() => {
 	if (props.docked || sheetHeight.value === null) return {};
 	return {
@@ -98,7 +95,6 @@ const mobileSheetStyle = computed(() => {
 	};
 });
 
-// biome-ignore lint/correctness/noUnusedVariables: handleTouchStart is used in the <template> block below
 function handleTouchStart(e: TouchEvent) {
 	if (props.docked) return;
 	isDraggingSheet.value = true;
@@ -108,7 +104,6 @@ function handleTouchStart(e: TouchEvent) {
 		: window.innerHeight * 0.7;
 }
 
-// biome-ignore lint/correctness/noUnusedVariables: handleTouchMove is used in the <template> block below
 function handleTouchMove(e: TouchEvent) {
 	if (props.docked || !isDraggingSheet.value) return;
 	const touchY = e.touches[0].clientY;
@@ -118,14 +113,12 @@ function handleTouchMove(e: TouchEvent) {
 	sheetHeight.value = Math.max(100, Math.min(newHeight, maxHeight));
 }
 
-// biome-ignore lint/correctness/noUnusedVariables: handleTouchEnd is used in the <template> block below
 function handleTouchEnd() {
 	if (props.docked || !isDraggingSheet.value) return;
 	isDraggingSheet.value = false;
 	finishDrag();
 }
 
-// biome-ignore lint/correctness/noUnusedVariables: handleMouseDown is used in the <template> block below
 function handleMouseDown(e: MouseEvent) {
 	if (props.docked) return;
 	isDraggingSheet.value = true;
@@ -169,7 +162,6 @@ function finishDrag() {
 	}
 }
 
-// biome-ignore lint/correctness/noUnusedVariables: handleAfterLeave is used in the <template> block below
 function handleAfterLeave() {
 	sheetHeight.value = null;
 	isDraggingSheet.value = false;

@@ -48,7 +48,6 @@ const emit = defineEmits<{
 	change: [value: string];
 }>();
 
-// biome-ignore lint/correctness/noUnusedVariables: onChange is used in the template block below, which Biome's Vue support doesn't see.
 function onChange(e: Event) {
 	const select = e.target as HTMLSelectElement;
 	const value = select.value;
@@ -56,7 +55,6 @@ function onChange(e: Event) {
 	emit("change", value);
 }
 
-// biome-ignore lint/correctness/noUnusedVariables: matches is used in the template block below, which Biome's Vue support doesn't see.
 const matches = () =>
 	[
 		...(props.options ?? []),
