@@ -82,12 +82,12 @@ const editorTheme = EditorView.theme({
 	},
 	"&.cm-focused": {
 		// CodeMirror's default focus outline gets clipped by
-		// .editor-container's overflow: hidden, so it's replaced with an
-		// inset box-shadow ring to keep focus visible for keyboard users.
+		// .editor-container's overflow: hidden, so it's replaced with a
+		// subtle 1px inset ring to keep focus visible for keyboard users.
 		// accent-high (not accent) so the ring still clears the 3:1
 		// non-text contrast minimum in light mode (accent alone is 2.33:1).
 		outline: "none",
-		boxShadow: "inset 0 0 0 2px var(--sl-color-accent-high)",
+		boxShadow: "inset 0 0 0 1px var(--sl-color-accent-high)",
 	},
 });
 
