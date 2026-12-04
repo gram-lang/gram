@@ -132,7 +132,7 @@ export const homepageCopy: Record<"en" | "fr", HomepageCopy> = {
 
 		discoverGram: "Gram in practice",
 		discoverDesc:
-			"What a single .gram file gives you in practice, as a readable view or as compiled JSON.",
+			"What a .gram file gives you in practice, as a readable view or as compiled JSON.",
 
 		tabNutritionTitle: "Database & nutrition",
 		tabNutritionDesc:
@@ -429,7 +429,7 @@ export const homepageCopy: Record<"en" | "fr", HomepageCopy> = {
 
 		discoverGram: "Gram en pratique",
 		discoverDesc:
-			"Ce qu'un même fichier .gram permet d'obtenir en pratique, en vue lisible comme en JSON.",
+			"Ce qu'un fichier .gram permet d'obtenir en pratique, en vue lisible comme en JSON.",
 		tabNutritionTitle: "Base de données & nutrition",
 		tabNutritionDesc:
 			"Standardisez les unités en grammes et estimez les valeurs nutritionnelles à partir d'une base locale générée depuis vos fichiers.",
