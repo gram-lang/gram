@@ -7,17 +7,19 @@ import { CodeTabs } from 'starlight-theme-nova/components';
 import { CardGrid, LinkCard } from '@astrojs/starlight/components';
 import Term from '../../../../components/Term.astro';
 
-Gram is an open-source recipe DSL (GPL-3.0) for developers who cook, and for anyone building recipe tooling.
+Gram is an open-source recipe DSL (GPL-3.0) for developers who cook, and for anyone building culinary tools.
 
-Most recipe formats are just static blocks of text. Gram takes instructions written in plain text and compiles them into structured, calculated, deterministic JSON, ready to drive a shopping list, a kitchen <Term id="runSheet" />, or an entire application.
+## Why a recipe language?
+
+The way recipes are written has barely changed in decades: on blogs, in books, or in most apps, a recipe is still a static block of text. Where tools do go further (guided cooking, automatic recalculations, timing), they usually stay locked inside proprietary ecosystems.
+
+You do not need Gram for buttered pasta, and nobody rewrites their recipes every other day. Once a recipe gets a bit more involved, though, a simple serving multiplier is no longer enough: you only have 380 g of flour left and every proportion has to follow, you already have a pastry base in the freezer to leave off the shopping list, or you are serving Sunday at 1 p.m. after a 12 to 24-hour rest while away Saturday afternoon. Gram is built around writing a recipe's logic **once**, in a plain-text file you own, version in Git, and keep independent of any app, so the compiler handles those constraints for you.
 
 ## The philosophy
 
-Cooking works a lot like an algorithm: raw ingredients go in, a finished dish comes out. Gram brings the rigor of code to work in the kitchen.
+Plain-text formats like [Cooklang](https://cooklang.org) proved the appeal of a light, Markdown-like syntax that anyone can pick up. Gram makes a different, deliberate trade-off: a slightly richer syntax aimed at developers and technical cooking (baking, pastry, fermentation, multi-day prep), so ratios, dependencies, and timing constraints can be modeled accurately.
 
-Plain-text formats like [Cooklang](https://cooklang.org) showed how readable text-based recipes can be for everyday cooking, while [Cooking for Engineers](http://www.cookingforengineers.com/) showed how much clarity comes from separating ingredients, intermediate components, and steps. When a recipe grows into multi-day pastry work, baker's math, or tight timing, prose alone breaks down.
-
-Because Gram compiles a `.gram` file into a deterministic JSON tree, the data and calculations stay independent from how you present them. Gram ships a few reference views (like a recipe layout and a run sheet) but the real goal is giving any UI a reliable foundation to build on.
+When compiled, a `.gram` file produces a strict, deterministic JSON tree. Data and calculations stay completely separate from display: Gram ships reference views (recipe layout, <Term id="runSheet" />, terminal cooking mode), while the real goal is giving any tool or future cooking application an open, reliable foundation to build on.
 
 Gram brings five core ideas to recipe authoring:
 
@@ -149,6 +151,14 @@ From one readable file, Gram derives the shopping list, links the batter across 
 
 - **Editor and terminal**: Write with live preview, run sheets, and diagnostics in [VS Code](/docs/reference/tooling/vscode-extension/) or [other supported editors](/docs/reference/tooling/editors/) (Neovim, Helix, Zed via LSP and `tree-sitter-gram`), or use the [CLI](/docs/reference/tooling/cli/) for interactive cooking, meal planning, shopping lists, formatting, and optional AI recipe import.
 - **Embeddable engine**: Import only the lightweight ESM packages you need in Node.js, Bun, Deno, or the browser, from the parser and compiler to the scheduler and renderer. Explore the [API reference](/docs/reference/api/), [The Gram lifecycle](/docs/explanation/engine/lifecycle/), or [Design decisions and roadmap](/docs/explanation/design-decisions/).
+
+## What about AI?
+
+It is fair to ask why a recipe compiler matters when an LLM can rewrite a recipe or sketch a timeline in seconds. In practice, the two complement each other:
+
+- **Determinism over approximation**: Language models are probabilistic. For baker's percentages, chained unit conversions, composite ingredients, or multi-day backward schedules, a compiler guarantees exact, offline, reproducible results.
+- **AI for writing and for reading**: AI removes the biggest friction of a structured format by helping import recipes from websites or videos into `.gram` (via the CLI's optional commands). Going the other way, a validated, unambiguous `.gram` file gives an AI cooking assistant a far cleaner source to work from than loose prose full of implicit steps.
+- **Data that stays yours**: Gram's core runs offline, with no account and no AI. Your recipes stay durable local files, regardless of which tools read them tomorrow.
 
 ## Next steps
 

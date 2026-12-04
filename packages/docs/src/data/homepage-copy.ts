@@ -66,9 +66,9 @@ export const homepageCopy: Record<"en" | "fr", HomepageCopy> = {
 		heroTitle: "Gram",
 		heroSubtitle: "Code your recipes.",
 		heroDescription:
-			"An open-source recipe DSL (GPL-3.0) for developers who cook, and for anyone building recipe tooling. Gram compiles plain-text .gram files into structured, calculated, deterministic JSON.",
+			"An open-source recipe DSL (GPL-3.0) for developers who cook and anyone building culinary tools. Keep your recipes in plain text with no proprietary app. Gram compiles your .gram files into structured, deterministic JSON.",
 		metaDescription:
-			"Code your recipes. An open-source recipe DSL that compiles plain-text .gram files into structured, calculated, deterministic JSON.",
+			"Code your recipes. An open-source plain-text recipe DSL that compiles .gram files into structured, deterministic JSON.",
 		heroGetStarted: "Get started",
 		heroPlayground: "Playground",
 
@@ -83,7 +83,7 @@ export const homepageCopy: Record<"en" | "fr", HomepageCopy> = {
 
 		whyGram: "Design philosophy",
 		whyGramDesc:
-			"Plain-text source files, a deterministic compiler, and tooling built around the JSON output.",
+			"A plain-text recipe book you own, structured enough to adapt, schedule, and power real kitchen tools.",
 		learnMore: "Learn more",
 		philosophy: [
 			{
@@ -132,7 +132,7 @@ export const homepageCopy: Record<"en" | "fr", HomepageCopy> = {
 
 		discoverGram: "Gram in practice",
 		discoverDesc:
-			"Examples of how the compiler turns plain text into structured JSON.",
+			"What a .gram file gives you in practice, as a readable view or as compiled JSON.",
 
 		tabNutritionTitle: "Database & nutrition",
 		tabNutritionDesc:
@@ -363,9 +363,9 @@ export const homepageCopy: Record<"en" | "fr", HomepageCopy> = {
 		heroTitle: "Gram",
 		heroSubtitle: "Codez vos recettes.",
 		heroDescription:
-			"Un langage de recettes open-source (GPL-3.0) pour les développeurs qui cuisinent, et pour qui veut bâtir des outils culinaires. Gram compile des fichiers texte .gram en JSON structuré, calculé et déterministe.",
+			"Un langage de recettes open-source (GPL-3.0) pour les développeurs qui cuisinent et celles et ceux qui bâtissent des outils culinaires. Gardez vos recettes en texte brut, sans app propriétaire. Gram compile vos fichiers .gram en JSON structuré et déterministe.",
 		metaDescription:
-			"Codez vos recettes. Un langage de recettes open-source qui compile des fichiers texte .gram en JSON structuré, calculé et déterministe.",
+			"Codez vos recettes. Un langage de recettes open-source en texte brut qui compile vos fichiers .gram en JSON structuré et déterministe.",
 		heroGetStarted: "Démarrer",
 		heroPlayground: "Playground",
 
@@ -380,7 +380,7 @@ export const homepageCopy: Record<"en" | "fr", HomepageCopy> = {
 
 		whyGram: "Philosophie",
 		whyGramDesc:
-			"Des fichiers texte en entrée, un compilateur déterministe, et des outils bâtis autour du JSON produit.",
+			"Un carnet de recettes en texte brut qui vous appartient, assez structuré pour s'adapter, se planifier et alimenter de vrais outils en cuisine.",
 		learnMore: "En savoir plus",
 		philosophy: [
 			{
@@ -429,7 +429,7 @@ export const homepageCopy: Record<"en" | "fr", HomepageCopy> = {
 
 		discoverGram: "Gram en pratique",
 		discoverDesc:
-			"Quelques exemples de ce que le compilateur produit à partir d'un fichier texte.",
+			"Ce qu'un fichier .gram permet d'obtenir en pratique, en vue lisible comme en JSON.",
 		tabNutritionTitle: "Base de données & nutrition",
 		tabNutritionDesc:
 			"Standardisez les unités en grammes et estimez les valeurs nutritionnelles à partir d'une base locale générée depuis vos fichiers.",
