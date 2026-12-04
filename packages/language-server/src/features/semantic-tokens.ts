@@ -239,6 +239,17 @@ function walkReference(out: RawToken[], ref: ReferenceAST, text: string): void {
 	}
 }
 
+/**
+ * Steps over the format characters (`\p{Cf}`) at `pos`: the parser leaves
+ * those at the edges of a name out of it (`~\u200Frest{10 min}` is named
+ * `rest`), so a name's length no longer tells where it starts or ends.
+ */
+function skipFormat(text: string, pos: number): number {
+	let at = pos;
+	while (/\p{Cf}/u.test(text[at] ?? "")) at++;
+	return at;
+}
+
 function walkTimer(out: RawToken[], timer: TimerAST, text: string): void {
 	if (!timer.loc) return;
 	let pos = timer.loc.start;
@@ -256,8 +267,9 @@ function walkTimer(out: RawToken[], timer: TimerAST, text: string): void {
 
 	// Optional name (e.g. ~baking{30 min})
 	if (timer.name) {
+		pos = skipFormat(text, pos);
 		emit(out, pos, timer.name.length, T.variable);
-		pos += timer.name.length;
+		pos = skipFormat(text, pos + timer.name.length);
 	}
 
 	// Only the braces: the duration inside (`1h30`, `1:30 h`, `5'30"`) is left
@@ -284,14 +296,17 @@ function walkTemperature(
 	emit(out, temp.loc.start, 1, T.keyword);
 
 	// Optional label: ^oven{...} → emit "oven" as variable
+	const nameStart = skipFormat(text, temp.loc.start + 1);
 	if (temp.name) {
-		emit(out, temp.loc.start + 1, temp.name.length, T.variable);
+		emit(out, nameStart, temp.name.length, T.variable);
 	}
 
 	// Emit only { and } as operators — leave the number/unit content to the TextMate grammar
 	// (constant.numeric.gram for the value, string.unquoted.unit.gram for the unit).
 	// Emitting a single span here would override TextMate and collapse both to one colour.
-	const bodyStart = temp.loc.start + 1 + (temp.name?.length ?? 0);
+	const bodyStart = temp.name
+		? nameStart + temp.name.length
+		: temp.loc.start + 1;
 	const body = text.slice(bodyStart, temp.loc.end);
 	const braceOpen = body.indexOf("{");
 	if (braceOpen >= 0) {
