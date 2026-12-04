@@ -38,13 +38,34 @@ const shortHash = (input: string): string => {
 };
 
 /**
+ * Ligatures spelled out as their letters. NFD leaves them whole (only NFKD
+ * splits them, and NFKD would also rewrite `½`, `²` or full-width letters,
+ * changing ids that exist today), so without this `ﬁne farine`, as pasted
+ * from a PDF, and `fine farine` were two ingredients.
+ */
+const LIGATURES: Record<string, string> = {
+	œ: "oe",
+	æ: "ae",
+	ĳ: "ij",
+	ﬀ: "ff",
+	ﬁ: "fi",
+	ﬂ: "fl",
+	ﬃ: "ffi",
+	ﬄ: "ffl",
+	ﬅ: "st",
+	ﬆ: "st",
+};
+const LIGATURE = new RegExp(`[${Object.keys(LIGATURES).join("")}]`, "gu");
+
+/**
  * Normalizes user-inputted strings (like ingredient names) into robust
  * identifiers (slugs), used globally as keys/IDs (e.g., "basmati-rice" from
  * "Basmati Rice") for reliable lookups and comparisons across ingredients and
  * databases.
  *
  * Latin diacritics are folded to their base letter via NFD normalization
- * (e.g. "crème" -> "creme"), but non-Latin letters (CJK, Cyrillic, Arabic…)
+ * (e.g. "crème" -> "creme") and ligatures to their letters ("œuf" ->
+ * "oeuf", "ﬁne" -> "fine"), but non-Latin letters (CJK, Cyrillic, Arabic…)
  * have no such decomposition and are preserved as-is via `\p{L}`/`\p{N}`
  * rather than stripped — two recipes named in different non-Latin scripts
  * must not collide onto the same id.
@@ -53,8 +74,7 @@ export const slugify = (text: string | number): string => {
 	const slug = text
 		.toString()
 		.toLowerCase()
-		.replace(/œ/g, "oe")
-		.replace(/æ/g, "ae")
+		.replace(LIGATURE, (l) => LIGATURES[l] ?? l)
 		.normalize("NFD")
 		.replace(/[\u0300-\u036f]/g, "")
 		.replace(/[^\p{L}\p{N}]+/gu, "-")

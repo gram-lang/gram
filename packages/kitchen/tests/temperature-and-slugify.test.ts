@@ -82,6 +82,13 @@ describe("slugify", () => {
 		expect(slugify("crème fraîche")).toBe("creme-fraiche");
 	});
 
+	it("spells out ligatures, so a name pasted from a PDF keeps its id", () => {
+		expect(slugify("ﬁne farine")).toBe(slugify("fine farine"));
+		expect(slugify("souﬄé")).toBe("souffle");
+		expect(slugify("ﬀ ﬁ ﬂ ﬃ ﬄ ﬅ ﬆ")).toBe("ff-fi-fl-ffi-ffl-st-st");
+		expect(slugify("Œuf Æble Ĳs")).toBe("oeuf-aeble-ijs");
+	});
+
 	it("preserves non-Latin letters instead of stripping them", () => {
 		expect(slugify("味噌")).toBe("味噌");
 		expect(slugify("醤油")).not.toBe(slugify("味噌"));
