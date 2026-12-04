@@ -75,7 +75,6 @@ const editorTheme = EditorView.theme({
 	},
 	"&.cm-focused": {
 		outline: "none",
-		boxShadow: "inset 0 0 0 1px var(--sl-color-accent-high)",
 	},
 });
 
