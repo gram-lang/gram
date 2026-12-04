@@ -1,0 +1,174 @@
+{
+  "type": "Recipe",
+  "meta": {},
+  "imports": [],
+  "children": [
+    {
+      "type": "Step",
+      "action": null,
+      "children": [
+        {
+          "type": "Text",
+          "value": "Tamiser la ",
+          "loc": {
+            "start": 0,
+            "end": 11
+          }
+        },
+        {
+          "type": "Ingredient",
+          "name": "ﬁne farine",
+          "modifiers": [],
+          "quantity": {
+            "type": "Quantity",
+            "value": {
+              "type": "single",
+              "value": 100,
+              "text": "100"
+            },
+            "unit": "g",
+            "fixed": false,
+            "loc": {
+              "start": 23,
+              "end": 28
+            }
+          },
+          "alias": null,
+          "preparation": null,
+          "composite": null,
+          "loc": {
+            "start": 11,
+            "end": 29
+          }
+        },
+        {
+          "type": "Text",
+          "value": "dans un ",
+          "loc": {
+            "start": 30,
+            "end": 38
+          }
+        },
+        {
+          "type": "Cookware",
+          "name": "bol",
+          "modifiers": [],
+          "alias": null,
+          "quantity": {
+            "type": "Quantity",
+            "value": null,
+            "unit": null,
+            "fixed": false,
+            "loc": {
+              "start": 42,
+              "end": 44
+            }
+          },
+          "preparation": null,
+          "loc": {
+            "start": 38,
+            "end": 44
+          }
+        },
+        {
+          "type": "Text",
+          "value": ".",
+          "loc": {
+            "start": 44,
+            "end": 45
+          }
+        }
+      ],
+      "loc": {
+        "start": 0,
+        "end": 47
+      }
+    },
+    {
+      "type": "Step",
+      "action": null,
+      "children": [
+        {
+          "type": "Text",
+          "value": "Ajouter la ",
+          "loc": {
+            "start": 47,
+            "end": 58
+          }
+        },
+        {
+          "type": "Ingredient",
+          "name": "fine farine",
+          "modifiers": [],
+          "quantity": {
+            "type": "Quantity",
+            "value": {
+              "type": "single",
+              "value": 50,
+              "text": "50"
+            },
+            "unit": "g",
+            "fixed": false,
+            "loc": {
+              "start": 71,
+              "end": 75
+            }
+          },
+          "alias": null,
+          "preparation": null,
+          "composite": null,
+          "loc": {
+            "start": 58,
+            "end": 76
+          }
+        },
+        {
+          "type": "Text",
+          "value": "et le ",
+          "loc": {
+            "start": 77,
+            "end": 83
+          }
+        },
+        {
+          "type": "Ingredient",
+          "name": "souﬄé glacé",
+          "modifiers": [],
+          "quantity": {
+            "type": "Quantity",
+            "value": {
+              "type": "single",
+              "value": 1,
+              "text": "1"
+            },
+            "unit": null,
+            "fixed": false,
+            "loc": {
+              "start": 96,
+              "end": 97
+            }
+          },
+          "alias": null,
+          "preparation": null,
+          "composite": null,
+          "loc": {
+            "start": 83,
+            "end": 98
+          }
+        },
+        {
+          "type": "Text",
+          "value": ".",
+          "loc": {
+            "start": 98,
+            "end": 99
+          }
+        }
+      ],
+      "loc": {
+        "start": 47,
+        "end": 100
+      }
+    }
+  ]
+}
