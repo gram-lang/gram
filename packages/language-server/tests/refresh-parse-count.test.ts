@@ -21,6 +21,7 @@ const { createMemoryHost, loadModuleGraph } = await import(
 );
 const { DEFAULT_RECIPE_SETTINGS } = await import("@gram-lang/renderer");
 const { computeRefresh } = await import("../src/utils/refresh");
+const { provideFormatting } = await import("../src/features/formatting");
 type CompileSession = import("../src/session").CompileSession;
 
 const SINGLE = {
@@ -115,6 +116,20 @@ describe("one parse per document per refresh", () => {
 		expect(parsed).toEqual([edited]);
 		expect(result!.state.text).toBe(edited);
 		expect(result!.state.ast).not.toBe(graph.modules.get("/pate.gram")?.ast);
+	});
+
+	it("formats from the state's AST, with no parse of its own", async () => {
+		const messy = {
+			"/pate.gram":
+				"## Pâte\n\n[Mix] the @Flour{ 500.0 g } and @water {300g}.\n",
+		};
+		const { result } = await refreshOf(messy, "/pate.gram");
+		parsed.length = 0;
+		const edits = provideFormatting(result.state);
+		expect(parsed).toEqual([]);
+		expect(edits[0]?.newText).toBe(
+			"## Pâte\n\n[Mix] the @flour{500 g} and @water{300g}.\n",
+		);
 	});
 
 	it("leaves the graph's entry AST as it was parsed", async () => {
