@@ -117,8 +117,9 @@ async function renderModularRecipe(entryUri: string, host: ModuleHost, rawIngred
   const compiled = compile(composed.ast);
   const result = finalizeComposed(compiled, composed);
 
-  // 4. Enrichir avec la base physique et les ingrédients synthétiques pour les préparations intermédiaires
-  const enrichedDb = { ...database, ...composed.syntheticIngredients };
+  // 4. Enrichir avec les ingrédients synthétiques des préparations en stock ;
+  //    la base vient en dernier : une vraie entrée l'emporte sur une liaison --stock de même id
+  const enrichedDb = { ...composed.syntheticIngredients, ...database };
   const { result: analyzed } = analyze(result, enrichedDb);
 
   // 5. Rendu en HTML
