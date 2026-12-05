@@ -10,7 +10,7 @@ import { createCliModuleHost } from "./module-host";
 // tab-completed) from the shell, with no new resolution path to maintain.
 // `@`-prefixed entries ignore `fromUri` entirely (module-host.ts's own
 // `AT_SPECIFIER_RE` branch), so the synthetic value is irrelevant there too.
-const STOCK_FROM_URI = () => join(process.cwd(), "__stock__");
+const stockFromUri = (cwd: string) => join(cwd, "__stock__");
 
 /**
  * Resolves a `--stock` flag's comma-split specifiers into the set of module
@@ -21,13 +21,14 @@ const STOCK_FROM_URI = () => join(process.cwd(), "__stock__");
 export function resolveStockSet(
 	host: ModuleHost,
 	specifiers: string[] | undefined,
+	cwd = process.cwd(),
 ): Set<string> {
 	const set = new Set<string>();
 	if (!specifiers) return set;
 	specifiers.forEach((specifier) => {
 		const trimmed = specifier.trim();
 		if (!trimmed) return;
-		set.add(host.resolve(trimmed, STOCK_FROM_URI()));
+		set.add(host.resolve(trimmed, stockFromUri(cwd)));
 	});
 	return set;
 }
@@ -36,12 +37,14 @@ export function resolveStockSet(
  * Command-level convenience: splits a citty `--stock` string arg on `,` and
  * resolves it, reusing whatever alias config (`paths:`) the caller already
  * loaded. Every command threading `--stock` calls this instead of
- * hand-rolling the split + host-construction dance.
+ * hand-rolling the split + host-construction dance. A relative specifier is
+ * read from `cwd`, the terminal's working directory by default.
  */
 export function resolveStockArg(
 	raw: string | undefined,
 	projectRoot: string,
 	paths: Record<string, string> | undefined,
+	cwd = process.cwd(),
 ): Set<string> | undefined {
 	if (!raw) return undefined;
 	const host = createCliModuleHost(projectRoot, paths);
@@ -51,6 +54,7 @@ export function resolveStockArg(
 			.split(",")
 			.map((s) => s.trim())
 			.filter(Boolean),
+		cwd,
 	);
 }
 
@@ -61,25 +65,23 @@ export function resolveStockArg(
 export function resolveStockFromConfig(
 	raw: string | undefined,
 	config: Pick<GramConfig, "projectRoot" | "paths">,
+	cwd = process.cwd(),
 ): Set<string> | undefined {
-	return resolveStockArg(
-		raw,
-		config.projectRoot ?? process.cwd(),
-		config.paths,
-	);
+	return resolveStockArg(raw, config.projectRoot ?? cwd, config.paths, cwd);
 }
 
 /**
- * Warns on stderr about `--stock` entries that never matched a `@use` across
- * a batch of results. Never through `log.warn` (which writes to stdout) —
- * commands piping JSON/markdown to stdout rely on stdout carrying nothing
- * else.
+ * Warns on stderr (or through `write`) about `--stock` entries that never
+ * matched a `@use` across a batch of results. Never through `log.warn` (which
+ * writes to stdout) — commands piping JSON/markdown to stdout rely on stdout
+ * carrying nothing else.
  */
 export function reportUnusedStock(
 	commandLabel: string,
 	filesDescription: string,
 	stock: Set<string> | undefined,
 	results: { usedStock: Set<string> }[],
+	write: (text: string) => void = (text) => process.stderr.write(text),
 ): void {
 	if (!stock) return;
 	const used = new Set<string>();
@@ -90,7 +92,7 @@ export function reportUnusedStock(
 	});
 	for (const uri of stock) {
 		if (!used.has(uri)) {
-			process.stderr.write(
+			write(
 				`${commandLabel}: --stock entry never matched a @use in the files ${filesDescription}: ${uri} (a relative path is resolved from the current directory, not from the recipe)\n`,
 			);
 		}
