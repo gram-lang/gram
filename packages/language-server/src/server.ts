@@ -32,7 +32,7 @@ import {
 	computeViewState,
 	type RefreshInputs,
 } from "./utils/refresh";
-import { moduleInvalidation } from "./utils/module-invalidation";
+import { moduleInvalidation, OpenGraphs } from "./utils/module-invalidation";
 import { provideDocumentSymbols } from "./features/document-symbols";
 import { provideDiagnostics } from "./features/diagnostics";
 import type { LintConfig, LintIngredientsFile } from "@gram-lang/modules/lint";
@@ -127,7 +127,7 @@ let workspaceFolders: string[] = [];
 // code actions) intentionally does not reload it — see the module-imports
 // RFC's note on why `loadModuleGraph`/`composeRecipe` are split into an
 // async load stage and a synchronous consume stage.
-const graphs = new Map<string, ModuleGraph>();
+const graphs = new OpenGraphs();
 const moduleMeasureCache = new Map<string, AnalyzedCompilationResult>();
 
 // `findProjectRoot`/`readProjectConfigSync` are both blocking (`existsSync`
