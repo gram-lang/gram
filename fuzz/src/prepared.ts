@@ -217,6 +217,19 @@ export class Prepared {
 	}
 
 	/**
+	 * `formatGram` given the source's own AST, as the language server calls
+	 * it; null when the source does not parse.
+	 */
+	get formatWithAst(): Outcome<Formatted> | null {
+		return this.#memo("formatWithAst", () => {
+			const parsed = this.parse;
+			return parsed.ok
+				? attempt(() => formatGram(this.source, { ast: parsed.value }))
+				: null;
+		});
+	}
+
+	/**
 	 * `lintDocument` on the source, as the language server calls it: the AST
 	 * and the analyzed recipe when they exist, the parse error otherwise.
 	 */

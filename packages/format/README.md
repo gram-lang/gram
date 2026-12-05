@@ -38,6 +38,8 @@ if (hasChanges(changes)) {
 }
 ```
 
+A caller that already holds the source's AST (an editor keeps one per open document) can pass it, `formatGram(source, { ast })`, to skip the formatter's own parse; the output is the same. Since 1.7.0.
+
 ## Structure and rules
 
 - `src/index.ts`: exports `formatGram`, `hasChanges`, and `summarizeChanges`.

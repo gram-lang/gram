@@ -4,15 +4,20 @@ description: "Le formateur canonique des fichiers .gram : une passe déterminist
 ---
 
 import { Card, CardGrid, LinkCard, Tabs, TabItem } from '@astrojs/starlight/components';
+import Since from '../../../../../../components/Since.astro';
 
 Le formateur canonique des fichiers `.gram`. Il sert la commande `gram format` de la CLI, le formatage du serveur de langage (et donc de l'extension VS Code), et la sortie de l'importeur IA. Chaque règle ne touche que des espaces ou des graphies, et le relancer une seconde fois ne change plus rien. Trois d'entre elles (6, 7 et 8) peuvent aller plus loin, à dessein : elles réparent une étourderie courante pour retrouver la syntaxe voulue, si bien que la recette peut se lire autrement ensuite. Le compilateur signale la première avant tout formatage (`SPACED_COMPOSITE`).
 
 ## API
 
 ```typescript
-function formatGram(source: string): { content: string; changes: FormatterChanges }
+function formatGram(source: string, options?: FormatOptions): { content: string; changes: FormatterChanges }
 function hasChanges(changes: FormatterChanges): boolean
 function summarizeChanges(changes: FormatterChanges): string
+
+interface FormatOptions {
+  ast?: RecipeAST; // l'AST de `source`, venu de @gram-lang/parser
+}
 
 interface FormatterChanges {
   lowercasedIds: number;
@@ -32,6 +37,8 @@ interface FormatterChanges {
 ```
 
 `formatGram` renvoie la source formatée et le nombre de modifications par règle. `hasChanges` indique si quelque chose a changé (ce sur quoi s'appuie `gram format --check`), et `summarizeChanges` écrit ces comptes sur une ligne (`2 trailing zeros removed · 2 sums spacing fixed`).
+
+<Since v="1.7.0" /> `options.ast` est l'AST de `source`, tel que le renvoie `getAST(source)`, pour l'appelant qui l'a déjà sous la main (le serveur de langage en garde un par document ouvert) : le formateur s'épargne alors son propre parse, qui fait l'essentiel de son coût sur une longue recette. Le résultat est le même avec ou sans. L'AST est lu, jamais modifié, et ne sert que si les réparations (règles 6 à 8) laissent le texte tel quel ; sinon, le texte réparé est parsé comme avant. Ne passez que l'AST de ce texte-là.
 
 <Tabs>
   <TabItem label="Entrée non formatée">
