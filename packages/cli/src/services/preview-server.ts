@@ -6,7 +6,7 @@ import {
 	type ServerResponse,
 } from "node:http";
 import { createRequire } from "node:module";
-import { dirname, resolve } from "node:path";
+import { basename, dirname, resolve } from "node:path";
 import {
 	type DescribableDiagnostic,
 	type ErrorDescription,
@@ -424,6 +424,18 @@ function listen(server: Server, port: number): Promise<number> {
 	});
 }
 
+/**
+ * Whether a file the last render did not read may still fix it: in error, the
+ * graph is incomplete (an `@use` written before its file, a project config),
+ * so a recipe or a YAML file of a watched folder counts. Hidden files (editors'
+ * swap files, `.DS_Store`) and any other file do not: an editor saving its
+ * backups next to the recipe would otherwise re-render it over and over.
+ */
+function mayFixError(filename: string): boolean {
+	const name = basename(filename);
+	return !name.startsWith(".") && /\.(?:gram|ya?ml)$/.test(name);
+}
+
 /** Starts the live preview. Resolves once it listens. */
 export async function startPreviewServer(
 	options: PreviewServerOptions,
@@ -447,7 +459,7 @@ export async function startPreviewServer(
 	let generation = 0;
 	let watched = new Set<string>();
 	const dirWatchers = new Map<string, FSWatcher>();
-	/** The last render failed: re-render on any event of the watched folders. */
+	/** The last render failed: also re-render on a recipe or YAML file of the watched folders. */
 	let inError = false;
 	let debounce: ReturnType<typeof setTimeout> | undefined;
 	let running = false;
@@ -483,8 +495,8 @@ export async function startPreviewServer(
 	function onFsEvent(dir: string, filename: string | null): void {
 		if (closed) return;
 		// Some systems give no file name: any event of the folder counts.
-		if (filename !== null && !inError && !watched.has(resolve(dir, filename))) {
-			return;
+		if (filename !== null && !watched.has(resolve(dir, filename))) {
+			if (!inError || !mayFixError(filename)) return;
 		}
 		if (debounce) clearTimeout(debounce);
 		debounce = setTimeout(() => {

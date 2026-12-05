@@ -372,6 +372,48 @@ describe("preview server", () => {
 		expect(fixed.data.error).toBeNull();
 	});
 
+	it("in error, re-renders on a recipe or a YAML file, not on unrelated files", async () => {
+		let renders = 0;
+		const { file } = await start(RECIPE, () => {
+			renders++;
+			return 0;
+		});
+		const stream = events();
+		await stream.until((e) => e.event === "update");
+		await writeFile(file, "## Section\n@ <@parent\n", "utf-8");
+		await stream.until((e) => e.data.error !== null);
+		const settle = () => new Promise((r) => setTimeout(r, 300));
+		await settle();
+		const inError = renders;
+
+		// An editor's swap and backup files, a hidden file, anything else.
+		await writeFile(join(dir, ".tarte.gram.swp"), "swap", "utf-8");
+		await writeFile(join(dir, "tarte.gram~"), "backup", "utf-8");
+		await writeFile(join(dir, ".DS_Store"), "", "utf-8");
+		await writeFile(join(dir, "notes.txt"), "notes", "utf-8");
+		await settle();
+		expect(renders).toBe(inError);
+
+		// A recipe the broken render could not read yet may be the fix.
+		await writeFile(
+			join(dir, "pate.gram"),
+			"## Pâte\n\n[Mix] Add @butter{100g}.\n",
+			"utf-8",
+		);
+		await settle();
+		expect(renders).toBeGreaterThan(inError);
+		const afterRecipe = renders;
+		await writeFile(join(dir, "ingredients.yml"), "{}\n", "utf-8");
+		await settle();
+		expect(renders).toBeGreaterThan(afterRecipe);
+
+		// The watched file itself still passes, and the preview recovers.
+		await writeFile(file, RECIPE.replace("flour", "rye"), "utf-8");
+		await stream.until(
+			(e) => e.data.error === null && (e.data.html?.includes("rye") ?? false),
+		);
+	});
+
 	it("never lets an old render overwrite a newer one", async () => {
 		// The first render after the start is slow: the first save.
 		const { file } = await start(RECIPE, (n) => (n === 2 ? 400 : 0));
