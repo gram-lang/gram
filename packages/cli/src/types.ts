@@ -378,7 +378,13 @@ export interface PipelineOptions extends ModuleResolutionOptions {
 	bakersMathOnly?: boolean;
 	/** What the analyzer computes (baker's percentages, grams, preparation losses, nutrition). Default: everything, as the engine. */
 	recipe?: RecipeSettings;
-	/** Recipe language (from `.gram/config.yaml`'s `language:`), threaded to `analyze()` — see i18n findings F-04/F-07/F-08/F-09. */
+	/**
+	 * The recipe language when the file's frontmatter has no `language:`,
+	 * usually the project's (`.gram/config.yaml`): a fallback, never an
+	 * override, so a recipe that declares its language keeps it. Read by
+	 * `composeRecipe` and `analyze()` (unit aliases, conversions), never by
+	 * the views, whose words follow the reader.
+	 */
 	lang?: string;
 	/**
 	 * Shared module-yield measurement cache (module-imports RFC §F.1), keyed

@@ -1,12 +1,7 @@
 import { dirname, resolve, relative } from "node:path";
 import { spawn } from "node:child_process";
-import { compile } from "@gram-lang/kitchen";
 import type { CompilationResult } from "@gram-lang/kitchen";
-import {
-	loadModuleGraph,
-	composeRecipe,
-	finalizeComposed,
-} from "@gram-lang/modules";
+import { compileComposedGraph, loadModuleGraph } from "@gram-lang/modules";
 import type { ModuleHost } from "@gram-lang/modules";
 import { diffRecipes } from "@gram-lang/analyzer";
 import type { DiffResult } from "@gram-lang/analyzer";
@@ -53,16 +48,17 @@ async function gitRoot(fromPath: string): Promise<string> {
 // (`runPipeline`, `core/pipeline.ts`) so a change purely inside an imported
 // base recipe is visible as a MODULES delta rather than silently invisible —
 // no `db`, since diff never runs the analyzer (nutrition/mass data plays no
-// part in a structural/semantic diff).
+// part in a structural/semantic diff). The recipe language follows the same
+// rule as everywhere: the frontmatter's `language:`, else the project's.
 async function composeAndCompile(
 	entryUri: string,
 	host: ModuleHost,
+	recipeLanguageFallback: string | undefined,
 	notFound: () => Error,
 ): Promise<CompilationResult> {
 	const graph = await loadModuleGraph(entryUri, host);
 	if (!graph.modules.has(entryUri)) throw notFound();
-	const composed = composeRecipe(graph, { db: {} });
-	return finalizeComposed(compile(composed.ast), composed);
+	return compileComposedGraph(graph, { recipeLanguageFallback }).compiled;
 }
 
 async function compileFile(filePath: string): Promise<CompilationResult> {
@@ -72,6 +68,7 @@ async function compileFile(filePath: string): Promise<CompilationResult> {
 	return composeAndCompile(
 		filePath,
 		host,
+		config.language,
 		() => new GramCLIError(`File not found: ${filePath}`, ExitCode.Error),
 	);
 }
@@ -91,7 +88,7 @@ async function compileAtRef(
 	const host = createCliModuleHost(projectRoot, config.paths, (uri) =>
 		run("git", ["show", `${ref}:${relative(root, uri)}`], root),
 	);
-	return composeAndCompile(absPath, host, () => {
+	return composeAndCompile(absPath, host, config.language, () => {
 		const relToRoot = relative(root, absPath);
 		return new GramCLIError(
 			`Cannot read "${relToRoot}" at "${ref}".\n\nMake sure the file is tracked by git and the ref exists.`,

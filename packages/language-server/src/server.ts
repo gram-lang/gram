@@ -20,7 +20,7 @@ import type { AnalyzedCompilationResult } from "@gram-lang/analyzer";
 import { ALL_DAY, type Availability } from "@gram-lang/scheduler";
 import { parseDocument, type DocumentState } from "./document-state";
 import { createLspModuleHost } from "./module-host";
-import { findProjectRootSync } from "./utils/project-root";
+import { findProjectRoot } from "@gram-lang/modules/node";
 import {
 	type ProjectConfig,
 	readProjectConfigSync,
@@ -124,7 +124,7 @@ let workspaceFolders: string[] = [];
 const graphs = new Map<string, ModuleGraph>();
 const moduleMeasureCache = new Map<string, AnalyzedCompilationResult>();
 
-// `findProjectRootSync`/`readProjectConfigSync` are both blocking (`existsSync`
+// `findProjectRoot`/`readProjectConfigSync` are both blocking (`existsSync`
 // walks up the directory tree, `readProjectConfigSync` does a sync file read +
 // YAML parse) — cheap once, but `loadGraphFor` used to redo them on every
 // 150ms-debounced edit of every open document, stalling the event loop on
@@ -144,7 +144,7 @@ function projectContextOf(uri: string) {
 	const dir = dirname(fileURLToPath(uri));
 	let ctx = projectContextCache.get(dir);
 	if (!ctx) {
-		const projectRoot = findProjectRootSync(dir);
+		const projectRoot = findProjectRoot(dir);
 		ctx = { projectRoot, ...readProjectConfigSync(projectRoot) };
 		projectContextCache.set(dir, ctx);
 	}
