@@ -18,23 +18,15 @@ import GramDrawer from "./GramDrawer.vue";
 import GramWarnings from "./GramWarnings.vue";
 import GramOutput from "./GramOutput.vue";
 import GramSelect from "./GramSelect.vue";
-import {
-	compile,
-	type MiseEnPlaceMode,
-	type RestChoice,
-} from "@gram-lang/kitchen";
+import { type MiseEnPlaceMode, type RestChoice } from "@gram-lang/kitchen";
 import {
 	type Availability,
 	type TimeRange,
 	type Weekday,
 	WEEKDAYS,
 } from "@gram-lang/scheduler";
-import { analyze, type IngredientData } from "@gram-lang/analyzer";
-import {
-	loadModuleGraph,
-	composeRecipe,
-	finalizeComposed,
-} from "@gram-lang/modules";
+import type { IngredientData } from "@gram-lang/analyzer";
+import { loadModuleGraph } from "@gram-lang/modules";
 import {
 	type PlaygroundDiagnostic,
 	parseErrorToDiagnostic,
@@ -43,7 +35,7 @@ import {
 	enrichWarning,
 	sortDiagnostics,
 } from "./diagnostics";
-import { scaleRecipe } from "./scaling";
+import { runPlaygroundPipeline } from "./pipeline";
 import {
 	type Format,
 	type ServeSuggestions,
@@ -580,7 +572,9 @@ async function updateGram() {
 	diagnostics.value = [];
 	editorRef.value?.setErrorMarker(null, "");
 	// Which pipeline stage is running, so a thrown error can be attributed to it.
-	let stage: "compose" | "compile" | "analyze" | "render" = "compose";
+	// The composition, compilation and analysis run as one call
+	// (`runPlaygroundPipeline`): a throw there counts as the compile stage.
+	let stage: "compose" | "compile" | "render" = "compose";
 	const collectedScaleDiagnostics: PlaygroundDiagnostic[] = [];
 	try {
 		const host = createPlaygroundHost(new Map(files.value));
@@ -632,55 +626,31 @@ async function updateGram() {
 		}
 
 		stage = "compile";
-		const composed = composeRecipe(graph, {
+		const run = runPlaygroundPipeline(graph, {
 			db: fullDatabase.value,
-			lang: currentLang.value,
 			stock: stockedUris.value,
-		});
-		let result = compile(composed.ast, { ...options.value, scaleFactor: 1 });
-
-		// A stocked import's own leaf (mass/nutrition sourced from the base's
-		// real composition) only exists in `composed.syntheticIngredients` —
-		// merge it in here, same as the CLI's `pipeline.ts`, so both the
-		// scale-by-ingredient density lookup below and `analyze()` further
-		// down can actually find it instead of reporting MISSING_INGREDIENT.
-		// `fullDatabase` spread last: real DB entries always win on id
-		// collision (MODULE_BINDING_SHADOWS_INGREDIENT), same as pipeline.ts.
-		const database = {
-			...composed.syntheticIngredients,
-			...fullDatabase.value,
-		};
-
-		const scaled = scaleRecipe(
-			result,
-			{
+			compile: { ...options.value, scaleFactor: 1 },
+			analyzer: {
+				...recipeSettingsToAnalyzerOptions(options.value),
+				bakersReference: options.value.bakersReference,
+			},
+			scale: {
 				targetId: scaleTargetId.value,
 				targetQty: scaleTargetQty.value,
 				targetUnit: scaleTargetUnit.value,
 				factorString: scaleFactorString.value,
 			},
-			database,
-			currentLang.value,
-		);
-		result = scaled.result;
+		});
+		const result = run.result;
 		// A target resolves to a percentage: show it in the whole-recipe field.
-		if (scaled.factorString !== undefined) {
-			scaleFactorString.value = scaled.factorString;
+		if (run.factorString !== undefined) {
+			scaleFactorString.value = run.factorString;
 		}
-		if (scaled.error !== undefined) {
+		if (run.scaleError !== undefined) {
 			collectedScaleDiagnostics.push(
-				scaleErrorToDiagnostic(scaled.error, previewEntry),
+				scaleErrorToDiagnostic(run.scaleError, previewEntry),
 			);
 		}
-
-		stage = "analyze";
-		const analysisOptions = {
-			...recipeSettingsToAnalyzerOptions(options.value),
-			bakersReference: options.value.bakersReference,
-			lang: currentLang.value,
-		};
-		const analysis = analyze(result, database, analysisOptions);
-		result = finalizeComposed(analysis.result, composed);
 
 		if (token !== runToken) return;
 
@@ -713,7 +683,7 @@ async function updateGram() {
 			});
 		editorRef.value?.setDiagnostics(editorDiags);
 
-		outputContent.value = renderCurrentOutput(result, composed.ast);
+		outputContent.value = renderCurrentOutput(result, run.composedAst);
 		trackPlaygroundRun(true, codeLength);
 	} catch (e: any) {
 		if (token !== runToken) return;
