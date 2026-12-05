@@ -1,4 +1,4 @@
-import { getAST } from "@gram-lang/parser";
+import { getAST, type RecipeAST } from "@gram-lang/parser";
 
 export interface FormatterChanges {
 	lowercasedIds: number;
@@ -430,10 +430,13 @@ function collectSpans(
 	return spans;
 }
 
-/** The spans of `source`, or null when it does not parse. */
-function parseSpans(source: string): Span[] | null {
+/**
+ * The spans of `source`, or null when it does not parse. `ast`, when given,
+ * is `source`'s own AST: read as it is, never parsed again nor changed.
+ */
+function parseSpans(source: string, ast?: RecipeAST): Span[] | null {
 	try {
-		return collectSpans(getAST(source), source).sort(
+		return collectSpans(ast ?? getAST(source), source).sort(
 			(a, b) => a.start - b.start,
 		);
 	} catch {
@@ -613,6 +616,18 @@ function repair(text: string, changes: FormatterChanges): string {
 	return out;
 }
 
+export interface FormatOptions {
+	/**
+	 * The AST of `source`, as `getAST(source)` returns it, when the caller
+	 * already has it (an editor keeps one per open document): the formatter
+	 * then skips its own parse, most of its cost on a long recipe. It is
+	 * read, never changed, and used only when the formatter's repairs leave
+	 * the text as it was; otherwise the repaired text is parsed as before.
+	 * An AST of another text gives a wrong result. Since 1.7.0.
+	 */
+	ast?: RecipeAST;
+}
+
 /**
  * The CLI (`gram format`, 9 rules, whole-body regexes) and the
  * language server (`format on save`, ~6 rules, line-by-line) used to be two
@@ -622,7 +637,10 @@ function repair(text: string, changes: FormatterChanges): string {
  * surfaces). This is the single canonical implementation both now call:
  * every rule either tool had is here, exactly once.
  */
-export function formatGram(source: string): {
+export function formatGram(
+	source: string,
+	options: FormatOptions = {},
+): {
 	content: string;
 	changes: FormatterChanges;
 } {
@@ -660,12 +678,15 @@ export function formatGram(source: string): {
 	// A file that still does not parse keeps the textual split.
 	const split = splitFrontmatter(source);
 	let frontmatter = split.frontmatter;
+	// The caller's AST is the source's: it stands for the repaired text only
+	// when the repairs left the source as it was.
+	const astOf = (text: string) => (text === source ? options.ast : undefined);
 	let body = repair(split.body, changes);
-	let spans = parseSpans(frontmatter + body);
+	let spans = parseSpans(frontmatter + body, astOf(frontmatter + body));
 	if (frontmatter && spans?.some((span) => span.start < frontmatter.length)) {
 		body = repair(frontmatter, changes) + body;
 		frontmatter = "";
-		spans = parseSpans(body);
+		spans = parseSpans(body, astOf(body));
 	}
 
 	// Rules 1-5 below touch the elements the parser finds, and only them:

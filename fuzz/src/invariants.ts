@@ -314,6 +314,39 @@ export const INVARIANTS: readonly Invariant[] = [
 		},
 	},
 	{
+		// The AST an editor hands the formatter changes nothing: the output and
+		// the changes it reports are the ones of a formatter that parses alone.
+		id: "format-ast-equivalent",
+		check: (p) => {
+			const plain = p.format;
+			const withAst = p.formatWithAst;
+			if (!plain.ok || !withAst) return null;
+			if (!withAst.ok) {
+				return violation(
+					"format-ast-equivalent",
+					`formatGram with the source's AST threw ${describe(withAst.error)}`,
+					withAst.error,
+				);
+			}
+			if (withAst.value.content !== plain.value.content) {
+				return violation(
+					"format-ast-equivalent",
+					"formatGram gives another output with the source's AST",
+				);
+			}
+			if (
+				JSON.stringify(withAst.value.changes) !==
+				JSON.stringify(plain.value.changes)
+			) {
+				return violation(
+					"format-ast-equivalent",
+					"formatGram reports other changes with the source's AST",
+				);
+			}
+			return null;
+		},
+	},
+	{
 		id: "format-preserves-meaning",
 		check: (p) => {
 			// An input that does not parse may be "repaired" by the formatter:

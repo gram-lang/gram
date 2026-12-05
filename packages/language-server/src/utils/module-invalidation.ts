@@ -30,6 +30,48 @@ export function buildOpenReverseIndex(
 }
 
 /**
+ * The graphs of the open documents, by document, with their reverse index
+ * built once and kept until one of them changes. Every keystroke asks which
+ * open documents import the one edited, but the edges only change when a
+ * refresh puts in a new graph or a document closes: rebuilding the index on
+ * each keystroke (and once per file of a batch of watched-file changes) did
+ * the same work over and over.
+ */
+export class OpenGraphs extends Map<string, ModuleGraph> {
+	#index: ReverseDependencyIndex | undefined;
+
+	override set(uri: string, graph: ModuleGraph): this {
+		this.#index = undefined;
+		return super.set(uri, graph);
+	}
+
+	override delete(uri: string): boolean {
+		this.#index = undefined;
+		return super.delete(uri);
+	}
+
+	override clear(): void {
+		this.#index = undefined;
+		super.clear();
+	}
+
+	/** The reverse index of the graphs as they are now (a loaded graph is never changed). */
+	reverseIndex(): ReverseDependencyIndex {
+		this.#index ??= buildOpenReverseIndex(this);
+		return this.#index;
+	}
+}
+
+/** The reverse index of `graphs`: kept by {@link OpenGraphs}, built for any other map. */
+function reverseIndexOf(
+	graphs: ReadonlyMap<string, ModuleGraph>,
+): ReverseDependencyIndex {
+	return graphs instanceof OpenGraphs
+		? graphs.reverseIndex()
+		: buildOpenReverseIndex(graphs);
+}
+
+/**
  * What a change to `changedUri` makes stale, from one reverse index:
  *
  * - `staleMeasurements`: every module whose cached yield measurement
@@ -53,7 +95,7 @@ export function moduleInvalidation(
 	changedUri: string,
 ): { staleMeasurements: string[]; openImporters: string[] } {
 	const dependents = [
-		...transitiveDependents(buildOpenReverseIndex(graphs), changedUri),
+		...transitiveDependents(reverseIndexOf(graphs), changedUri),
 	];
 	const open = new Set(openUris);
 	return {

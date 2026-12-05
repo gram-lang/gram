@@ -4,15 +4,20 @@ description: "The canonical code formatter for .gram files: one deterministic pa
 ---
 
 import { Card, CardGrid, LinkCard, Tabs, TabItem } from '@astrojs/starlight/components';
+import Since from '../../../../../components/Since.astro';
 
 The canonical code formatter for `.gram` files. It powers the `gram format` CLI command, the language server's formatting (and so the VS Code extension), and the AI importer's output. Every rule only changes whitespace or spelling, and running it twice changes nothing more. Three of them (6, 7 and 8) can go further, on purpose: they repair a common slip into the syntax the author meant, so the recipe may read differently afterwards. The compiler flags the first one before formatting (`SPACED_COMPOSITE`).
 
 ## API
 
 ```typescript
-function formatGram(source: string): { content: string; changes: FormatterChanges }
+function formatGram(source: string, options?: FormatOptions): { content: string; changes: FormatterChanges }
 function hasChanges(changes: FormatterChanges): boolean
 function summarizeChanges(changes: FormatterChanges): string
+
+interface FormatOptions {
+  ast?: RecipeAST; // the AST of `source`, from @gram-lang/parser
+}
 
 interface FormatterChanges {
   lowercasedIds: number;
@@ -32,6 +37,8 @@ interface FormatterChanges {
 ```
 
 `formatGram` returns the formatted source and a count of edits per rule. `hasChanges` tells whether anything changed (what `gram format --check` relies on), and `summarizeChanges` writes the counts as one line (`2 trailing zeros removed · 2 sums spacing fixed`).
+
+<Since v="1.7.0" /> `options.ast` is the AST of `source`, as `getAST(source)` returns it, for a caller that already has one (the language server keeps one per open document): the formatter then skips its own parse, most of its cost on a long recipe. The output is the same with or without it. It is read, never changed, and used only when the repairs (rules 6 to 8) leave the text as it was; otherwise the repaired text is parsed as before. Pass only the AST of this very text.
 
 <Tabs>
   <TabItem label="Unformatted input">

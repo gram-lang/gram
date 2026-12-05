@@ -18,11 +18,7 @@ import {
 } from "@gram-lang/modules";
 import type { AnalyzedCompilationResult } from "@gram-lang/analyzer";
 import { ALL_DAY, type Availability } from "@gram-lang/scheduler";
-import {
-	parseDocument,
-	type DocumentState,
-	type ModuleContext,
-} from "./document-state";
+import type { DocumentState, ModuleContext } from "./document-state";
 import { createLspModuleHost } from "./module-host";
 import { findProjectRoot } from "@gram-lang/modules/node";
 import {
@@ -31,7 +27,12 @@ import {
 } from "./utils/project-config";
 import { IdleTracker } from "./utils/idle";
 import { LatestRefresh } from "./utils/latest-refresh";
-import { moduleInvalidation } from "./utils/module-invalidation";
+import {
+	computeRefresh,
+	computeViewState,
+	type RefreshInputs,
+} from "./utils/refresh";
+import { moduleInvalidation, OpenGraphs } from "./utils/module-invalidation";
 import { provideDocumentSymbols } from "./features/document-symbols";
 import { provideDiagnostics } from "./features/diagnostics";
 import type { LintConfig, LintIngredientsFile } from "@gram-lang/modules/lint";
@@ -126,7 +127,7 @@ let workspaceFolders: string[] = [];
 // code actions) intentionally does not reload it — see the module-imports
 // RFC's note on why `loadModuleGraph`/`composeRecipe` are split into an
 // async load stage and a synchronous consume stage.
-const graphs = new Map<string, ModuleGraph>();
+const graphs = new OpenGraphs();
 const moduleMeasureCache = new Map<string, AnalyzedCompilationResult>();
 
 // `findProjectRoot`/`readProjectConfigSync` are both blocking (`existsSync`
@@ -480,27 +481,37 @@ async function afterInitialized(): Promise<void> {
 
 const latestRefresh = new LatestRefresh();
 
+/** What a refresh of `uri` compiles with now: database, settings, session. */
+function refreshInputsOf(uri: string): RefreshInputs {
+	return {
+		db: ingredientDB,
+		recipe: recipeSettings,
+		session: compileSessionOf(sessions.get(uri) ?? {}),
+		moduleContextOf: (graph) => moduleContextOf(uri, graph),
+	};
+}
+
 async function refresh(
 	uri: string,
 	text: string,
 	version?: number,
 ): Promise<void> {
 	const token = latestRefresh.begin(uri);
-	const graph = await loadGraphFor(uri);
-	// A newer refresh started while the graph loaded, or the document closed:
-	// this one's result is stale. Everything below is synchronous, so this one
-	// check is enough.
-	if (!latestRefresh.isLatest(uri, token)) return;
+	// The session's scale or stock change what is compiled: the views get a
+	// compilation of their own, the rest of the editor keeps the source as
+	// written.
+	const result = await computeRefresh(
+		text,
+		version,
+		() => loadGraphFor(uri),
+		// A newer refresh started while the graph loaded, or the document closed.
+		() => latestRefresh.isLatest(uri, token),
+		() => refreshInputsOf(uri),
+	);
+	if (!result) return;
+	const { graph, state, viewState } = result;
 	if (graph) graphs.set(uri, graph);
 	else graphs.delete(uri);
-
-	const state = parseDocument(
-		text,
-		ingredientDB,
-		version,
-		moduleContextOf(uri, graph),
-		recipeSettings,
-	);
 	states.set(uri, state);
 	connection.sendDiagnostics({
 		uri,
@@ -512,26 +523,8 @@ async function refresh(
 			locale,
 		),
 	});
-
-	// The session's scale or stock change what is compiled: the views get a
-	// compilation of their own, the rest of the editor keeps the source as
-	// written.
-	const sitting = compileSessionOf(sessions.get(uri) ?? {});
-	if (sitting) {
-		viewStates.set(
-			uri,
-			parseDocument(
-				text,
-				ingredientDB,
-				version,
-				moduleContextOf(uri, graph),
-				recipeSettings,
-				sitting,
-			),
-		);
-	} else {
-		viewStates.delete(uri);
-	}
+	if (viewState) viewStates.set(uri, viewState);
+	else viewStates.delete(uri);
 
 	renderViews(uri);
 }
@@ -553,10 +546,16 @@ connection.onNotification(
 		const ids = Array.isArray(params.viewIds)
 			? params.viewIds.filter((id): id is string => typeof id === "string")
 			: [];
+		const previous = openViews.get(params.uri);
 		if (ids.length === 0) openViews.delete(params.uri);
 		else openViews.set(params.uri, new Set(ids));
-		// A newly opened panel needs its content now, not at the next edit.
-		if (states.has(params.uri)) renderViews(params.uri);
+		// A newly opened panel needs its content now, not at the next edit. The
+		// ones already open have theirs: sent again, they would only be rendered
+		// for nothing (a run sheet on a long recipe is the costliest of all).
+		const added = ids.filter((id) => !previous?.has(id));
+		if (added.length > 0 && states.has(params.uri)) {
+			renderViews(params.uri, added);
+		}
 	},
 );
 
@@ -567,13 +566,36 @@ connection.onNotification("gram/setSession", (params: unknown) => {
 	const next = parseSession(params);
 	if (Object.keys(next).length === 0) sessions.delete(uri);
 	else sessions.set(uri, next);
-	const doc = documents.get(uri);
-	if (doc && compileSessionChanged(previous, next)) {
-		scheduleRefresh(uri, doc.getText(), doc.version);
-	} else if (states.has(uri)) {
-		renderViews(uri);
-	}
+	if (compileSessionChanged(previous, next)) refreshViewState(uri);
+	else if (states.has(uri)) renderViews(uri);
 });
+
+/**
+ * A new compile session (scale, stock, baker's reference) changes the views'
+ * compilation and nothing else: the state as written, its diagnostics and the
+ * module graph stay as they are. When they match the live document, only the
+ * views are compiled again, now, from the graph in hand: no reload, and no
+ * parse when the graph read this very text. Otherwise a refresh is due anyway: one waiting in its debounce, or
+ * started, reads the session when it compiles; with none, one is scheduled.
+ */
+function refreshViewState(uri: string): void {
+	const doc = documents.get(uri);
+	if (!doc || pendingRefresh.has(uri)) return;
+	const state = states.get(uri);
+	if (!state || state.version !== doc.version) {
+		scheduleRefresh(uri, doc.getText(), doc.version);
+		return;
+	}
+	const viewState = computeViewState(
+		state.text,
+		state.version,
+		graphs.get(uri),
+		refreshInputsOf(uri),
+	);
+	if (viewState) viewStates.set(uri, viewState);
+	else viewStates.delete(uri);
+	renderViews(uri);
+}
 
 /** The locale of this machine: the clock of `gram.clock: auto`. */
 const READER_LOCALE = systemLocale(process.env, process.platform);
@@ -635,11 +657,12 @@ connection.onRequest("gram/sessionChoices", (params: unknown) => {
 
 /**
  * Sends the views of an already compiled document: the outputs the client has
- * open, or, to an older client, the preview and the run sheet. Pure output of
- * the cached state: it neither parses nor compiles, so it can run again (a new
- * view setting, a panel opened) without touching it.
+ * open (`only` those of them, when given), or, to an older client, the
+ * preview and the run sheet. Pure output of the cached state: it neither
+ * parses nor compiles, so it can run again (a new view setting, a panel
+ * opened) without touching it.
  */
-function renderViews(uri: string): void {
+function renderViews(uri: string, only?: readonly string[]): void {
 	const state = viewStates.get(uri) ?? states.get(uri);
 	if (!state) return;
 	switch (viewsMode) {
@@ -654,7 +677,7 @@ function renderViews(uri: string): void {
 	}
 	const open = openViews.get(uri);
 	if (!open) return;
-	const updates = renderOutputs(uri, state, open, {
+	const updates = renderOutputs(uri, state, only ?? open, {
 		settings: viewSettingsOf(uri),
 		kitchen: kitchenOf(uri),
 		serveAt: sessions.get(uri)?.serveAt,

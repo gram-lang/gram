@@ -10,6 +10,7 @@ import {
 import {
 	affectedOpenImporters,
 	moduleInvalidation,
+	OpenGraphs,
 } from "../src/utils/module-invalidation";
 
 /** A minimal in-memory ModuleHost, POSIX-style absolute uris, no real filesystem. */
@@ -146,5 +147,52 @@ describe("moduleInvalidation: the shared yield-measurement cache", () => {
 			["flour", 75],
 			["sugar", 25],
 		]);
+	});
+});
+
+describe("OpenGraphs", () => {
+	async function openGraphs(): Promise<OpenGraphs> {
+		const graphs = new OpenGraphs();
+		for (const [uri, graph] of await chainGraphs()) graphs.set(uri, graph);
+		return graphs;
+	}
+
+	it("builds its reverse index once, until a graph changes", async () => {
+		const graphs = await openGraphs();
+		const index = graphs.reverseIndex();
+		expect(graphs.reverseIndex()).toBe(index);
+		moduleInvalidation(graphs, ["/a.gram", "/b.gram"], "/c.gram");
+		expect(graphs.reverseIndex()).toBe(index);
+
+		const b = graphs.get("/b.gram")!;
+		graphs.set("/b.gram", b);
+		const afterSet = graphs.reverseIndex();
+		expect(afterSet).not.toBe(index);
+		graphs.delete("/b.gram");
+		expect(graphs.reverseIndex()).not.toBe(afterSet);
+		const afterDelete = graphs.reverseIndex();
+		graphs.clear();
+		expect(graphs.reverseIndex()).not.toBe(afterDelete);
+	});
+
+	it("finds what a plain map of the same graphs finds, before and after a change", async () => {
+		const plain = await chainGraphs();
+		const graphs = await openGraphs();
+		const open = ["/a.gram", "/b.gram"];
+		for (const changed of ["/a.gram", "/b.gram", "/c.gram"]) {
+			expect(moduleInvalidation(graphs, open, changed)).toEqual(
+				moduleInvalidation(plain, open, changed),
+			);
+		}
+		// /a.gram closes: its graph goes, and with it the only path to /c.gram
+		// from an open importer other than /b.gram.
+		graphs.delete("/a.gram");
+		plain.delete("/a.gram");
+		expect(moduleInvalidation(graphs, ["/b.gram"], "/c.gram")).toEqual(
+			moduleInvalidation(plain, ["/b.gram"], "/c.gram"),
+		);
+		expect(
+			moduleInvalidation(graphs, ["/b.gram"], "/c.gram").openImporters,
+		).toEqual(["/b.gram"]);
 	});
 });
