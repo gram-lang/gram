@@ -4,7 +4,7 @@ import { Client, URI } from "./helpers/lsp-client";
 /*
  * `gram/test/idle`, the barrier of the end-to-end tests: answered once the
  * work of every message sent before it is done, and only by a server started
- * with GRAM_LSP_TEST=1.
+ * with GRAM_LSP_TEST=1 (which the test client sets unless told otherwise).
  */
 
 const RECIPE = (title: string) =>

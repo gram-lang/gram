@@ -21,7 +21,10 @@ export interface Note {
 export interface Spawn {
 	command?: string;
 	args?: string[];
-	/** Variables set for the server, over this process's environment. */
+	/**
+	 * Variables set for the server, over this process's environment and
+	 * `GRAM_LSP_TEST=1` (the `gram/test/idle` barrier of `settle`).
+	 */
 	env?: Record<string, string | undefined>;
 }
 
@@ -84,7 +87,7 @@ export class Client {
 		}
 		this.server = spawn(command, args, {
 			stdio: ["pipe", "pipe", "ignore"],
-			env: { ...process.env, ...env },
+			env: { ...process.env, GRAM_LSP_TEST: "1", ...env },
 		});
 		this.server.stdout?.on("data", (chunk: Buffer) => this.onData(chunk));
 		this.closed = new Promise((resolve) =>
@@ -324,18 +327,15 @@ export class Client {
 		);
 	}
 
-	/** Waits until no notification has arrived for `quietMs`. */
-	async settle(quietMs = 500, max = 8000) {
-		const started = Date.now();
-		let seen = -1;
-		let since = Date.now();
-		while (Date.now() - started < max) {
-			if (this.notes.length !== seen) {
-				seen = this.notes.length;
-				since = Date.now();
-			} else if (Date.now() - since >= quietMs) return;
-			await new Promise((r) => setTimeout(r, 25));
-		}
+	/**
+	 * Waits until the server has done the work of every message sent before:
+	 * its refreshes (debounce included), its reloads of the settings and of
+	 * the database. Every notification that work sends has arrived by then, so
+	 * one that has not is known not to come (`gram/test/idle`, see
+	 * `src/utils/idle.ts`).
+	 */
+	async settle(): Promise<void> {
+		await this.request("gram/test/idle", {});
 	}
 
 	/**

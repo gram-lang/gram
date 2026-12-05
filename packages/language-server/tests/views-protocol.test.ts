@@ -61,15 +61,6 @@ async function waitFor(
 	);
 }
 
-/** Waits until no gram/viewUpdated has arrived for `ms`. */
-async function quiet(client: Client, ms = 500): Promise<void> {
-	let count = -1;
-	while (count !== updatesOf(client).length) {
-		count = updatesOf(client).length;
-		await new Promise((r) => setTimeout(r, ms));
-	}
-}
-
 const htmlIs = (id: string, test: (html: string) => boolean) => (u: Update) =>
 	u.outputId === id &&
 	u.state === "ok" &&
@@ -249,7 +240,7 @@ describe("the views protocol", () => {
 			);
 			// Let the refreshes of the opening finish: one landing after the
 			// config change would read it too, and hide a missing refresh.
-			await quiet(client);
+			await client.settle();
 			const before = updatesOf(client).at(-1)!;
 
 			// Never available: the same plan can no longer be followed. Renders of
