@@ -174,6 +174,12 @@ describe("INVALID_UNIT for Cooklang's '%' on an ingredient", () => {
 		expect(units("Add @garlic{2%cloves}.")).toEqual([]);
 		expect(units("Add @chocolate{70 % cacao}.")).toEqual([]);
 	});
+
+	it("stays silent when the unit left would not start a unit word", () => {
+		// `' cup` reads as a cup, but `{1/2 ' cup}` would no longer parse.
+		expect(units("Mix @milk{1/2 %' cup}.")).toEqual([]);
+		expect(units("Mix @milk{1/2 %.cup}.")).toEqual([]);
+	});
 });
 
 // Since 1.6.0 an alias is glued to the colon: a blank after it closes the
