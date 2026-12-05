@@ -8,6 +8,7 @@ import {
 	views,
 } from "@gram-lang/renderer";
 import type { ArgDef } from "citty";
+import type { GramCLIError } from "../errors";
 import {
 	flagDefault,
 	flagValueList,
@@ -119,11 +120,12 @@ type ParsedArgs = Record<string, unknown>;
 /**
  * The view settings given on the command line, each left out when its flag
  * is absent so the command's own default applies. An unknown value is
- * reported and ends the command.
+ * reported and ends the command, or goes to `fail` (see `parseChoiceFlag`).
  */
 export function readViewSettingArgs(
 	args: ParsedArgs,
 	keys: readonly ViewSettingKey[],
+	fail?: (error: GramCLIError) => never,
 ): Partial<ViewSettings> {
 	const out: Partial<Record<ViewSettingKey, unknown>> = {};
 	for (const key of keys) {
@@ -142,7 +144,7 @@ export function readViewSettingArgs(
 				? typeof raw === "boolean"
 					? raw
 					: undefined
-				: parseChoiceFlag(setting, flag, raw);
+				: parseChoiceFlag(setting, flag, raw, fail);
 		if (value !== undefined) out[key] = value;
 	}
 	// `--no-step-qty`, the name `--step-quantities hide` had first.

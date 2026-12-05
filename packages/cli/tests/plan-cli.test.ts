@@ -2,11 +2,19 @@ import { afterAll, beforeAll, describe, expect, it } from "bun:test";
 import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { parseArgs } from "citty";
+import { loadConfig } from "../src/core/config";
+import { ExitCode, GramCLIError, getErrorMessage } from "../src/errors";
+import { PLAN_ARGS, runPlan } from "../src/services/plan-run";
 import { cliEnv } from "./helpers";
 
 /*
- * `gram plan` end to end: the real CLI is started as a process, so what is
- * checked is what a user sees, from the flags to the sheet and the calendar.
+ * `gram plan` from the flags to the sheet and the calendar. The combinations
+ * of flags run in this process, through what the command runs (`runPlan`,
+ * the flags read by citty as `runCommand` reads them); a few smoke tests
+ * still start the real CLI as a process, so what a user sees end to end, the
+ * exit code and the absence of a stack included, stays checked. The other
+ * commands (`view`, `export`, `print`, `build`) are started as processes too.
  */
 
 const ENTRY = join(import.meta.dir, "..", "src", "index.ts");
@@ -52,6 +60,49 @@ function gramWith(env: Record<string, string>, ...args: string[]) {
 
 const gram = (...args: string[]) => gramWith({}, ...args);
 
+const strip = (text: string) => text.replace(/\x1b\[[0-9;]*m/g, "");
+
+/**
+ * `gram plan …` in this process, in `cwd`, with `env` set as for a spawned
+ * run: what it writes on stdout and stderr, and the exit code the command
+ * would end with (an error's message goes on stderr, as `exitOnError` says
+ * it).
+ */
+async function planAt(
+	cwd: string,
+	env: Record<string, string>,
+	...args: string[]
+): Promise<{ code: number; out: string; err: string }> {
+	expect(args[0]).toBe("plan");
+	const rawArgs = args.slice(1);
+	let out = "";
+	let err = "";
+	try {
+		await runPlan(parseArgs(rawArgs, PLAN_ARGS), rawArgs, {
+			config: await loadConfig(cwd),
+			cwd,
+			env: cliEnv(env),
+			stdout: (text) => {
+				out += text;
+			},
+			stderr: (text) => {
+				err += text;
+			},
+		});
+		return { code: ExitCode.Ok, out: strip(out), err: strip(err) };
+	} catch (error) {
+		err += getErrorMessage(error);
+		return {
+			code: error instanceof GramCLIError ? error.exitCode : ExitCode.Error,
+			out: strip(out),
+			err: strip(err),
+		};
+	}
+}
+
+/** `gram plan …` in this process, in the test project. */
+const plan = (...args: string[]) => planAt(dir, {}, ...args);
+
 const PLAN = [
 	"plan",
 	"bread.gram",
@@ -73,8 +124,8 @@ describe("gram plan", () => {
 		expect(out).toMatch(/SUN 11\s+▮ 12:30 – 13:00\s+Bake/);
 	});
 
-	it("writes the times in 12 hours with --clock 12h", () => {
-		const { code, out } = gram(
+	it("writes the times in 12 hours with --clock 12h", async () => {
+		const { code, out } = await plan(
 			...PLAN,
 			"--available",
 			"08:00-22:00",
@@ -88,40 +139,41 @@ describe("gram plan", () => {
 		expect(text).not.toMatch(/\b1[3-9]:\d\d\b|\b2[0-3]:\d\d\b/);
 	});
 
-	it("follows the region of the machine's locale, not the language of the recipe", () => {
-		const at = (env: Record<string, string>, ...extra: string[]) =>
-			gramWith(env, ...PLAN, "--available", "08:00-22:00", ...extra).out;
+	it("follows the region of the machine's locale, not the language of the recipe", async () => {
+		const at = async (env: Record<string, string>, ...extra: string[]) =>
+			(await planAt(dir, env, ...PLAN, "--available", "08:00-22:00", ...extra))
+				.out;
 		// LC_TIME, which the tests set to C, comes before LANG.
-		expect(at({ LC_TIME: "en_US.UTF-8" })).toMatch(/1:00\sPM/);
-		expect(at({ LC_TIME: "en_GB.UTF-8" })).toContain("at 13:00");
-		expect(at({ LC_TIME: "fr_FR.UTF-8" })).toContain("at 13:00");
-		expect(at({ LC_TIME: "en_US.UTF-8" }, "--clock", "24h")).toContain(
+		expect(await at({ LC_TIME: "en_US.UTF-8" })).toMatch(/1:00\sPM/);
+		expect(await at({ LC_TIME: "en_GB.UTF-8" })).toContain("at 13:00");
+		expect(await at({ LC_TIME: "fr_FR.UTF-8" })).toContain("at 13:00");
+		expect(await at({ LC_TIME: "en_US.UTF-8" }, "--clock", "24h")).toContain(
 			"at 13:00",
 		);
 	});
 
-	it("rejects an unknown --clock", () => {
-		const { code, out, err } = gram(...PLAN, "--clock", "am-pm");
+	it("rejects an unknown --clock", async () => {
+		const { code, out, err } = await plan(...PLAN, "--clock", "am-pm");
 		expect(code).toBe(1);
 		expect(`${out}${err}`).toContain('Unknown --clock value "am-pm"');
 	});
 
-	it("stretches the rest to keep the kneading out of the night, and says so", () => {
-		const { out } = gram(...PLAN, "--available", "08:00-22:00");
+	it("stretches the rest to keep the kneading out of the night, and says so", async () => {
+		const { out } = await plan(...PLAN, "--available", "08:00-22:00");
 		expect(out).toMatch(/SAT 10\s+▮ 21:\d\d – 22:\d\d\s+Dough/);
 		expect(out).toMatch(/Dough : Rise extended to 14\sh 30\smin/);
 	});
 
-	it("starts in the night when nothing says otherwise, and does not stretch", () => {
-		const { out } = gram(...PLAN);
+	it("starts in the night when nothing says otherwise, and does not stretch", async () => {
+		const { out } = await plan(...PLAN);
 		expect(out).toMatch(/SUN 11\s+▮ 04:\d\d – 04:\d\d\s+Dough/);
 		expect(out).not.toContain("extended");
 	});
 
-	it("reads availability by weekday: Saturday ending at 20:00 leaves no way to fit the kneading", () => {
+	it("reads availability by weekday: Saturday ending at 20:00 leaves no way to fit the kneading", async () => {
 		// The kneading has to end the evening before, and the longest rest (16 h)
 		// cannot reach back from 12:30 on Sunday to 20:00 on Saturday.
-		const { out } = gram(
+		const { out } = await plan(
 			...PLAN,
 			"--available",
 			"08:00-22:00",
@@ -129,18 +181,20 @@ describe("gram plan", () => {
 			"sat=09:00-20:00",
 		);
 		expect(out).toContain("falls when you are not available");
-		const open = gram(
-			...PLAN,
-			"--available",
-			"08:00-22:00",
-			"--available",
-			"sat=09:00-23:00",
+		const open = (
+			await plan(
+				...PLAN,
+				"--available",
+				"08:00-22:00",
+				"--available",
+				"sat=09:00-23:00",
+			)
 		).out;
 		expect(open).not.toContain("falls when you are not available");
 	});
 
-	it("reports what it could not fix", () => {
-		const { out } = gram(
+	it("reports what it could not fix", async () => {
+		const { out } = await plan(
 			...PLAN,
 			"--available",
 			"08:00-22:00",
@@ -152,21 +206,21 @@ describe("gram plan", () => {
 		expect(out).toContain("To fix");
 	});
 
-	it("writes markdown, html or json", () => {
-		expect(gram(...PLAN, "--format", "md").out).toContain(
+	it("writes markdown, html or json", async () => {
+		expect((await plan(...PLAN, "--format", "md")).out).toContain(
 			"# Run sheet — Country bread",
 		);
-		expect(gram(...PLAN, "--format", "html").out).toContain(
+		expect((await plan(...PLAN, "--format", "html")).out).toContain(
 			'<section class="gram-run-sheet">',
 		);
-		const json = JSON.parse(gram(...PLAN, "--format", "json").out);
+		const json = JSON.parse((await plan(...PLAN, "--format", "json")).out);
 		expect(Object.keys(json)).toEqual(["plan", "runSheet"]);
 		expect(json.plan.serveAt).toBe("2026-10-11T13:00");
 	});
 
-	it("follows --rests", () => {
-		const shortest = gram(...PLAN, "--rests", "shortest").out;
-		const longest = gram(...PLAN, "--rests", "longest").out;
+	it("follows --rests", async () => {
+		const shortest = (await plan(...PLAN, "--rests", "shortest")).out;
+		const longest = (await plan(...PLAN, "--rests", "longest")).out;
 		expect(shortest).toMatch(/Dough : Rise 8–16\sh/);
 		expect(longest).toMatch(/Dough : Rise 16\sh \(8–16\sh\)/);
 	});
@@ -184,8 +238,8 @@ describe("gram plan", () => {
 		expect(ics).toContain("BEGIN:VALARM");
 	});
 
-	it("warns when the first task should already have started", () => {
-		const { out } = gram(
+	it("warns when the first task should already have started", async () => {
+		const { out } = await plan(
 			...PLAN.slice(0, -1),
 			"2026-10-11T09:00",
 			"--available",
@@ -224,17 +278,17 @@ describe("gram plan", () => {
 			["md", /^## Saturday/m],
 			["html", /run-sheet-day/],
 		] as const) {
-			const by = gram(...args("per-section", "--format", format)).out;
-			const up = gram(...args("upfront", "--format", format)).out;
+			const by = (await plan(...args("per-section", "--format", format))).out;
+			const up = (await plan(...args("upfront", "--format", format))).out;
 			expect(firstVisit(by, marker)).not.toContain("jam");
 			expect(firstVisit(up, marker)).toContain("jam");
 		}
 		const ics = join(dir, "tart.ics");
-		gram(...args("upfront", "--ics", ics));
+		await plan(...args("upfront", "--ics", ics));
 		expect(await Bun.file(ics).text()).toContain("jam 80 g");
 	});
 
-	it("refuses a bad serving time, zone, availability or format", () => {
+	it("refuses a bad serving time, zone, availability or format", async () => {
 		for (const bad of [
 			["--serve", "sunday"],
 			["--tz", "Mars/Olympus"],
@@ -247,7 +301,7 @@ describe("gram plan", () => {
 			const at = args.indexOf(bad[0]!);
 			if (at === -1) args.push(...bad);
 			else args[at + 1] = bad[1]!;
-			const { code } = gram(...args);
+			const { code } = await plan(...args);
 			expect(code).toBe(1);
 		}
 	});
@@ -288,8 +342,8 @@ describe("gram plan without a serving time", () => {
 		"2026-10-10T10:00",
 	];
 
-	it("writes the days before the service, with no date, and the earliest it could be ready", () => {
-		const { code, out } = gram(...RELATIVE);
+	it("writes the days before the service, with no date, and the earliest it could be ready", async () => {
+		const { code, out } = await plan(...RELATIVE);
 		expect(code).toBe(0);
 		expect(out).toContain("Run sheet — Country bread");
 		expect(out).toMatch(/Day D\s+▮ ~ \d+\smin/);
@@ -298,15 +352,19 @@ describe("gram plan without a serving time", () => {
 		expect(out).toContain("if you start now.");
 	});
 
-	it("gives the earliest in JSON too, next to the sheet", () => {
-		const json = JSON.parse(gram(...RELATIVE, "--format", "json").out);
+	it("gives the earliest in JSON too, next to the sheet", async () => {
+		const json = JSON.parse((await plan(...RELATIVE, "--format", "json")).out);
 		expect(json.plan).toBeUndefined();
 		expect(json.runSheet.mode).toBe("relative");
 		expect(json.earliest.serveAt).toMatch(/^2026-10-/);
 	});
 
-	it("needs --serve for a calendar", () => {
-		const { code, out, err } = gram(...RELATIVE, "--ics", join(dir, "x.ics"));
+	it("needs --serve for a calendar", async () => {
+		const { code, out, err } = await plan(
+			...RELATIVE,
+			"--ics",
+			join(dir, "x.ics"),
+		);
 		expect(code).toBe(1);
 		expect(`${out}${err}`).toContain("--ics needs --serve");
 	});
@@ -326,8 +384,8 @@ describe("gram plan --find", () => {
 		"2026-10-10/2026-10-12",
 	];
 
-	it("lists the serving times that work, then those that don't, with why", () => {
-		const { code, out } = gram(...FIND);
+	it("lists the serving times that work, then those that don't, with why", async () => {
+		const { code, out } = await plan(...FIND);
 		expect(code).toBe(0);
 		expect(out).toMatch(
 			/Sunday, October 11 20:00 — start .* · \d visits? to the kitchen/,
@@ -335,22 +393,28 @@ describe("gram plan --find", () => {
 		expect(out).toContain("not possible. You would have to start");
 	});
 
-	it("tries the meal times it is given", () => {
-		const { out } = gram(...FIND, "--meal-times", "19:00");
+	it("tries the meal times it is given", async () => {
+		const { out } = await plan(...FIND, "--meal-times", "19:00");
 		expect(out).toContain("October 11 19:00");
 		expect(out).not.toContain("12:30");
 		expect(out).not.toContain("20:00");
 	});
 
-	it("tries meal times written in 12 hours", () => {
-		const { code, out } = gram(...FIND, "--meal-times", "7pm");
+	it("tries meal times written in 12 hours", async () => {
+		const { code, out } = await plan(...FIND, "--meal-times", "7pm");
 		expect(code).toBe(0);
 		expect(out).toContain("October 11 19:00");
 		expect(out).not.toContain("20:00");
 	});
 
-	it("proposes the serving times on the clock asked for", () => {
-		const { out } = gram(...FIND, "--meal-times", "7pm", "--clock", "12h");
+	it("proposes the serving times on the clock asked for", async () => {
+		const { out } = await plan(
+			...FIND,
+			"--meal-times",
+			"7pm",
+			"--clock",
+			"12h",
+		);
 		expect(out.replace(/\u202f/g, " ")).toContain("October 11 7:00 PM");
 		expect(out).not.toContain("19:00");
 	});
@@ -361,15 +425,10 @@ describe("gram plan --find", () => {
 			await mkdir(join(project, ".gram"), { recursive: true });
 			await writeFile(join(project, ".gram", "config.yaml"), "clock: 12h\n");
 			await writeFile(join(project, "bread.gram"), BREAD);
-			const run = (...extra: string[]) =>
-				new TextDecoder().decode(
-					Bun.spawnSync([process.execPath, ENTRY, ...PLAN, ...extra], {
-						cwd: project,
-						env: cliEnv(),
-					}).stdout,
-				);
-			expect(run()).toMatch(/at 1:00\sPM/);
-			expect(run("--clock", "24h")).toContain("at 13:00");
+			const run = async (...extra: string[]) =>
+				(await planAt(project, {}, ...PLAN, ...extra)).out;
+			expect(await run()).toMatch(/at 1:00\sPM/);
+			expect(await run("--clock", "24h")).toContain("at 13:00");
 		} finally {
 			await rm(project, { recursive: true, force: true });
 		}
@@ -384,11 +443,7 @@ describe("gram plan --find", () => {
 				"mealTimes:\n  - '18:30'\n",
 			);
 			await writeFile(join(project, "bread.gram"), BREAD);
-			const run = Bun.spawnSync([process.execPath, ENTRY, ...FIND], {
-				cwd: project,
-				env: cliEnv(),
-			});
-			const out = new TextDecoder().decode(run.stdout);
+			const { out } = await planAt(project, {}, ...FIND);
 			expect(out).toContain("18:30");
 			expect(out).not.toContain("12:30");
 		} finally {
@@ -396,15 +451,15 @@ describe("gram plan --find", () => {
 		}
 	});
 
-	it("writes JSON candidates and rejections", () => {
-		const json = JSON.parse(gram(...FIND, "--format", "json").out);
+	it("writes JSON candidates and rejections", async () => {
+		const json = JSON.parse((await plan(...FIND, "--format", "json")).out);
 		expect(json.candidates.length).toBeGreaterThan(0);
 		expect(json.rejected.length).toBeGreaterThan(0);
 		expect(json.rejected[0].reasons.length).toBeGreaterThan(0);
 		expect(json.candidates[0].plan).toBeUndefined();
 	});
 
-	it("refuses a bad range, a bad meal time, --serve and html", () => {
+	it("refuses a bad range, a bad meal time, --serve and html", async () => {
 		for (const args of [
 			["--find", "tomorrow"],
 			["--find", "2026-10-12/2026-10-10"],
@@ -412,7 +467,7 @@ describe("gram plan --find", () => {
 			["--serve", "2026-10-11 13:00"],
 			["--format", "html"],
 		]) {
-			expect(gram(...FIND, ...args).code).toBe(1);
+			expect((await plan(...FIND, ...args)).code).toBe(1);
 		}
 	});
 });
@@ -469,8 +524,10 @@ describe("the timezone setting", () => {
 			"utf-8",
 		);
 	};
-	const plan = (...extra: string[]) =>
-		inProject(
+	const planHere = (...extra: string[]) =>
+		planAt(
+			project,
+			{},
 			"plan",
 			"bread.gram",
 			"--serve",
@@ -497,19 +554,19 @@ describe("the timezone setting", () => {
 
 	it("is the zone the serving time is read in", async () => {
 		await withSetting("America/New_York");
-		expect(serveInstant(plan().out)).toBe("2026-10-11T17:00:00Z");
+		expect(serveInstant((await planHere()).out)).toBe("2026-10-11T17:00:00Z");
 	});
 
 	it("loses to --tz", async () => {
 		await withSetting("America/New_York");
-		expect(serveInstant(plan("--tz", "Europe/Paris").out)).toBe(
+		expect(serveInstant((await planHere("--tz", "Europe/Paris")).out)).toBe(
 			"2026-10-11T11:00:00Z",
 		);
 	});
 
 	it("is an error for gram plan only when it is not a zone, naming the setting", async () => {
 		await withSetting("Mars/Olympus");
-		const { code, err, out } = plan();
+		const { code, err, out } = await planHere();
 		expect(code).toBe(1);
 		expect(`${err}${out}`).toContain("Mars/Olympus");
 		expect(`${err}${out}`).toContain("timezone");
@@ -523,7 +580,7 @@ describe("the timezone setting", () => {
 
 	it("still lets --tz rescue a bad setting", async () => {
 		await withSetting("Mars/Olympus");
-		expect(plan("--tz", "Europe/Paris").code).toBe(0);
+		expect((await planHere("--tz", "Europe/Paris")).code).toBe(0);
 	});
 });
 
@@ -736,21 +793,21 @@ portions: 6
 		await rm(project, { recursive: true, force: true });
 	});
 
+	const CAKE_PLAN = [
+		"plan",
+		"cake.gram",
+		"--serve",
+		"2026-10-17 20:00",
+		"--tz",
+		"Europe/Paris",
+		"--now",
+		"2026-10-10T10:00",
+	];
+
+	/** The real CLI, as a process: the smoke test of a project with imports. */
 	const planIn = (...extra: string[]) => {
 		const run = Bun.spawnSync(
-			[
-				process.execPath,
-				ENTRY,
-				"plan",
-				"cake.gram",
-				"--serve",
-				"2026-10-17 20:00",
-				"--tz",
-				"Europe/Paris",
-				"--now",
-				"2026-10-10T10:00",
-				...extra,
-			],
+			[process.execPath, ENTRY, ...CAKE_PLAN, ...extra],
 			{ cwd: project, env: cliEnv() },
 		);
 		return {
@@ -768,8 +825,14 @@ portions: 6
 		expect(out).toMatch(/Sponge, made \w+day/);
 	});
 
-	it("lists a base kept in stock, and plans no visit for it", () => {
-		const { code, out } = planIn("--stock", "./bases/glaze.gram");
+	it("lists a base kept in stock, and plans no visit for it", async () => {
+		const { code, out } = await planAt(
+			project,
+			{},
+			...CAKE_PLAN,
+			"--stock",
+			"./bases/glaze.gram",
+		);
 		expect(code).toBe(0);
 		expect(out).toContain("glaze, in stock");
 		expect(out).not.toContain("glaze.gram, steps");

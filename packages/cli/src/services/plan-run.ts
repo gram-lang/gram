@@ -125,9 +125,13 @@ export async function runPlan(
 			ExitCode.Error,
 		);
 	}
+	// An unknown value is thrown, like every other bad flag of the plan.
 	const { miseEnPlace, rests, comments, clock } = readViewSettingArgs(
 		args,
 		RUN_SHEET_SETTINGS,
+		(error) => {
+			throw error;
+		},
 	);
 	const stock = resolveStockFromConfig(args.stock, config, cwd);
 	const scaleFactor =
