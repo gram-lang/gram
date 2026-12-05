@@ -165,8 +165,9 @@ const composed = composeRecipe(graph, { db: database });
 const compiled = compile(composed.ast);
 const result = finalizeComposed(compiled, composed);
 
-// Injecter les ingrédients virtuels du stock avec la base de données standard
-const enrichedDb = { ...database, ...composed.syntheticIngredients };
+// Injecter les ingrédients virtuels du stock avec la base de données standard ;
+// la base vient en dernier : une vraie entrée l'emporte sur une liaison --stock de même id
+const enrichedDb = { ...composed.syntheticIngredients, ...database };
 const { result: analyzed } = analyze(result, enrichedDb);
 ```
 
