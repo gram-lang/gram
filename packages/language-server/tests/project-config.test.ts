@@ -50,6 +50,7 @@ describe("readProjectConfigSync", () => {
 			timeZone: "Europe/Paris",
 			availability: { daily: [{ start: "08:00", end: "22:00" }] },
 			mealTimes: ["12:00", "19:30"],
+			language: "fr",
 		});
 	});
 
@@ -84,6 +85,18 @@ describe("readProjectConfigSync", () => {
 			expect((await read("timezone: Europe/Paris\n")).database).toBeUndefined();
 			expect((await read('database: ""\n')).database).toBeUndefined();
 			expect((await read("database: 42\n")).database).toBeUndefined();
+		});
+	});
+
+	describe("language", () => {
+		it("reads the project's recipe language, as the CLI does", async () => {
+			expect((await read("language: fr\n")).language).toBe("fr");
+		});
+
+		it("is absent without it, or with a value that is not a language", async () => {
+			expect((await read("timezone: Europe/Paris\n")).language).toBeUndefined();
+			expect((await read('language: ""\n')).language).toBeUndefined();
+			expect((await read("language: 42\n")).language).toBeUndefined();
 		});
 	});
 
