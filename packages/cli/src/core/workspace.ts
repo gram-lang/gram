@@ -1,28 +1,19 @@
-import { access } from "node:fs/promises";
-import { dirname, resolve } from "node:path";
+import { searchProjectRoot } from "@gram-lang/modules/node";
 import { GramCLIError, ExitCode } from "../errors";
 
-async function searchProjectRoot(start: string): Promise<string | null> {
-	let dir = start;
-	while (true) {
-		try {
-			await access(resolve(dir, ".gram"));
-			return dir;
-		} catch {}
-		const parent = dirname(dir);
-		if (parent === dir) return null;
-		dir = parent;
-	}
-}
-
+/**
+ * The project `start` (default: the working directory) belongs to, else
+ * `start` itself: the walk of `@gram-lang/modules/node`, shared with the
+ * language server.
+ */
 export async function findProjectRoot(start = process.cwd()): Promise<string> {
-	return (await searchProjectRoot(start)) ?? start;
+	return searchProjectRoot(start) ?? start;
 }
 
 export async function requireProjectRoot(
 	start = process.cwd(),
 ): Promise<string> {
-	const root = await searchProjectRoot(start);
+	const root = searchProjectRoot(start);
 	if (root === null) {
 		throw new GramCLIError(
 			"No gram project found in this directory or any parent. Run `gram init` to create one.",

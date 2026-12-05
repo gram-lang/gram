@@ -97,7 +97,20 @@ function resolveProjectPath(
 
 L'arithmétique de chemins d'un `ModuleHost` sur disque, partagée par la CLI et le serveur de langage : `./` et `../` depuis le dossier de `fromPath`, `@/` depuis `projectRoot`, `@alias/` depuis son entrée dans `paths` (la table `paths:` de `.gram/config.yaml`). Elle lève une erreur si le résultat sort de `projectRoot` ou si l'alias n'est pas déclaré, erreur que `loadModuleGraph` transforme en diagnostic `MODULE_SPECIFIER_INVALID`. Elle ne lit rien sur le disque ; passez-lui `path.win32` ou `path.posix` pour appliquer les règles d'un autre système.
 
-Elle a son propre point d'entrée, `@gram-lang/modules/node`, parce qu'elle importe `node:path` : l'entrée principale reste sans module Node, pour le playground dans le navigateur.
+Elle a son propre point d'entrée, `@gram-lang/modules/node`, parce qu'elle importe `node:path` (et les fonctions qui suivent, `node:fs`) : l'entrée principale reste sans module Node, pour le playground dans le navigateur.
+
+### `findProjectRoot` et `searchProjectRoot`
+
+<Since v="1.7.0" />
+
+```typescript
+import { findProjectRoot, searchProjectRoot } from '@gram-lang/modules/node';
+
+function searchProjectRoot(start: string): string | null
+function findProjectRoot(start: string): string
+```
+
+Le projet auquel appartient un fichier, trouvé de la même façon par la CLI et par le serveur de langage : le dossier le plus proche, `start` compris, qui contient une entrée `.gram`. S'il n'y en a aucun, `searchProjectRoot` renvoie `null` et `findProjectRoot` se replie sur `start` lui-même, pour qu'une recette hors de tout projet résolve quand même ses imports relatifs. Les deux sont synchrones.
 
 ## `composeRecipe`
 
