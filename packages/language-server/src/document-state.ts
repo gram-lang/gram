@@ -125,6 +125,23 @@ function scaleOf(
 	return applyScale(compiled, resolution.factor);
 }
 
+/**
+ * The AST the graph already parsed for its entry, when it was read from this
+ * very text: `loadModuleGraph` parses the entry's open buffer, so parsing it
+ * again would only double the cost of a refresh (the parse is most of it).
+ * Undefined when the graph read another text (a state rebuilt after the
+ * buffer moved on) or holds no entry (it does not parse): then the caller
+ * parses `text` itself. Nothing downstream mutates an AST (composition clones
+ * what it renames), so the graph's and the state's can be the same object.
+ */
+function entryAstOf(
+	graph: ModuleGraph | undefined,
+	text: string,
+): RecipeAST | undefined {
+	const entry = graph?.modules.get(graph.entry);
+	return entry && entry.source === text ? entry.ast : undefined;
+}
+
 export function parseDocument(
 	text: string,
 	db?: Record<string, IngredientData>,
@@ -141,7 +158,7 @@ export function parseDocument(
 ): DocumentState {
 	const lineStarts = buildLineIndex(text);
 	try {
-		const ast = getAST(text);
+		const ast = entryAstOf(moduleCtx?.graph, text) ?? getAST(text);
 		let compilation: AnalyzedCompilationResult | CompilationResult | null =
 			null;
 		let compileError: string | null = null;
