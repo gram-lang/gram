@@ -337,7 +337,7 @@ async function reloadDbAndRefreshDiagnostics(): Promise<void> {
 		workspaceFolders,
 		states,
 		computeDiagnostics: (state, uri, db) =>
-			provideDiagnostics(state, uri, db, lintConfigOf(uri)),
+			provideDiagnostics(state, uri, db, lintConfigOf(uri), locale),
 		onWarn: (message) => connection.console.warn(message),
 		onError: (message) => connection.console.error(message),
 	});
@@ -494,6 +494,7 @@ async function refresh(
 			uri,
 			ingredientDB,
 			lintConfigOf(uri),
+			locale,
 		),
 	});
 
