@@ -21,6 +21,8 @@ export interface Note {
 export interface Spawn {
 	command?: string;
 	args?: string[];
+	/** Variables set for the server, over this process's environment. */
+	env?: Record<string, string | undefined>;
 }
 
 /** What `start` sends besides the initialization options. */
@@ -70,7 +72,11 @@ export class Client {
 	/** How long the client takes to answer it (ms). */
 	configDelay = 0;
 
-	constructor({ command = "node", args = [SERVER, "--stdio"] }: Spawn = {}) {
+	constructor({
+		command = "node",
+		args = [SERVER, "--stdio"],
+		env = {},
+	}: Spawn = {}) {
 		if (!existsSync(SERVER)) {
 			throw new Error(
 				`${SERVER} is missing: build the language server first (bun run build).`,
@@ -78,6 +84,7 @@ export class Client {
 		}
 		this.server = spawn(command, args, {
 			stdio: ["pipe", "pipe", "ignore"],
+			env: { ...process.env, ...env },
 		});
 		this.server.stdout?.on("data", (chunk: Buffer) => this.onData(chunk));
 		this.closed = new Promise((resolve) =>

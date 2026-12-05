@@ -29,6 +29,7 @@ import {
 	type ProjectConfig,
 	readProjectConfigSync,
 } from "./utils/project-config";
+import { IdleTracker } from "./utils/idle";
 import { LatestRefresh } from "./utils/latest-refresh";
 import { moduleInvalidation } from "./utils/module-invalidation";
 import { provideDocumentSymbols } from "./features/document-symbols";
@@ -381,21 +382,35 @@ async function reloadSettingsAndRefresh(): Promise<void> {
 	});
 }
 
+// Every refresh and reload in progress (see utils/idle.ts).
+const idle = new IdleTracker();
+
+// The barrier of the end-to-end tests: answers once the work of every message
+// received before it is done. Only with GRAM_LSP_TEST=1; otherwise the method
+// stays unknown, as any other.
+if (process.env.GRAM_LSP_TEST === "1") {
+	connection.onRequest("gram/test/idle", () =>
+		idle.whenIdle().then(() => null),
+	);
+}
+
 // Registered here, not inside `onInitialized`: that callback awaits the first
 // settings and the database before it gets to the end, and a settings change
 // sent in the meantime (VS Code does send one right after starting) would
 // reach a connection with no handler and be dropped, leaving every open recipe
 // on the old setting until the next change.
 connection.onDidChangeConfiguration(() => {
-	reloadDbAndRefreshDiagnostics().catch((e) =>
-		connection.console.error(`DB reload failed: ${e}`),
-	);
-	reloadSettingsAndRefresh().catch((e) =>
-		connection.console.error(`Settings refresh failed: ${e}`),
-	);
+	idle
+		.track(reloadDbAndRefreshDiagnostics())
+		.catch((e) => connection.console.error(`DB reload failed: ${e}`));
+	idle
+		.track(reloadSettingsAndRefresh())
+		.catch((e) => connection.console.error(`Settings refresh failed: ${e}`));
 });
 
-connection.onInitialized(async () => {
+connection.onInitialized(() => idle.track(afterInitialized()));
+
+async function afterInitialized(): Promise<void> {
 	// A document may already be open by the time the setting answers: without
 	// the refresh it would keep the default settings until its next edit.
 	await reloadSettingsAndRefresh().catch((e) =>
@@ -456,12 +471,12 @@ connection.onInitialized(async () => {
 			}
 		}
 		if (dbChanged) {
-			reloadDbAndRefreshDiagnostics().catch((e) =>
-				connection.console.error(`DB reload failed: ${e}`),
-			);
+			idle
+				.track(reloadDbAndRefreshDiagnostics())
+				.catch((e) => connection.console.error(`DB reload failed: ${e}`));
 		}
 	});
-});
+}
 
 const latestRefresh = new LatestRefresh();
 
@@ -732,20 +747,28 @@ function renderLegacyViews(uri: string, state: DocumentState): void {
 
 // Debounced so a full parse + compile + HTML render doesn't run synchronously
 // on every keystroke — same pattern already used in cli/src/commands/watch.ts.
-const pendingRefresh = new Map<string, ReturnType<typeof setTimeout>>();
+// A refresh waiting in its debounce counts as work in progress until it has
+// run (or the document closed): `end` hands it back to `idle`.
+const pendingRefresh = new Map<
+	string,
+	{ timer: ReturnType<typeof setTimeout>; end: () => void }
+>();
 
 function scheduleRefresh(uri: string, text: string, version: number): void {
 	const existing = pendingRefresh.get(uri);
-	if (existing) clearTimeout(existing);
-	pendingRefresh.set(
-		uri,
-		setTimeout(() => {
+	if (existing) clearTimeout(existing.timer);
+	const end = existing?.end ?? idle.begin();
+	pendingRefresh.set(uri, {
+		timer: setTimeout(() => {
 			pendingRefresh.delete(uri);
-			refresh(uri, text, version).catch((e) =>
-				connection.console.error(`refresh failed for ${uri}: ${e}`),
-			);
+			refresh(uri, text, version)
+				.catch((e) =>
+					connection.console.error(`refresh failed for ${uri}: ${e}`),
+				)
+				.finally(end);
 		}, 150),
-	);
+		end,
+	});
 }
 
 /**
@@ -798,10 +821,11 @@ function getFreshState(uri: string): DocumentState | undefined {
 }
 
 documents.onDidOpen((e) => {
-	refresh(e.document.uri, e.document.getText(), e.document.version).catch(
-		(err) =>
+	idle
+		.track(refresh(e.document.uri, e.document.getText(), e.document.version))
+		.catch((err) =>
 			connection.console.error(`refresh failed for ${e.document.uri}: ${err}`),
-	);
+		);
 });
 documents.onDidChangeContent((e) => {
 	scheduleRefresh(e.document.uri, e.document.getText(), e.document.version);
@@ -816,8 +840,9 @@ documents.onDidClose((e) => {
 	graphs.delete(e.document.uri);
 	const pending = pendingRefresh.get(e.document.uri);
 	if (pending) {
-		clearTimeout(pending);
+		clearTimeout(pending.timer);
 		pendingRefresh.delete(e.document.uri);
+		pending.end();
 	}
 	// The closing document's `read()` source switches from its live buffer
 	// back to disk (module-host.ts) — any open importer must resync to that,
