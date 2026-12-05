@@ -18,11 +18,7 @@ import {
 } from "@gram-lang/modules";
 import type { AnalyzedCompilationResult } from "@gram-lang/analyzer";
 import { ALL_DAY, type Availability } from "@gram-lang/scheduler";
-import {
-	parseDocument,
-	type DocumentState,
-	type ModuleContext,
-} from "./document-state";
+import type { DocumentState, ModuleContext } from "./document-state";
 import { createLspModuleHost } from "./module-host";
 import { findProjectRoot } from "@gram-lang/modules/node";
 import {
@@ -31,6 +27,7 @@ import {
 } from "./utils/project-config";
 import { IdleTracker } from "./utils/idle";
 import { LatestRefresh } from "./utils/latest-refresh";
+import { computeRefresh } from "./utils/refresh";
 import { moduleInvalidation } from "./utils/module-invalidation";
 import { provideDocumentSymbols } from "./features/document-symbols";
 import { provideDiagnostics } from "./features/diagnostics";
@@ -486,21 +483,26 @@ async function refresh(
 	version?: number,
 ): Promise<void> {
 	const token = latestRefresh.begin(uri);
-	const graph = await loadGraphFor(uri);
-	// A newer refresh started while the graph loaded, or the document closed:
-	// this one's result is stale. Everything below is synchronous, so this one
-	// check is enough.
-	if (!latestRefresh.isLatest(uri, token)) return;
+	// The session's scale or stock change what is compiled: the views get a
+	// compilation of their own, the rest of the editor keeps the source as
+	// written.
+	const result = await computeRefresh(
+		text,
+		version,
+		() => loadGraphFor(uri),
+		// A newer refresh started while the graph loaded, or the document closed.
+		() => latestRefresh.isLatest(uri, token),
+		() => ({
+			db: ingredientDB,
+			recipe: recipeSettings,
+			session: compileSessionOf(sessions.get(uri) ?? {}),
+			moduleContextOf: (graph) => moduleContextOf(uri, graph),
+		}),
+	);
+	if (!result) return;
+	const { graph, state, viewState } = result;
 	if (graph) graphs.set(uri, graph);
 	else graphs.delete(uri);
-
-	const state = parseDocument(
-		text,
-		ingredientDB,
-		version,
-		moduleContextOf(uri, graph),
-		recipeSettings,
-	);
 	states.set(uri, state);
 	connection.sendDiagnostics({
 		uri,
@@ -512,26 +514,8 @@ async function refresh(
 			locale,
 		),
 	});
-
-	// The session's scale or stock change what is compiled: the views get a
-	// compilation of their own, the rest of the editor keeps the source as
-	// written.
-	const sitting = compileSessionOf(sessions.get(uri) ?? {});
-	if (sitting) {
-		viewStates.set(
-			uri,
-			parseDocument(
-				text,
-				ingredientDB,
-				version,
-				moduleContextOf(uri, graph),
-				recipeSettings,
-				sitting,
-			),
-		);
-	} else {
-		viewStates.delete(uri);
-	}
+	if (viewState) viewStates.set(uri, viewState);
+	else viewStates.delete(uri);
 
 	renderViews(uri);
 }
