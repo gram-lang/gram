@@ -18,7 +18,11 @@ import {
 } from "@gram-lang/modules";
 import type { AnalyzedCompilationResult } from "@gram-lang/analyzer";
 import { ALL_DAY, type Availability } from "@gram-lang/scheduler";
-import { parseDocument, type DocumentState } from "./document-state";
+import {
+	parseDocument,
+	type DocumentState,
+	type ModuleContext,
+} from "./document-state";
 import { createLspModuleHost } from "./module-host";
 import { findProjectRoot } from "@gram-lang/modules/node";
 import {
@@ -201,6 +205,29 @@ function moduleHostFor(uri: string): ModuleHost | undefined {
 	return createLspModuleHost(ctx.projectRoot, documents, ctx.paths);
 }
 
+/**
+ * What `parseDocument` composes `uri` with: its loaded graph, the shared
+ * measurement cache, and the project's `language:` as the recipe language
+ * when the frontmatter has none. No graph, no context (see `parseDocument`).
+ */
+function moduleContextOf(
+	uri: string,
+	graph: ModuleGraph | undefined,
+): ModuleContext | undefined {
+	if (!graph) return undefined;
+	let recipeLanguageFallback: string | undefined;
+	try {
+		recipeLanguageFallback = projectContextOf(uri).language;
+	} catch {
+		// An unreadable project: no fallback, the frontmatter alone.
+	}
+	return {
+		graph,
+		cache: moduleMeasureCache,
+		...(recipeLanguageFallback !== undefined && { recipeLanguageFallback }),
+	};
+}
+
 async function loadGraphFor(uri: string): Promise<ModuleGraph | undefined> {
 	if (!uri.startsWith("file:")) return undefined;
 	try {
@@ -310,7 +337,7 @@ async function reloadDbAndRefreshDiagnostics(): Promise<void> {
 		workspaceFolders,
 		states,
 		computeDiagnostics: (state, uri, db) =>
-			provideDiagnostics(state, uri, db, lintConfigOf(uri)),
+			provideDiagnostics(state, uri, db, lintConfigOf(uri), locale),
 		onWarn: (message) => connection.console.warn(message),
 		onError: (message) => connection.console.error(message),
 	});
@@ -456,7 +483,7 @@ async function refresh(
 		text,
 		ingredientDB,
 		version,
-		graph ? { graph, cache: moduleMeasureCache } : undefined,
+		moduleContextOf(uri, graph),
 		recipeSettings,
 	);
 	states.set(uri, state);
@@ -467,6 +494,7 @@ async function refresh(
 			uri,
 			ingredientDB,
 			lintConfigOf(uri),
+			locale,
 		),
 	});
 
@@ -481,7 +509,7 @@ async function refresh(
 				text,
 				ingredientDB,
 				version,
-				graph ? { graph, cache: moduleMeasureCache } : undefined,
+				moduleContextOf(uri, graph),
 				recipeSettings,
 				sitting,
 			),
@@ -762,7 +790,7 @@ function getFreshState(uri: string): DocumentState | undefined {
 		doc.getText(),
 		doc.version,
 		ingredientDB,
-		graph ? { graph, cache: moduleMeasureCache } : undefined,
+		moduleContextOf(uri, graph),
 		recipeSettings,
 	);
 	states.set(uri, fresh);

@@ -23,6 +23,22 @@ describe("diagnostics from the lint layer", () => {
 		}
 	});
 
+	it("links to the warnings page in the editor's language when the docs have it", () => {
+		const state = parseDocument("## A\n\nBoil ~pasta{15%min}. ->&pasta\n");
+		const fr = provideDiagnostics(state, URI, {}, undefined, "fr-FR");
+		expect(fr.length).toBeGreaterThan(0);
+		for (const d of fr) {
+			expect(d.codeDescription?.href).toBe(
+				`https://gram-lang.org/fr/docs/reference/api/warnings/#${String(d.code).toLowerCase()}`,
+			);
+		}
+		for (const d of provideDiagnostics(state, URI, {}, undefined, "de")) {
+			expect(d.codeDescription?.href).toBe(
+				`${DOCS}#${String(d.code).toLowerCase()}`,
+			);
+		}
+	});
+
 	it("gives a parse error the PARSE_ERROR code", () => {
 		const state = parseDocument('## A\n\nMix.\n\n@use "./b.gram" as &b\n');
 		const [d] = provideDiagnostics(state, URI);

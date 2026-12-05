@@ -10,6 +10,7 @@ import {
 	type LintDiagnostic,
 	type LintIngredientsFile,
 	type LintSeverity,
+	docUrlOf,
 	lintDocument,
 } from "@gram-lang/modules/lint";
 import type { DocumentState } from "../document-state";
@@ -64,15 +65,23 @@ export function rangeOf(state: DocumentState, d: LintDiagnostic): Range {
 /**
  * One lint diagnostic as an LSP one: `related` becomes
  * `relatedInformation` (a clickable jump into the dependency that raised
- * it), `docUrl` the code's link, `deprecated` the struck-through style.
+ * it), `docUrl` the code's link, in the reader's language (`locale`, the
+ * editor's, never the recipe's) when the docs have it, `deprecated` the
+ * struck-through style.
  */
-function toDiagnostic(state: DocumentState, d: LintDiagnostic): Diagnostic {
+function toDiagnostic(
+	state: DocumentState,
+	d: LintDiagnostic,
+	locale: string | undefined,
+): Diagnostic {
 	return {
 		severity: SEVERITY_MAP[d.severity],
 		range: rangeOf(state, d),
 		message: d.message,
 		code: d.code,
-		...(d.docUrl ? { codeDescription: { href: d.docUrl } } : {}),
+		...(d.docUrl
+			? { codeDescription: { href: docUrlOf(d.code, locale) } }
+			: {}),
 		source: "gram",
 		...(d.deprecated ? { tags: [DiagnosticTag.Deprecated] } : {}),
 		// What a Quick Fix acts on (the suggestion of an INVALID_QUANTITY,
@@ -103,8 +112,10 @@ export function provideDiagnostics(
 	uri = "",
 	ingredientDB: IngredientDB = {},
 	config?: LintConfig,
+	/** The editor's language (`InitializeParams.locale`): the language of the doc links. */
+	locale?: string,
 ): Diagnostic[] {
 	return lintState(state, uri, ingredientDB, config).map((d) =>
-		toDiagnostic(state, d),
+		toDiagnostic(state, d, locale),
 	);
 }

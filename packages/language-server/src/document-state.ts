@@ -19,8 +19,8 @@ import {
 	recipeSettingsToAnalyzerOptions,
 } from "@gram-lang/renderer";
 import {
-	composeRecipe,
-	finalizeComposed,
+	compileComposedGraph,
+	resolveRecipeLanguage,
 	type ModuleGraph,
 } from "@gram-lang/modules";
 import type { CompileSession } from "./session";
@@ -35,12 +35,14 @@ import { buildLineIndex } from "./utils/position";
  * yield-measurement cache (same role as the CLI's `opts.moduleCache`,
  * `packages/cli/src/core/pipeline.ts:59`) — reused across documents so a
  * base imported by several open files isn't re-measured on every keystroke
- * of each importer.
+ * of each importer. `recipeLanguageFallback` is the `language:` of the
+ * project's `.gram/config.yaml`: the recipe language when the entry's
+ * frontmatter has none (never the editor's locale, which is the reader's).
  */
 export interface ModuleContext {
 	graph: ModuleGraph;
 	cache?: Map<string, AnalyzedCompilationResult>;
-	lang?: string;
+	recipeLanguageFallback?: string;
 }
 
 export interface DocumentState {
@@ -76,6 +78,11 @@ export interface DocumentState {
 	 */
 	scaleError?: string | null;
 	/**
+	 * The recipe language `compilation` was read with: the frontmatter's
+	 * `language:`, else the project's (with a module graph only), else none.
+	 */
+	recipeLanguage?: string;
+	/**
 	 * The graph `compilation` was composed against, when this document has
 	 * (or transitively depends on) `@use` imports — carries every dependency's
 	 * own source, so `provideDiagnostics` can resolve a cross-file warning's
@@ -88,16 +95,16 @@ export interface DocumentState {
 /**
  * `compiled` at the session's scale, as the playground scales it: a factor, or
  * the factor that gives the target quantity of one ingredient (converting
- * between mass and volume when a density is known). Throws a scale error,
- * which `parseDocument` keeps as not blocking.
+ * between mass and volume when a density is known, with the units of the
+ * recipe language). Throws a scale error, which `compileComposedGraph` (or
+ * `parseDocument` without a graph) keeps as not blocking.
  */
 function scaleOf(
 	compiled: CompilationResult,
-	session: CompileSession,
+	request: NonNullable<CompileSession["scale"]>,
 	db: Record<string, IngredientData>,
+	recipeLanguageFallback: string | undefined,
 ): CompilationResult {
-	const request = session.scale;
-	if (!request) return compiled;
 	const density =
 		request.type === "target"
 			? resolveIngredientDensity(
@@ -112,9 +119,7 @@ function scaleOf(
 			from,
 			to,
 			density,
-			typeof compiled.meta?.language === "string"
-				? compiled.meta.language
-				: undefined,
+			resolveRecipeLanguage(compiled.meta, recipeLanguageFallback),
 		),
 	);
 	return applyScale(compiled, resolution.factor);
@@ -142,69 +147,66 @@ export function parseDocument(
 		let compileError: string | null = null;
 		let composedAst: RecipeAST | null = null;
 		let scaleError: string | null = null;
-		const scaled = (
-			compiled: CompilationResult,
-			sitting: CompileSession | undefined,
-			scaleDb: Record<string, IngredientData>,
-		): CompilationResult => {
-			if (!sitting?.scale) return compiled;
-			try {
-				return scaleOf(compiled, sitting, scaleDb);
-			} catch (e) {
-				scaleError = String(e instanceof Error ? e.message : e);
-				return compiled;
-			}
-		};
+		let recipeLanguage: string | undefined;
+		const request = session?.scale;
+		const fallback = moduleCtx?.recipeLanguageFallback;
+		const scale = request
+			? (
+					compiled: CompilationResult,
+					scaleDb: Record<string, IngredientData>,
+				) => scaleOf(compiled, request, scaleDb, fallback)
+			: undefined;
+		// What the analyzer computes; none without a database, as before.
+		const analyzer = db
+			? {
+					...recipeSettingsToAnalyzerOptions(recipe),
+					...(session?.bakersReference && {
+						bakersReference: session.bakersReference,
+					}),
+				}
+			: null;
 		try {
 			// `state.ast` (above) always stays this document's own single-file
 			// parse — document symbols, folding, semantic tokens, and
 			// within-file go-to-definition must never see an imported
 			// module's sections as if they were written in this file. Only
-			// `compilation` is derived from the composed (spliced) AST, same
-			// split as the CLI pipeline (`runPipeline`, `core/pipeline.ts:38`).
-			let rawCompilation: CompilationResult;
-			let syntheticIngredients: Record<string, IngredientData> = {};
+			// `compilation` is derived from the composed (spliced) AST, by the
+			// pipeline every surface shares (`compileComposedGraph`): the recipe
+			// language, the scale, the order of the database.
 			if (moduleCtx) {
-				const composed = composeRecipe(moduleCtx.graph, {
+				const result = compileComposedGraph(moduleCtx.graph, {
 					db: db ?? {},
-					lang: moduleCtx.lang,
+					recipeLanguageFallback: fallback,
 					cache: moduleCtx.cache,
 					...(session?.stock && { stock: new Set(session.stock) }),
+					...(scale && { scale }),
+					analyzer,
 				});
-				composedAst = composed.ast;
-				syntheticIngredients = composed.syntheticIngredients;
-				rawCompilation = finalizeComposed(
-					scaled(compile(composed.ast), session, {
-						...syntheticIngredients,
-						...db,
-					}),
-					composed,
-				);
+				composedAst = result.composed.ast;
+				recipeLanguage = result.recipeLanguage;
+				scaleError = result.scaleError ?? null;
+				compilation = result.analyzed?.result ?? result.compiled;
 			} else {
+				// No graph (an untitled buffer, a graph that failed to load):
+				// nothing to compose, and no project to fall back on. Composing
+				// a stand-in graph would turn this file's `@use` lines into
+				// MODULE_NOT_FOUND warnings it does not have today.
 				composedAst = ast;
-				rawCompilation = scaled(compile(ast), session, db ?? {});
-			}
-			if (db) {
-				// Real DB entries always win on id collision, same as the CLI's
-				// `pipeline.ts` and the playground — a stocked import's binding
-				// must not shadow an existing ingredient's real nutrition/mass
-				// data (MODULE_BINDING_SHADOWS_INGREDIENT).
-				const analyzed = analyze(
-					rawCompilation,
-					{
-						...syntheticIngredients,
-						...db,
-					},
-					{
-						...recipeSettingsToAnalyzerOptions(recipe),
-						...(session?.bakersReference && {
-							bakersReference: session.bakersReference,
-						}),
-					},
-				);
-				compilation = analyzed.result;
-			} else {
-				compilation = rawCompilation;
+				recipeLanguage = resolveRecipeLanguage(ast.meta);
+				let compiled = compile(ast);
+				if (scale) {
+					try {
+						compiled = scale(compiled, db ?? {});
+					} catch (e) {
+						scaleError = String(e instanceof Error ? e.message : e);
+					}
+				}
+				compilation = analyzer
+					? analyze(compiled, db ?? {}, {
+							...analyzer,
+							...(recipeLanguage !== undefined && { lang: recipeLanguage }),
+						}).result
+					: compiled;
 			}
 		} catch (e) {
 			// compilation failures don't invalidate the AST, but are captured for webview notifications
@@ -221,6 +223,7 @@ export function parseDocument(
 			compileError,
 			compilation,
 			scaleError,
+			...(recipeLanguage !== undefined && { recipeLanguage }),
 			moduleGraph: moduleCtx?.graph,
 		};
 	} catch (e) {

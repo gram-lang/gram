@@ -27,6 +27,12 @@ export interface ProjectConfig {
 	lint?: LintConfig;
 	/** The `database:` path of the ingredient database, relative to the project root (the CLI's `resolveDbPath`). */
 	database?: string;
+	/**
+	 * The `language:` of the project: the recipe language of a file whose
+	 * frontmatter has none (`gram config set language`). Not the language the
+	 * editor writes in, which is the client's locale.
+	 */
+	language?: string;
 }
 
 /**
@@ -72,6 +78,9 @@ export function readProjectConfigSync(projectRoot: string): ProjectConfig {
 	if (Object.keys(lint.rules).length > 0) config.lint = lint;
 	if (typeof raw.database === "string" && raw.database.trim() !== "") {
 		config.database = raw.database.trim();
+	}
+	if (typeof raw.language === "string" && raw.language.trim() !== "") {
+		config.language = raw.language.trim();
 	}
 	return config;
 }

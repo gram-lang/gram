@@ -101,14 +101,25 @@ export interface DiagnosticInfo {
 export const DIAGNOSTICS_DOC_BASE =
 	"https://gram-lang.org/docs/reference/api/warnings/";
 
+/** The languages the docs site has besides English, at `/<language>/docs/`. */
+const TRANSLATED_DOC_LANGUAGES = new Set(["fr"]);
+
 /**
  * The address of a code's section on the warnings reference page: its anchor
  * is the code in lower case, as the page's `### \`CODE\`` heading gets it.
+ * `readerLanguage` is the language of whoever reads the diagnostic (an
+ * editor's locale, `fr-FR` say), never the recipe's: the page in that
+ * language when the site has it, else the English one.
  *
  * @experimental
  */
-export function docUrlOf(code: string): string {
-	return `${DIAGNOSTICS_DOC_BASE}#${code.toLowerCase()}`;
+export function docUrlOf(code: string, readerLanguage?: string): string {
+	const primary = readerLanguage?.split("-")[0]?.toLowerCase();
+	const base =
+		primary && TRANSLATED_DOC_LANGUAGES.has(primary)
+			? DIAGNOSTICS_DOC_BASE.replace("/docs/", `/${primary}/docs/`)
+			: DIAGNOSTICS_DOC_BASE;
+	return `${base}#${code.toLowerCase()}`;
 }
 
 const summaries: Record<string, string> = {
