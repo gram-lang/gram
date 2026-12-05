@@ -43,13 +43,16 @@ export function mergeConfigLayers(
 	return merged;
 }
 
-/** The config files `loadConfig` reads: the global one, then the project's. */
-export async function configPaths(): Promise<{
+/**
+ * The config files `loadConfig` reads: the global one, then the project's,
+ * found from `start` (default: the working directory).
+ */
+export async function configPaths(start?: string): Promise<{
 	projectRoot: string;
 	global: string;
 	project: string;
 }> {
-	const projectRoot = await findProjectRoot();
+	const projectRoot = await findProjectRoot(start);
 	return {
 		projectRoot,
 		global: join(homedir(), ".config", "gram", "config.yaml"),
@@ -57,8 +60,9 @@ export async function configPaths(): Promise<{
 	};
 }
 
-export async function loadConfig(): Promise<GramConfig> {
-	const { projectRoot, ...paths } = await configPaths();
+/** The merged config of the project `start` (default: the working directory) belongs to. */
+export async function loadConfig(start?: string): Promise<GramConfig> {
+	const { projectRoot, ...paths } = await configPaths(start);
 	const global = await readYaml(paths.global);
 	const project = await readYaml(paths.project);
 

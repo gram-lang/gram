@@ -30,25 +30,35 @@ export function flagDefault(setting: ChoiceSetting): string {
 }
 
 /**
- * The setting's value for a flag, or `undefined` when the flag is absent.
- * Unlike the setting's own tolerant `parse`, an unknown value is reported and
- * ends the command: it is an argument-validation failure raised before any
- * work starts, from a command's `run()`, where a throw would surface as a
+ * Reports an unknown flag value and ends the command: the default of
+ * `parseChoiceFlag`, for a command's `run()`, where a throw would surface as a
  * stack trace instead of a message.
+ */
+function reportAndExit(error: GramCLIError): never {
+	reportError(error);
+	return process.exit(ExitCode.Error);
+}
+
+/**
+ * The setting's value for a flag, or `undefined` when the flag is absent.
+ * Unlike the setting's own tolerant `parse`, an unknown value is an
+ * argument-validation failure raised before any work starts: handed to
+ * `fail`, which reports it and ends the command unless the caller turns it
+ * into an error of its own (a command that catches it with `exitOnError`).
  */
 export function parseChoiceFlag<V extends string>(
 	setting: ChoiceSetting<V>,
 	flag: string,
 	value: unknown,
+	fail: (error: GramCLIError) => never = reportAndExit,
 ): V | undefined {
 	if (value === undefined || value === null || value === "") return undefined;
 	const match = setting.values.find((v) => toFlagValue(v) === String(value));
 	if (match !== undefined) return match;
-	reportError(
+	return fail(
 		new GramCLIError(
 			`Unknown --${flag} value "${value}". Expected one of: ${flagValues(setting).join(", ")}.`,
 			ExitCode.Error,
 		),
 	);
-	return process.exit(ExitCode.Error);
 }
