@@ -80,6 +80,20 @@ describe("allDiagnosticInfo", () => {
 			"https://gram-lang.org/docs/reference/api/warnings/#unknown_ingredient",
 		);
 	});
+
+	it("links to the page in the reader's language when the site has it", () => {
+		expect(docUrlOf("UNKNOWN_INGREDIENT", "fr")).toBe(
+			"https://gram-lang.org/fr/docs/reference/api/warnings/#unknown_ingredient",
+		);
+		expect(docUrlOf("UNKNOWN_INGREDIENT", "fr-CA")).toBe(
+			"https://gram-lang.org/fr/docs/reference/api/warnings/#unknown_ingredient",
+		);
+		for (const lang of ["en", "en-US", "de", "", undefined]) {
+			expect(docUrlOf("UNKNOWN_INGREDIENT", lang)).toBe(
+				"https://gram-lang.org/docs/reference/api/warnings/#unknown_ingredient",
+			);
+		}
+	});
 });
 
 /** Every `.gram` file under `dir`, recursively. */
