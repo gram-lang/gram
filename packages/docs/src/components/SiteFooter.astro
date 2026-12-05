@@ -22,7 +22,9 @@ const t = {
 		contributing: "Contributing guide",
 		discord: "Discord",
 		reddit: "Reddit",
+		newsletter: "Newsletter",
 		support: "Support Gram",
+		privacy: "Privacy",
 		copyright:
 			"© 2026 Gram Language. Proudly crafted in <a href='https://www.youtube.com/watch?v=P9Woz1g0jnM' target='_blank' class='easter-egg'>Rennes</a>, France 🇪🇺. Licensed under <a href='https://git.gram-lang.org/gram-lang/gram/src/branch/main/LICENSE' target='_blank' class='license-link'>GPL-3.0</a>.",
 	},
@@ -44,7 +46,9 @@ const t = {
 		contributing: "Guide de contribution",
 		discord: "Discord",
 		reddit: "Reddit",
+		newsletter: "Newsletter",
 		support: "Soutenir Gram",
+		privacy: "Confidentialité",
 		copyright:
 			"© 2026 Gram Language. Fièrement conçu à <a href='https://www.youtube.com/watch?v=P9Woz1g0jnM' target='_blank' class='easter-egg'>Rennes</a>, France 🇪🇺. Sous licence <a href='https://git.gram-lang.org/gram-lang/gram/src/branch/main/LICENSE' target='_blank' class='license-link'>GPL-3.0</a>.",
 	},
@@ -159,6 +163,13 @@ const prefix = currentLang === "fr" ? "/fr" : "";
           </li>
           <li>
             <a
+              href={`${prefix}/#newsletter`}
+              data-umami-event="click-newsletter"
+              >{langText.newsletter}</a
+            >
+          </li>
+          <li>
+            <a
               href={`${prefix}/support`}
               data-umami-event="click-support"
               >{langText.support}</a
@@ -170,6 +181,7 @@ const prefix = currentLang === "fr" ? "/fr" : "";
 
     <div class="footer-bottom">
       <p set:html={langText.copyright} />
+      <a href={`${prefix}/privacy`} class="footer-privacy-link">{langText.privacy}</a>
     </div>
   </div>
 </footer>
@@ -265,12 +277,27 @@ const prefix = currentLang === "fr" ? "/fr" : "";
   .footer-bottom {
     padding-top: 1.5rem;
     border-top: 1px solid #262524;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1.5rem;
   }
 
   .footer-bottom p {
     color: #a8a49d;
     font-size: 0.85rem;
     margin: 0;
+  }
+
+  .footer-privacy-link {
+    color: #a8a49d;
+    font-size: 0.85rem;
+    text-decoration: none;
+  }
+
+  .footer-privacy-link:hover {
+    color: var(--gram-orange, #ff5a00);
   }
 
   :global(.easter-egg) {

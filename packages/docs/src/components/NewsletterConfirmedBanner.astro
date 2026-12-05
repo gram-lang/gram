@@ -1,0 +1,117 @@
+---
+export interface Props {
+	lang: "en" | "fr";
+}
+
+const { lang } = Astro.props;
+
+const copy = {
+	en: {
+		message:
+			"Your subscription to the Gram newsletter is confirmed. Thanks for following along!",
+		dismissLabel: "Dismiss message",
+	},
+	fr: {
+		message:
+			"Votre inscription à la newsletter de Gram est confirmée. Merci de suivre le projet !",
+		dismissLabel: "Fermer le message",
+	},
+} as const;
+
+const t = copy[lang];
+---
+
+<div
+	class="newsletter-confirmed-banner"
+	data-newsletter-confirmed
+	role="status"
+	aria-live="polite"
+	hidden
+>
+	<div class="newsletter-confirmed-inner">
+		<p>{t.message}</p>
+		<button
+			type="button"
+			class="newsletter-confirmed-close"
+			aria-label={t.dismissLabel}
+		>
+			&times;
+		</button>
+	</div>
+</div>
+
+<script>
+	function initConfirmedBanner() {
+		const params = new URLSearchParams(window.location.search);
+		if (params.get("newsletter") !== "confirmed") return;
+
+		const banner = document.querySelector<HTMLElement>(
+			"[data-newsletter-confirmed]",
+		);
+		if (!banner) return;
+
+		banner.hidden = false;
+
+		// Remove the query parameter from the URL bar without reloading.
+		params.delete("newsletter");
+		const remaining = params.toString();
+		const cleanUrl =
+			window.location.pathname +
+			(remaining ? `?${remaining}` : "") +
+			window.location.hash;
+		window.history.replaceState({}, "", cleanUrl);
+
+		const closeBtn = banner.querySelector<HTMLButtonElement>(
+			".newsletter-confirmed-close",
+		);
+		closeBtn?.addEventListener("click", () => {
+			banner.hidden = true;
+		});
+	}
+
+	if (document.readyState === "loading") {
+		document.addEventListener("DOMContentLoaded", initConfirmedBanner);
+	} else {
+		initConfirmedBanner();
+	}
+</script>
+
+<style>
+	.newsletter-confirmed-banner {
+		background-color: var(--sl-color-accent);
+		color: var(--gram-on-accent);
+		padding: 0.85rem 1.5rem;
+	}
+
+	.newsletter-confirmed-inner {
+		max-width: 1152px;
+		margin: 0 auto;
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 1rem;
+	}
+
+	.newsletter-confirmed-inner p {
+		margin: 0;
+		font-size: 0.95rem;
+		font-weight: 600;
+		line-height: 1.4;
+	}
+
+	.newsletter-confirmed-close {
+		background: transparent;
+		border: 1px solid transparent;
+		color: var(--gram-on-accent);
+		font-size: 1.35rem;
+		font-weight: 700;
+		line-height: 1;
+		padding: 0.15rem 0.45rem;
+		cursor: pointer;
+		flex-shrink: 0;
+	}
+
+	.newsletter-confirmed-close:hover {
+		border-color: var(--gram-on-accent);
+	}
+</style>
