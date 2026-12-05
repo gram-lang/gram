@@ -349,6 +349,38 @@ describe("the views protocol", () => {
 		await waitFor(client, (u) => u.outputId === "json" && flourOf(u) === 200);
 	}, 20_000);
 
+	it("compiles only the views again on a new session, never the source", async () => {
+		client = new Client();
+		await client.start({ views: true });
+		client.open(TART("Tart"));
+		client.notify("gram/setOpenViews", { uri: URI, viewIds: ["json"] });
+		await client.settle();
+		const flourOf = (u: Update) =>
+			(
+				JSON.parse((u.payload as { text: string }).text) as {
+					shopping_list: { id: string; qty: number }[];
+				}
+			).shopping_list.find((i) => i.id === "flour")?.qty;
+
+		for (const [session, flour] of [
+			[{ scale: { type: "factor", value: 3 } }, 600],
+			[{ bakersReference: "flour" }, 200],
+			[{}, 200],
+		] as const) {
+			client.notes.length = 0;
+			client.notify("gram/setSession", { uri: URI, ...session });
+			await client.settle();
+			const views = client.notes.filter((n) => n.method === "gram/viewUpdated");
+			expect(views.map((n) => flourOf(n.params as Update))).toEqual([flour]);
+			// The source as written did not change: no diagnostics again.
+			expect(
+				client.notes.filter(
+					(n) => n.method === "textDocument/publishDiagnostics",
+				),
+			).toEqual([]);
+		}
+	}, 20_000);
+
 	it("switches an undeclared client to the protocol on its first gram/setOpenViews", async () => {
 		client = new Client();
 		await client.start();

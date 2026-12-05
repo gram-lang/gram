@@ -27,7 +27,11 @@ import {
 } from "./utils/project-config";
 import { IdleTracker } from "./utils/idle";
 import { LatestRefresh } from "./utils/latest-refresh";
-import { computeRefresh } from "./utils/refresh";
+import {
+	computeRefresh,
+	computeViewState,
+	type RefreshInputs,
+} from "./utils/refresh";
 import { moduleInvalidation } from "./utils/module-invalidation";
 import { provideDocumentSymbols } from "./features/document-symbols";
 import { provideDiagnostics } from "./features/diagnostics";
@@ -477,6 +481,16 @@ async function afterInitialized(): Promise<void> {
 
 const latestRefresh = new LatestRefresh();
 
+/** What a refresh of `uri` compiles with now: database, settings, session. */
+function refreshInputsOf(uri: string): RefreshInputs {
+	return {
+		db: ingredientDB,
+		recipe: recipeSettings,
+		session: compileSessionOf(sessions.get(uri) ?? {}),
+		moduleContextOf: (graph) => moduleContextOf(uri, graph),
+	};
+}
+
 async function refresh(
 	uri: string,
 	text: string,
@@ -492,12 +506,7 @@ async function refresh(
 		() => loadGraphFor(uri),
 		// A newer refresh started while the graph loaded, or the document closed.
 		() => latestRefresh.isLatest(uri, token),
-		() => ({
-			db: ingredientDB,
-			recipe: recipeSettings,
-			session: compileSessionOf(sessions.get(uri) ?? {}),
-			moduleContextOf: (graph) => moduleContextOf(uri, graph),
-		}),
+		() => refreshInputsOf(uri),
 	);
 	if (!result) return;
 	const { graph, state, viewState } = result;
@@ -551,13 +560,36 @@ connection.onNotification("gram/setSession", (params: unknown) => {
 	const next = parseSession(params);
 	if (Object.keys(next).length === 0) sessions.delete(uri);
 	else sessions.set(uri, next);
-	const doc = documents.get(uri);
-	if (doc && compileSessionChanged(previous, next)) {
-		scheduleRefresh(uri, doc.getText(), doc.version);
-	} else if (states.has(uri)) {
-		renderViews(uri);
-	}
+	if (compileSessionChanged(previous, next)) refreshViewState(uri);
+	else if (states.has(uri)) renderViews(uri);
 });
+
+/**
+ * A new compile session (scale, stock, baker's reference) changes the views'
+ * compilation and nothing else: the state as written, its diagnostics and the
+ * module graph stay as they are. When they match the live document, only the
+ * views are compiled again, now, from the graph in hand: no reload, and no
+ * parse when the graph read this very text. Otherwise a refresh is due anyway: one waiting in its debounce, or
+ * started, reads the session when it compiles; with none, one is scheduled.
+ */
+function refreshViewState(uri: string): void {
+	const doc = documents.get(uri);
+	if (!doc || pendingRefresh.has(uri)) return;
+	const state = states.get(uri);
+	if (!state || state.version !== doc.version) {
+		scheduleRefresh(uri, doc.getText(), doc.version);
+		return;
+	}
+	const viewState = computeViewState(
+		state.text,
+		state.version,
+		graphs.get(uri),
+		refreshInputsOf(uri),
+	);
+	if (viewState) viewStates.set(uri, viewState);
+	else viewStates.delete(uri);
+	renderViews(uri);
+}
 
 /** The locale of this machine: the clock of `gram.clock: auto`. */
 const READER_LOCALE = systemLocale(process.env, process.platform);
