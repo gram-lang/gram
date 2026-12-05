@@ -1121,9 +1121,12 @@ function cooklangDuration(raw: string): string | undefined {
  * `{200%g}`: Cooklang's separator left in an ingredient's unit, read as an
  * unknown unit "%g" (no mass, no shopping total). Only a unit of mass or
  * volume after it counts, so `{70 % cacao}` stays the author's own unit.
+ * That unit must also start like a unit word of the grammar (a letter, a
+ * digit or `°`): `{1/2 %' cup}` reads as a cup once normalized, but the
+ * suggested `{1/2 ' cup}` would no longer parse.
  */
 function hasCooklangSeparator(unit: string): boolean {
-	const match = /^%\s*(\S.*)$/.exec(unit.trim());
+	const match = /^%\s*([\p{L}0-9°].*)$/u.exec(unit.trim());
 	return !!match && isMeasureUnit(match[1]);
 }
 
