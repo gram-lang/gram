@@ -57,13 +57,15 @@ export function compiledTargetId(
 /**
  * Scales the compiled recipe: by an ingredient at a quantity when there is a
  * target, else by a percentage of the whole. Never throws: a scale that cannot
- * be applied comes back as `error`, with the recipe unscaled.
+ * be applied comes back as `error`, with the recipe unscaled. The target's
+ * unit is read in the recipe's language (its frontmatter's), never in the
+ * interface's.
  */
 export function scaleRecipe(
 	result: CompilationResult,
 	request: ScaleRequest,
 	database: Record<string, IngredientData>,
-	lang: string,
+	recipeLanguage?: string,
 ): ScaleOutcome {
 	try {
 		if (request.targetId && request.targetQty !== null) {
@@ -90,7 +92,8 @@ export function scaleRecipe(
 					qty: request.targetQty,
 					unit: request.targetUnit || null,
 				},
-				(value, from, to) => convertUnit(value, from, to, density, lang),
+				(value, from, to) =>
+					convertUnit(value, from, to, density, recipeLanguage),
 			);
 			return {
 				result: applyScale(result, resolution.factor),
