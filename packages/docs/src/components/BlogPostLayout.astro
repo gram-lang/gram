@@ -2,6 +2,7 @@
 import type { CollectionEntry } from "astro:content";
 import { render } from "astro:content";
 import { getTopicSlug } from "../data/blog-topics";
+import NewsletterForm from "./NewsletterForm.astro";
 
 interface Props {
 	post: CollectionEntry<"blog">;
@@ -40,15 +41,30 @@ const topicHref = `${basePath}/topic/${getTopicSlug(post.data.topic)}`;
   <div class="post-content">
     <Content />
   </div>
+
+  <NewsletterForm lang={locale} variant="compact" placement="blog" />
 </article>
 
 <style>
   .blog-post-container {
+    --blog-breakout: 0px;
     max-width: 800px;
     margin: 0 auto;
     padding: 3rem 1.5rem;
     width: 100%;
     box-sizing: border-box;
+  }
+
+  @media (min-width: 900px) {
+    .blog-post-container {
+      --blog-breakout: 2rem;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .blog-post-container {
+      --blog-breakout: 4rem;
+    }
   }
 
   .post-header {
@@ -138,11 +154,20 @@ const topicHref = `${basePath}/topic/${getTopicSlug(post.data.topic)}`;
   }
 
   .post-content :global(img) {
-    max-width: 100%;
+    display: block;
+    position: relative;
+    left: 50%;
+    transform: translateX(-50%);
+    width: auto;
+    max-width: calc(100% + 2 * var(--blog-breakout));
     height: auto;
     border-radius: 8px;
     margin: 2rem 0;
     border: 1px solid var(--sl-color-hairline);
+  }
+
+  .blog-post-container :global(.newsletter-box--compact) {
+    margin-inline: calc(-1 * var(--blog-breakout));
   }
 
   .post-content :global(pre) {

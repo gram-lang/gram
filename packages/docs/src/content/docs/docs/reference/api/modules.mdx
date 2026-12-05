@@ -165,8 +165,9 @@ const composed = composeRecipe(graph, { db: database });
 const compiled = compile(composed.ast);
 const result = finalizeComposed(compiled, composed);
 
-// Pass synthetic ingredients alongside standard database to analyzer
-const enrichedDb = { ...database, ...composed.syntheticIngredients };
+// Pass synthetic ingredients alongside the standard database to the analyzer;
+// the database comes last so a real entry wins over a --stock binding of the same id
+const enrichedDb = { ...composed.syntheticIngredients, ...database };
 const { result: analyzed } = analyze(result, enrichedDb);
 ```
 
