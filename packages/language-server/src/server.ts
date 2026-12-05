@@ -546,10 +546,16 @@ connection.onNotification(
 		const ids = Array.isArray(params.viewIds)
 			? params.viewIds.filter((id): id is string => typeof id === "string")
 			: [];
+		const previous = openViews.get(params.uri);
 		if (ids.length === 0) openViews.delete(params.uri);
 		else openViews.set(params.uri, new Set(ids));
-		// A newly opened panel needs its content now, not at the next edit.
-		if (states.has(params.uri)) renderViews(params.uri);
+		// A newly opened panel needs its content now, not at the next edit. The
+		// ones already open have theirs: sent again, they would only be rendered
+		// for nothing (a run sheet on a long recipe is the costliest of all).
+		const added = ids.filter((id) => !previous?.has(id));
+		if (added.length > 0 && states.has(params.uri)) {
+			renderViews(params.uri, added);
+		}
 	},
 );
 
@@ -651,11 +657,12 @@ connection.onRequest("gram/sessionChoices", (params: unknown) => {
 
 /**
  * Sends the views of an already compiled document: the outputs the client has
- * open, or, to an older client, the preview and the run sheet. Pure output of
- * the cached state: it neither parses nor compiles, so it can run again (a new
- * view setting, a panel opened) without touching it.
+ * open (`only` those of them, when given), or, to an older client, the
+ * preview and the run sheet. Pure output of the cached state: it neither
+ * parses nor compiles, so it can run again (a new view setting, a panel
+ * opened) without touching it.
  */
-function renderViews(uri: string): void {
+function renderViews(uri: string, only?: readonly string[]): void {
 	const state = viewStates.get(uri) ?? states.get(uri);
 	if (!state) return;
 	switch (viewsMode) {
@@ -670,7 +677,7 @@ function renderViews(uri: string): void {
 	}
 	const open = openViews.get(uri);
 	if (!open) return;
-	const updates = renderOutputs(uri, state, open, {
+	const updates = renderOutputs(uri, state, only ?? open, {
 		settings: viewSettingsOf(uri),
 		kitchen: kitchenOf(uri),
 		serveAt: sessions.get(uri)?.serveAt,

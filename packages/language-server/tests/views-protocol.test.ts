@@ -381,6 +381,40 @@ describe("the views protocol", () => {
 		}
 	}, 20_000);
 
+	it("renders only the outputs a gram/setOpenViews adds", async () => {
+		client = new Client();
+		await client.start({ views: true });
+		client.open(TART("Tart"));
+		client.notify("gram/setOpenViews", { uri: URI, viewIds: ["recipe"] });
+		await client.settle();
+		const sentNow = () =>
+			client.notes
+				.filter((n) => n.method === "gram/viewUpdated")
+				.map((n) => (n.params as Update).outputId)
+				.sort();
+
+		for (const [viewIds, rendered] of [
+			// A panel opens next to the recipe: only it is rendered.
+			[["recipe", "json"], ["json"]],
+			// The same set again, or one panel fewer: nothing to render.
+			[["json", "recipe"], []],
+			[["json"], []],
+			// A panel closed then opened again has no content left: rendered.
+			[["json", "recipe"], ["recipe"]],
+		] as const) {
+			client.notes.length = 0;
+			client.notify("gram/setOpenViews", { uri: URI, viewIds });
+			await client.settle();
+			expect(sentNow()).toEqual([...rendered]);
+		}
+
+		// An edit still renders every open output.
+		client.notes.length = 0;
+		client.change(TART("Pie"), 2);
+		await client.settle();
+		expect(sentNow()).toEqual(["json", "recipe"]);
+	}, 20_000);
+
 	it("switches an undeclared client to the protocol on its first gram/setOpenViews", async () => {
 		client = new Client();
 		await client.start();
