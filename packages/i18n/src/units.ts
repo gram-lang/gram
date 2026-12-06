@@ -41,6 +41,9 @@ const fr: LanguageDict = {
 		"càc",
 		"cac",
 		"c.à.c",
+		// `c. à café`, as French blogs write it (#3): the folded key `cacafe`
+		// also covers `c.à café`, `c a cafe`… `c. à c` already folds to `cac`.
+		"c. à café",
 		"cuillère à café",
 		"cuillères à café",
 		"cuillere a cafe",
@@ -50,6 +53,7 @@ const fr: LanguageDict = {
 		"càs",
 		"cas",
 		"c.à.s",
+		"c. à soupe",
 		"cuillère à soupe",
 		"cuillères à soupe",
 		"cuillere a soupe",
