@@ -1,5 +1,5 @@
 import type { Location } from "@gram-lang/parser";
-import { type InvalidQuantityReason, splitTwoQuantities } from "./compound";
+import { type InvalidQuantityReason, twoQuantitiesSum } from "./compound";
 import type { InvalidDurationReason } from "./durations";
 import type { RatioFailure } from "./ratio";
 
@@ -505,11 +505,8 @@ const warningData: {
 			return p.suggestion !== undefined
 				? { reason: p.reason, suggestion: p.suggestion }
 				: { reason: p.reason };
-		const parts =
-			p.reason === "twoQuantities" ? splitTwoQuantities(p.value) : null;
-		return parts
-			? { reason: p.reason, suggestion: parts.join(" + ") }
-			: { reason: p.reason };
+		const sum = p.reason === "twoQuantities" ? twoQuantitiesSum(p.value) : null;
+		return sum ? { reason: p.reason, suggestion: sum } : { reason: p.reason };
 	},
 };
 

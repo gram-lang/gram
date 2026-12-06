@@ -27,6 +27,25 @@ describe("a unit that reads as two quantities", () => {
 		expect(unitWarnings("2 boîtes 400 g")).toHaveLength(0);
 	});
 
+	it("offers no sum when the number is glued to a mark no unit starts with (5' tbsp)", () => {
+		// `{1 cup + 5' tbsp}` does not parse: offering it as the sum to write
+		// would turn the warning's quick fix into a syntax error.
+		for (const quantity of [
+			"1 cup 5' tbsp",
+			"1 cup 5'tbsp",
+			"1 cup 5’ tbsp",
+			"1 cup 5. tbsp",
+		]) {
+			const warnings = unitWarnings(quantity);
+			expect(warnings).toHaveLength(1);
+			expect(warnings[0]?.data).toEqual({ reason: "twoQuantities" });
+		}
+		expect(unitWarnings("1 cup 5tbsp")[0]?.data).toEqual({
+			reason: "twoQuantities",
+			suggestion: "cup + 5tbsp",
+		});
+	});
+
 	it("is not flagged for a multi-word unit or a plain quantity", () => {
 		for (const quantity of ["3 fl oz", "2 c. à soupe", "200 g", "1 3/4 cup"]) {
 			expect(unitWarnings(quantity)).toHaveLength(0);

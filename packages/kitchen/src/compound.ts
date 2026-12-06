@@ -104,6 +104,20 @@ export function splitTwoQuantities(unit: string): [string, string] | null {
 	return null;
 }
 
+/**
+ * The sum to write for a unit that reads as two quantities (`cup 5 tbsp` is
+ * `cup + 5 tbsp`), only when it parses: the second term's number must be
+ * followed by a blank or a unit word as the parser reads one (a letter, a
+ * digit, `°` or `%`). `cup 5' tbsp` still reads as two quantities, but
+ * `{1 cup + 5' tbsp}` is a syntax error, so there is no sum to offer.
+ */
+export function twoQuantitiesSum(unit: string): string | null {
+	const parts = splitTwoQuantities(unit);
+	if (!parts || !/^\d+(?:[.,/]\d+)?(?:[\p{L}\p{N}°%\s]|$)/u.test(parts[1]))
+		return null;
+	return parts.join(" + ");
+}
+
 /** Reads a sum: its terms and what is wrong with it (see `SumReading`). */
 export function readSum(
 	node: CompoundQuantityAST,
