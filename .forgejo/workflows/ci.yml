@@ -24,14 +24,9 @@ jobs:
     name: Build & Test
     runs-on: docker
     container:
-      image: oven/bun:1.4.0
+      # Pre-baked image built from .forgejo/ci/Dockerfile (Bun 1.4.0 + Node 22.23.5 + git).
+      image: gram-ci:bun1.4-node22
     steps:
-      - name: Install Git, Node.js & Tools
-        run: |
-          apt-get update -qq && apt-get install -y -qq --no-install-recommends git ca-certificates curl
-          git config --global --add safe.directory '*'
-          curl -fsSL https://nodejs.org/dist/v22.23.5/node-v22.23.5-linux-x64.tar.gz | tar -xz -C /usr/local --strip-components=1
-
       - name: Checkout code
         uses: actions/checkout@v4
         with:
@@ -68,15 +63,44 @@ jobs:
           echo "docs_only=$DOCS_ONLY" >> "$GITHUB_OUTPUT"
           echo "CI scope: docs=$DOCS, docs_only=$DOCS_ONLY"
 
-      - name: Cache Bun & Turbo
+      - name: Configure cache
+        id: cache
+        run: |
+          if [ -d /ci-cache ] && [ -w /ci-cache ]; then
+            mkdir -p /ci-cache/bun /ci-cache/turbo /ci-cache/npm
+            echo "BUN_INSTALL_CACHE_DIR=/ci-cache/bun" >> "$GITHUB_ENV"
+            echo "TURBO_CACHE_DIR=/ci-cache/turbo" >> "$GITHUB_ENV"
+            echo "npm_config_cache=/ci-cache/npm" >> "$GITHUB_ENV"
+            echo "persistent=true" >> "$GITHUB_OUTPUT"
+            find /ci-cache/turbo -type f -mtime +14 -delete 2>/dev/null || true
+            echo "Using persistent runner volume at /ci-cache"
+          else
+            echo "persistent=false" >> "$GITHUB_OUTPUT"
+            echo "No /ci-cache volume mounted; falling back to actions/cache"
+          fi
+
+      - name: Cache Bun & npm (fallback)
+        if: steps.cache.outputs.persistent != 'true'
         uses: actions/cache@v4
         with:
           path: |
             ~/.bun/install/cache
-            .turbo
-          key: bun-${{ hashFiles('bun.lock') }}
+            ~/.npm
+          key: bun-npm-${{ hashFiles('bun.lock') }}
           restore-keys: |
-            bun-
+            bun-npm-
+
+      - name: Cache Turbo (fallback)
+        if: steps.cache.outputs.persistent != 'true'
+        uses: actions/cache@v4
+        with:
+          path: .turbo
+          key: turbo-${{ github.ref_name }}-${{ github.sha }}
+          restore-keys: |
+            turbo-${{ github.ref_name }}-
+            turbo-dev/1.7-
+            turbo-main-
+            turbo-
 
       - name: Install dependencies
         run: bun install --frozen-lockfile --ignore-scripts
@@ -91,60 +115,112 @@ jobs:
         if: steps.filter.outputs.docs == 'true'
         run: bun run build --filter='@gram-lang/docs...'
 
-      - name: Lint & Typecheck (Docs)
+      - name: Verify (Docs Only)
         if: steps.filter.outputs.docs_only == 'true'
         run: |
-          bun run lint
-          bun run typecheck --filter='@gram-lang/docs'
+          set -euo pipefail
+          LOG_DIR=$(mktemp -d /tmp/ci-logs.XXXXXX)
+          trap 'rm -rf "$LOG_DIR"' EXIT
 
-      - name: Lint, Typecheck & Ratchet
+          run_bg() {
+            local name="$1"; shift
+            (
+              t0=$(date +%s)
+              if "$@" >"$LOG_DIR/$name.log" 2>&1; then
+                t1=$(date +%s)
+                echo "PASS $name ($((t1 - t0))s)"
+              else
+                rc=$?
+                t1=$(date +%s)
+                echo "FAIL $name ($((t1 - t0))s)"
+                exit "$rc"
+              fi
+            ) &
+            PIDS+=("$!:$name")
+          }
+
+          PIDS=()
+          run_bg lint bun run lint
+          run_bg typecheck-docs bun run typecheck --filter='@gram-lang/docs'
+          run_bg tests-docs bun test --only-failures packages/docs
+
+          FAILED=0
+          for entry in "${PIDS[@]}"; do
+            pid="${entry%%:*}"
+            name="${entry#*:}"
+            if ! wait "$pid"; then
+              FAILED=1
+              echo "::group::FAILURE LOG: $name"
+              cat "$LOG_DIR/$name.log"
+              echo "::endgroup::"
+            fi
+          done
+          exit "$FAILED"
+
+      - name: Verify (Lint, Typecheck, Tests, Conformance, Smoke)
         if: steps.filter.outputs.docs_only != 'true'
         run: |
-          bun run dedupe:check
-          bun run lint
-          bun run typecheck
-          bun run any-ratchet
-          bun run deprecations:check
+          set -euo pipefail
+          LOG_DIR=$(mktemp -d /tmp/ci-logs.XXXXXX)
+          trap 'rm -rf "$LOG_DIR"' EXIT
 
-      - name: Unit Tests (Docs)
-        if: steps.filter.outputs.docs_only == 'true'
-        run: bun test packages/docs
+          run_bg() {
+            local name="$1"; shift
+            (
+              t0=$(date +%s)
+              if "$@" >"$LOG_DIR/$name.log" 2>&1; then
+                t1=$(date +%s)
+                echo "PASS $name ($((t1 - t0))s)"
+              else
+                rc=$?
+                t1=$(date +%s)
+                echo "FAIL $name ($((t1 - t0))s)"
+                exit "$rc"
+              fi
+            ) &
+            PIDS+=("$!:$name")
+          }
 
-      - name: Unit Tests
-        if: steps.filter.outputs.docs_only != 'true'
-        run: bun test
+          CPUS=$(bun -e 'console.log(require("node:os").availableParallelism())')
+          echo "Detected container CPU parallelism: $CPUS"
 
-      - name: Conformance Suite
-        if: steps.filter.outputs.docs_only != 'true'
-        run: bun run conformance
+          wait_all() {
+            local failed=0
+            for entry in "${PIDS[@]}"; do
+              pid="${entry%%:*}"
+              name="${entry#*:}"
+              if ! wait "$pid"; then
+                failed=1
+                echo "::group::FAILURE LOG: $name"
+                cat "$LOG_DIR/$name.log"
+                echo "::endgroup::"
+              fi
+            done
+            PIDS=()
+            return "$failed"
+          }
 
-      - name: Pack CLI Packages
-        if: steps.filter.outputs.docs_only != 'true'
-        run: |
-          mkdir -p .smoke
-          for p in i18n format parser modules scheduler kitchen analyzer renderer language-server cli; do (cd packages/$p && bun pm pack --destination ../../.smoke); done
+          PIDS=()
+          FAILED=0
+          if [ "$CPUS" -ge 4 ]; then
+            run_bg static-checks bash -c 'set -euo pipefail; bun run dedupe:check && bun run lint && bun run any-ratchet && bun run deprecations:check && bun run conformance'
+            run_bg typecheck bun run typecheck
+            run_bg unit-tests bun run test:parallel
+            run_bg node-smoke bash scripts/ci-smoke.sh
+            wait_all || FAILED=1
+          else
+            # Low-CPU runner (e.g. VPS fallback): avoid 5-way CPU starvation on
+            # subprocess-heavy CLI/LSP tests by running checks before unit tests.
+            run_bg static-checks bash -c 'set -euo pipefail; bun run dedupe:check && bun run lint && bun run any-ratchet && bun run deprecations:check && bun run conformance'
+            run_bg typecheck bun run typecheck
+            run_bg node-smoke bash scripts/ci-smoke.sh
+            wait_all || FAILED=1
+            run_bg unit-tests bun run test:parallel
+            wait_all || FAILED=1
+          fi
 
-      - name: Node.js Smoke Tests
-        if: steps.filter.outputs.docs_only != 'true'
-        run: |
-          export REPO_DIR=$(pwd)
-          mkdir -p /tmp/smoke-install && cd /tmp/smoke-install
-          npm init -y
-          npm install $REPO_DIR/.smoke/*.tgz
-          node_modules/.bin/gram check $REPO_DIR/packages/kitchen/tests/fixtures/valid/simple_recipe.gram
-          node_modules/.bin/gram build $REPO_DIR/packages/kitchen/tests/fixtures/valid/simple_recipe.gram | node -e 'JSON.parse(require("fs").readFileSync(0, "utf-8"))'
-          node_modules/.bin/gram --help > /dev/null
-          ! node_modules/.bin/gram build $REPO_DIR/conformance/cases/err-001-invalid-composite-spacing/input.gram > /dev/null 2>&1
-          echo "broken: {physical: {density: not-a-number}}" > /tmp/bad-db.yaml
-          node_modules/.bin/gram build $REPO_DIR/packages/kitchen/tests/fixtures/valid/simple_recipe.gram --db /tmp/bad-db.yaml 2>/tmp/bad-db-stderr.txt | node -e 'JSON.parse(require("fs").readFileSync(0, "utf-8"))' > /dev/null
-          grep -q "Ignoring 1 invalid ingredient" /tmp/bad-db-stderr.txt
-          # gram lsp: a framed initialize must get a framed answer, first byte included
-          # (no update notice or usage on stdout). stdin stays open: the server stops
-          # as soon as it closes, before answering.
-          (node -e 'const f=(o)=>{const b=JSON.stringify(o);return `Content-Length: ${Buffer.byteLength(b)}\r\n\r\n${b}`};process.stdout.write(f({jsonrpc:"2.0",id:1,method:"initialize",params:{processId:null,rootUri:null,capabilities:{}}})+f({jsonrpc:"2.0",id:2,method:"shutdown"})+f({jsonrpc:"2.0",method:"exit"}))'; sleep 5) | timeout 30 node_modules/.bin/gram lsp --stdio > /tmp/lsp-out.txt
-          head -c 16 /tmp/lsp-out.txt | grep -q '^Content-Length: '
-          export GRAM_BIN=$(pwd)/node_modules/.bin/gram
-          mkdir -p /tmp/env-smoke && cd /tmp/env-smoke
-          echo "GEMINI_API_KEY=fake-key-for-smoke-test" > .env
-          ! $GRAM_BIN import does-not-exist.gram 2>/tmp/env-smoke-stderr.txt
-          ! grep -q 'No AI provider configured' /tmp/env-smoke-stderr.txt
+          if [ "$FAILED" -eq 0 ] && [ -f "$LOG_DIR/unit-tests.log" ]; then
+            echo "--- unit-tests summary ---"
+            cat "$LOG_DIR/unit-tests.log"
+          fi
+          exit "$FAILED"

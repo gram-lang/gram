@@ -32,6 +32,7 @@
     "lint:fix": "biome check --write --diagnostic-level=error .",
     "typecheck": "turbo run typecheck",
     "test": "bun test --only-failures",
+    "test:parallel": "bun run scripts/test-parallel.ts",
     "change": "changeset",
     "check-changesets": "bun run check-changesets.ts",
     "version-packages": "bun dedupe && bun prune && bun run generate-release-note.ts && changeset version && bun run --cwd packages/kitchen prebuild && bun update",
@@ -48,7 +49,7 @@
     "audit:check": "bun audit",
     "dedupe:check": "bun dedupe --check",
     "tidy": "bun dedupe && bun prune",
-    "ci": "bun run build && git diff --exit-code packages/parser/src/grammar-content.ts packages/parser/syntaxes/gram.tmLanguage && bun run --parallel --no-exit-on-error lint typecheck any-ratchet deprecations:check test"
+    "ci": "bun run build && git diff --exit-code packages/parser/src/grammar-content.ts packages/parser/syntaxes/gram.tmLanguage && bun run --parallel --no-exit-on-error lint typecheck any-ratchet deprecations:check test:parallel"
   },
   "workspaces": [
     "packages/*",
