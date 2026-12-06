@@ -1,6 +1,6 @@
 import { describe, it, expect } from "bun:test";
 import { getAST } from "@gram-lang/parser";
-import { compile } from "@gram-lang/kitchen";
+import { compile, slugify } from "@gram-lang/kitchen";
 import {
 	analyze,
 	findClosestIngredients,
@@ -9,6 +9,7 @@ import {
 	resolveCanonicalId,
 	type IngredientData,
 } from "../src/index";
+import { levenshtein } from "../src/levenshtein";
 
 const oliveOil: IngredientData = {
 	name: "Huile d'olive",
@@ -137,5 +138,75 @@ describe("findClosestIngredients", () => {
 		expect(findClosestIngredients("carott", db, 0)).toEqual([]);
 		expect(findClosestIngredients("carotte", db)).toEqual([]);
 		expect(findClosestIngredients("carotte", {})).toEqual([]);
+	});
+
+	it("still finds a closer label after a far longer one", () => {
+		// The length cut-off skips "aubergine" against "ail" without
+		// computing its distance; the earlier, farther "ai" still loses.
+		const db = {
+			aubergine: { name: "Aubergine" },
+			ai: { name: "Ai" },
+			aile: { name: "Aile" },
+		};
+		expect(findClosestIngredients("ail", db)).toEqual(["Ai", "Aile"]);
+		expect(findClosestIngredients("aill", db)).toEqual(["Aile"]);
+	});
+
+	it("matches a full scan of every label, order included", () => {
+		// The pre-index algorithm: slugify every label, no cut-off.
+		const reference = (name: string, db: Record<string, IngredientData>) => {
+			const input = slugify(name);
+			let best: string[] = [];
+			let bestDist = 3;
+			for (const [key, entry] of Object.entries(db)) {
+				for (const label of [key, entry.name, ...(entry.aliases ?? [])]) {
+					const d = levenshtein(input, slugify(label));
+					if (d === 0 || d > 2 || d > bestDist) continue;
+					if (d < bestDist) {
+						bestDist = d;
+						best = [entry.name];
+					} else if (!best.includes(entry.name)) best.push(entry.name);
+				}
+			}
+			return best;
+		};
+		const db: Record<string, IngredientData> = {
+			farine: { name: "Farine", aliases: ["farine T55", "flour"] },
+			"farine-de-ble": { name: "Farine de blé" },
+			sucre: { name: "Sucre", aliases: ["sugar", "sucre blanc"] },
+			"sucre-glace": { name: "Sucre glace" },
+			sel: { name: "Sel", aliases: ["salt"] },
+			beurre: { name: "Beurre", aliases: ["butter"] },
+			oeuf: { name: "Œuf", aliases: ["egg", "oeufs"] },
+			lait: { name: "Lait", aliases: ["milk"] },
+			ail: { name: "Ail", aliases: ["garlic"] },
+		};
+		const names = [
+			"farin",
+			"farinne",
+			"flor",
+			"sucr",
+			"sucre glac",
+			"sugr",
+			"se",
+			"sell",
+			"salt",
+			"beure",
+			"buter",
+			"oeu",
+			"eg",
+			"Œufs",
+			"lai",
+			"milc",
+			"ai",
+			"aill",
+			"garlik",
+			"x",
+			"farine-de-bl",
+			"",
+		];
+		for (const name of names) {
+			expect(findClosestIngredients(name, db)).toEqual(reference(name, db));
+		}
 	});
 });

@@ -86,21 +86,22 @@ export interface ComposeResult {
 // --- small local helpers (kept here rather than as their own module: each
 // is a handful of lines, single call site) ---
 
+// One row of the edit-distance table, reused across rows: O(|b|) memory.
 function levenshtein(a: string, b: string): number {
-	const dp: number[][] = Array.from({ length: a.length + 1 }, () =>
-		new Array(b.length + 1).fill(0),
-	);
-	for (let i = 0; i <= a.length; i++) dp[i]![0] = i;
-	for (let j = 0; j <= b.length; j++) dp[0]![j] = j;
+	const row = Array.from({ length: b.length + 1 }, (_, j) => j);
 	for (let i = 1; i <= a.length; i++) {
+		let diagonal = row[0]!;
+		row[0] = i;
 		for (let j = 1; j <= b.length; j++) {
-			dp[i]![j] =
+			const above = row[j]!;
+			row[j] =
 				a[i - 1] === b[j - 1]
-					? dp[i - 1]![j - 1]!
-					: 1 + Math.min(dp[i - 1]![j]!, dp[i]![j - 1]!, dp[i - 1]![j - 1]!);
+					? diagonal
+					: 1 + Math.min(above, row[j - 1]!, diagonal);
+			diagonal = above;
 		}
 	}
-	return dp[a.length]![b.length]!;
+	return row[b.length]!;
 }
 
 function fuzzySuggest(name: string, candidates: string[]): string | undefined {
@@ -464,7 +465,11 @@ function spliceInlineImport(
 	});
 
 	const table = buildRenameTable(scaledSections, dep.exports, bindings);
-	const renamed = applyRename(scaledSections, table);
+	// `scaleAst` cloned unless the factor is 1: rename that private copy in
+	// place rather than cloning it a second time.
+	const renamed = applyRename(scaledSections, table, {
+		inPlace: scaledAst !== dep.ast,
+	});
 	const { sections: debakered, dropped } = dropBakersReference(renamed);
 	if (dropped) {
 		pushModuleWarning(

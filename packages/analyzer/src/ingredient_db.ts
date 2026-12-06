@@ -93,17 +93,44 @@ export function findClosestIngredients(
 	const inputSlug = slugify(name);
 	let best: string[] = [];
 	let bestDist = maxDistance + 1;
-	for (const [key, entry] of Object.entries(database)) {
-		for (const label of [key, entry.name, ...(entry.aliases ?? [])]) {
-			const d = levenshtein(inputSlug, slugify(label));
-			if (d === 0 || d > maxDistance || d > bestDist) continue;
-			if (d < bestDist) {
-				bestDist = d;
-				best = [entry.name];
-			} else if (!best.includes(entry.name)) {
-				best.push(entry.name);
-			}
+	for (const { slug, name: entryName } of getLabelIndex(database)) {
+		// The distance is at least the length difference: a label that can
+		// only tie or lose to `bestDist` from that bound alone is skipped.
+		if (Math.abs(slug.length - inputSlug.length) > bestDist) continue;
+		const d = levenshtein(inputSlug, slug);
+		if (d === 0 || d > maxDistance || d > bestDist) continue;
+		if (d < bestDist) {
+			bestDist = d;
+			best = [entryName];
+		} else if (!best.includes(entryName)) {
+			best.push(entryName);
 		}
 	}
 	return best;
+}
+
+interface Label {
+	slug: string;
+	name: string;
+}
+
+// The slug of every key, name and alias, with the entry name it reports,
+// in database order (key, name, then aliases per entry): what
+// `findClosestIngredients` compares against. Memoized per database object,
+// like the resolution index, so `slugify` runs once per label, not once
+// per lookup.
+const labelCache = new WeakMap<object, Label[]>();
+
+function getLabelIndex(database: Database): Label[] {
+	let labels = labelCache.get(database);
+	if (!labels) {
+		labels = [];
+		for (const [key, entry] of Object.entries(database)) {
+			for (const label of [key, entry.name, ...(entry.aliases ?? [])]) {
+				labels.push({ slug: slugify(label), name: entry.name });
+			}
+		}
+		labelCache.set(database, labels);
+	}
+	return labels;
 }
