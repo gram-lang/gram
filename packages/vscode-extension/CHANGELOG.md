@@ -1,5 +1,13 @@
 # @gram-lang/vscode-extension
 
+## 1.6.3
+
+### Patch Changes
+
+- Updated dependencies [fd891f4]
+  - @gram-lang/language-server@1.6.3
+  - @gram-lang/renderer@1.6.3
+
 ## 1.6.2
 
 ### Patch Changes

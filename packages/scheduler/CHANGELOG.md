@@ -1,5 +1,11 @@
 # @gram-lang/scheduler
 
+## 1.6.3
+
+### Patch Changes
+
+- c5ecd0b: **Scheduler**: An instant written with `Z` or an offset (`gram plan --now`, the `now` of the run sheet) is now read as strict ISO 8601, like a local date and time already was: an impossible day (`2026-02-30T10:00Z`), `24:00`, an incomplete date (`2026-10-11Z`) or a format only the JavaScript engine knew is refused instead of being rolled over or guessed.
+
 ## 1.6.2
 
 No changes in this release.

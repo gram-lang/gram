@@ -1,5 +1,23 @@
 # Changelog
 
+## [1.6.3](https://git.gram-lang.org/gram-lang/gram/compare/v.1.6.2...v.1.6.3) - 2026-12-06
+
+### Bug fixes and improvements
+- **Language Server**: The quick fix of `MISSING_TITLE` now adds the `title:` line to a frontmatter that follows a byte order mark, and is no longer offered when the first line only starts with `---` without opening a frontmatter.
+- **Modules**: An `@use` refused before it is resolved (an absolute path, a backslash, an `https://` address) no longer turns every use of its binding into an "undefined reference" error: the binding is kept, as for a module that cannot be found, and the import itself carries the only diagnostics.
+- **Kitchen**: A ligature in an element's name (`ﬁ`, `ﬂ`, `ﬀ`, `ﬃ`, `ﬄ`, `ﬅ`, `ﬆ`, `ĳ`), common in text pasted from a PDF, is now spelled out in its id like `œ` and `æ` already were, so `@ﬁne farine` and `@fine farine` are one ingredient in the shopping list and find the same database entry.
+- **Scheduler**: An instant written with `Z` or an offset (`gram plan --now`, the `now` of the run sheet) is now read as strict ISO 8601, like a local date and time already was: an impossible day (`2026-02-30T10:00Z`), `24:00`, an incomplete date (`2026-10-11Z`) or a format only the JavaScript engine knew is refused instead of being rolled over or guessed.
+- **Kitchen**: The Cooklang separator hint of `INVALID_UNIT` is no longer given when the unit after the `%` does not start like a unit (`@milk{1/2 %' cup}`), so its quick fix no longer turns the quantity into one that does not parse (`{1/2 ' cup}`).
+- **CLI**: While `gram view --serve` shows an error, it no longer renders the recipe again each time an unrelated file of its folder changes (an editor's swap or backup file, a hidden file): only a recipe or a YAML file, which may be the fix, still triggers a new render.
+- **i18n**: The spaced French spoon abbreviations `c. à soupe` and `c. à café` are now recognized as tablespoon and teaspoon, so they weigh, scale and add up in the shopping list like `càs` and `càc` (`c. à s` and `c. à c` already were).
+- **Kitchen**: A range written in words is no longer silently misread, in any language (nothing is guessed, the range must be written with `-`):
+  - `@eggs{2 à 3}` (or `{2 to 3}`, `{2 bis zu 3}`) now raises `INVALID_UNIT` with the new reason `numberInUnit` and the suggestion `2-3`: the `3` was left in the unit, never scaled or counted.
+  - `~{25 à 30 min}` now raises `INVALID_DURATION` with the suggestion `25-30 min`, which the language server's quick fix writes in, instead of an `INVALID_UNIT` on the word `à`.
+- **Kitchen**: The `percentTerm` reason of `INVALID_QUANTITY` no longer suggests a total that is not positive (`@milk{0,5%-0,75 l}` suggested `-0.75 l`), so its quick fix no longer turns the quantity into one that does not parse.
+- **Parser**: An invisible format character typed next to a sigil (a right-to-left mark, a zero-width space…) is no longer kept at the edges of an element's name, where it could flip how the name was shown in the views and the editor's hover.
+
+---
+
 ## [1.6.2](https://git.gram-lang.org/gram-lang/gram/compare/v.1.6.1...v.1.6.2) - 2026-12-04
 
 ### Bug fixes and improvements

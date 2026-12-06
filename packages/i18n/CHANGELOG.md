@@ -1,5 +1,11 @@
 # @gram-lang/i18n
 
+## 1.6.3
+
+### Patch Changes
+
+- c9eaec5: **i18n**: The spaced French spoon abbreviations `c. à soupe` and `c. à café` are now recognized as tablespoon and teaspoon, so they weigh, scale and add up in the shopping list like `càs` and `càc` (`c. à s` and `c. à c` already were).
+
 ## 1.6.2
 
 No changes in this release.
