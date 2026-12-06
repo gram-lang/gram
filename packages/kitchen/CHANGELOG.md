@@ -1,5 +1,22 @@
 # @gram-lang/kitchen
 
+## 1.6.3
+
+### Patch Changes
+
+- 7ae8c3a: **Kitchen**: The Cooklang separator hint of `INVALID_UNIT` is no longer given when the unit after the `%` does not start like a unit (`@milk{1/2 %' cup}`), so its quick fix no longer turns the quantity into one that does not parse (`{1/2 ' cup}`).
+- 0c08f03: **Kitchen**: A range written in words is no longer silently misread, in any language (nothing is guessed, the range must be written with `-`):
+    - `@eggs{2 à 3}` (or `{2 to 3}`, `{2 bis zu 3}`) now raises `INVALID_UNIT` with the new reason `numberInUnit` and the suggestion `2-3`: the `3` was left in the unit, never scaled or counted.
+    - `~{25 à 30 min}` now raises `INVALID_DURATION` with the suggestion `25-30 min`, which the language server's quick fix writes in, instead of an `INVALID_UNIT` on the word `à`.
+- 6e9ba95: **Kitchen**: The `percentTerm` reason of `INVALID_QUANTITY` no longer suggests a total that is not positive (`@milk{0,5%-0,75 l}` suggested `-0.75 l`), so its quick fix no longer turns the quantity into one that does not parse.
+- fd10a52: **Kitchen**: A ligature in an element's name (`ﬁ`, `ﬂ`, `ﬀ`, `ﬃ`, `ﬄ`, `ﬅ`, `ﬆ`, `ĳ`), common in text pasted from a PDF, is now spelled out in its id like `œ` and `æ` already were, so `@ﬁne flour` and `@fine flour` are one ingredient in the shopping list and find the same database entry.
+- Updated dependencies [fd891f4]
+- Updated dependencies [c9eaec5]
+- Updated dependencies [c5ecd0b]
+  - @gram-lang/parser@1.6.3
+  - @gram-lang/i18n@1.6.3
+  - @gram-lang/scheduler@1.6.3
+
 ## 1.6.2
 
 ### Patch Changes

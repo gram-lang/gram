@@ -1,5 +1,20 @@
 # @gram-lang/modules
 
+## 1.6.3
+
+### Patch Changes
+
+- d4bcd03: **Language Server**: The quick fix of `MISSING_TITLE` now adds the `title:` line to a frontmatter that follows a byte order mark, and is no longer offered when the first line only starts with `---` without opening a frontmatter.
+- 85ee6c6: **Modules**: An `@use` refused before it is resolved (an absolute path, a backslash, an `https://` address) no longer turns every use of its binding into an "undefined reference" error: the binding is kept, as for a module that cannot be found, and the import itself carries the only diagnostics.
+- Updated dependencies [7ae8c3a]
+- Updated dependencies [fd891f4]
+- Updated dependencies [0c08f03]
+- Updated dependencies [6e9ba95]
+- Updated dependencies [fd10a52]
+  - @gram-lang/kitchen@1.6.3
+  - @gram-lang/parser@1.6.3
+  - @gram-lang/analyzer@1.6.3
+
 ## 1.6.2
 
 ### Patch Changes
