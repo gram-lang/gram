@@ -6,7 +6,6 @@ description: "Reference for the Gram CLI: installation, global options, and core
 import { CodeTabs } from 'starlight-theme-nova/components';
 import { Steps, LinkCard, CardGrid } from '@astrojs/starlight/components';
 import Since from '../../../../../components/Since.astro';
-import Term from '../../../../../components/Term.astro';
 
 The official Gram CLI (`@gram-lang/cli`) validates, compiles, scales, schedules, and exports `.gram` recipes locally. Core commands run offline and deterministically; only `gram import`, `gram db enrich`, and `gram db lint` optionally call an AI provider with your own API key.
 
@@ -59,7 +58,7 @@ Analyzer computation settings (all enabled by default; pass `--no-<flag>` to dis
 
 - **`--mise-en-place`**: schedules prep `per-section`, `upfront`, or `per-day`, updating total and idle times ([When the mise en place happens](/docs/reference/syntax/times#when-the-mise-en-place-happens)).
 - **`--rests`**: resolves elastic passive ranges (`~_{12-24h}`) to `shortest`, `balanced` (midpoint), or `longest`; fixed and active timers are unaffected.
-- **`--comments`**: shows or hides `//` comments (footnotes in recipe views, muted text in the <Term id="runSheet" />).
+- **`--comments`**: shows or hides `//` comments (footnotes in recipe views, muted text in the run sheet).
 - **`--nutrition-basis`** (alias `--nutrition`): selects the displayed basis (`auto` shows per 100 g and per portion side by side; see [Nutritional estimation](/docs/explanation/nutrition)).
 - **`--step-quantities`** (alias `--no-step-qty` for `hide`): shows or hides inline quantities inside step prose; section ingredient lists always show them.
 - **`--clock`**: formats run-sheet times as `12h` (`1:00 PM`), `24h` (`13:00`), or `auto` (reads project/global `clock`, else system locale region from `LC_ALL` / `LC_TIME` / `LANG`; regionless locales like `C` or `en` use 24h). Does not affect JSON or UTC iCalendar output.

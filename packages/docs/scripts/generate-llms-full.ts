@@ -20,7 +20,6 @@ import {
 	categoriesTable,
 	type Table,
 } from "../src/data/api-reference";
-import { termLabel, type TermId } from "../src/data/terms";
 
 const SITE_ORIGIN = "https://gram-lang.org";
 const CONTENT_DIR = join(import.meta.dirname, "..", "src", "content", "docs", "docs");
@@ -104,17 +103,7 @@ function stripStarlightComponents(content: string): string {
 		.replace(/<Card\s+title="([^"]+)"(?:\s+[^>]*)?>/g, "### $1\n")
 		.replace(/<\/Card>/g, "")
 		.replace(/<\/?Steps>/g, "")
-		.replace(/<Badge\s+text="([^"]+)"(?:\s+[^>]*)?\s*\/>/g, "[$1]")
-		.replace(/<Term\s+([^>]+?)\s*\/>/g, (_m, attrs: string) => {
-			const idMatch = attrs.match(/id="([^"]+)"/);
-			if (!idMatch) return "";
-			const label = termLabel(idMatch[1] as TermId, "en");
-			const cap = /\bcap\b/.test(attrs);
-			const text = cap
-				? label.charAt(0).toUpperCase() + label.slice(1)
-				: label.charAt(0).toLowerCase() + label.slice(1);
-			return `**${text}**`;
-		});
+		.replace(/<Badge\s+text="([^"]+)"(?:\s+[^>]*)?\s*\/>/g, "[$1]");
 }
 
 const sections = PAGES.map(([relPath, urlPath]) => {

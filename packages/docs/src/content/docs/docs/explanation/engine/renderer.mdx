@@ -4,7 +4,6 @@ description: "How @gram-lang/renderer transforms compiled recipe JSON into Markd
 ---
 
 import { LinkCard, CardGrid } from '@astrojs/starlight/components';
-import Term from '../../../../../components/Term.astro';
 
 Once a recipe has been parsed by `@gram-lang/parser`, scheduled by `@gram-lang/kitchen`, and enriched by `@gram-lang/analyzer`, it is ready for visual presentation.
 
@@ -31,7 +30,7 @@ The canonical **view of the schedule**, just as the recipe view is the canonical
 
 This renderer serves as a reference implementation without prescribing a single UI approach. Some display rules are view-level choices: a visit ends when a passive rest reaches at least one hour (`VISIT_GAP_MINUTES`, defined in the scheduler because it shapes schedule data), an anticipation margin is displayed only when reaching at least 15 minutes, and the mise en place and the steps are extracted directly from the compiled recipe. To allow custom interfaces to reuse this logic without duplicating it, four helper utilities are exported:
 
-- **`visitKit(data, sections, options)`**: extracts and aggregates ingredients required by the sections (with sum breakdowns), preparations from earlier visits, in-stock bases, and necessary cookware. The <Term id="runSheet" /> itself composes it from three parts, following the mise en place mode carried by the sheet.
+- **`visitKit(data, sections, options)`**: extracts and aggregates ingredients required by the sections (with sum breakdowns), preparations from earlier visits, in-stock bases, and necessary cookware. The run sheet itself composes it from three parts, following the mise en place mode carried by the sheet.
 - **`sectionProgram(data, section, stepIndexes)`**: gives, for a section during a visit, its title and the first and last step it covers, as well as the source file for imported sections.
 - **`sectionSteps(data, section, stepIndexes, options)`**: writes out the steps a section does in a visit, numbered as the recipe view numbers them, as HTML, Markdown and plain text, without icons. A standalone note goes with the step that follows it.
 - **`describeRunSheet()`**: converts the complete schedule into a structured text representation (`RunSheetModel`), powering the four formatters and the CLI calendar export.

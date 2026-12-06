@@ -4,7 +4,6 @@ description: "Apprenez à structurer vos recettes en composants réutilisables g
 ---
 
 import { Tabs, TabItem, CardGrid, LinkCard } from '@astrojs/starlight/components';
-import Term from '../../../../../../components/Term.astro';
 
 Plutôt que de recopier les mêmes étapes d'une recette à l'autre, vous pouvez factoriser vos préparations de base (pâte sablée, bouillon maison, œufs séparés...) dans des fichiers autonomes et les inclure grâce à la directive `@use`.
 
@@ -215,7 +214,7 @@ gram shop diner.gram --stock @bases/bouillon.gram
 gram cook diner.gram --stock @bases/bouillon.gram
 ```
 
-* **<Term id="runSheet" cap /> :** les étapes de préparation de la base sont masquées et n'ouvrent aucun passage en cuisine dédié ; la base figure simplement comme « en stock » dans le passage qui la mobilise.
+* **Plan de marche :** les étapes de préparation de la base sont masquées et n'ouvrent aucun passage en cuisine dédié ; la base figure simplement comme « en stock » dans le passage qui la mobilise.
 * **Liste de courses :** le composant apparaît comme un article unique à acheter (ex. : `1 bouillon`) au lieu d'énumérer ses ingrédients élémentaires.
 * **Valeurs nutritionnelles :** le profil calorique et nutritionnel reste parfaitement exact, calculé à partir de la composition réelle du module.
 

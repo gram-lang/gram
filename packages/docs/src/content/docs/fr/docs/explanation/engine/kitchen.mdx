@@ -5,7 +5,6 @@ description: "Comment @gram-lang/kitchen compile l'AST en une recette ordonnanc�
 
 import Since from '../../../../../../components/Since.astro';
 import { LinkCard, CardGrid } from '@astrojs/starlight/components';
-import Term from '../../../../../../components/Term.astro';
 
 Si `@gram-lang/parser` définit la grammaire et le vocabulaire du langage, `@gram-lang/kitchen` en constitue le moteur logique et structurel.
 
@@ -69,7 +68,7 @@ Kitchen opérant sans dépendance envers `ingredients.yaml`, le regroupement rep
 :::
 
 :::tip[Agrégation locale par section]
-Le module `section.ts` propose la fonction `aggregateSectionIngredients`, conçue pour afficher les ingrédients *à l'échelle d'une section unique* (pour le <Term id="runSheet" />). Ses règles diffèrent de la liste globale : chaque mention d'un ingrédient est listée telle que son étape l'écrit, sans être additionnée aux autres (`100 g + 100 g`, car deux mentions sont souvent deux portions à peser), alors que la liste de courses les additionne (`200 g`, ou `18 tbsp` pour `1 cup` et `2 tbsp`). La masse et le pourcentage du boulanger de la section restent des totaux.
+Le module `section.ts` propose la fonction `aggregateSectionIngredients`, conçue pour afficher les ingrédients *à l'échelle d'une section unique* (pour le plan de marche). Ses règles diffèrent de la liste globale : chaque mention d'un ingrédient est listée telle que son étape l'écrit, sans être additionnée aux autres (`100 g + 100 g`, car deux mentions sont souvent deux portions à peser), alors que la liste de courses les additionne (`200 g`, ou `18 tbsp` pour `1 cup` et `2 tbsp`). La masse et le pourcentage du boulanger de la section restent des totaux.
 :::
 
 ## Sortie de compilation

@@ -6,7 +6,6 @@ description: "Support officiel (VS Code et Open VSX, bientôt Zed) et configurat
 import { LinkCard, CardGrid } from '@astrojs/starlight/components';
 import { Code } from 'astro:components';
 import Since from '../../../../../../components/Since.astro';
-import Term from '../../../../../../components/Term.astro';
 import neovim from '@editors/neovim/gram.lua?raw';
 import neovimTreeSitter from '@editors/neovim/gram-treesitter.lua?raw';
 import neovimBuildParser from '@editors/neovim/build-parser.sh?raw';
@@ -48,7 +47,7 @@ Les colonnes de fonctionnalités indiquent ce que le serveur envoie ; pour Subli
 - **La coloration partielle** vient des jetons sémantiques du serveur : préfixes et noms (`@farine`, `#bol`, `&pâte`), accolades, modificateurs, actions et commentaires prennent une couleur, mais pas le contenu des accolades (quantités, durées, températures). Elle attend aussi la réponse du serveur, un instant après l'ouverture du fichier.
 - **La coloration Tree-sitter** vient de [tree-sitter-gram](https://github.com/gram-lang/tree-sitter-gram), une grammaire qu'on compile une fois sur sa machine : tout prend une couleur, l'intérieur des accolades compris, dès l'ouverture du fichier. Chaque élément y joue le même rôle que dans la grammaire de VS Code : avec un thème proche, les couleurs sont les mêmes.
 - **La navigation** regroupe les fonctions standard qui aident à se repérer dans une recette : aller à la déclaration d'une `&ref`, en trouver les références, suivre le chemin d'un `@use` jusqu'à son module (`Ctrl+Clic`) et mettre en évidence toutes les occurrences du nom sous le curseur.
-- **L'aperçu** de la recette et du <Term id="runSheet" /> s'affiche à côté du code dans VS Code. Dans tous les autres éditeurs, [`gram view --serve`](/fr/docs/reference/tooling/cli/#aperçu-en-direct-dans-le-navigateur) l'ouvre dans le navigateur et le rafraîchit à chaque sauvegarde, avec les mêmes infobulles et la même mise en page à l'impression.
+- **L'aperçu** de la recette et du plan de marche s'affiche à côté du code dans VS Code. Dans tous les autres éditeurs, [`gram view --serve`](/fr/docs/reference/tooling/cli/#aperçu-en-direct-dans-le-navigateur) l'ouvre dans le navigateur et le rafraîchit à chaque sauvegarde, avec les mêmes infobulles et la même mise en page à l'impression.
 
 ## Support officiel
 

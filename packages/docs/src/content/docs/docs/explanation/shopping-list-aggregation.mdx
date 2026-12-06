@@ -4,7 +4,6 @@ description: "How Gram merges, deduplicates, and resolves units to build an accu
 ---
 
 import { Steps, LinkCard, CardGrid } from '@astrojs/starlight/components';
-import Term from '../../../../components/Term.astro';
 
 When the `@gram-lang/kitchen` package processes an Abstract Syntax Tree (AST), one of its core responsibilities is generating the shopping list. 
 
@@ -88,7 +87,7 @@ The result is a highly optimized, deduplicated, and mathematically sound array o
 The same amount is formatted differently depending on how you use it:
 
 - **What you buy, or read as a total**: starting at 1000 g (or 1000 ml), shopping lists, recipe and section totals, and nutrition reference weights switch to kilograms (`3.9 kg` instead of `3900 g`) and liters (`2.25 l` of milk), the units you actually buy at the store.
-- **What you weigh**: steps, section ingredient lists, and the <Term id="runSheet" /> stay in grams even past 1000 g (`1500 g` of flour). Kitchen scales usually read in grams, and rounding `1234 g` to `1.23 kg` loses precision.
+- **What you weigh**: steps, section ingredient lists, and the run sheet stay in grams even past 1000 g (`1500 g` of flour). Kitchen scales usually read in grams, and rounding `1234 g` to `1.23 kg` loses precision.
 
 Formatting rules:
 

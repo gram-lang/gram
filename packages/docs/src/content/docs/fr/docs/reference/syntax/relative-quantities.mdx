@@ -4,7 +4,6 @@ description: "Définissez la quantité d'un ingrédient en pourcentage d'un autr
 ---
 
 import { Badge, CardGrid, LinkCard, Tabs, TabItem } from '@astrojs/starlight/components';
-import Term from '../../../../../../components/Term.astro';
 
 En cuisine, et plus encore en pâtisserie, la précision est fondamentale. S'appuyer sur des quantités fixes mène parfois à des déséquilibres lorsque le rendement des produits bruts fluctue (par exemple, lorsqu'un agrume s'avère nettement plus juteux que la moyenne).
 
@@ -52,7 +51,7 @@ Lors de l'évaluation d'une quantité relative, le compilateur observe quatre r�
 
 ## Proportions avec unités
 
-Alors qu'un pourcentage compare des grammes à des grammes, une <Term id="ratio" link={false} /> relie deux quantités dans n'importe quelles unités compatibles, comme les recettes énoncent leurs règles : 1 œuf pour 100 g de farine, 15 g de sel par litre d'eau, ou 15 minutes par 500 g de rôti.
+Alors qu'un pourcentage compare des grammes à des grammes, une proportion avec unités relie deux quantités dans n'importe quelles unités compatibles, comme les recettes énoncent leurs règles : 1 œuf pour 100 g de farine, 15 g de sel par litre d'eau, ou 15 minutes par 500 g de rôti.
 
 ```gram
 [Mélanger] @farine{500 g} avec @œufs{1 / 100 g @&farine}. // 5 œufs

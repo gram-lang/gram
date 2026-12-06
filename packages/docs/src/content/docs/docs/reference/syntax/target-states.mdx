@@ -4,9 +4,8 @@ description: "Mark the state to reach with ={target states}: the texture, color 
 ---
 
 import { CardGrid, LinkCard } from '@astrojs/starlight/components';
-import Term from '../../../../../components/Term.astro';
 
-A timer tells you how long a step should take, not when it is truly done. Custard is ready when it coats the spoon, yolks when they fall in a ribbon, brown butter when it smells nutty. A <Term id="targetState" link={false} /> marks that visual or sensory cue with `={...}`:
+A timer tells you how long a step should take, not when it is truly done. Custard is ready when it coats the spoon, yolks when they fall in a ribbon, brown butter when it smells nutty. A target state marks that visual or sensory cue with `={...}`:
 
 ```gram
 [Whisk] @egg yolks{4} with @sugar{80 g} until ={ribbon stage}.

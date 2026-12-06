@@ -15,7 +15,7 @@ You do not need Gram for buttered pasta, and nobody rewrites their recipes every
 
 Plain-text formats like [Cooklang](https://cooklang.org) proved the appeal of a light, Markdown-like syntax that anyone can pick up. Gram makes a different, deliberate trade-off: a slightly richer syntax aimed at developers and technical cooking (baking, pastry, fermentation, multi-day prep), so ratios, dependencies, and timing constraints can be modeled accurately.
 
-When compiled, a `.gram` file produces a strict, deterministic JSON tree. Data and calculations stay completely separate from display: Gram ships reference views (recipe layout, **run sheet**, terminal cooking mode), while the real goal is giving any tool or future cooking application an open, reliable foundation to build on.
+When compiled, a `.gram` file produces a strict, deterministic JSON tree. Data and calculations stay completely separate from display: Gram ships reference views (recipe layout, run sheet, terminal cooking mode), while the real goal is giving any tool or future cooking application an open, reliable foundation to build on.
 
 Gram brings five core ideas to recipe authoring:
 
@@ -272,7 +272,7 @@ Steps can optionally start with an **action** enclosed in brackets `[]`. This hi
 ```
 
 :::tip[Name the action]
-Starting steps with an action verb in brackets is strongly recommended, especially for timed steps: the **run sheet** and summary views rely on these actions to name each step clearly.
+Starting steps with an action verb in brackets is strongly recommended, especially for timed steps: the run sheet and summary views rely on these actions to name each step clearly.
 :::
 
 ## 4. Sections
@@ -565,7 +565,7 @@ gram shop dinner.gram --stock @bases/bouillon.gram
 gram cook dinner.gram --stock @bases/bouillon.gram
 ```
 
-* **Run sheet**: Preparation steps for stocked modules are omitted and open no dedicated kitchen visits; the base is simply listed "in stock" within the visit using it.
+* Run sheet: Preparation steps for stocked modules are omitted and open no dedicated kitchen visits; the base is simply listed "in stock" within the visit using it.
 * **Shopping list**: Appears as a single purchasable item (e.g. `1 bouillon`) instead of raw ingredients.
 * **Nutrition**: Exact caloric and macronutrient values are preserved.
 
@@ -1083,7 +1083,7 @@ Ranges behave differently depending on whether the timer is passive or active:
 - **Passive range (`~_{12-24h}`, elasticity)**: "ready from 12 hours, optimal up to 24 hours." By default, timelines use the shortest bound (configurable to `shortest`, `balanced`, or `longest` via `--rests` / `gram.rests`), and calendar planning can stretch or compress it within those bounds to fit your kitchen hours.
 - **Active range (`~{40-50min}`, safety margin)**: planned on the longest bound (50 minutes) so service is never delayed (`rests` does not apply).
 
-For how ranges shape margins and kitchen visits on the **run sheet**, see [Planning and run sheets](/docs/explanation/planning/) and [Plan a meal](/docs/how-to/plan-a-meal/).
+For how ranges shape margins and kitchen visits on the run sheet, see [Planning and run sheets](/docs/explanation/planning/) and [Plan a meal](/docs/how-to/plan-a-meal/).
 
 ### Proportional times
 
@@ -1388,7 +1388,7 @@ Only Celsius and Fahrenheit temperature scales are supported. The compiler emits
 
 <!-- Source: https://gram-lang.org/docs/reference/syntax/target-states -->
 
-A timer tells you how long a step should take, not when it is truly done. Custard is ready when it coats the spoon, yolks when they fall in a ribbon, brown butter when it smells nutty. A **target state** marks that visual or sensory cue with `={...}`:
+A timer tells you how long a step should take, not when it is truly done. Custard is ready when it coats the spoon, yolks when they fall in a ribbon, brown butter when it smells nutty. A target state marks that visual or sensory cue with `={...}`:
 
 ```gram
 [Whisk] @egg yolks{4} with @sugar{80 g} until ={ribbon stage}.
@@ -1639,7 +1639,7 @@ When the compiler resolves a relative quantity, it follows four strict scoping a
 
 ## Ratios with units
 
-While a percentage compares mass to mass, a **ratio with units** relates two quantities in any compatible units, just as recipes state them: 1 egg per 100 g of flour, 15 g of salt per liter of water, or 15 minutes per 500 g of roast.
+While a percentage compares mass to mass, a ratio with units relates two quantities in any compatible units, just as recipes state them: 1 egg per 100 g of flour, 15 g of salt per liter of water, or 15 minutes per 500 g of roast.
 
 ```gram
 [Mix] @flour{500 g} with @eggs{1 / 100 g @&flour}. // 5 eggs
@@ -2649,7 +2649,7 @@ flour:
 
 ## 5. The run sheet
 
-Data structure of the **run sheet** (`@gram-lang/scheduler`), as returned by `runSheet()` and emitted by `gram plan --format json` under the `runSheet` property. Example for a recipe scheduled with a target serving time:
+Data structure of the run sheet (`@gram-lang/scheduler`), as returned by `runSheet()` and emitted by `gram plan --format json` under the `runSheet` property. Example for a recipe scheduled with a target serving time:
 
 ```json
 {

@@ -5,7 +5,6 @@ description: "Inventory of deprecated features in Gram, scheduled removal milest
 
 import Since from '../../../../components/Since.astro';
 import { LinkCard, CardGrid } from '@astrojs/starlight/components';
-import Term from '../../../../components/Term.astro';
 
 This page documents all features currently deprecated across Gram, categorized by their target major removal milestone. **A deprecated feature remains fully operational and maintains its exact behavior until that version**. Each element provides an immediate modern replacement, enabling smooth incremental migration without sudden breaking changes.
 
@@ -155,7 +154,7 @@ A compiled recipe carries this identical breakdown inside its `miseEnPlace` fiel
 
 <Since v="1.4.0" type="deprecated" />
 
-The legacy Gantt chart is officially replaced by the <Term id="runSheet" />: no Gram interface (CLI, playground, VS Code extension) draws this chart anymore, and its code is now frozen until its removal in version 2.0.0.
+The legacy Gantt chart is officially replaced by the [run sheet](/docs/how-to/plan-a-meal/): no Gram interface (CLI, playground, VS Code extension) draws this chart anymore, and its code is now frozen until its removal in version 2.0.0.
 
 | Deprecated item | Recommended replacement |
 |---|---|

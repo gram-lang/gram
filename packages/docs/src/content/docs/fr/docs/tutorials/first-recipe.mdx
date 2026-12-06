@@ -5,7 +5,6 @@ description: "Un tutoriel pas à pas pour écrire une recette complète de tarte
 
 import { CodeTabs } from 'starlight-theme-nova/components';
 import { CardGrid, LinkCard } from '@astrojs/starlight/components';
-import Term from '../../../../../components/Term.astro';
 
 À vos fourneaux ! Dans ce tutoriel, vous allez rédiger une recette complète de **tarte au citron**.
 
@@ -113,7 +112,7 @@ Désormais, vous pouvez faire référence à cette pâte avec la syntaxe `&nom` 
 
 Un minuteur donne une estimation de durée, pas le moment exact où la préparation est prête. Aux étapes 1 et 2, vous avez déjà écrit des repères visuels et sensoriels en texte libre (*« un mélange sableux »*, *« dorée »*).
 
-Un <Term id="targetState" /> met ces repères en évidence avec `={...}` :
+Un [état attendu](/fr/docs/reference/syntax/target-states/) met ces repères en évidence avec `={...}` :
 
 <CodeTabs>
 ```gram title="Code"
