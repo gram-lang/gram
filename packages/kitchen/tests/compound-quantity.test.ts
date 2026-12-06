@@ -159,6 +159,17 @@ describe("refused sums (INVALID_QUANTITY)", () => {
 		expect(warning?.message).toContain("{110 g}");
 	});
 
+	it("suggests no total that is not positive", () => {
+		// `{0,5%-0,75 l}` is 0.5% and -0.75 l: the suggested `{-0.75 l}` would
+		// not parse, and the preferred fix wrote it (fuzz, fix-idempotent).
+		for (const body of ["@milk{0,5%-0,75 l}.", "@flour{100 g - 150%}."]) {
+			const [warning] = warnings(body, "INVALID_QUANTITY");
+			expect(warning?.data).toEqual({ reason: "percentTerm" });
+		}
+		const [kept] = warnings("@flour{100 g - 10%}.", "INVALID_QUANTITY");
+		expect(kept?.data).toEqual({ reason: "percentTerm", suggestion: "90 g" });
+	});
+
 	it("is a warning, not an error", () => {
 		expect(warningSeverity[WarningCode.INVALID_QUANTITY]).toBe("warning");
 	});

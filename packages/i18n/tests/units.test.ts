@@ -53,6 +53,25 @@ describe("normalizeUnit", () => {
 		expect(normalizeUnit("fl. oz.")).toBe("fl oz");
 	});
 
+	// #3: the spaced French abbreviations of blog recipes. `c. à s` / `c. à c`
+	// fold to `cas` / `cac`; `c. à soupe` / `c. à café` need aliases of their own.
+	it("resolves the spaced French spoon abbreviations (#3)", () => {
+		for (const v of [
+			"c. à soupe",
+			"c.à soupe",
+			"c à soupe",
+			"C. à Soupe",
+			"c. à s",
+		]) {
+			expect(normalizeUnit(v, "fr")).toBe("tbsp");
+			expect(normalizeUnit(v)).toBe("tbsp");
+		}
+		for (const v of ["c. à café", "c.à café", "c a cafe", "c. à c"]) {
+			expect(normalizeUnit(v, "fr")).toBe("tsp");
+			expect(normalizeUnit(v)).toBe("tsp");
+		}
+	});
+
 	it("keeps an unknown unit exactly as written (lowercased), never its folded key", () => {
 		expect(normalizeUnit("Foo.Bar")).toBe("foo.bar");
 	});

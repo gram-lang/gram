@@ -182,6 +182,115 @@ describe("INVALID_UNIT for Cooklang's '%' on an ingredient", () => {
 	});
 });
 
+// `{2 à 3}`: everything after the first number became the unit "à 3", so the
+// 3 is never read, scaled or counted (#384). Whatever the words between the
+// numbers, in any language: a range is written with "-".
+describe("INVALID_UNIT for a number left at the end of a unit", () => {
+	const units = (step: string) =>
+		compileSteps(step).result.warnings.filter(
+			(w) => w.code === WarningCode.INVALID_UNIT,
+		);
+
+	it("warns, and suggests the range when the numbers go up", () => {
+		const [w] = units("Mix @a{2 à 3}.");
+		expect(w?.data).toEqual({ reason: "numberInUnit", suggestion: "2-3" });
+		expect(w?.message).toContain('"à 3"');
+		expect(w?.message).toContain("{2-3}");
+		expect(units("Add @eggs{2 to 3}.")[0]?.data).toEqual({
+			reason: "numberInUnit",
+			suggestion: "2-3",
+		});
+		expect(units("Add @Eier{2 bis zu 3}.")[0]?.data).toEqual({
+			reason: "numberInUnit",
+			suggestion: "2-3",
+		});
+		expect(units("Ajouter @ail{2,5 ou 3}.")[0]?.data).toEqual({
+			reason: "numberInUnit",
+			suggestion: "2,5-3",
+		});
+	});
+
+	it("warns without a suggestion when it cannot be a range", () => {
+		expect(units("Add @a{3 à 2}.")[0]?.data).toEqual({
+			reason: "numberInUnit",
+		});
+	});
+
+	it("keeps the quantity as written: nothing is guessed", () => {
+		const { result } = compileSteps("Mix @a{2 à 3}.");
+		const usage = result.sections[0]?.steps[0]?.content.find(
+			(c) => typeof c === "object" && "id" in c,
+		);
+		expect(usage).toMatchObject({ qty: 2, unit: "à 3" });
+	});
+
+	it("stays silent when the unit goes on after the number", () => {
+		// A packet size, or a range with a unit: left to 1.7 (#385).
+		expect(units("Add @yeast{1 sachet de 7.5 g}.")).toEqual([]);
+		expect(units("Add @tomatoes{1 tin of 400 g}.")).toEqual([]);
+		expect(units("Add @a{2 à 3 g}.")).toEqual([]);
+	});
+
+	it("stays silent on units holding no number, and on real ranges", () => {
+		expect(units("Add @sugar{2 càs}.")).toEqual([]);
+		expect(units("Add @salt{a pinch}.")).toEqual([]);
+		expect(units("Add @salt{to taste}.")).toEqual([]);
+		expect(units("Add @a{2-3}.\n\nAdd @b{2 - 3}.")).toEqual([]);
+	});
+
+	it("leaves two quantities to their own reason", () => {
+		expect(units("Mix @flour{1 cup 5 tbsp}.")[0]?.data).toMatchObject({
+			reason: "twoQuantities",
+		});
+	});
+});
+
+// `~{25 à 30 min}` was refused as an unknown unit "à": the words between the
+// two durations are the range, written with "-" (#384).
+describe("INVALID_DURATION for a range written in words", () => {
+	const problems = (step: string) =>
+		compileSteps(step).result.warnings.filter(
+			(w) =>
+				w.code === WarningCode.INVALID_DURATION ||
+				w.code === WarningCode.INVALID_UNIT,
+		);
+
+	it("suggests the range with '-', whatever the words", () => {
+		const [w] = problems("Wait ~{25 à 30 min}.");
+		expect(w?.code).toBe(WarningCode.INVALID_DURATION);
+		expect(w?.data).toEqual({ suggestion: "25-30 min" });
+		expect(w?.message).toContain("~{25-30 min}");
+		expect(problems("Wait ~{25 to 30 min}.")[0]?.data).toEqual({
+			suggestion: "25-30 min",
+		});
+		expect(problems("Warten ~{25 bis zu 30 min}.")[0]?.data).toEqual({
+			suggestion: "25-30 min",
+		});
+		expect(problems("Cuire ~{1h30 à 2h}.")[0]?.data).toEqual({
+			suggestion: "1h30-2h",
+		});
+		expect(problems("Wait ~{25 min à 30 min}.")[0]?.data).toEqual({
+			suggestion: "25 min - 30 min",
+		});
+	});
+
+	it("leaves the timer refused: nothing is guessed", () => {
+		const { result } = compileSteps("Wait ~{25 à 30 min}.");
+		const timer = result.sections[0]?.steps[0]?.content.find(
+			(c) => typeof c === "object" && "type" in c && c.type === "timer",
+		);
+		expect(timer).toEqual({ type: "timer", raw: "25 à 30 min" });
+	});
+
+	it("keeps INVALID_UNIT when the range would not read either", () => {
+		const [w] = problems("Wait ~{30 à 25 min}.");
+		expect(w?.code).toBe(WarningCode.INVALID_UNIT);
+		expect(problems("Wait ~{3 bananas}.")[0]?.code).toBe(
+			WarningCode.INVALID_UNIT,
+		);
+	});
+});
+
 // Since 1.6.0 an alias is glued to the colon: a blank after it closes the
 // name, and the alias and the quantity become text.
 describe("ALIAS_AFTER_BLANK", () => {
