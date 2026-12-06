@@ -16,7 +16,10 @@
   "sideEffects": false,
   "files": [
     "dist",
-    "gantt.css"
+    "gantt.css",
+    "LICENSE",
+    "LICENSE-EXCEPTIONS.md",
+    "LICENSE-MIT"
   ],
   "scripts": {
     "build": "tsup src/index.ts --format esm --dts --loader .css=text --tsconfig ../../tsconfig.build.json && node scripts/build-css.mjs",

@@ -81,4 +81,4 @@ Run `gram --help` for the full command list and options.
 
 Issues and pull requests are handled on [Forgejo](https://git.gram-lang.org/gram-lang/gram/issues).
 
-Licensed under the [GPL-3.0](https://www.gnu.org/licenses/gpl-3.0) license.
+Licensed under the [GPL-3.0-or-later](./LICENSE) license, with the Gram [output exception](./LICENSE-EXCEPTIONS.md).

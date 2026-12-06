@@ -61,4 +61,4 @@ Changes apply immediately to every open recipe. Project-level `timezone`, `avail
 
 Bug reports and feature requests are tracked on [Forgejo](https://git.gram-lang.org/gram-lang/gram/issues).
 
-Licensed under the [GPL-3.0](https://www.gnu.org/licenses/gpl-3.0) license.
+Licensed under the [GPL-3.0-or-later](./LICENSE) license, with the Gram [output exception](./LICENSE-EXCEPTIONS.md).

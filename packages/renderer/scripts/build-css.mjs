@@ -35,7 +35,8 @@ export function gramCss(viewIds) {
 /** Writes `dist/gram.css` for the views of the built registry. */
 function writeGramCss(viewIds) {
 	const header =
-		"/* @gram-lang/renderer: generated from src/shared/*.css and each view's screen.css. Do not edit. */\n";
+		"/*! SPDX-License-Identifier: MIT | Copyright (c) Gram contributors | @gram-lang/renderer */\n" +
+		"/* Generated from src/shared/*.css and each view's screen.css. Do not edit. */\n";
 	writeFileSync(
 		fileURLToPath(new URL("../dist/gram.css", import.meta.url)),
 		header + gramCss(viewIds),

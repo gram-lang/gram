@@ -14,7 +14,9 @@
   },
   "files": [
     "dist",
-    "syntaxes"
+    "syntaxes",
+    "LICENSE",
+    "LICENSE-EXCEPTIONS.md"
   ],
   "keywords": [
     "gram",

@@ -1,3 +1,4 @@
+/*! SPDX-License-Identifier: MIT | Copyright (c) Gram contributors | @gram-lang/renderer/gantt.css */
 /* @remove-in: 2.0.0 [renderer-gantt] The Gantt chart is deprecated since 1.4.0: this stylesheet goes with it. */
 /*
  * Gantt chart styling. Always loaded alongside gram.css (never standalone) —

@@ -1,3 +1,5 @@
+// Default SVG icon paths derived from Phosphor Icons (https://phosphoricons.com/),
+// Copyright (c) 2020 Phosphor Icons, licensed under the MIT License.
 import type { RendererIcons } from "../types";
 
 const svgIcon = (iconName: string, path: string) =>

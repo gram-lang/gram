@@ -211,7 +211,8 @@ exports[`renderer output snapshots toPrintHTML output is stable 1`] = `
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Crêpes</title>
-  <style>/*
+  <style>/* SPDX-License-Identifier: MIT */
+/*
  * The base of every printed view: the page, the type, the headings and the
  * elements of a step (actions, ingredients, timers...), which the recipe and
  * the run sheet both write. Each view adds its own stylesheet after it.
@@ -390,6 +391,7 @@ h3 {
 		min-height: 297mm;
 	}
 }
+/* SPDX-License-Identifier: MIT */
 /*
  * The recipe on paper (\`toPrintHTML\`, the \`print\` format of the recipe view).
  *

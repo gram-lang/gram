@@ -7,7 +7,9 @@
     "gram-language-server": "./dist/server.cjs"
   },
   "files": [
-    "dist"
+    "dist",
+    "LICENSE",
+    "LICENSE-EXCEPTIONS.md"
   ],
   "engines": {
     "node": ">=22"
