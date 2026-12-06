@@ -65,4 +65,4 @@ console.log(analysisResult.result.shopping_list); // Purchasing mass auto-calcul
 
 ## License
 
-Licensed under the [GPL-3.0](https://www.gnu.org/licenses/gpl-3.0) license.
+Licensed under the [GPL-3.0-or-later](./LICENSE) license, with the Gram [output exception](./LICENSE-EXCEPTIONS.md).

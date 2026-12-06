@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: MIT */
 /*
  * The floating tooltip of `attachTooltips` (`shared/tooltip.ts`). It is
  * appended to <body>, outside any view, so it cannot be scoped to one.

@@ -3,7 +3,7 @@ title: "Design decisions and roadmap"
 description: "Why Gram is deterministic and offline-first, how it differs from Cooklang, why it runs in TypeScript before a planned Rust port, how data longevity works, and how the codebase is verified."
 ---
 
-Gram is an independent open-source project (GPL-3.0). Primary development happens on [Forgejo](https://git.gram-lang.org/gram-lang/gram), with automatic read-only mirrors on [GitHub](https://github.com/gram-lang/gram) and [Codeberg](https://codeberg.org/gram-lang/gram).
+Gram is an independent open-source project (`GPL-3.0-or-later`). Primary development happens on [Forgejo](https://git.gram-lang.org/gram-lang/gram), with automatic read-only mirrors on [GitHub](https://github.com/gram-lang/gram) and [Codeberg](https://codeberg.org/gram-lang/gram).
 
 This page explains a few deliberate choices behind the codebase and where the implementation is headed.
 
@@ -29,11 +29,11 @@ Gram is written in TypeScript on purpose while the language specification is sti
 
 A Rust port of the core (`parser`, `kitchen`, `analyzer`, `i18n`) is planned once the spec settles, with no breaking grammar changes over several releases. The groundwork is already in place: a language-agnostic conformance suite under `conformance/` pins exact AST, compiled JSON, and analyzed JSON outputs, and [`tree-sitter-gram`](https://git.gram-lang.org/gram-lang/tree-sitter-gram) already parses the same corpus for Neovim, Helix, and Zed. When the core moves to Rust, the JSON contracts and `@gram-lang/*` npm package APIs are meant to stay compatible.
 
-## Plain text and GPL-3.0
+## Plain text and GPL-3.0-or-later
 
 Recipes tend to outlive the apps that store them. In Gram, recipes are plain `.gram` files in Git: readable without any tool, with no cloud service, no account, and no proprietary database.
 
-The language, compiler, tooling, and conformance suite are licensed under [GPL-3.0](https://git.gram-lang.org/gram-lang/gram/src/branch/main/LICENSE), while any recipe written in `.gram` belongs entirely to its author. Even if development stopped tomorrow, your files remain readable as plain text and anyone can fork the repository or reimplement the compiler against the conformance suite.
+The language, compiler, tooling, and conformance suite are licensed under [GPL-3.0-or-later](https://git.gram-lang.org/gram-lang/gram/src/branch/main/LICENSE), with an explicit [output exception](https://git.gram-lang.org/gram-lang/gram/src/branch/main/LICENSE-EXCEPTIONS.md): any recipe written in `.gram` and any output Gram generates from it (JSON, HTML, Markdown, plain text, print layouts, run sheets) belongs entirely to its author, and default renderer stylesheets (`gram.css`, `print.css`, `gantt.css`) are licensed under [MIT](https://git.gram-lang.org/gram-lang/gram/src/branch/main/LICENSE-MIT). Even if development stopped tomorrow, your files remain readable as plain text and anyone can fork the repository or reimplement the compiler against the conformance suite.
 
 ## Testing and AI transparency
 

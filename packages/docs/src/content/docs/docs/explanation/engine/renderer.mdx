@@ -108,11 +108,17 @@ The `RendererOptions` interface also provides `bakersMathOnly` (displaying baker
 - **Duration formatting**: Converts raw minute integers into natural duration strings in the display language, rounded more coarsely as they grow: to the second below an hour, to the minute up to a day, to the hour beyond (`90` → `1 h 30 min`, `1506` → `1 d 1 h`, with a non-breaking space between number and unit).
 - **Bundled CSS**: The package distributes `@gram-lang/renderer/gram.css`: the light and dark tokens shared by every view, then the styles of each view, scoped to its root element (`<article class="gram-recipe">`, `<section class="gram-run-sheet">`) so that no rule of one view reaches another. Until 2.0.0 it also ships `gantt.css` for the deprecated Gantt chart. Print documents embed these rules directly in the document `<head>`, requiring no external asset fetching.
 
+## Licensing of rendered output and stylesheets
+
+`@gram-lang/renderer` is licensed under `GPL-3.0-or-later`, with an explicit [output exception](https://git.gram-lang.org/gram-lang/gram/src/branch/main/LICENSE-EXCEPTIONS.md) under GPLv3 Section 7: HTML, print HTML, Markdown, plain text, and run sheets generated from `.gram` recipes are not covered by the GPL merely because templates, labels, inline styles, or icons from Gram are copied into them. Recipe authors and site builders can publish and license generated pages under any terms, including commercial or proprietary.
+
+The default stylesheets (`gram.css`, `print.css`, and `gantt.css`) are licensed separately under the [MIT License](https://git.gram-lang.org/gram-lang/gram/src/branch/main/LICENSE-MIT), with a bundler-preserved `/*! SPDX-License-Identifier: MIT ... */` header at the top of `gram.css` and `gantt.css`. Default SVG icons are derived from Phosphor Icons (MIT License).
+
 ## Direct JSON consumption
 
 If you are developing a modern frontend application (React, Vue, Svelte, mobile), relying on `@gram-lang/renderer` is entirely optional.
 
-The JSON emitted by `@gram-lang/analyzer` is strongly typed and directly iterable: looping over `recipe.sections` and `recipe.shopping_list` meets most UI requirements. For sophisticated edge cases (alternative ingredient groups, composites, baker's percentages, or `purchasingMass`), the internal implementation of `@gram-lang/renderer` serves as an established reference pattern.
+The JSON emitted by `@gram-lang/analyzer` is strongly typed and directly iterable: looping over `recipe.sections` and `recipe.shopping_list` meets most UI requirements. That JSON output is Gram's stable contract, whereas the built-in HTML markup, CSS class names, and set of default views in `@gram-lang/renderer` can evolve between releases. For sophisticated edge cases (alternative ingredient groups, composites, baker's percentages, or `purchasingMass`), the internal implementation of `@gram-lang/renderer` serves as an established reference pattern.
 
 ## Related resources
 

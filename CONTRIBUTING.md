@@ -136,4 +136,4 @@ Participation in the Gram project is governed by the [Code of Conduct](CODE_OF_C
 
 ## License
 
-By contributing to Gram, you agree that your contributions will be licensed under the GPL-3.0 License.
+By contributing to Gram, you agree that your contributions will be licensed under the [GPL-3.0-or-later](./LICENSE) license (and under the [MIT License](./LICENSE-MIT) for default browser stylesheets in `packages/renderer/`), subject to the project's [output exception](./LICENSE-EXCEPTIONS.md).

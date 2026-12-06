@@ -4,7 +4,9 @@
   "description": "CLI for the Gram recipe language",
   "type": "module",
   "files": [
-    "dist"
+    "dist",
+    "LICENSE",
+    "LICENSE-EXCEPTIONS.md"
   ],
   "keywords": [
     "gram",

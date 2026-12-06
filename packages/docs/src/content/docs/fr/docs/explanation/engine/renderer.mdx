@@ -108,11 +108,17 @@ L'objet `RendererOptions` propose également les options `bakersMathOnly` (affic
 - **Formatage des durées** : convertit les durées brutes exprimées en minutes en libellés temporels fluides dans la langue d'affichage, avec un arrondi qui s'élargit avec la durée : à la seconde sous l'heure, à la minute jusqu'à un jour, à l'heure au-delà (`90` → `1 h 30 min`, `1506` → `1 j 1 h`, avec une espace insécable entre le nombre et l'unité).
 - **Styles CSS intégrés** : le paquet fournit `@gram-lang/renderer/gram.css`. On y trouve les tokens clairs et sombres communs à toutes les vues, puis les styles propres à chacune, cantonnés à son élément racine (`<article class="gram-recipe">`, `<section class="gram-run-sheet">`) : une règle écrite pour une vue ne déborde jamais sur une autre. Jusqu'à la version 2.0.0, il fournit aussi `gantt.css` pour le diagramme de Gantt déprécié. L'export pour impression intègre directement ses styles dans l'en-tête HTML, sans feuille de style externe requise.
 
+## Licence des sorties générées et des feuilles de style
+
+`@gram-lang/renderer` est distribué sous licence `GPL-3.0-or-later`, assorti d'une [exception de sortie](https://git.gram-lang.org/gram-lang/gram/src/branch/main/LICENSE-EXCEPTIONS.md) (section 7 de la GPLv3) : le HTML, le HTML d'impression, le Markdown, le texte brut et les plans de marche générés depuis des recettes `.gram` ne tombent pas sous la GPL du simple fait que les gabarits, libellés, styles intégrés ou icônes de Gram y sont copiés. Les auteurs de recettes et de sites peuvent publier ces pages sous les conditions de leur choix, y compris commerciales ou propriétaires.
+
+Les feuilles de style par défaut (`gram.css`, `print.css` et `gantt.css`) sont publiées séparément sous [licence MIT](https://git.gram-lang.org/gram-lang/gram/src/branch/main/LICENSE-MIT), avec un en-tête `/*! SPDX-License-Identifier: MIT ... */` conservé par les bundlers en tête de `gram.css` et `gantt.css`. Les icônes SVG par défaut proviennent de Phosphor Icons (licence MIT).
+
 ## Consommation directe du JSON
 
 Si vous développez une application front-end moderne (React, Vue, Svelte, mobile), l'utilisation de `@gram-lang/renderer` reste facultative.
 
-Le JSON produit par `@gram-lang/analyzer` est typé et directement itérable : parcourir `recipe.sections` et `recipe.shopping_list` suffit dans la plupart des cas. Pour les scénarios avancés (ingrédients alternatifs, composites, pourcentages du boulanger ou masses d'achat `purchasingMass`), l'implémentation de `@gram-lang/renderer` constitue une référence d'architecture recommandée.
+Le JSON produit par `@gram-lang/analyzer` est typé et directement itérable : parcourir `recipe.sections` et `recipe.shopping_list` suffit dans la plupart des cas. Ce JSON constitue le contrat stable de Gram, alors que le balisage HTML, les classes CSS et la liste des vues par défaut de `@gram-lang/renderer` peuvent évoluer d'une version à l'autre. Pour les scénarios avancés (ingrédients alternatifs, composites, pourcentages du boulanger ou masses d'achat `purchasingMass`), l'implémentation de `@gram-lang/renderer` constitue une référence d'architecture recommandée.
 
 ## Ressources associées
 

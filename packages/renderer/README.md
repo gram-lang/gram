@@ -86,4 +86,4 @@ See [`CONTRIBUTING.md`](https://git.gram-lang.org/gram-lang/gram/src/branch/main
 
 ## License
 
-Licensed under the [GPL-3.0](https://www.gnu.org/licenses/gpl-3.0) license.
+Licensed under the [GPL-3.0-or-later](./LICENSE) license, with an explicit [output exception](./LICENSE-EXCEPTIONS.md) covering rendered HTML, print HTML, Markdown, plain text, and run sheet outputs. Default browser stylesheets (`gram.css`, `print.css`, `gantt.css`) are licensed separately under the [MIT License](./LICENSE-MIT). Default SVG icon paths are derived from [Phosphor Icons](https://phosphoricons.com/) (MIT License).

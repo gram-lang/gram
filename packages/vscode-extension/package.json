@@ -6,7 +6,7 @@
   "private": true,
   "qna": false,
   "publisher": "gram-lang",
-  "license": "GPL-3.0",
+  "license": "GPL-3.0-or-later",
   "author": "gram-lang",
   "main": "./dist/extension.cjs",
   "icon": "media/icon.png",

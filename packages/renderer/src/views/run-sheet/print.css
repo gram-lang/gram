@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: MIT */
 /* The fonts of the screen (`--gram-font-*`, declared by the print base). */
 .gram-run-sheet {
 	font-family: var(--gram-font-sans);
