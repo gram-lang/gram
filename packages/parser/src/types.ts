@@ -10,10 +10,9 @@ export interface Location {
 	uri?: string;
 }
 
-import type { z } from "zod";
-import type { MetaSchema } from "./schemas";
-
-export type Meta = z.infer<typeof MetaSchema>;
+// What `parseFrontmatterValue` (index.ts) returns for each key: a string, or a
+// list for `[a, b]`. No producer emits anything else.
+export type Meta = Record<string, string | string[]>;
 
 export enum ASTNodeType {
 	Recipe = "Recipe",

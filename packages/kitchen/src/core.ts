@@ -9,17 +9,38 @@ import type { CompilationResult, ProcessedSection, Usage } from "./types";
 import { pushWarning, WarningCode } from "./warnings";
 import { deprecatedFrontmatterKeysIn } from "./frontmatter";
 
-import type { z } from "zod";
-import { CompilerOptionsSchema } from "./schemas";
+import { InvalidFactorError } from "./scale/types";
 
-export type CompilerOptions = z.infer<typeof CompilerOptionsSchema>;
+export interface CompilerOptions {
+	/** Multiplies every scalable quantity. A positive, finite number; 1 when absent. */
+	scaleFactor?: number;
+}
+
+/**
+ * Checks the options a caller passes to `compile` and keeps only the known
+ * keys. A `scaleFactor` that is not a positive, finite number throws
+ * `InvalidFactorError`, the same error the scaler raises.
+ */
+function checkCompilerOptions(
+	raw: CompilerOptions | undefined,
+): CompilerOptions {
+	const scaleFactor = raw?.scaleFactor;
+	if (scaleFactor === undefined) return {};
+	if (
+		typeof scaleFactor !== "number" ||
+		!Number.isFinite(scaleFactor) ||
+		scaleFactor <= 0
+	)
+		throw new InvalidFactorError(scaleFactor);
+	return { scaleFactor };
+}
 
 /** Main entry point of the Gram compiler. */
 export function compile(
 	ast: RecipeAST,
 	rawOptions?: CompilerOptions,
 ): CompilationResult {
-	const options = CompilerOptionsSchema.parse(rawOptions || {});
+	const options = checkCompilerOptions(rawOptions);
 	if (ast.type !== "Recipe") throw new Error("Compiler expects Recipe AST");
 
 	const registry = new RecipeRegistry();

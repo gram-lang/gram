@@ -33,7 +33,6 @@ import {
 
 export * from "./types";
 export * from "./guards";
-import { MetaSchema } from "./schemas";
 
 /**
  * Thrown by `getAST` on a syntax error. `message` is ohm-js's human-readable
@@ -333,18 +332,7 @@ semantics.addOperation("toAST", {
 	// --- Structure ---
 
 	Recipe(_bom, frontmatter, useBlock, content, _trailingBlankLines): RecipeAST {
-		const rawMeta = getOpt(frontmatter) || {};
-		const metaResult = MetaSchema.safeParse(rawMeta);
-		let meta: Meta;
-		if (!metaResult.success) {
-			console.warn(
-				"[Gram Parser] Invalid Front-Matter detected, ignoring metadata. Error:",
-				metaResult.error.issues[0]?.message,
-			);
-			meta = {};
-		} else {
-			meta = metaResult.data;
-		}
+		const meta = (getOpt(frontmatter) || {}) as Meta;
 
 		const imports = (getOpt(useBlock) || []) as ImportDecl[];
 		const children = (getOpt(content) || []) as RecipeAST["children"];
