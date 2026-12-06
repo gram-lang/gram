@@ -47,14 +47,39 @@ afterAll(async () => {
 	await rm(project, { recursive: true, force: true });
 });
 
+/**
+ * Strips ANSI control sequences and transient `@clack/prompts` spinner frames
+ * so stdout equality does not depend on how many 80ms ticks elapsed before
+ * `spinner.stop()`. Each frame is cleared by `\x1b[1G\x1b[J` (preceded by `\n`
+ * under `CI=true` and optionally `\x1b[<n>A` when wrapped).
+ */
+function stripOutput(raw: Uint8Array): string {
+	const text = new TextDecoder().decode(raw);
+	let out = "";
+	let cursor = 0;
+	for (const match of text.matchAll(/\n?(?:\x1b\[(\d+)A)?\x1b\[1G\x1b\[J/g)) {
+		out += text.slice(cursor, match.index);
+		const linesUp = Number(match[1] ?? 0);
+		for (let i = 0; i <= linesUp; i++) {
+			const nl = out.lastIndexOf("\n");
+			out = nl === -1 ? "" : out.slice(0, nl + (i === linesUp ? 1 : 0));
+		}
+		cursor = match.index + match[0].length;
+	}
+	out += text.slice(cursor);
+	return out.replace(/\x1b\[[0-9;?]*[a-zA-Z]/g, "");
+}
+
 function gram(...args: string[]) {
 	const run = Bun.spawnSync([process.execPath, ENTRY, ...args], {
 		cwd: project,
 		env: cliEnv({ NO_COLOR: "1" }),
 	});
-	const strip = (b: Uint8Array) =>
-		new TextDecoder().decode(b).replace(/\x1b\[[0-9;]*m/g, "");
-	return { code: run.exitCode, out: strip(run.stdout), err: strip(run.stderr) };
+	return {
+		code: run.exitCode,
+		out: stripOutput(run.stdout),
+		err: stripOutput(run.stderr),
+	};
 }
 
 describe("a folder as the file argument", () => {
