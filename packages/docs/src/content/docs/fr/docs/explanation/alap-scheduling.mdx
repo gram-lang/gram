@@ -4,7 +4,6 @@ description: "Comment l'algorithme rétrograde ALAP de Gram optimise la chronolo
 ---
 
 import { Steps, LinkCard, CardGrid } from '@astrojs/starlight/components';
-import Term from '../../../../../components/Term.astro';
 
 Gram ne se contente pas d'interpréter les recettes de haut en bas : il calcule activement leur ordonnancement optimal pour vous faire gagner un temps précieux en cuisine.
 
@@ -135,7 +134,7 @@ L'algorithme ALAP produit la chronologie de base (`layout()`). C'est cette ossat
 - **Recettes multi-jours** : découpage automatique grâce aux ancres calendaires (`~{-1d}`, `~{-2d}`).
 - **Projection sur le calendrier** : adaptation dynamique à votre heure de service et à vos disponibilités en cuisine.
 
-Pour explorer ces fonctionnalités et découvrir comment elles forment le <Term id="runSheet" />, consultez le guide approfondi [Planification et plan de marche](/fr/docs/explanation/planning/).
+Pour explorer ces fonctionnalités et découvrir comment elles forment le plan de marche, consultez le guide approfondi [Planification et plan de marche](/fr/docs/explanation/planning/).
 
 ## Ressources associées
 

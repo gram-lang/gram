@@ -4,7 +4,6 @@ description: "Moteur d'ordonnancement : calcule la chronologie d'un graphe de t�
 ---
 
 import { LinkCard, CardGrid } from '@astrojs/starlight/components';
-import Term from '../../../../../../components/Term.astro';
 
 Le moteur d'ordonnancement de Gram prend en entrée un **graphe de tâches** agnostique (le champ `tasks` d'une recette compilée) et répond à deux questions fondamentales : comment ces tâches s'articulent-elles chronologiquement (`layout`), et à quel moment précis démarrer chaque tâche compte tenu de l'heure de service visée et des disponibilités de l'utilisateur (`project`).
 
@@ -254,7 +253,7 @@ interface RunSheetOptions {
 }
 ```
 
-Génère la structure de données du <Term id="runSheet" /> : découpage par journée pour chaque recette, puis, au sein de chaque journée, identification des **passages en cuisine** actifs et des **fils** passifs qui se poursuivent de façon autonome.
+Génère la structure de données du plan de marche : découpage par journée pour chaque recette, puis, au sein de chaque journée, identification des **passages en cuisine** actifs et des **fils** passifs qui se poursuivent de façon autonome.
 - Un `ProjectedPlan` produit une planification calendaire horodatée (`mode: "calendar"`) ;
 - Un `Schedule` seul produit une structure temporelle relative exprimée en jours avant le service (`mode: "relative"`).
 

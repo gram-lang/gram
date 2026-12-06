@@ -5,7 +5,6 @@ description: "Inventaire des fonctionnalités dépréciées dans Gram, version c
 
 import Since from '../../../../../components/Since.astro';
 import { LinkCard, CardGrid } from '@astrojs/starlight/components';
-import Term from '../../../../../components/Term.astro';
 
 Cette page répertorie l'ensemble des éléments dépréciés dans Gram, organisés selon leur version majeure de suppression cible. **Une fonctionnalité dépréciée demeure pleinement opérationnelle et préserve son comportement nominal jusqu'à la version indiquée**. Chaque élément dispose d'une alternative moderne accessible immédiatement, facilitant une migration progressive sans rupture brutale.
 
@@ -154,7 +153,7 @@ Une recette compilée porte déjà cette décomposition au sein de son champ `mi
 
 <Since v="1.4.0" type="deprecated" />
 
-Le diagramme de Gantt historique est officiellement remplacé par le <Term id="runSheet" />. Plus aucune interface de Gram (CLI, playground, extension VS Code) ne génère ce graphique, et son code est désormais gelé jusqu'à sa suppression définitive en version 2.0.0.
+Le diagramme de Gantt historique est officiellement remplacé par le [plan de marche](/fr/docs/how-to/plan-a-meal/). Plus aucune interface de Gram (CLI, playground, extension VS Code) ne génère ce graphique, et son code est désormais gelé jusqu'à sa suppression définitive en version 2.0.0.
 
 | Élément déprécié | Remplacement préconisé |
 |---|---|

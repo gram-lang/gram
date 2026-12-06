@@ -5,7 +5,6 @@ description: "A step-by-step tutorial writing a complete lemon tart recipe using
 
 import { CodeTabs } from 'starlight-theme-nova/components';
 import { CardGrid, LinkCard } from '@astrojs/starlight/components';
-import Term from '../../../../components/Term.astro';
 
 Time to bake! In this tutorial, you will write a complete **lemon tart** recipe from scratch.
 
@@ -113,7 +112,7 @@ Now, in the next section, this dough can be referenced using `&name` instead of 
 
 A timer estimates how long a step takes, not when it is truly ready. In Steps 1 and 2, you wrote visual and sensory cues in plain text (*"until sandy"*, *"until golden"*).
 
-A <Term id="targetState" /> marks these checkpoints with `={...}`:
+A [target state](/docs/reference/syntax/target-states/) marks these checkpoints with `={...}`:
 
 <CodeTabs>
 ```gram title="Code"

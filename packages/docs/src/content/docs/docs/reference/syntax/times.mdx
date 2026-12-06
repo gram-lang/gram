@@ -6,7 +6,6 @@ description: "Define ~timer durations and units in your recipes, and learn how G
 import GeneratedTable from '../../../../../components/GeneratedTable.astro';
 import { timeUnitsTable } from '../../../../../data/api-reference';
 import { LinkCard, CardGrid } from '@astrojs/starlight/components';
-import Term from '../../../../../components/Term.astro';
 
 You can define `~timer` declarations and durations in your recipes using the `~` symbol.
 
@@ -76,7 +75,7 @@ Ranges behave differently depending on whether the timer is passive or active:
 - **Passive range (`~_{12-24h}`, elasticity)**: "ready from 12 hours, optimal up to 24 hours." By default, timelines use the shortest bound (configurable to `shortest`, `balanced`, or `longest` via `--rests` / `gram.rests`), and calendar planning can stretch or compress it within those bounds to fit your kitchen hours.
 - **Active range (`~{40-50min}`, safety margin)**: planned on the longest bound (50 minutes) so service is never delayed (`rests` does not apply).
 
-For how ranges shape margins and kitchen visits on the <Term id="runSheet" />, see [Planning and run sheets](/docs/explanation/planning/) and [Plan a meal](/docs/how-to/plan-a-meal/).
+For how ranges shape margins and kitchen visits on the run sheet, see [Planning and run sheets](/docs/explanation/planning/) and [Plan a meal](/docs/how-to/plan-a-meal/).
 
 ### Proportional times
 

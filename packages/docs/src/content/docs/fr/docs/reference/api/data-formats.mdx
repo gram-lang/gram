@@ -5,7 +5,6 @@ description: "Référence des structures JSON de l'AST, des recettes compilées 
 
 import Since from '../../../../../../components/Since.astro';
 import { LinkCard, CardGrid, Tabs, TabItem } from '@astrojs/starlight/components';
-import Term from '../../../../../../components/Term.astro';
 
 Voici les structures JSON qui transitent entre les étapes du pipeline, ainsi que le schéma YAML de la base de données d'ingrédients. Cette page vient en complément des références d'API : elle illustre la forme concrète des données manipulées par les fonctions du moteur Gram.
 
@@ -399,7 +398,7 @@ Les blocs `physical` et `nutrition` sont tous deux optionnels. Une entrée dépo
 
 ## 5. Le plan de marche
 
-Structure de données du <Term id="runSheet" /> (`@gram-lang/scheduler`), telle que produite par la fonction `runSheet()` et émise par la commande `gram plan --format json` sous la propriété `runSheet`. Exemple pour une recette planifiée avec une heure de service cible :
+Structure de données du plan de marche (`@gram-lang/scheduler`), telle que produite par la fonction `runSheet()` et émise par la commande `gram plan --format json` sous la propriété `runSheet`. Exemple pour une recette planifiée avec une heure de service cible :
 
 ```json
 {

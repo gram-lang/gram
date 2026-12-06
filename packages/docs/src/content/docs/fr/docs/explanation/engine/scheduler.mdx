@@ -4,7 +4,6 @@ description: "Comment @gram-lang/scheduler ordonnance un graphe de tâches sur u
 ---
 
 import { Steps, LinkCard, CardGrid } from '@astrojs/starlight/components';
-import Term from '../../../../../../components/Term.astro';
 
 `@gram-lang/scheduler` est le composant de Gram qui gère la dimension temporelle : il détermine **à quel moment précis** chaque tâche doit s'exécuter. Isolé dans son propre paquet, il permet au même moteur de servir le compilateur, le moteur de rendu, la CLI, le serveur de langage (LSP) et vos propres intégrations.
 
@@ -29,7 +28,7 @@ Ce graphe étant totalement indépendant des choix de l'utilisateur, toute combi
 |---|---|---|---|
 | **1. Chronologie théorique** | `layout(graph, options)` | Le graphe de tâches, et optionnellement `{ miseEnPlace, rests }` | Un `Schedule` (blocs ordonnancés, journées relatives, cumuls de temps) et les diagnostics intrinsèques à la recette |
 | **2. Projection calendaire** | `project(recipes, context)` | Le ou les graphes, une heure de service, un fuseau horaire et les disponibilités | Un plan horodaté : chaque bloc avec sa date et heure locales, les attentes ajustées, les plages d'indisponibilité et les conflits non résolus |
-| | `runSheet(plan \| schedule, options)` | Le plan projeté, ou un `Schedule` seul | Les jours, passages en cuisine et fils d'un <Term id="runSheet" /> (voir ci-dessous) |
+| | `runSheet(plan \| schedule, options)` | Le plan projeté, ou un `Schedule` seul | Les jours, passages en cuisine et fils d'un plan de marche (voir ci-dessous) |
 | | `findServeTimes()`, `earliestServe()` | Un graphe, un contexte, un intervalle de dates ou « maintenant » | Les heures de service qui conviennent, et la plus tôt |
 
 Ces fonctions sont **strictement pures** : une même entrée produit toujours la même sortie, aucune horloge système ni fuseau implicite n'est consulté, et le graphe d'origine demeure immuable. `project()` accepte par conception une collection de recettes, mais ne planifie pour le moment que la première en signalant le diagnostic `MULTI_RECIPE_UNSUPPORTED`.

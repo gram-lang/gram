@@ -4,7 +4,6 @@ description: "Comment @gram-lang/modules résout les graphes de dépendances, is
 ---
 
 import { LinkCard, CardGrid } from '@astrojs/starlight/components';
-import Term from '../../../../../../components/Term.astro';
 
 Le package `@gram-lang/modules` constitue la deuxième étape officielle du pipeline de Gram. Dès qu'une recette contient une ou plusieurs directives d'importation `@use`, ce module prend le relais du *parser* pour explorer le graphe de dépendances, résoudre les conflits de nommage, mesurer les rendements réels et fusionner le tout en un **AST composé unique**, prêt pour la compilation.
 
@@ -82,7 +81,7 @@ Gram propose deux approches complémentaires pour cuisiner avec des sous-recette
 
 | Comportement | Mode direct (par défaut) | Mode stock (`--stock`) |
 |---|---|---|
-| **Chronologie / <Term id="runSheet" />** | Les étapes du sous-module sont intercalées au bon moment via ALAP, et leur mise en place est planifiée avec leurs sections. | **Impact chronologique nul** : les étapes sont masquées, et il n'y a aucune préparation dans le module. Sortir la base du placard compte quand même une minute là où la recette hôte l'utilise. Dans le plan de marche, une base importée participe pleinement aux passages en cuisine (y compris son ancre `@use`), tandis qu'une base en stock n'ouvre aucun passage dédié : elle figure simplement comme « en stock » dans le passage qui la mobilise. |
+| **Chronologie / plan de marche** | Les étapes du sous-module sont intercalées au bon moment via ALAP, et leur mise en place est planifiée avec leurs sections. | **Impact chronologique nul** : les étapes sont masquées, et il n'y a aucune préparation dans le module. Sortir la base du placard compte quand même une minute là où la recette hôte l'utilise. Dans le plan de marche, une base importée participe pleinement aux passages en cuisine (y compris son ancre `@use`), tandis qu'une base en stock n'ouvre aucun passage dédié : elle figure simplement comme « en stock » dans le passage qui la mobilise. |
 | **Liste de courses** | Les matières premières brutes (œufs, beurre, farine) sont ajoutées au panier. | Transformé en un produit fini unique à acheter (ex. : `1 pâte brisée`). |
 | **Calcul nutritionnel** | Somme des ingrédients bruts individuels. | Calculé via un ingrédient synthétique pondéré selon la masse réelle et les macros du sous-module. |
 

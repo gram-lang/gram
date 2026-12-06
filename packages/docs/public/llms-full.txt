@@ -3,17 +3,19 @@
 
 <!-- Source: https://gram-lang.org/docs/explanation/philosophy -->
 
-Gram is an open-source recipe DSL (GPL-3.0) for developers who cook, and for anyone building recipe tooling.
+Gram is an open-source recipe DSL (GPL-3.0) for developers who cook, and for anyone building culinary tools.
 
-Most recipe formats are just static blocks of text. Gram takes instructions written in plain text and compiles them into structured, calculated, deterministic JSON, ready to drive a shopping list, a kitchen **run sheet**, or an entire application.
+## Why a recipe language?
+
+The way recipes are written has barely changed in decades: on blogs, in books, or in most apps, a recipe is still a static block of text. Where tools do go further (guided cooking, automatic recalculations, timing), they usually stay locked inside proprietary ecosystems.
+
+You do not need Gram for buttered pasta, and nobody rewrites their recipes every other day. Once a recipe gets a bit more involved, though, a simple serving multiplier is no longer enough: you only have 380 g of flour left and every proportion has to follow, you already have a pastry base in the freezer to leave off the shopping list, or you are serving Sunday at 1 p.m. after a 12 to 24-hour rest while away Saturday afternoon. Gram is built around writing a recipe's logic **once**, in a plain-text file you own, version in Git, and keep independent of any app, so the compiler handles those constraints for you.
 
 ## The philosophy
 
-Cooking works a lot like an algorithm: raw ingredients go in, a finished dish comes out. Gram brings the rigor of code to work in the kitchen.
+Plain-text formats like [Cooklang](https://cooklang.org) proved the appeal of a light, Markdown-like syntax that anyone can pick up. Gram makes a different, deliberate trade-off: a slightly richer syntax aimed at developers and technical cooking (baking, pastry, fermentation, multi-day prep), so ratios, dependencies, and timing constraints can be modeled accurately.
 
-Plain-text formats like [Cooklang](https://cooklang.org) showed how readable text-based recipes can be for everyday cooking, while [Cooking for Engineers](http://www.cookingforengineers.com/) showed how much clarity comes from separating ingredients, intermediate components, and steps. When a recipe grows into multi-day pastry work, baker's math, or tight timing, prose alone breaks down.
-
-Because Gram compiles a `.gram` file into a deterministic JSON tree, the data and calculations stay independent from how you present them. Gram ships a few reference views (like a recipe layout and a run sheet) but the real goal is giving any UI a reliable foundation to build on.
+When compiled, a `.gram` file produces a strict, deterministic JSON tree. Data and calculations stay completely separate from display: Gram ships reference views (recipe layout, run sheet, terminal cooking mode), while the real goal is giving any tool or future cooking application an open, reliable foundation to build on.
 
 Gram brings five core ideas to recipe authoring:
 
@@ -146,6 +148,14 @@ From one readable file, Gram derives the shopping list, links the batter across 
 - **Editor and terminal**: Write with live preview, run sheets, and diagnostics in [VS Code](/docs/reference/tooling/vscode-extension/) or [other supported editors](/docs/reference/tooling/editors/) (Neovim, Helix, Zed via LSP and `tree-sitter-gram`), or use the [CLI](/docs/reference/tooling/cli/) for interactive cooking, meal planning, shopping lists, formatting, and optional AI recipe import.
 - **Embeddable engine**: Import only the lightweight ESM packages you need in Node.js, Bun, Deno, or the browser, from the parser and compiler to the scheduler and renderer. Explore the [API reference](/docs/reference/api/), [The Gram lifecycle](/docs/explanation/engine/lifecycle/), or [Design decisions and roadmap](/docs/explanation/design-decisions/).
 
+## What about AI?
+
+It is fair to ask why a recipe compiler matters when an LLM can rewrite a recipe or sketch a timeline in seconds. In practice, the two complement each other:
+
+- **Determinism over approximation**: Language models are probabilistic. For baker's percentages, chained unit conversions, composite ingredients, or multi-day backward schedules, a compiler guarantees exact, offline, reproducible results.
+- **AI for writing and for reading**: AI removes the biggest friction of a structured format by helping import recipes from websites or videos into `.gram` (via the CLI's optional commands). Going the other way, a validated, unambiguous `.gram` file gives an AI cooking assistant a far cleaner source to work from than loose prose full of implicit steps.
+- **Data that stays yours**: Gram's core runs offline, with no account and no AI. Your recipes stay durable local files, regardless of which tools read them tomorrow.
+
 ## Next steps
 
 
@@ -262,7 +272,7 @@ Steps can optionally start with an **action** enclosed in brackets `[]`. This hi
 ```
 
 :::tip[Name the action]
-Starting steps with an action verb in brackets is strongly recommended, especially for timed steps: the **run sheet** and summary views rely on these actions to name each step clearly.
+Starting steps with an action verb in brackets is strongly recommended, especially for timed steps: the run sheet and summary views rely on these actions to name each step clearly.
 :::
 
 ## 4. Sections
@@ -555,7 +565,7 @@ gram shop dinner.gram --stock @bases/bouillon.gram
 gram cook dinner.gram --stock @bases/bouillon.gram
 ```
 
-* **Run sheet**: Preparation steps for stocked modules are omitted and open no dedicated kitchen visits; the base is simply listed "in stock" within the visit using it.
+* Run sheet: Preparation steps for stocked modules are omitted and open no dedicated kitchen visits; the base is simply listed "in stock" within the visit using it.
 * **Shopping list**: Appears as a single purchasable item (e.g. `1 bouillon`) instead of raw ingredients.
 * **Nutrition**: Exact caloric and macronutrient values are preserved.
 
@@ -636,7 +646,7 @@ To specify a unit of measurement (weight, volume, etc.), add it directly after t
 [Place] @bacon strips{1kg} on a baking sheet and glaze with @syrup{1/2 tbsp}.
 ```
 
-A unit can be several words (`{2 tablespoons}`) and can contain dots or apostrophes (`{1 c.à.s}`, `{1 c. à s.}`). Common spellings of the same unit are recognized as equivalent: `c.à.s`, `c.a.s` and `càs` all mean tablespoon in French.
+A unit can be several words (`{2 tablespoons}`) and can contain dots or apostrophes (`{1 c.à.s}`, `{1 c. à s.}`). Common spellings of the same unit are recognized as equivalent: `c.à.s`, `c.a.s` and `càs` all mean tablespoon in French. *(since v1.6.3)* So do the spaced forms `c. à soupe` and `c. à s`, while `c. à café` and `c. à c` mean teaspoon.
 
 :::caution
 A quantity in braces that can't be read (`@salt{1 g/l}`, or a brace that is never closed) stops parsing with an error pointing at the offending brace.
@@ -1073,7 +1083,7 @@ Ranges behave differently depending on whether the timer is passive or active:
 - **Passive range (`~_{12-24h}`, elasticity)**: "ready from 12 hours, optimal up to 24 hours." By default, timelines use the shortest bound (configurable to `shortest`, `balanced`, or `longest` via `--rests` / `gram.rests`), and calendar planning can stretch or compress it within those bounds to fit your kitchen hours.
 - **Active range (`~{40-50min}`, safety margin)**: planned on the longest bound (50 minutes) so service is never delayed (`rests` does not apply).
 
-For how ranges shape margins and kitchen visits on the **run sheet**, see [Planning and run sheets](/docs/explanation/planning/) and [Plan a meal](/docs/how-to/plan-a-meal/).
+For how ranges shape margins and kitchen visits on the run sheet, see [Planning and run sheets](/docs/explanation/planning/) and [Plan a meal](/docs/how-to/plan-a-meal/).
 
 ### Proportional times
 
@@ -1378,7 +1388,7 @@ Only Celsius and Fahrenheit temperature scales are supported. The compiler emits
 
 <!-- Source: https://gram-lang.org/docs/reference/syntax/target-states -->
 
-A timer tells you how long a step should take, not when it is truly done. Custard is ready when it coats the spoon, yolks when they fall in a ribbon, brown butter when it smells nutty. A **target state** marks that visual or sensory cue with `={...}`:
+A timer tells you how long a step should take, not when it is truly done. Custard is ready when it coats the spoon, yolks when they fall in a ribbon, brown butter when it smells nutty. A target state marks that visual or sensory cue with `={...}`:
 
 ```gram
 [Whisk] @egg yolks{4} with @sugar{80 g} until ={ribbon stage}.
@@ -1629,7 +1639,7 @@ When the compiler resolves a relative quantity, it follows four strict scoping a
 
 ## Ratios with units
 
-While a percentage compares mass to mass, a **ratio with units** relates two quantities in any compatible units, just as recipes state them: 1 egg per 100 g of flour, 15 g of salt per liter of water, or 15 minutes per 500 g of roast.
+While a percentage compares mass to mass, a ratio with units relates two quantities in any compatible units, just as recipes state them: 1 egg per 100 g of flour, 15 g of salt per liter of water, or 15 minutes per 500 g of roast.
 
 ```gram
 [Mix] @flour{500 g} with @eggs{1 / 100 g @&flour}. // 5 eggs
@@ -2639,7 +2649,7 @@ flour:
 
 ## 5. The run sheet
 
-Data structure of the **run sheet** (`@gram-lang/scheduler`), as returned by `runSheet()` and emitted by `gram plan --format json` under the `runSheet` property. Example for a recipe scheduled with a target serving time:
+Data structure of the run sheet (`@gram-lang/scheduler`), as returned by `runSheet()` and emitted by `gram plan --format json` under the `runSheet` property. Example for a recipe scheduled with a target serving time:
 
 ```json
 {
@@ -2754,7 +2764,7 @@ const warningInfo: Record<WarningCode, WarningCodeInfo>;
 | --- | --- | --- |
 | [`VARIABLE_NOT_FOUND`](#variable_not_found) | warning | `Cannot resolve relative quantity: target intermediate '&{targetName}' is not defined.` |
 | [`RELATIVE_QUANTITY_UNRESOLVED`](#relative_quantity_unresolved) | warning | `Cannot resolve relative quantity: target ingredient '@{targetName}' was not found in the current section.` |
-| [`RELATIVE_QUANTITY_UNKNOWN_MASS`](#relative_quantity_unknown_mass) | warning | `Cannot compute the amount of '{item}': undefined` |
+| [`RELATIVE_QUANTITY_UNKNOWN_MASS`](#relative_quantity_unknown_mass) | warning | `Cannot compute the amount of '{item}': {reason}` |
 | [`CIRCULAR_REFERENCE`](#circular_reference) | error | `Circular reference detected: '{name}' depends on itself.` |
 | [`UNDEFINED_REFERENCE`](#undefined_reference) | error | `Undefined reference '{prefix}{name}' — no prior step or section produces this item.` |
 | [`MISSING_UNIT`](#missing_unit) | warning | `{type} requires an explicit unit (e.g. min, s, °C).` |
@@ -2770,7 +2780,7 @@ const warningInfo: Record<WarningCode, WarningCodeInfo>;
 | [`MULTIPLE_BAKERS_PERCENTAGE`](#multiple_bakers_percentage) | warning | `'{item}' is also marked as the baker's percentage base (*), but '{reference}' already is: only one ingredient can be. '{reference}' stays the base.` |
 | [`TIME_PARADOX`](#time_paradox) | warning | `Timeline conflict: {cause} is pulled earlier than recipe start to satisfy {conflict}.` |
 | [`TRACK_CONTENTION`](#track_contention) | info | `Resource contention on track '{trackName}': delayed by {delay} min for '{item}'.` |
-| [`DAY_OVERFLOW`](#day_overflow) | warning | `Working day {day} (from section '{section}') starts NaN h before its 24 h window opens: a long rest pushes it back. Anchor the section further back, for example ~{-{day}1d}, or shorten the rest.` |
+| [`DAY_OVERFLOW`](#day_overflow) | warning | `Working day {day} (from section '{section}') starts {overflowMinutes} before its 24 h window opens: a long rest pushes it back. Anchor the section further back, for example ~{-{day + 1}d}, or shorten the rest.` |
 | [`PASSIVE_OVERLAP_SAME_COOKWARE`](#passive_overlap_same_cookware) | info | `Two passive timers overlap and both use #{cookware}: {item} and {other}. If one is meant to follow the other, give them the same named track, for example ~_{cookware}{…}, so they take turns.` |
 | [`DURATION_OUT_OF_RANGE`](#duration_out_of_range) | warning | `Timer "{item}" is longer than 1000 years, the longest duration Gram plans with: it was capped at 1000 years.` |
 | [`AMBIGUOUS_NUMBER`](#ambiguous_number) | warning | `"{value}" on "{item}" was read as {read}: Gram reads a comma between two digits as a decimal and has no thousands separator. Write {suggestion} if that is the number you meant.` |
@@ -2843,11 +2853,12 @@ A reference (`&flour`) names a raw ingredient written earlier (`@flour{500 g}`),
 A `Timer` or `Temperature` was written without an explicit unit (e.g. `~{10}` instead of `~{10 min}`). **Fix**: add an explicit unit.
 
 ### `INVALID_UNIT`
-Emitted in four situations:
+Emitted in five situations:
 - **Time or temperature units**: a word after a number in a `Timer` or section anchor is not a recognized time unit (`~{3 bananas}`), or a `Temperature` uses a unit other than Celsius or Fahrenheit. **Fix**: use a recognized time unit (`h`, `hr`, `min`, `heures`…), or `°C` / `°F` for temperatures.
 - **Unjoined quantities in a unit**: an ingredient's unit looks like two quantities without an operator (`@flour{1 cup 5 tbsp}` or `@flour{1 kg 200 g}`), where `cup 5 tbsp` would otherwise be treated as one unknown unit with no mass. **Fix**: write it as a [sum](/docs/reference/syntax/ingredients/#sums-of-quantities) (`@flour{1 cup + 5 tbsp}`); `data.suggestion` provides the corrected unit (`cup + 5 tbsp`) for editor quick fixes. Descriptive unit text like `@tomatoes{1 tin of 400 g}` is unaffected.
 - **Leading prose before a number**: a unit hides a leading word before the number (`@flour{about 200g}`), since quantities must start with a number. **Fix**: write `@flour{200g}` and keep `"about"` in the prose. Pure text quantities (`{a pinch}`, `{to taste}`) raise nothing.
 - **Cooklang's separator** *(since v1.6.0)*: a `%` between the number and a unit of mass or volume (`@flour{200%g}`, `reason: "cooklangSeparator"`), which would otherwise read as an unknown unit `%g` with no mass. **Fix**: write `@flour{200 g}`; `data.suggestion` holds the unit (`g`) and the language server's quick fix puts a space in place of the `%`. A `%` before any other word (`{70 % cacao}`) is left alone.
+- **Number left at the end of the unit** *(since v1.6.3)*: everything after an ingredient's first number is its unit, so in `@eggs{2 à 3}` the unit is `à 3` and the `3` is never read, scaled or counted (`reason: "numberInUnit"`). Raised whatever the words before that number, in any language (`{2 to 3}`, `{2 bis zu 3}`, `{2 ou 3}`). **Fix**: a range is written with `-`, the only range sign in every language: `@eggs{2-3}`. When the numbers go up, `data.suggestion` holds that range (`2-3`). A unit that goes on after the number (`{1 sachet de 7.5 g}`, `{2 à 3 g}`) raises nothing for now.
 
 ### `INVALID_QUANTITY`
 
@@ -2856,7 +2867,7 @@ Emitted when a [sum of quantities](/docs/reference/syntax/ingredients/#sums-of-q
 | `reason` | Example | Fix |
 | :--- | :--- | :--- |
 | `unitlessTerm` | `{1 + 1 cup}` | Give every term a unit (`{1 cup + 1 tbsp}`). |
-| `percentTerm` | `{100 g + 10%}` | Write the computed total (`{110 g}`, provided in `data.suggestion`) or use a relative quantity (`{10% &flour}`). |
+| `percentTerm` | `{100 g + 10%}` | Write the computed total (`{110 g}`, provided in `data.suggestion` when it is positive) or use a relative quantity (`{10% &flour}`). |
 | `expressionTerm` | `{2 x 100 g + 50 g}` | Sums only support `+` and `-`; write `{250 g}`. |
 | `quantityInUnit` | `{1 tin of 400 g + 50 g}` | Express the amount in a single unit (`{450 g}`). |
 | `nonPositiveTotal` | `{1 tbsp - 1 cup}` | Subtracted amount equals or exceeds what was added. |
@@ -2892,11 +2903,11 @@ A comma followed by three digits after one to three integer digits (`@flour{1,00
 ### `INVALID_DURATION`
 
 A timer or section anchor uses numbers and units Gram recognizes, but in an ambiguous or unsupported shape:
-- **Ambiguous or malformed timers**: `~{1:30}` (hours or minutes?), `~{30min 1h}` (wrong order), `~{1h75}` (`≥ 60` after hours), `~{1-2h30}` (ambiguous range bound), `~{2-1 h}` (reversed range), `~{2 * 2 min}`, or prose (`~{half an hour}`). The timer is excluded from total time while keeping its `raw` string.
+- **Ambiguous or malformed timers**: `~{1:30}` (hours or minutes?), `~{30min 1h}` (wrong order), `~{1h75}` (`≥ 60` after hours), `~{1-2h30}` (ambiguous range bound), `~{2-1 h}` (reversed range), `~{2 * 2 min}`, prose (`~{half an hour}`), or a range written in words (`~{25 à 30 min}`). The timer is excluded from total time while keeping its `raw` string.
 - **Unsupported anchors**: ranges (`~{-1-2d}`), seconds (`~{-1min30}`, `~{-5'}`), or proportional anchors (`reason: "anchorRatio"`).
 - **Proportional timer limits**: multipliers (`~{15 min / 500 g @&roast * 2}`, `reason: "ratioMultiplication"`) or ranged targets (`~{15 min / 1-2 kg @&roast}`, `reason: "ratioShape"`).
 
-**Fix**: follow the suggested format in `.message` (e.g. `~{1h30}`, `~{1:30 min}`, `~{1h30-2h}`). *(since v1.6.0)* For Cooklang's separator (`~{15%min}`), `data.suggestion` holds the duration Gram reads once the `%` is a space (`15 min`), which the language server's quick fix writes in the braces. Unknown units after a number still raise `INVALID_UNIT`, and bare numbers raise `MISSING_UNIT`.
+**Fix**: follow the suggested format in `.message` (e.g. `~{1h30}`, `~{1:30 min}`, `~{1h30-2h}`). *(since v1.6.0)* For Cooklang's separator (`~{15%min}`), `data.suggestion` holds the duration Gram reads once the `%` is a space (`15 min`), which the language server's quick fix writes in the braces. *(since v1.6.3)* Likewise for a range written in words, whatever the language (`~{25 à 30 min}`, `~{2 to 3 hours}`): `data.suggestion` holds the range written with `-` (`25-30 min`), when Gram reads it. Unknown units after a number still raise `INVALID_UNIT`, and bare numbers raise `MISSING_UNIT`.
 
 ### `DEPRECATED_FRONTMATTER_KEY`
 
