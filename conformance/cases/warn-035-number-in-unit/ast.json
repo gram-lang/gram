@@ -1,0 +1,189 @@
+{
+  "type": "Recipe",
+  "meta": {},
+  "imports": [],
+  "children": [
+    {
+      "type": "Section",
+      "title": "Prep",
+      "retroPlanning": null,
+      "intermediateDecl": null,
+      "children": [
+        {
+          "type": "Step",
+          "action": null,
+          "children": [
+            {
+              "type": "Text",
+              "value": "Mix ",
+              "loc": {
+                "start": 9,
+                "end": 13
+              }
+            },
+            {
+              "type": "Ingredient",
+              "name": "eggs",
+              "modifiers": [],
+              "quantity": {
+                "type": "Quantity",
+                "value": {
+                  "type": "single",
+                  "value": 2,
+                  "text": "2"
+                },
+                "unit": "à 3",
+                "fixed": false,
+                "loc": {
+                  "start": 19,
+                  "end": 24
+                }
+              },
+              "alias": null,
+              "preparation": null,
+              "composite": null,
+              "loc": {
+                "start": 13,
+                "end": 25
+              }
+            },
+            {
+              "type": "Text",
+              "value": "and ",
+              "loc": {
+                "start": 26,
+                "end": 30
+              }
+            },
+            {
+              "type": "Ingredient",
+              "name": "sugar",
+              "modifiers": [],
+              "quantity": {
+                "type": "Quantity",
+                "value": {
+                  "type": "single",
+                  "value": 2,
+                  "text": "2"
+                },
+                "unit": "bis zu 3",
+                "fixed": false,
+                "loc": {
+                  "start": 37,
+                  "end": 47
+                }
+              },
+              "alias": null,
+              "preparation": null,
+              "composite": null,
+              "loc": {
+                "start": 30,
+                "end": 48
+              }
+            },
+            {
+              "type": "Text",
+              "value": ", then ",
+              "loc": {
+                "start": 48,
+                "end": 55
+              }
+            },
+            {
+              "type": "Ingredient",
+              "name": "yeast",
+              "modifiers": [],
+              "quantity": {
+                "type": "Quantity",
+                "value": {
+                  "type": "single",
+                  "value": 1,
+                  "text": "1"
+                },
+                "unit": "sachet de 7.5 g",
+                "fixed": false,
+                "loc": {
+                  "start": 62,
+                  "end": 79
+                }
+              },
+              "alias": null,
+              "preparation": null,
+              "composite": null,
+              "loc": {
+                "start": 55,
+                "end": 80
+              }
+            },
+            {
+              "type": "Text",
+              "value": ".",
+              "loc": {
+                "start": 80,
+                "end": 81
+              }
+            }
+          ],
+          "loc": {
+            "start": 9,
+            "end": 83
+          }
+        },
+        {
+          "type": "Step",
+          "action": null,
+          "children": [
+            {
+              "type": "Text",
+              "value": "Wait ",
+              "loc": {
+                "start": 83,
+                "end": 88
+              }
+            },
+            {
+              "type": "Timer",
+              "name": null,
+              "raw": "25 à 30 min",
+              "quantity": {
+                "type": "Quantity",
+                "value": {
+                  "type": "single",
+                  "value": 25,
+                  "text": "25"
+                },
+                "unit": "à 30 min",
+                "fixed": false,
+                "loc": {
+                  "start": 90,
+                  "end": 101
+                }
+              },
+              "isPassive": false,
+              "loc": {
+                "start": 88,
+                "end": 102
+              }
+            },
+            {
+              "type": "Text",
+              "value": ".",
+              "loc": {
+                "start": 102,
+                "end": 103
+              }
+            }
+          ],
+          "loc": {
+            "start": 83,
+            "end": 104
+          }
+        }
+      ],
+      "loc": {
+        "start": 0,
+        "end": 104
+      }
+    }
+  ]
+}

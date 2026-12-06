@@ -25,6 +25,7 @@ const HINTS: Record<string, string> = {
 	ambiguousClock: "hours or minutes",
 	unitOrder: "largest to the smallest",
 	overflow60: "under 60",
+	wordRange: 'written with "-"',
 	ambiguousRange: "both sides in full",
 	reversedRange: "starts with the shorter",
 	multiplication: "does not multiply durations",
@@ -133,7 +134,8 @@ describe("refused timers", () => {
 		["~{2 * 2 min}", "multiplication"],
 		["~{PT1H30M}", "iso8601"],
 		["~{1 heure et demie}", "words"],
-		["~{2 to 3 hours}", "unknownUnit"],
+		["~{2 to 3 hours}", "wordRange"],
+		["~{3 bananas}", "unknownUnit"],
 	])("refuses %s", (src, reason) => {
 		const { token, warnings } = timer(src);
 		const code =

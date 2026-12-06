@@ -25,6 +25,8 @@ import {
 	type TextAST,
 	type CompoundQuantityAST,
 	type RatioQuantityAST,
+	type QuantityAST,
+	type QuantityValueAST,
 	ASTNodeType,
 	type Location,
 } from "@gram-lang/parser";
@@ -638,13 +640,23 @@ function processIngredient(
 				? "cooklangSeparator"
 				: looksLikeTwoQuantities(defaultUnit)
 					? "twoQuantities"
-					: undefined;
+					: numberAtEnd(defaultUnit) !== null
+						? "numberInUnit"
+						: undefined;
 		if (reason) {
+			const range =
+				reason === "numberInUnit"
+					? rangeOfNumberInUnit(
+							(item.quantity as QuantityAST).value,
+							defaultUnit,
+						)
+					: undefined;
 			pushWarning(ctx, WarningCode.INVALID_UNIT, {
 				type: "Ingredient",
 				value: defaultUnit,
 				item: item.name,
 				reason,
+				...(range !== undefined ? { suggestion: range } : {}),
 				loc: item.loc,
 			});
 		}
@@ -1056,12 +1068,20 @@ function processTimer(
 		// Refused: only `raw` is kept, and the timer counts for nothing,
 		// never for a guessed or a zero duration given without a word. One
 		// that looks like a proportional time says how to write one.
+		const range =
+			reading.problem.code === "INVALID_UNIT" ||
+			(reading.problem.code === "INVALID_DURATION" &&
+				reading.problem.reason === "words")
+				? wordRangeDuration(item.raw)
+				: undefined;
 		const problem: DurationProblem = LOOKS_LIKE_RATIO.test(item.raw)
 			? {
 					code: "INVALID_DURATION",
 					reason: /[*×]/.test(item.raw) ? "ratioMultiplication" : "ratioShape",
 				}
-			: reading.problem;
+			: range !== undefined
+				? { code: "INVALID_DURATION", reason: "wordRange" }
+				: reading.problem;
 		pushDurationProblem(
 			ctx,
 			problem,
@@ -1069,7 +1089,7 @@ function processTimer(
 			name,
 			item.raw,
 			item.loc,
-			cooklangDuration(item.raw),
+			range ?? cooklangDuration(item.raw),
 		);
 		return obj;
 	}
@@ -1115,6 +1135,63 @@ function cooklangDuration(raw: string): string | undefined {
 function hasCooklangSeparator(unit: string): boolean {
 	const match = /^%\s*([\p{L}0-9°].*)$/u.exec(unit.trim());
 	return !!match && isMeasureUnit(match[1]);
+}
+
+/**
+ * The duration to write for `~{25 à 30 min}`: `25-30 min`. The words between
+ * the two ends are never looked at (`to`, `bis zu`…), so no language needs a
+ * list of its own: a run of words followed by a number is tried as the range
+ * sign, the shortest run first, and kept when Gram reads the result
+ * (`~{25 min à 30 min}` → `25 min - 30 min`). Undefined otherwise (#384).
+ */
+function wordRangeDuration(raw: string): string | undefined {
+	const words = raw.trim().split(/\s+/);
+	for (let end = words.length - 1; end > 1; end--) {
+		if (!/^\d/.test(words[end]!)) continue;
+		for (let start = end - 1; start > 0; start--) {
+			if (!/^\p{L}+$/u.test(words[start]!)) break;
+			const left = words.slice(0, start).join(" ");
+			const right = words.slice(end).join(" ");
+			const sign = /\d$/.test(left) ? "-" : " - ";
+			const candidate = `${left}${sign}${right}`;
+			if (readTimer(candidate).ok) return candidate;
+		}
+	}
+	return undefined;
+}
+
+/**
+ * `{2 à 3}`: a number left at the end of an ingredient's unit (`à 3`), after
+ * at least one word. Everything after the first number became the unit, so
+ * that number is never read, scaled or counted (#384). The words between the
+ * numbers are never looked at, so no language needs a list of its own. A
+ * unit that goes on after the number (`sachet de 7.5 g`, `à 3 g`) is left
+ * alone: a packet size reads the same way. Returns the number as written.
+ */
+function numberAtEnd(unit: string): string | null {
+	return /^\S.*?\s(\d+(?:[.,]\d+|\/\d+)?)$/u.exec(unit.trim())?.[1] ?? null;
+}
+
+const numberValue = (text: string): number => {
+	const [num, den] = text.replace(",", ".").split("/");
+	return den === undefined ? Number(num) : Number(num) / Number(den);
+};
+
+/**
+ * The range a `numberInUnit` unit stands for (`{2 à 3}` → `2-3`), when it can
+ * be one: one number before, a bigger one at the end, and no multiplication
+ * (`{2 x 3}`) between them. Undefined otherwise.
+ */
+function rangeOfNumberInUnit(
+	value: QuantityValueAST | undefined,
+	unit: string,
+): string | undefined {
+	const last = numberAtEnd(unit);
+	if (!value || value.type === "range" || last === null) return undefined;
+	const words = unit.trim().slice(0, -last.length).trim();
+	if (/^[x×*]$/iu.test(words)) return undefined;
+	if (!(numberValue(last) > value.value)) return undefined;
+	return `${value.text ?? String(value.value)}-${last}`;
 }
 
 /** A slash followed by a target (`/ 500 g @&roast`): a ratio, read or not. */
