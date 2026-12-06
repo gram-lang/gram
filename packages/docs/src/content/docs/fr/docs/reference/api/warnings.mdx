@@ -81,11 +81,12 @@ Une référence (`&farine`) désigne un ingrédient brut déjà écrit (`@farine
 Un `Timer` (minuteur) ou une `Temperature` a été écrit sans unité explicite (ex. : `~{10}` au lieu de `~{10 min}`). **Correction** : ajoutez l'unité manquante.
 
 ### `INVALID_UNIT`
-Émis dans quatre cas :
+Émis dans cinq cas :
 - **Unités de temps ou de température** : le mot qui suit un nombre dans un `Timer` ou une ancre de section n'est pas une unité de temps reconnue (`~{3 bananes}`), ou une `Temperature` utilise une unité autre que Celsius ou Fahrenheit. **Correction** : utilisez une unité de temps reconnue (`h`, `min`, `heures`, `hr`…), et `°C` ou `°F` pour les températures.
 - **Quantités juxtaposées sans opérateur** : l'unité d'un ingrédient juxtapose deux quantités sans opérateur (`@farine{1 cup 5 tbsp}` ou `@farine{1 kg 200 g}`), sans quoi `cup 5 tbsp` passerait pour une seule unité inconnue sans masse. **Correction** : écrivez une [somme de quantités](/fr/docs/reference/syntax/ingredients/#sommes-de-quantités) (`@farine{1 kg + 200 g}`) ; `data.suggestion` fournit la forme corrigée pour les actions rapides de l'éditeur. Les mentions descriptives comme `@tomates{1 boîte de 400 g}` restent valides.
 - **Mot avant le nombre** : une unité commence par un mot qui précède la quantité (`@farine{environ 200g}`), alors que toute quantité doit débuter par son nombre. **Correction** : écrivez `@farine{200g}` et laissez « environ » dans la phrase. Les quantités textuelles sans nombre (`{une pincée}`, `{au goût}`) sont acceptées.
 - **Séparateur de Cooklang** <Since v="1.6.0" /> : un `%` entre le nombre et une unité de masse ou de volume (`@farine{200%g}`, `reason: "cooklangSeparator"`), qui passerait sinon pour une unité inconnue `%g`, sans masse. **Correction** : écrivez `@farine{200 g}` ; `data.suggestion` donne l'unité (`g`) et la correction rapide du serveur de langage remplace le `%` par une espace. Un `%` devant un autre mot (`{70 % cacao}`) ne déclenche rien.
+- **Nombre resté au bout de l'unité** <Since v="1.6.3" /> : tout ce qui suit le premier nombre d'un ingrédient devient son unité. Dans `@œufs{2 à 3}`, l'unité est donc `à 3`, et ce `3` n'est jamais lu, mis à l'échelle ni compté (`reason: "numberInUnit"`). L'avertissement ne dépend pas des mots placés avant ce nombre, quelle que soit la langue (`{2 to 3}`, `{2 bis zu 3}`, `{2 ou 3}`). **Correction** : une fourchette s'écrit avec `-`, le seul signe de fourchette, dans toutes les langues : `@œufs{2-3}`. Quand les nombres vont croissant, `data.suggestion` donne cette fourchette (`2-3`). Une unité qui continue après le nombre (`{1 sachet de 7.5 g}`, `{2 à 3 g}`) ne déclenche rien pour l'instant.
 
 ### `INVALID_QUANTITY`
 
@@ -94,7 +95,7 @@ Un `Timer` (minuteur) ou une `Temperature` a été écrit sans unité explicite 
 | `reason` | Exemple | Correction |
 | :--- | :--- | :--- |
 | `unitlessTerm` | `{1 + 1 tasse}` | Donnez son unité à chaque terme (`{1 tasse + 1 càs}`). |
-| `percentTerm` | `{100 g + 10%}` | Écrivez le résultat (`{110 g}`, fourni dans `data.suggestion`) ou une quantité relative (`{10% &farine}`). |
+| `percentTerm` | `{100 g + 10%}` | Écrivez le résultat (`{110 g}`, fourni dans `data.suggestion` quand il est positif) ou une quantité relative (`{10% &farine}`). |
 | `expressionTerm` | `{2 x 100 g + 50 g}` | Les sommes n'acceptent que `+` et `-` ; écrivez `{250 g}`. |
 | `quantityInUnit` | `{1 boîte de 400 g + 50 g}` | Exprimez la quantité dans une seule unité (`{450 g}`). |
 | `nonPositiveTotal` | `{1 càs - 1 tasse}` | La quantité retirée atteint ou dépasse ce qui est ajouté. |
@@ -130,11 +131,11 @@ Une virgule suivie de trois chiffres après un à trois chiffres entiers (`@fari
 ### `INVALID_DURATION`
 
 Un minuteur ou une ancre de section emploie des nombres et unités connus de Gram, mais sous une forme ambiguë ou non prise en charge :
-- **Minuteurs ambigus ou invalides** : `~{1:30}` (heures ou minutes ?), `~{30min 1h}` (ordre inversé), `~{1h75}` (`≥ 60` après les heures), `~{1-2h30}` (borne ambiguë), `~{2-1 h}` (fourchette inversée), `~{2 * 2 min}` ou texte libre (`~{une demi-heure}`). Le minuteur est exclu du temps total tout en conservant son texte dans `raw`.
+- **Minuteurs ambigus ou invalides** : `~{1:30}` (heures ou minutes ?), `~{30min 1h}` (ordre inversé), `~{1h75}` (`≥ 60` après les heures), `~{1-2h30}` (borne ambiguë), `~{2-1 h}` (fourchette inversée), `~{2 * 2 min}` texte libre (`~{une demi-heure}`) ou fourchette écrite en toutes lettres (`~{25 à 30 min}`). Le minuteur est exclu du temps total tout en conservant son texte dans `raw`.
 - **Ancres non prises en charge** : fourchettes (`~{-1-2j}`), secondes (`~{-1min30}`, `~{-5'}`) ou ancres proportionnelles (`reason: "anchorRatio"`).
 - **Limites des temps proportionnels** : multiplicateurs (`~{15 min / 500 g @&rôti * 2}`, `reason: "ratioMultiplication"`) ou cibles en fourchette (`~{15 min / 1-2 kg @&rôti}`, `reason: "ratioShape"`).
 
-**Correction** : suivez l'écriture suggérée dans `.message` (`~{1h30}`, `~{1:30 min}`, `~{1h30-2h}`). <Since v="1.6.0" /> Pour le séparateur de Cooklang (`~{15%min}`), `data.suggestion` donne la durée que Gram lit une fois le `%` remplacé par une espace (`15 min`), et la correction rapide du serveur de langage l'écrit entre les accolades. Un mot inconnu après un nombre lève toujours `INVALID_UNIT`, et un nombre seul `MISSING_UNIT`.
+**Correction** : suivez l'écriture suggérée dans `.message` (`~{1h30}`, `~{1:30 min}`, `~{1h30-2h}`). <Since v="1.6.0" /> Pour le séparateur de Cooklang (`~{15%min}`), `data.suggestion` donne la durée que Gram lit une fois le `%` remplacé par une espace (`15 min`), et la correction rapide du serveur de langage l'écrit entre les accolades. <Since v="1.6.3" /> Même chose pour une fourchette écrite en toutes lettres, quelle que soit la langue (`~{25 à 30 min}`, `~{2 to 3 hours}`) : `data.suggestion` donne la fourchette écrite avec `-` (`25-30 min`), si Gram sait la lire. Un mot inconnu après un nombre lève toujours `INVALID_UNIT`, et un nombre seul `MISSING_UNIT`.
 
 ### `DEPRECATED_FRONTMATTER_KEY`
 

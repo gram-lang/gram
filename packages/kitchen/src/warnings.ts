@@ -95,9 +95,16 @@ export interface WarningPayloads {
 		/**
 		 * An ingredient only: why its unit is invalid. `twoQuantities` for
 		 * `{1 cup 5 tbsp}`, `hiddenQuantity` for `{about 200g}`,
-		 * `cooklangSeparator` for `{200%g}` (since 1.6.0).
+		 * `cooklangSeparator` for `{200%g}` (since 1.6.0), `numberInUnit` for
+		 * `{2 à 3}`, a number left at the end of the unit (since 1.6.3).
 		 */
-		reason?: "twoQuantities" | "hiddenQuantity" | "cooklangSeparator";
+		reason?:
+			| "twoQuantities"
+			| "hiddenQuantity"
+			| "cooklangSeparator"
+			| "numberInUnit";
+		/** `numberInUnit` only: the range it may stand for (`2-3`). */
+		suggestion?: string;
 		loc?: Location;
 	};
 	[WarningCode.DURATION_OUT_OF_RANGE]: {
@@ -279,6 +286,8 @@ const DURATION_HINTS: Record<InvalidDurationReason, string> = {
 	reversedRange:
 		"a range starts with the shorter duration: write 1-2 h, not 2-1 h.",
 	emptyRange: "both ends of the range are the same: write a single duration.",
+	wordRange:
+		'a range is written with "-", whatever the words between its two ends: write e.g. 25-30 min.',
 	ambiguousRange:
 		"one side of the range has no clear unit: write both sides in full, e.g. 1h-2h30 rather than 1-2h30.",
 	anchorRange: "a section anchor is one duration, not a range: write e.g. -1d.",
@@ -365,11 +374,13 @@ export const warningTemplates: {
 			? `Invalid retro-planning unit "${p.value}"${p.item ? ` on "${p.item}"` : ""} — expected d, h, or min.`
 			: p.type === "Ingredient" && p.reason === "cooklangSeparator"
 				? `Unit "${p.value}"${p.item ? ` of "${p.item}"` : ""} starts with "%", Cooklang's separator: Gram writes a space between the number and the unit (e.g. {200 g} rather than {200%g}).`
-				: p.type === "Ingredient" && p.reason === "hiddenQuantity"
-					? `Unit "${p.value}"${p.item ? ` of "${p.item}"` : ""} hides a quantity: a quantity starts with its number, so write it alone (e.g. {200g} rather than {about 200g}).`
-					: p.type === "Ingredient"
-						? `Unit "${p.value}"${p.item ? ` of "${p.item}"` : ""} reads as two quantities: write them as a sum, with " + " between them (e.g. {1 kg + 200 g} rather than {1 kg 200 g}).`
-						: `Invalid unit "${p.value}" for ${p.type}.`,
+				: p.type === "Ingredient" && p.reason === "numberInUnit"
+					? `Unit "${p.value}"${p.item ? ` of "${p.item}"` : ""} ends with a number Gram does not read: it is not scaled or counted. A range is written with "-"${p.suggestion ? `, e.g. {${p.suggestion}}` : ""}.`
+					: p.type === "Ingredient" && p.reason === "hiddenQuantity"
+						? `Unit "${p.value}"${p.item ? ` of "${p.item}"` : ""} hides a quantity: a quantity starts with its number, so write it alone (e.g. {200g} rather than {about 200g}).`
+						: p.type === "Ingredient"
+							? `Unit "${p.value}"${p.item ? ` of "${p.item}"` : ""} reads as two quantities: write them as a sum, with " + " between them (e.g. {1 kg + 200 g} rather than {1 kg 200 g}).`
+							: `Invalid unit "${p.value}" for ${p.type}.`,
 	[WarningCode.DURATION_OUT_OF_RANGE]: (p) =>
 		`${p.type === "RetroPlanning" ? `Retro-planning offset for "${p.item}"` : `Timer "${p.item}"`} is longer than 1000 years, the longest duration Gram plans with: it was capped at 1000 years.`,
 	[WarningCode.INVALID_DURATION]: (p) =>
@@ -490,6 +501,10 @@ const warningData: {
 		if (p.type !== "Ingredient" || !p.reason) return undefined;
 		if (p.reason === "cooklangSeparator")
 			return { reason: p.reason, suggestion: p.value.replace(/^%\s*/, "") };
+		if (p.reason === "numberInUnit")
+			return p.suggestion !== undefined
+				? { reason: p.reason, suggestion: p.suggestion }
+				: { reason: p.reason };
 		const parts =
 			p.reason === "twoQuantities" ? splitTwoQuantities(p.value) : null;
 		return parts

@@ -110,6 +110,25 @@ describe("lintDocument — what every diagnostic carries", () => {
 		expect(apply(text, fix!)).toContain("~pasta{15 min}");
 	});
 
+	it("fixes a timer range written in words, once (#384)", () => {
+		const text = `${TITLE}## Pasta\n\nBoil ~pasta{25 à 30 min}.\n`;
+		const d = lintSource(text).find((x) => x.code === "INVALID_DURATION")!;
+		expect(d.data).toEqual({ suggestion: "25-30 min" });
+		const fixed = apply(text, d.fixes![0]!);
+		expect(fixed).toContain("~pasta{25-30 min}");
+		const codes = lintSource(fixed).map((x) => x.code);
+		expect(codes).not.toContain("INVALID_DURATION");
+		expect(codes).not.toContain("INVALID_UNIT");
+	});
+
+	it("offers no fix yet for a number left in an ingredient's unit", () => {
+		const d = lintSource(`${TITLE}Mix @a{2 à 3}.\n`).find(
+			(x) => x.code === "INVALID_UNIT",
+		)!;
+		expect(d.data).toEqual({ reason: "numberInUnit", suggestion: "2-3" });
+		expect(d.fixes ?? []).toEqual([]);
+	});
+
 	it("offers no '@' fix for a reference glued to an element sigil", () => {
 		// `^@&flour` is read as text `^@` then `&flour`: the fix would not help.
 		const glued = lintSource(`${TITLE}Mix @flour{1}, ^&flour.\n`).find(

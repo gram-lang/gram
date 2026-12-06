@@ -80,11 +80,12 @@ A reference (`&flour`) names a raw ingredient written earlier (`@flour{500 g}`),
 A `Timer` or `Temperature` was written without an explicit unit (e.g. `~{10}` instead of `~{10 min}`). **Fix**: add an explicit unit.
 
 ### `INVALID_UNIT`
-Emitted in four situations:
+Emitted in five situations:
 - **Time or temperature units**: a word after a number in a `Timer` or section anchor is not a recognized time unit (`~{3 bananas}`), or a `Temperature` uses a unit other than Celsius or Fahrenheit. **Fix**: use a recognized time unit (`h`, `hr`, `min`, `heures`…), or `°C` / `°F` for temperatures.
 - **Unjoined quantities in a unit**: an ingredient's unit looks like two quantities without an operator (`@flour{1 cup 5 tbsp}` or `@flour{1 kg 200 g}`), where `cup 5 tbsp` would otherwise be treated as one unknown unit with no mass. **Fix**: write it as a [sum](/docs/reference/syntax/ingredients/#sums-of-quantities) (`@flour{1 cup + 5 tbsp}`); `data.suggestion` provides the corrected unit (`cup + 5 tbsp`) for editor quick fixes. Descriptive unit text like `@tomatoes{1 tin of 400 g}` is unaffected.
 - **Leading prose before a number**: a unit hides a leading word before the number (`@flour{about 200g}`), since quantities must start with a number. **Fix**: write `@flour{200g}` and keep `"about"` in the prose. Pure text quantities (`{a pinch}`, `{to taste}`) raise nothing.
 - **Cooklang's separator** <Since v="1.6.0" />: a `%` between the number and a unit of mass or volume (`@flour{200%g}`, `reason: "cooklangSeparator"`), which would otherwise read as an unknown unit `%g` with no mass. **Fix**: write `@flour{200 g}`; `data.suggestion` holds the unit (`g`) and the language server's quick fix puts a space in place of the `%`. A `%` before any other word (`{70 % cacao}`) is left alone.
+- **Number left at the end of the unit** <Since v="1.6.3" />: everything after an ingredient's first number is its unit, so in `@eggs{2 à 3}` the unit is `à 3` and the `3` is never read, scaled or counted (`reason: "numberInUnit"`). Raised whatever the words before that number, in any language (`{2 to 3}`, `{2 bis zu 3}`, `{2 ou 3}`). **Fix**: a range is written with `-`, the only range sign in every language: `@eggs{2-3}`. When the numbers go up, `data.suggestion` holds that range (`2-3`). A unit that goes on after the number (`{1 sachet de 7.5 g}`, `{2 à 3 g}`) raises nothing for now.
 
 ### `INVALID_QUANTITY`
 
@@ -93,7 +94,7 @@ Emitted when a [sum of quantities](/docs/reference/syntax/ingredients/#sums-of-q
 | `reason` | Example | Fix |
 | :--- | :--- | :--- |
 | `unitlessTerm` | `{1 + 1 cup}` | Give every term a unit (`{1 cup + 1 tbsp}`). |
-| `percentTerm` | `{100 g + 10%}` | Write the computed total (`{110 g}`, provided in `data.suggestion`) or use a relative quantity (`{10% &flour}`). |
+| `percentTerm` | `{100 g + 10%}` | Write the computed total (`{110 g}`, provided in `data.suggestion` when it is positive) or use a relative quantity (`{10% &flour}`). |
 | `expressionTerm` | `{2 x 100 g + 50 g}` | Sums only support `+` and `-`; write `{250 g}`. |
 | `quantityInUnit` | `{1 tin of 400 g + 50 g}` | Express the amount in a single unit (`{450 g}`). |
 | `nonPositiveTotal` | `{1 tbsp - 1 cup}` | Subtracted amount equals or exceeds what was added. |
@@ -129,11 +130,11 @@ A comma followed by three digits after one to three integer digits (`@flour{1,00
 ### `INVALID_DURATION`
 
 A timer or section anchor uses numbers and units Gram recognizes, but in an ambiguous or unsupported shape:
-- **Ambiguous or malformed timers**: `~{1:30}` (hours or minutes?), `~{30min 1h}` (wrong order), `~{1h75}` (`≥ 60` after hours), `~{1-2h30}` (ambiguous range bound), `~{2-1 h}` (reversed range), `~{2 * 2 min}`, or prose (`~{half an hour}`). The timer is excluded from total time while keeping its `raw` string.
+- **Ambiguous or malformed timers**: `~{1:30}` (hours or minutes?), `~{30min 1h}` (wrong order), `~{1h75}` (`≥ 60` after hours), `~{1-2h30}` (ambiguous range bound), `~{2-1 h}` (reversed range), `~{2 * 2 min}`, prose (`~{half an hour}`), or a range written in words (`~{25 à 30 min}`). The timer is excluded from total time while keeping its `raw` string.
 - **Unsupported anchors**: ranges (`~{-1-2d}`), seconds (`~{-1min30}`, `~{-5'}`), or proportional anchors (`reason: "anchorRatio"`).
 - **Proportional timer limits**: multipliers (`~{15 min / 500 g @&roast * 2}`, `reason: "ratioMultiplication"`) or ranged targets (`~{15 min / 1-2 kg @&roast}`, `reason: "ratioShape"`).
 
-**Fix**: follow the suggested format in `.message` (e.g. `~{1h30}`, `~{1:30 min}`, `~{1h30-2h}`). <Since v="1.6.0" /> For Cooklang's separator (`~{15%min}`), `data.suggestion` holds the duration Gram reads once the `%` is a space (`15 min`), which the language server's quick fix writes in the braces. Unknown units after a number still raise `INVALID_UNIT`, and bare numbers raise `MISSING_UNIT`.
+**Fix**: follow the suggested format in `.message` (e.g. `~{1h30}`, `~{1:30 min}`, `~{1h30-2h}`). <Since v="1.6.0" /> For Cooklang's separator (`~{15%min}`), `data.suggestion` holds the duration Gram reads once the `%` is a space (`15 min`), which the language server's quick fix writes in the braces. <Since v="1.6.3" /> Likewise for a range written in words, whatever the language (`~{25 à 30 min}`, `~{2 to 3 hours}`): `data.suggestion` holds the range written with `-` (`25-30 min`), when Gram reads it. Unknown units after a number still raise `INVALID_UNIT`, and bare numbers raise `MISSING_UNIT`.
 
 ### `DEPRECATED_FRONTMATTER_KEY`
 

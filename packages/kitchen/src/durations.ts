@@ -48,7 +48,9 @@ export type InvalidDurationReason =
 	/** `~{15 min / 1-2 kg @&roast}`: a ratio Gram does not read. Since 1.5.0. */
 	| "ratioShape"
 	/** `## Roast ~{-15 min / 500 g @&roast}`: an anchor is one duration. Since 1.5.0. */
-	| "anchorRatio";
+	| "anchorRatio"
+	/** `~{25 à 30 min}`: a range written in words, not with "-". Since 1.6.3. */
+	| "wordRange";
 
 /** What went wrong, as the compiler reports it. */
 export type DurationProblem =
