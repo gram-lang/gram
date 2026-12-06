@@ -4,7 +4,6 @@ description: "How Gram turns recipe facts into an organized schedule: mise en pl
 ---
 
 import { Steps, LinkCard, CardGrid } from '@astrojs/starlight/components';
-import Term from '../../../../components/Term.astro';
 
 A recipe describes **what it requires** and **how each step is carried out**: ingredients, cookware, active steps, and timings. However, it does not dictate how you organize your time in the kitchen.
 
@@ -18,7 +17,7 @@ To understand how Gram handles time, consider three distinct dimensions:
 |---|---|---|
 | **Ingredients** | The raw materials required by each section and the consolidated shopping list. | No |
 | **Mise en place** | Upfront preparation work: measuring, washing, peeling, chopping. Each section reports its estimated cost (`miseEnPlace`). | No |
-| **Planning** | The chronological layout of tasks: relative timeline, total duration, and the <Term id="runSheet" />. | **Yes**, this is the only dimension modified. |
+| **Planning** | The chronological layout of tasks: relative timeline, total duration, and the run sheet. | **Yes**, this is the only dimension modified. |
 
 Gram automatically derives these aspects directly from your recipe markup. No manual calculations are needed.
 
@@ -245,7 +244,7 @@ SUN. 11  ▮ 12:30 – 13:00 Bake
 
 ## From calendar to run sheet
 
-Calendar projection provides all the operational data needed during cooking. The <Term id="runSheet" /> renders this data:
+Calendar projection provides all the operational data needed during cooking. The run sheet renders this data:
 
 - **Kitchen visits (`▮`)**: each hands-on cooking session, showing start time, end time, and available advance margin ("Possible from...").
 - **Passive waiting threads (`┆`)**: unattended tasks (baking, chilling, fermentation) progressing while you step out of the kitchen.

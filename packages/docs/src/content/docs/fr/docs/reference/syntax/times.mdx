@@ -6,7 +6,6 @@ description: "Définissez des durées de ~minuteur et leurs unités, et découvr
 import GeneratedTable from '../../../../../../components/GeneratedTable.astro';
 import { timeUnitsTable } from '../../../../../../data/api-reference';
 import { LinkCard, CardGrid } from '@astrojs/starlight/components';
-import Term from '../../../../../../components/Term.astro';
 
 Les minuteurs (`~minuteur`) et les durées se déclarent à l'aide du symbole `~`.
 
@@ -76,7 +75,7 @@ Une fourchette s'interprète différemment selon que le minuteur est passif ou a
 - **Fourchette passive (`~_{12-24h}`, élasticité)** : « prête dès 12 heures, optimale jusqu'à 24 heures ». Par défaut, la chronologie retient la borne la plus courte (réglable sur `shortest`, `balanced` ou `longest` via `--rests` / `gram.rests`), et la projection sur le calendrier l'allonge ou la raccourcit dans ces limites pour respecter vos plages disponibles.
 - **Fourchette active (`~{40-50 min}`, marge de sécurité)** : planifiée sur la borne maximale (50 minutes) afin de ne jamais retarder le service (`rests` ne s'y applique pas).
 
-Pour voir comment ces fourchettes déterminent les marges et les passages sur le <Term id="runSheet" />, consultez [Planification et plan de marche](/fr/docs/explanation/planning/) et [Planifier un repas](/fr/docs/how-to/plan-a-meal/).
+Pour voir comment ces fourchettes déterminent les marges et les passages sur le plan de marche, consultez [Planification et plan de marche](/fr/docs/explanation/planning/) et [Planifier un repas](/fr/docs/how-to/plan-a-meal/).
 
 ### Temps proportionnels
 

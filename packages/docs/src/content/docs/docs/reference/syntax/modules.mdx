@@ -4,7 +4,6 @@ description: "Import another .gram file as a reusable sub-component with @use, a
 ---
 
 import { Tabs, TabItem, CardGrid, LinkCard } from '@astrojs/starlight/components';
-import Term from '../../../../../components/Term.astro';
 
 A recipe can `@use` another `.gram` file as a reusable sub-component (a shortcrust pastry, a stock, a batch of egg whites) instead of copy-pasting its steps into every recipe that needs it.
 
@@ -217,7 +216,7 @@ gram shop dinner.gram --stock @bases/bouillon.gram
 gram cook dinner.gram --stock @bases/bouillon.gram
 ```
 
-* <Term id="runSheet" cap />: Preparation steps for stocked modules are omitted and open no dedicated kitchen visits; the base is simply listed "in stock" within the visit using it.
+* Run sheet: Preparation steps for stocked modules are omitted and open no dedicated kitchen visits; the base is simply listed "in stock" within the visit using it.
 * **Shopping list**: Appears as a single purchasable item (e.g. `1 bouillon`) instead of raw ingredients.
 * **Nutrition**: Exact caloric and macronutrient values are preserved.
 

@@ -4,7 +4,6 @@ description: "A practical guide to splitting recipes into reusable modules, orga
 ---
 
 import { Steps, Tabs, TabItem, FileTree, CardGrid, LinkCard } from '@astrojs/starlight/components';
-import Term from '../../../../components/Term.astro';
 
 As your collection of `.gram` recipes grows, decomposing complex dishes into reusable components (pastries, sauces, stocks, infusions) saves time and keeps your culinary repertoire consistent. Extracting these core components into their own dedicated files eliminates repetitive copy-pasting: whenever you refine your dough (a dialed-in resting time, a tweaked flour ratio), every recipe in your collection benefits from the improvement.
 
@@ -86,7 +85,7 @@ This guide walks you through practical patterns for structuring, organizing, and
     [Pour] The &curd into the &baked shell{}. Chill in the fridge for ~_{2h}.
     ```
 
-    Downstream tools (the <Term id="runSheet" />, shopping list, and nutritional analysis) keep working out of the box. The dough's `~_{1h}` passive rest interleaves with making the lemon curd because `@use` inlines the steps into the global schedule. The same goes for the mise en place: the base's own preparations are planned with its sections, so they can fall while something else is resting.
+    Downstream tools (the run sheet, shopping list, and nutritional analysis) keep working out of the box. The dough's `~_{1h}` passive rest interleaves with making the lemon curd because `@use` inlines the steps into the global schedule. The same goes for the mise en place: the base's own preparations are planned with its sections, so they can fall while something else is resting.
 
 3.  **Reuse the base across multiple recipes**
 

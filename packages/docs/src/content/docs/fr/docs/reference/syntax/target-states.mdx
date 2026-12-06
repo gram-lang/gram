@@ -4,9 +4,8 @@ description: "Notez l'état à atteindre avec les ={états attendus} : la textur
 ---
 
 import { CardGrid, LinkCard } from '@astrojs/starlight/components';
-import Term from '../../../../../../components/Term.astro';
 
-Un minuteur donne un ordre d'idée ; c'est rarement lui qui dit au cuisinier que la préparation est prête. Une crème anglaise est cuite quand elle nappe la cuillère, des jaunes blanchis quand ils retombent en ruban, un beurre quand il sent la noisette. Un <Term id="targetState" link={false} /> note ce repère visuel ou sensoriel avec `={...}` :
+Un minuteur donne un ordre d'idée ; c'est rarement lui qui dit au cuisinier que la préparation est prête. Une crème anglaise est cuite quand elle nappe la cuillère, des jaunes blanchis quand ils retombent en ruban, un beurre quand il sent la noisette. Un état attendu note ce repère visuel ou sensoriel avec `={...}` :
 
 ```gram
 [Fouetter] Les @jaunes{4} avec le @sucre{80 g} jusqu'au ={ruban}.

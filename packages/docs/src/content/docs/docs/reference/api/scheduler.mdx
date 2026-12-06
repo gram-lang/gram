@@ -4,7 +4,6 @@ description: "The scheduling engine: lays out a task graph on a timeline, projec
 ---
 
 import { LinkCard, CardGrid } from '@astrojs/starlight/components';
-import Term from '../../../../../components/Term.astro';
 
 Gram's scheduling engine takes an agnostic **task graph** (the `tasks` field of a compiled recipe) and answers two fundamental questions: how do these tasks lay out chronologically (`layout`), and precisely when should each task begin, given a target serving time and cooking availability (`project`).
 
@@ -254,7 +253,7 @@ interface RunSheetOptions {
 }
 ```
 
-Generates the data structure powering the <Term id="runSheet" />: day-by-day breakdowns for each recipe, detailing active **kitchen visits** and passive **threads** that proceed unattended.
+Generates the data structure powering the run sheet: day-by-day breakdowns for each recipe, detailing active **kitchen visits** and passive **threads** that proceed unattended.
 - A `ProjectedPlan` produces a concrete timestamped calendar schedule (`mode: "calendar"`);
 - A bare `Schedule` produces a relative temporal structure measured in days before serving (`mode: "relative"`).
 

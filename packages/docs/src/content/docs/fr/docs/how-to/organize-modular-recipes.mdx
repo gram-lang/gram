@@ -4,7 +4,6 @@ description: "Un guide pratique pour découper des recettes en composants réuti
 ---
 
 import { Steps, Tabs, TabItem, FileTree, CardGrid, LinkCard } from '@astrojs/starlight/components';
-import Term from '../../../../../components/Term.astro';
 
 À mesure que votre collection de recettes `.gram` s'enrichit, découper vos préparations complexes en éléments réutilisables (pâtes, sauces, bouillons ou marinades) vous fait gagner un temps précieux tout en garantissant une parfaite régularité en cuisine. En isolant ces préparations de base dans leurs propres fichiers, vous évitez les copier-coller répétitifs : dès que vous peaufinez une recette (un temps de repos mieux ajusté, un dosage de farine affiné), l'ensemble de vos recettes en profite automatiquement.
 
@@ -86,7 +85,7 @@ Si vous avez suivi le guide [Votre première recette](/fr/docs/tutorials/first-r
     [Verser] Le &crémeux dans le &fond cuit{}. Réfrigérer pendant ~_{2 h}.
     ```
 
-    Les outils en aval (<Term id="runSheet" />, liste de courses, analyse nutritionnelle) continuent de fonctionner sans rien changer. Le temps de repos passif `~_{1 h}` de la pâte s'imbrique naturellement avec la cuisson du crémeux : `@use` intègre les étapes importées directement dans la planification globale. Il en va de même pour la mise en place : les préparations de la base sont planifiées avec ses sections, elles peuvent donc tomber pendant qu'autre chose repose.
+    Les outils en aval (plan de marche, liste de courses, analyse nutritionnelle) continuent de fonctionner sans rien changer. Le temps de repos passif `~_{1 h}` de la pâte s'imbrique naturellement avec la cuisson du crémeux : `@use` intègre les étapes importées directement dans la planification globale. Il en va de même pour la mise en place : les préparations de la base sont planifiées avec ses sections, elles peuvent donc tomber pendant qu'autre chose repose.
 
 3.  **Partager la base entre plusieurs recettes**
 

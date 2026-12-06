@@ -4,7 +4,6 @@ description: "Comment Gram transforme une recette en planning concret : modes de
 ---
 
 import { Steps, LinkCard, CardGrid } from '@astrojs/starlight/components';
-import Term from '../../../../../components/Term.astro';
 
 Une recette décrit **ce dont elle a besoin** et **comment réaliser chaque geste** : des ingrédients, du matériel, des manipulations et des durées. Mais elle ne dicte pas votre organisation.
 
@@ -18,7 +17,7 @@ Pour bien comprendre comment Gram articule le temps, trois aspects s'articulent 
 |---|---|---|
 | **Ingrédients** | La matière première requise par chaque section et la liste de courses consolidée. | Non |
 | **Mise en place** | Le travail de préparation amont : peser, laver, éplucher, découper. Chaque section annonce son coût estimé (`miseEnPlace`). | Non |
-| **Planning** | La disposition temporelle des tâches : chronologie relative, durée totale et <Term id="runSheet" />. | **Oui**, c'est l'unique dimension modifiée. |
+| **Planning** | La disposition temporelle des tâches : chronologie relative, durée totale et plan de marche. | **Oui**, c'est l'unique dimension modifiée. |
 
 Gram déduit automatiquement ces éléments à partir de votre code source. Vous n'avez rien à recalculer manuellement.
 
@@ -245,7 +244,7 @@ DIM. 11  ▮ 12:30 – 13:00 Cuisson
 
 ## Du calendrier au plan de marche
 
-La projection calendaire produit toutes les données nécessaires à l'action en cuisine. Le <Term id="runSheet" /> les met en scène :
+La projection calendaire produit toutes les données nécessaires à l'action en cuisine. Le plan de marche les met en scène :
 
 - **Passages en cuisine (`▮`)** : chaque période de présence active, avec l'heure de début, la fin prévue et la marge disponible (« Possible dès... »).
 - **Fils passifs d'attente (`┆`)** : les cuissons ou repos qui se poursuivent sans vous pendant que vous quittez la cuisine.

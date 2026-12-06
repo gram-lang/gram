@@ -5,7 +5,6 @@ description: "Reference JSON shapes for the AST, compiled and analyzed recipes, 
 
 import Since from '../../../../../components/Since.astro';
 import { LinkCard, CardGrid, Tabs, TabItem } from '@astrojs/starlight/components';
-import Term from '../../../../../components/Term.astro';
 
 The JSON shapes that flow between pipeline stages, and the YAML schema for the ingredient database. This page complements the per-package references: it illustrates what the data concretely looks like when processed by Gram functions.
 
@@ -399,7 +398,7 @@ flour:
 
 ## 5. The run sheet
 
-Data structure of the <Term id="runSheet" /> (`@gram-lang/scheduler`), as returned by `runSheet()` and emitted by `gram plan --format json` under the `runSheet` property. Example for a recipe scheduled with a target serving time:
+Data structure of the run sheet (`@gram-lang/scheduler`), as returned by `runSheet()` and emitted by `gram plan --format json` under the `runSheet` property. Example for a recipe scheduled with a target serving time:
 
 ```json
 {

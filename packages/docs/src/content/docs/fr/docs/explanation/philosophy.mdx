@@ -5,7 +5,6 @@ description: "Pourquoi Gram traite les recettes comme du code : variables relati
 
 import { CodeTabs } from 'starlight-theme-nova/components';
 import { CardGrid, LinkCard } from '@astrojs/starlight/components';
-import Term from '../../../../../components/Term.astro';
 
 Gram est un DSL (*Domain-Specific Language*) open-source (GPL-3.0) pour les développeurs qui cuisinent, et pour quiconque conçoit des outils autour des recettes.
 
@@ -19,7 +18,7 @@ On n'a pas besoin de Gram pour des pâtes au beurre, et on ne réécrit pas ses 
 
 Des formats en texte brut comme [Cooklang](https://cooklang.org) ont montré l'intérêt d'une syntaxe légère, proche du Markdown, accessible à tous. Gram fait un choix différent et assumé : une syntaxe un peu plus riche, pensée pour les développeurs et les recettes techniques (boulangerie, pâtisserie, fermentation, préparations sur plusieurs jours), afin de modéliser précisément proportions, dépendances et contraintes de temps.
 
-À la compilation, un fichier `.gram` produit un arbre JSON strict et déterministe. Les calculs restent ainsi totalement séparés de l'affichage : Gram fournit des vues de référence (fiche recette, <Term id="runSheet" />, mode cuisine dans le terminal), mais l'objectif est avant tout de donner une base ouverte et fiable à n'importe quel outil ou future application culinaire.
+À la compilation, un fichier `.gram` produit un arbre JSON strict et déterministe. Les calculs restent ainsi totalement séparés de l'affichage : Gram fournit des vues de référence (fiche recette, plan de marche, mode cuisine dans le terminal), mais l'objectif est avant tout de donner une base ouverte et fiable à n'importe quel outil ou future application culinaire.
 
 Gram repose sur cinq idées directrices :
 

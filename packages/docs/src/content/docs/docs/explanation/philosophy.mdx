@@ -5,7 +5,6 @@ description: "Why Gram treats recipes as code: relational variables, physical ca
 
 import { CodeTabs } from 'starlight-theme-nova/components';
 import { CardGrid, LinkCard } from '@astrojs/starlight/components';
-import Term from '../../../../components/Term.astro';
 
 Gram is an open-source recipe DSL (GPL-3.0) for developers who cook, and for anyone building culinary tools.
 
@@ -19,7 +18,7 @@ You do not need Gram for buttered pasta, and nobody rewrites their recipes every
 
 Plain-text formats like [Cooklang](https://cooklang.org) proved the appeal of a light, Markdown-like syntax that anyone can pick up. Gram makes a different, deliberate trade-off: a slightly richer syntax aimed at developers and technical cooking (baking, pastry, fermentation, multi-day prep), so ratios, dependencies, and timing constraints can be modeled accurately.
 
-When compiled, a `.gram` file produces a strict, deterministic JSON tree. Data and calculations stay completely separate from display: Gram ships reference views (recipe layout, <Term id="runSheet" />, terminal cooking mode), while the real goal is giving any tool or future cooking application an open, reliable foundation to build on.
+When compiled, a `.gram` file produces a strict, deterministic JSON tree. Data and calculations stay completely separate from display: Gram ships reference views (recipe layout, run sheet, terminal cooking mode), while the real goal is giving any tool or future cooking application an open, reliable foundation to build on.
 
 Gram brings five core ideas to recipe authoring:
 
