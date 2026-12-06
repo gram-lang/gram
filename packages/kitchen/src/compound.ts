@@ -144,7 +144,8 @@ export function readSum(
 		}
 	}
 
-	// `{100 g + 10%}` meant 110 g: say so, when the rest adds up.
+	// `{100 g + 10%}` meant 110 g: say so, when the rest adds up to a positive
+	// total. `{0,5%-0,75 l}` would suggest `-0.75 l`, which does not parse.
 	const percentProblems = problems.filter((p) => p.reason === "percentTerm");
 	if (
 		percentProblems.length > 0 &&
@@ -155,8 +156,9 @@ export function readSum(
 		const isRange =
 			typeof total?.qty === "object" && total.qty.type === "range";
 		const n = total && !isRange ? termValueNumber(total.qty) : null;
-		if (n !== null && total?.unit) {
-			const suggestion = `${round2(n * (1 + percent / 100))} ${total.unit}`;
+		const result = n !== null ? round2(n * (1 + percent / 100)) : null;
+		if (result !== null && result > 0 && total?.unit) {
+			const suggestion = `${result} ${total.unit}`;
 			for (const p of percentProblems) p.suggestion = suggestion;
 		}
 	}
