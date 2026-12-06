@@ -1,5 +1,12 @@
 # @gram-lang/format
 
+## 1.6.3
+
+### Patch Changes
+
+- Updated dependencies [fd891f4]
+  - @gram-lang/parser@1.6.3
+
 ## 1.6.2
 
 ### Patch Changes
