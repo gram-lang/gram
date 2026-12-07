@@ -16,6 +16,15 @@ import { allWarningInfo, ModuleWarningCode } from "../../src/warnings";
 const registered = new Set(allDiagnosticInfo().map((i) => i.code));
 
 describe("allDiagnosticInfo", () => {
+	it("renders every summary as a readable shape, never a broken placeholder (#414)", () => {
+		// `~{{suggestion}}` is legitimate: a placeholder inside a Gram timer.
+		const broken = /undefined|NaN|null|\[object|\}\d/;
+		const offenders = allDiagnosticInfo()
+			.filter((i) => broken.test(i.summary))
+			.map((i) => `${i.code}: ${i.summary}`);
+		expect(offenders).toEqual([]);
+	});
+
 	it("lists each code once", () => {
 		const codes = allDiagnosticInfo().map((i) => i.code);
 		expect(new Set(codes).size).toBe(codes.length);

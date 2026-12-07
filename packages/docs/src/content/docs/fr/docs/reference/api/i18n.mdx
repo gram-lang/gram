@@ -220,6 +220,20 @@ formatTerms([{ value: 34, unit: 'tbsp' }], { mode: 'computed', buying: true }); 
 ladderOf('cups')?.size;                                      // 48 (cuillères à café dans une tasse)
 ```
 
+## Étiquettes de langue
+
+Un `lang` arrive tel que l'appelant l'écrit : `fr`, `fr-FR`, mais aussi une locale POSIX comme `fr_FR` (la clé `language:` d'une recette, le `LANG` d'un terminal). `localeOf` en tire l'étiquette BCP 47 qu'acceptent les fonctions de langue du runtime (`toLocaleLowerCase`, `Intl.DateTimeFormat`...) : une locale POSIX devient son étiquette, et une valeur qui ne désigne aucune langue devient `en`. `getDictionary` lit sa langue dans cette même étiquette : `fr_FR` obtient donc les mots français. Le moteur de rendu fait passer chaque `lang` par cette fonction.
+
+```typescript
+import { localeOf, getDictionary } from '@gram-lang/i18n';
+
+localeOf('fr_FR');        // "fr-FR"
+localeOf('en_US.UTF-8');  // "en-US"
+localeOf('C');            // "en"
+localeOf(undefined);      // "en"
+getDictionary('fr_FR');   // le dictionnaire français
+```
+
 ## Ressources associées
 
 <CardGrid>

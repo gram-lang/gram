@@ -4,12 +4,17 @@
  * data attribute, JSON, `.gram` source) keeps its point.
  */
 
+import { localeOf } from "./locales";
 import { normalizeUnit } from "./units";
 
 const formatters = new Map<string, Intl.NumberFormat>();
 
 function formatter(lang: string | undefined, maxDecimals: number) {
-	const key = `${lang ?? "en"}|${maxDecimals}`;
+	// Keyed by the locale a tag reads as, not the tag: every tag that names no
+	// locale shares the English entry, so a long-running server handed bad
+	// tags does not grow the map.
+	const locale = localeOf(lang);
+	const key = `${locale}|${maxDecimals}`;
 	let format = formatters.get(key);
 	if (!format) {
 		const options: Intl.NumberFormatOptions = {
@@ -18,16 +23,7 @@ function formatter(lang: string | undefined, maxDecimals: number) {
 			// would also read as a decimal comma in English.
 			useGrouping: false,
 		};
-		try {
-			format = new Intl.NumberFormat(lang || "en", options);
-		} catch (error) {
-			// What English refuses is the options, not the tag: let it surface.
-			if ((lang || "en") === "en") throw error;
-			// An invalid tag reads as English, through the English entry: caching
-			// it under its own key would grow the map with every bad tag a
-			// long-running server is handed.
-			return formatter("en", maxDecimals);
-		}
+		format = new Intl.NumberFormat(locale, options);
 		formatters.set(key, format);
 	}
 	return format;

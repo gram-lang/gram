@@ -19,7 +19,7 @@ Cooklang shines if you want lightweight markup with ready-made mobile apps. Gram
 
 ## Offline and deterministic
 
-The entire [compilation pipeline](/docs/explanation/engine/lifecycle/) (parsing, module resolution, scaling, backward ALAP scheduling, mass and nutrition analysis, and rendering) runs locally with no network calls and no AI. Given the same `.gram` file and `ingredients.yaml` database, the compiler always produces the exact same JSON. It never guesses missing weights or rewrites instructions.
+The entire [compilation pipeline](/docs/explanation/engine/lifecycle/) (parsing, module resolution, scaling, backward ALAP scheduling, mass and nutrition analysis, and rendering) runs locally with no network calls and no AI. Given the same `.gram` file and `ingredients.yaml` database, the compiler always produces the exact same JSON. It sticks to what is written and to explicit configuration: it never guesses the language, missing densities, or foreign units, and never rewrites instructions; when something is missing or ambiguous, it keeps the original text or emits a warning.
 
 The only AI-assisted commands live in the CLI: `gram import` (to convert a web page, JSON-LD payload, or YouTube video into `.gram`), `gram db enrich` (to suggest missing density or nutrition entries), and `gram db lint` (to spot duplicates or plural mismatches in `ingredients.yaml`), each with interactive review before writing. All three are strictly optional and use your own API key (BYOK). Nothing in the compiler, language server, or renderer depends on them.
 

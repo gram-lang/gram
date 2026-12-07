@@ -1,4 +1,4 @@
-import { fillTemplate, getDictionary } from "@gram-lang/i18n";
+import { fillTemplate, getDictionary, localeOf } from "@gram-lang/i18n";
 import type {
 	MiseEnPlaceMode,
 	ProjectionDiagnostic,
@@ -186,7 +186,7 @@ export function describeProblems(
 		return `${sectionTitle(task.section)} — ${stepName(task.section, task.step) || t.runSheetStep.replace("{n}", String(task.step + 1))}`;
 	};
 	const when = (iso: string) =>
-		new Intl.DateTimeFormat(lang || "en", {
+		new Intl.DateTimeFormat(localeOf(lang), {
 			timeZone,
 			weekday: "short",
 			...clockFormatOptions(options.hourCycle),
