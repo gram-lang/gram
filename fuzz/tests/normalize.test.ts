@@ -69,45 +69,21 @@ describe("normalize", () => {
 		).toBe("$.data.suggestion");
 	});
 
-	// Rule 1 lowercases ingredient ids: the case of an ingredient's name,
-	// in the registry, the shopping list or a composite's parent, is not
-	// part of the meaning.
-	it("ignores the case of an ingredient's name, as rule 1 changes it", () => {
+	// The formatter keeps an ingredient's case since #386: the case written
+	// is the name a recipe shows, so a change of it is a change of meaning.
+	it("sees a case change on an ingredient's name", () => {
 		expect(
 			meaningDiff(
-				RECIPE("[Mix] Mix @Flour{200 g} and @Zest{1}<@Lemon with @Lemon{1}."),
-				RECIPE("[Mix] Mix @flour{200 g} and @zest{1}<@lemon with @lemon{1}."),
+				RECIPE("[Mix] Mix @Flour{200 g}."),
+				RECIPE("[Mix] Mix @flour{200 g}."),
 			),
-		).toBeNull();
-		// A reference to an ingredient keeps its `@` in its name (#208).
+		).not.toBeNull();
 		expect(
 			meaningDiff(
-				RECIPE("[Mix] Mix @Flour{200 g}.\n\n[Dust] Dust with &@Flour."),
+				RECIPE("[Mix] Mix @flour{200 g}.\n\n[Dust] Dust with &@Flour."),
 				RECIPE("[Mix] Mix @flour{200 g}.\n\n[Dust] Dust with &@flour."),
 			),
-		).toBeNull();
-		// Even behind an invisible mark the parser keeps in the name (one
-		// inside it: those at its edges are dropped since 1.6.3).
-		expect(
-			meaningDiff(
-				RECIPE("[Mix] Mix @flour{200 g}.\n\n[Dust] Dust with &#\u200f@Flour."),
-				RECIPE("[Mix] Mix @flour{200 g}.\n\n[Dust] Dust with &#\u200f@flour."),
-			),
-		).toBeNull();
-		expect(
-			meaningDiff(
-				RECIPE("[Mix] Mix @flour{200 g}.\n\n[Dust] Dust with &#@Flour."),
-				RECIPE("[Mix] Mix @flour{200 g}.\n\n[Dust] Dust with &#@flour."),
-			),
-		).toBeNull();
-		// The name and the glued spelling an ALIAS_AFTER_BLANK suggests
-		// (`@Huile:d'olive{10ml}`) quote the ingredient as written.
-		expect(
-			meaningDiff(
-				RECIPE("[Fry] Fry in @Huile: d'olive{10ml}."),
-				RECIPE("[Fry] Fry in @huile: d'olive{10ml}."),
-			),
-		).toBeNull();
+		).not.toBeNull();
 	});
 
 	// What the suggestion adds to the ingredient is still compared: its

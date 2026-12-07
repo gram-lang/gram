@@ -24,10 +24,13 @@ const emptyChanges = {
 };
 
 describe("formatGram", () => {
-	it("lowercases ingredient IDs", () => {
-		const { content, changes } = formatGram("Add @Farine{200g}.\n");
-		expect(content).toBe("Add @farine{200g}.\n");
-		expect(changes.lowercasedIds).toBe(1);
+	// #386: the case written is the displayed name (`@Carambar{15}` shows
+	// `Carambar`), so lowercasing it changed what the recipe shows.
+	it("keeps the case of an ingredient as written", () => {
+		const source = "Add @Carambar{15} and @Saint-Jacques {6}.\n";
+		const { content, changes } = formatGram(source);
+		expect(content).toBe("Add @Carambar{15} and @Saint-Jacques{6}.\n");
+		expect(changes.lowercasedIds).toBe(0);
 	});
 
 	it("removes space between @id and opening brace", () => {
@@ -117,7 +120,7 @@ describe("formatGram", () => {
 	// too, a no-break space or an ideographic space as well as a space.
 	it("normalizes Unicode horizontal blanks around the composite separator", () => {
 		for (const src of [
-			"Add @Yolks{3} < @Eggs{3}.\n",
+			"Add @yolks{3} < @eggs{3}.\n",
 			"Add @yolks{3} < @eggs{3}.\n",
 			"Add @yolks{3}　<　@eggs{3}.\n",
 		]) {
@@ -280,10 +283,10 @@ describe("formatGram", () => {
 	describe("frontmatter", () => {
 		it("does not lowercase an email address in the frontmatter", () => {
 			const input =
-				"---\ntitle: Crepes\nauthor: Jean@Example.com\n---\n## Section\nAdd @Flour{200g}.\n";
+				"---\ntitle: Crepes\nauthor: Jean@Example.com\n---\n## Section\nAdd @Flour {200g}.\n";
 			const { content } = formatGram(input);
 			expect(content).toContain("author: Jean@Example.com");
-			expect(content).toContain("@flour{200g}");
+			expect(content).toContain("@Flour{200g}");
 		});
 
 		it("leaves frontmatter content byte-for-byte untouched by gram-syntax rules", () => {
@@ -344,13 +347,14 @@ describe("formatGram", () => {
 
 		// Found by the fuzz: decided on the raw text, which only the repairs
 		// make readable here (`^ < @`), the block stayed frontmatter at the
-		// first pass and became body at the second, which lowercased its id.
+		// first pass and became body at the second, which formatted its
+		// element (rule 1 lowercased its id until #386; rule 4 shows it now).
 		it("decides on the repaired text, so a second pass changes nothing", () => {
 			const input =
-				"---\nau Jean@Example.com\n---\n\nSeparate @yolks{3}^ < @eggs{3}.\n";
+				"---\nau Jean@Example{1.0}\n---\n\nSeparate @yolks{3}^ < @eggs{3}.\n";
 			const first = formatGram(input);
 			expect(first.content).toBe(
-				"---\nau Jean@example.com\n---\n\nSeparate @yolks{3}^<@eggs{3}.\n",
+				"---\nau Jean@Example{1}\n---\n\nSeparate @yolks{3}^<@eggs{3}.\n",
 			);
 			const second = formatGram(first.content);
 			expect(second.content).toBe(first.content);
@@ -359,13 +363,13 @@ describe("formatGram", () => {
 
 		it("formats the elements of a fenced block the parser reads as a step", () => {
 			const input = "---\nAdd @Flour {500.0g}.\n---\n\nStep.\n";
-			expect(formatGram(input).content).toContain("Add @flour{500g}.");
+			expect(formatGram(input).content).toContain("Add @Flour{500g}.");
 		});
 
 		it("treats content as body (applies gram rules) when frontmatter has no closing delimiter", () => {
-			const input = "---\ntitle: Test\n## S\nAdd @Flour{200g}.\n";
+			const input = "---\ntitle: Test\n## S\nAdd @Flour {200g}.\n";
 			const { content } = formatGram(input);
-			expect(content).toContain("@flour{200g}");
+			expect(content).toContain("@Flour{200g}");
 		});
 	});
 });
@@ -742,17 +746,17 @@ describe("blanks and line breaks, as the parser reads them (#200)", () => {
 
 	it("keeps a byte order mark opening the file, and its frontmatter", () => {
 		const { content } = formatGram(
-			"\ufeff---\nauthor: Jean@Example.com\n---\nAdd @Flour.\n",
+			"\ufeff---\nauthor: Jean@Example.com\n---\nAdd @Flour {2}.\n",
 		);
 		expect(content).toBe(
-			"\ufeff---\nauthor: Jean@Example.com\n---\nAdd @flour.\n",
+			"\ufeff---\nauthor: Jean@Example.com\n---\nAdd @Flour{2}.\n",
 		);
 	});
 
 	it("finds a frontmatter written with lone CRs", () => {
 		expect(
-			formatGram("---\rauthor: Jean@Example.com\r---\rAdd @Flour.").content,
-		).toBe("---\nauthor: Jean@Example.com\n---\nAdd @flour.\n");
+			formatGram("---\rauthor: Jean@Example.com\r---\rAdd @Flour {2}.").content,
+		).toBe("---\nauthor: Jean@Example.com\n---\nAdd @Flour{2}.\n");
 	});
 
 	it("keeps a closing --- followed by U+FEFF, which is no fence (#206)", () => {
@@ -792,13 +796,13 @@ describe("rules 1-5 touch elements only (#201)", () => {
 				"## Dough ~{ -1.0 d }\n\nAdd @Flour {500.0 g}(Sifted @L)<@Sugar{ 1.50 kg }, ~{ 1.50 h} at ^{ 180 °C}(fan) until @salt={ to taste }.\n",
 			).content,
 		).toBe(
-			"## Dough ~{-1 d}\n\nAdd @flour{500 g}(Sifted @L)<@sugar{1.5 kg}, ~{1.5 h} at ^{180°C}(fan) until @salt={to taste}.\n",
+			"## Dough ~{-1 d}\n\nAdd @Flour{500 g}(Sifted @L)<@Sugar{1.5 kg}, ~{1.5 h} at ^{180°C}(fan) until @salt={to taste}.\n",
 		);
 	});
 
-	it("lowercases a reference's id, not the text braces after it", () => {
+	it("leaves a reference's id and the text braces after it", () => {
 		expect(formatGram("Add &@Flour{ 5.0 % }.\n").content).toBe(
-			"Add &@flour{ 5.0 % }.\n",
+			"Add &@Flour{ 5.0 % }.\n",
 		);
 	});
 
@@ -811,7 +815,7 @@ describe("rules 1-5 touch elements only (#201)", () => {
 
 	it("repairs a file the parser rejects, then formats its elements", () => {
 		expect(formatGram("Mix @Juice{ 1.0 } < @Lemon{ 2.0 }.\n").content).toBe(
-			"Mix @juice{1}<@lemon{2}.\n",
+			"Mix @Juice{1}<@Lemon{2}.\n",
 		);
 	});
 

@@ -46,7 +46,7 @@ A caller that already holds the source's AST (an editor keeps one per open docum
 
 Formatting rules enforced across `.gram` files (preserving frontmatter boundaries and target state text inside `={...}`):
 
-1. Lowercase ingredient IDs (`@Farine` → `@farine`)
+1. Ingredient IDs keep their case (`@Carambar` stays `@Carambar`: the case is the displayed name; `lowercasedIds` is always `0`)
 2. Remove space between `@id` and `{` (`@ing {10g}` → `@ing{10g}`)
 3. Trim spaces inside braces (`{ 10g }` → `{10g}`)
 4. Remove trailing decimal zeros after a point or comma (`{500.0g}` → `{500g}`, `{1,50}` → `{1,5}`, leaving `{1,000}` intact)

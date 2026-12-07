@@ -76,6 +76,16 @@ describe("licensing and packaging metadata", () => {
 		}
 	});
 
+	it("names every published package in the output exception package list", () => {
+		const match = rootExceptions.match(/running Gram \(([^)]+)\)/);
+		expect(match).not.toBeNull();
+		const packageList = match?.[1] ?? "";
+		for (const pkg of PUBLISHED_NPM_PACKAGES) {
+			expect(packageList).toContain(`\`@gram-lang/${pkg}\``);
+		}
+		expect(packageList).toContain("VS Code extension");
+	});
+
 	it("carries a bundler-preserved MIT SPDX header on shipped stylesheets", () => {
 		const gramCss = readFileSync(join(RENDERER_ROOT, "dist/gram.css"), "utf8");
 		expect(gramCss.startsWith("/*! SPDX-License-Identifier: MIT")).toBe(true);

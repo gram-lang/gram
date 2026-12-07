@@ -219,7 +219,7 @@ async function main() {
 		if (!options.skipNpm) {
 			steps.push(
 				"Resolve workspace versions on disk (node scripts/resolve-workspace-versions.cjs)",
-				"Publish packages to npm (npx changeset publish) [interactive 2FA]",
+				"Publish packages to npm (npx changeset publish --no-git-tag) [interactive 2FA]",
 				"Restore workspace dependencies in package.json (git checkout -- packages/*/package.json)",
 			);
 		}
@@ -231,7 +231,7 @@ async function main() {
 		}
 		steps.push(
 			`git tag -a ${tag} -m "chore: release ${tag}"`,
-			"git push origin main --tags",
+			`git push origin main ${tag}`,
 			`tea release create --tag "${tag}" --title "${tag}" --note "<extracted notes>"${options.draft ? " --draft" : ""}`,
 		);
 		steps.forEach((step, i) => console.log(`  ${i + 1}. ${step}`));
@@ -271,7 +271,7 @@ async function main() {
 			run("node scripts/resolve-workspace-versions.cjs");
 
 			console.log("   Running changeset publish (enter 2FA code / WebAuthn if prompted)...");
-			const publishResult = spawnSync("npx", ["changeset", "publish"], { stdio: "inherit" });
+			const publishResult = spawnSync("npx", ["changeset", "publish", "--no-git-tag"], { stdio: "inherit" });
 			publishStatus = publishResult.status ?? 1;
 		} catch (err) {
 			console.error("❌ Could not prepare or run the npm publication:", err);
@@ -330,9 +330,9 @@ async function main() {
 		console.log(`ℹ️  Git tag ${tag} already exists locally.`);
 	}
 
-	// 11. Push commit and tags to origin
+	// 11. Push commit and release tag to origin
 	console.log("🚀 Pushing to origin...");
-	run("git push origin main --tags", { stdio: "inherit" });
+	run(`git push origin main ${tag}`, { stdio: "inherit" });
 
 	// 12. Create release on Forgejo via tea
 	console.log("📢 Creating release on Forgejo via `tea`...");

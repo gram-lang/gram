@@ -128,7 +128,7 @@ describe("one parse per document per refresh", () => {
 		const edits = provideFormatting(result.state);
 		expect(parsed).toEqual([]);
 		expect(edits[0]?.newText).toBe(
-			"## Pâte\n\n[Mix] the @flour{500 g} and @water{300g}.\n",
+			"## Pâte\n\n[Mix] the @Flour{500 g} and @water{300g}.\n",
 		);
 	});
 
