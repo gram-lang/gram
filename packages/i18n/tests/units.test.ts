@@ -8,6 +8,7 @@ import {
 	UNIT_DICTIONARIES,
 	isMetricMassUnit,
 	toLargerMetricUnit,
+	unitSpelling,
 } from "../src/units";
 
 describe("normalizeUnit", () => {
@@ -268,5 +269,20 @@ describe("sameCountUnit", () => {
 	it("is never true for a mass or a volume", () => {
 		expect(sameCountUnit("g", "g")).toBe(false);
 		expect(sameCountUnit("l", "L")).toBe(false);
+	});
+});
+
+describe("unitSpelling", () => {
+	it("spells a spoon the reader's way, for any tag of the language", () => {
+		expect(unitSpelling("tbsp", "fr")).toBe("càs");
+		expect(unitSpelling("tsp", "fr-CA")).toBe("càc");
+		expect(unitSpelling("tbsp", "fr_FR")).toBe("càs");
+	});
+
+	it("keeps the canonical spelling otherwise", () => {
+		expect(unitSpelling("cup", "fr")).toBe("cup");
+		expect(unitSpelling("tbsp", "en")).toBe("tbsp");
+		expect(unitSpelling("tbsp")).toBe("tbsp");
+		expect(unitSpelling("tbsp", "")).toBe("tbsp");
 	});
 });

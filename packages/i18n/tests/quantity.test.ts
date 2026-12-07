@@ -551,6 +551,33 @@ describe("formatTerms, computed", () => {
 		expect(computed([t(20, "oz")], { buying: true })).toBe("1 1/4 lb");
 	});
 
+	it("climbs, for a reader of another language, only to a unit that language spells", () => {
+		const fr = { buying: true, lang: "fr" } as const;
+		// No French cup, however the spoons are written.
+		expect(computed([t(4, "cuillères à soupe")], fr)).toBe(
+			"4 cuillères à soupe",
+		);
+		expect(computed([t(12, "càs")], fr)).toBe("12 càs");
+		expect(computed([t(4, "c. à s.")], fr)).toBe("4 c. à s.");
+		expect(computed([t(12, "tbsp")], fr)).toBe("12 tbsp");
+		expect(computed([t(12, "tbsp")], { ...fr, lang: "fr_FR" })).toBe("12 tbsp");
+		// No French pound either: a "livre" is 500 g.
+		expect(computed([t(20, "onces")], fr)).toBe("20 onces");
+		// A cup the author wrote is still added up to.
+		expect(computed([t(1, "cup"), t(16, "càs")], fr)).toBe("2 cup");
+		// An English reader, or none named, keeps the climb to cups.
+		expect(computed([t(12, "tbsp")], { buying: true, lang: "en" })).toBe(
+			"3/4 cup",
+		);
+		expect(computed([t(12, "tbsp")], { buying: true, lang: "en-US" })).toBe(
+			"3/4 cup",
+		);
+		expect(computed([t(12, "tbsp")], { buying: true, lang: "en_US" })).toBe(
+			"3/4 cup",
+		);
+		expect(computed([t(12, "tbsp")], { buying: true })).toBe("3/4 cup");
+	});
+
 	it("leaves an amount that does not recompose exactly as it is without rounding", () => {
 		expect(computed([t(1.6, "cup")], { buying: true, rounding: false })).toBe(
 			"1.6 cup",

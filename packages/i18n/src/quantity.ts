@@ -8,6 +8,7 @@
  * (`termsOfUsage`, `termsOfAst`) and writes them back (`usageFromTerms`).
  */
 import { formatAmount, toKitchenFraction } from "./numbers";
+import { readerWrites } from "./unit-spellings";
 import {
 	type LadderStep,
 	ladderOf,
@@ -734,11 +735,14 @@ function computedGroup(
 	// (`34 tbsp` is over a cup, `12 tbsp` is `3/4 cup`), never to a near one
 	// (`3 tsp` stays in teaspoons).
 	const capSize = steps[capUnit] as number;
+	// A reader of another language gets only a unit it spells (no `cup` for
+	// a French reader, however the spoons are written).
 	const climbed = buying
 		? chain.find((u) => {
 				const size = steps[u] as number;
 				return (
 					size >= 4 * capSize &&
+					readerWrites(u, lang) &&
 					(total.min >= size || measured(total.min / size, u) !== undefined)
 				);
 			})
