@@ -49,6 +49,11 @@
 // resolved shares of a target written in grams with mass standardization off
 // (1066.6 KB). The margin is wider this time, so that the alarm rings on a
 // bundle that balloons rather than on each small step.
+// It went down from 1100 KB to 990 KB in 1.7.0: zod left the bundle (1074.8 KB
+// to 989.4 KB), then the TextMate grammar moved to a chunk loaded on demand,
+// the Ohm grammar lost its comments and the print stylesheets were minified
+// (960.2 KB). The budget follows the bundle down, about 3 % above it, or the
+// alarm would no longer ring.
 
 import { readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
@@ -58,7 +63,7 @@ const ASSETS_DIR = join(import.meta.dirname, "..", "dist", "_astro");
 const BUDGETS_KB = {
 	"playground chunk (client:only, but should not balloon)": {
 		pattern: /^GramPlayground\..*\.js$/,
-		maxKb: 1100,
+		maxKb: 990,
 	},
 };
 

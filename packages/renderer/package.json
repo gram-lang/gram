@@ -22,8 +22,8 @@
     "LICENSE-MIT"
   ],
   "scripts": {
-    "build": "tsup src/index.ts --format esm --dts --loader .css=text --tsconfig ../../tsconfig.build.json && node scripts/build-css.mjs",
-    "dev": "tsup src/index.ts --format esm --dts --loader .css=text --tsconfig ../../tsconfig.build.json --watch --onSuccess \"node scripts/build-css.mjs --watch\"",
+    "build": "tsup && node scripts/build-css.mjs",
+    "dev": "tsup --watch --onSuccess \"node scripts/build-css.mjs --watch\"",
     "typecheck": "tsc --noEmit",
     "test": "bun test --only-failures",
     "prepublishOnly": "npm run build"
