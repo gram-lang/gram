@@ -21,6 +21,7 @@ This page documents all features currently deprecated across Gram, categorized b
 | Programmatic integration of `@gram-lang/scheduler` | See [The `scheduleALAP` export](#the-schedulealap-export). |
 | Writing AI prompts with `@gram-lang/i18n` | See [The `getAiLanguageInstruction` export](#the-getailanguageinstruction-export). |
 | Reporting formatter changes with `@gram-lang/format` | See [The `summarizeChanges` export](#the-summarizechanges-export). |
+| Rendering or analyzing JSON built by your own code with `@gram-lang/renderer` or `@gram-lang/analyzer` | See [Alternative groups typed `group`](#alternative-groups-typed-group). |
 | Reading the strings of `@gram-lang/i18n` to build a custom view | See [The `runSheetRange` string](#the-runsheetrange-string) and [Playground view labels](#playground-view-labels). |
 
 To audit your application code, see [Identify deprecated usages in your codebase](#identify-deprecated-usages-in-your-codebase).
@@ -338,6 +339,22 @@ const { changes } = formatGram(source);
 for (const { rule, count } of listChanges(changes)) {
   console.log(`${rule}: ${count}`);
 }
+```
+
+### Alternative groups typed `group`
+
+<Since v="1.7.0" type="deprecated" />
+
+**Deprecated:** reading an alternative group typed `"group"` in `@gram-lang/renderer` and `@gram-lang/analyzer`. **Recommended replacement:** type it `"alternative"`, as `@gram-lang/kitchen` writes it.
+
+In the compiled JSON, an alternative group (`@butter|@margarine`) has the type `"alternative"`, in the shopping list as in the steps. The renderer and the analyzer also accept `"group"`, a type the compiled JSON does not define. JSON compiled by Gram is not affected: only JSON built or edited by your own code can carry it. Both keep reading it until 2.0.0.
+
+```json title="Before"
+{ "type": "group", "options": [] }
+```
+
+```json title="After"
+{ "type": "alternative", "options": [] }
 ```
 
 ### Backwards compatibility with older JSON

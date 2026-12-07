@@ -513,9 +513,11 @@ export function escapeMarkdownHtml(unsafe: string | null | undefined): string {
 /**
  * True for a shopping-list/cookware entry that's an alternative group
  * (`@a|@b`). Some older payloads use the `'group'` type instead of
- * `'alternative'` — both are accepted for backwards compatibility.
+ * `'alternative'`: it is still accepted, until 2.0.0
+ * (renderer-alternative-group-type).
  */
 export function isAlternativeGroup(item: { type?: string }): boolean {
+	// @remove-in: 2.0.0 [renderer-alternative-group-type]
 	return item.type === "alternative" || item.type === "group";
 }
 

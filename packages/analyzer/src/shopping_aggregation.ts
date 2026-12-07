@@ -10,6 +10,7 @@ function isStandardItem(item: ShoppingListEntry): item is ShoppingListItem {
 		!!item &&
 		item.type !== "composite" &&
 		item.type !== "alternative" &&
+		// @remove-in: 2.0.0 [renderer-alternative-group-type]
 		item.type !== "group"
 	);
 }

@@ -28,6 +28,8 @@ deprecations:
     files:
       - "packages/kitchen/src/types.ts"
       - "packages/kitchen/src/legacy-timings.ts"
+      - "packages/kitchen/src/processor.ts"
+      - "packages/kitchen/src/step-timing.ts"
 
   - id: kitchen-step-background-tasks
     layer: compiled-json
@@ -75,6 +77,7 @@ deprecations:
       - "packages/kitchen/src/types.ts"
       - "packages/kitchen/src/core.ts"
       - "packages/kitchen/src/recompute.ts"
+      - "packages/scheduler/src/types.ts"
 
   - id: kitchen-legacy-schedule-fallback
     layer: api
@@ -276,3 +279,15 @@ deprecations:
     files:
       - "packages/format/src/index.ts"
       - "packages/format/tests/formatter.test.ts"
+
+  - id: renderer-alternative-group-type
+    layer: renderer
+    deprecatedIn: "1.7.0"
+    targetRemoval: "2.0.0"
+    status: active
+    description: "The renderer and the analyzer still read an alternative group typed 'group' (in a shopping list or a step), a type the compiled JSON does not define: only 'alternative' is part of it"
+    replacement: "Type alternative groups 'alternative', as @gram-lang/kitchen writes them"
+    files:
+      - "packages/renderer/src/shared/utils.ts"
+      - "packages/renderer/src/shared/element.ts"
+      - "packages/analyzer/src/shopping_aggregation.ts"

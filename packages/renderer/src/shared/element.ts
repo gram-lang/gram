@@ -765,6 +765,7 @@ const strategies: Record<
 	},
 
 	// "group" AST nodes render identically to "alternative" ones.
+	// @remove-in: 2.0.0 [renderer-alternative-group-type]
 	group: (item, format, context) => {
 		return strategies.alternative!(item, format, context);
 	},

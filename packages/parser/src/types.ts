@@ -359,7 +359,8 @@ export interface TimerAST extends NodeAST {
 	name?: string | null;
 	/**
 	 * The text between the braces, trimmed (`1h30`, `1:30 h`, `5'30"`). The
-	 * compiler reads the duration from it; `quantity` stays for compatibility.
+	 * compiler reads the duration from it; `quantity` tells it whether the
+	 * time is a ratio to resolve first.
 	 */
 	raw: string;
 	/**

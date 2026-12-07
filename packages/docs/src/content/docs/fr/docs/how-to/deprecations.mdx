@@ -21,6 +21,7 @@ Cette page répertorie l'ensemble des éléments dépréciés dans Gram, organis
 | Intégration programmatique de `@gram-lang/scheduler` | Voir [L'export `scheduleALAP`](#lexport-schedulealap). |
 | Rédaction de prompts d'IA avec `@gram-lang/i18n` | Voir [L'export `getAiLanguageInstruction`](#lexport-getailanguageinstruction). |
 | Compte rendu des modifications du formateur avec `@gram-lang/format` | Voir [L'export `summarizeChanges`](#lexport-summarizechanges). |
+| Rendu ou analyse avec `@gram-lang/renderer` ou `@gram-lang/analyzer` d'un JSON produit par votre propre code | Voir [Groupes d'alternatives de type `group`](#groupes-dalternatives-de-type-group). |
 | Lecture des chaînes de `@gram-lang/i18n` pour construire une vue personnalisée | Consultez [La chaîne `runSheetRange`](#la-chaîne-runsheetrange) et [Libellés des vues du playground](#libellés-des-vues-du-playground). |
 
 Pour vérifier l'état de votre code applicatif, reportez-vous à la section [Identifier les usages dépréciés dans votre code](#identifier-les-usages-dépréciés-dans-votre-code).
@@ -338,6 +339,22 @@ const { changes } = formatGram(source);
 for (const { rule, count } of listChanges(changes)) {
   console.log(`${rule}: ${count}`);
 }
+```
+
+### Groupes d'alternatives de type `group`
+
+<Since v="1.7.0" type="deprecated" />
+
+**Déprécié :** la lecture par `@gram-lang/renderer` et `@gram-lang/analyzer` d'un groupe d'alternatives de type `"group"`. **Remplacement recommandé :** le type `"alternative"`, celui qu'écrit `@gram-lang/kitchen`.
+
+Dans le JSON compilé, un groupe d'alternatives (`@beurre|@margarine`) a le type `"alternative"`, dans la liste de courses comme dans les étapes. Le moteur de rendu et l'analyzer acceptent aussi `"group"`, un type que le JSON compilé ne définit pas. Le JSON compilé par Gram n'est pas concerné : seul un JSON produit ou modifié par votre propre code peut le porter. Tous deux le lisent encore jusqu'à la 2.0.0.
+
+```json title="Avant"
+{ "type": "group", "options": [] }
+```
+
+```json title="Après"
+{ "type": "alternative", "options": [] }
 ```
 
 ### Compatibilité avec les versions antérieures

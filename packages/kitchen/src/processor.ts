@@ -1658,6 +1658,7 @@ export function processSections(
 
 	const locationOf = (section: number) => sectionASTs[section]?.loc;
 	const { facts: stepFacts, schedules } = recipeTimings(sections);
+	// @remove-in: 2.0.0 [kitchen-step-timings]
 	const legacy = planLegacy(sections, schedules);
 	pushSchedulingWarnings(
 		registry.warnings,

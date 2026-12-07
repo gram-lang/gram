@@ -107,6 +107,7 @@ export function stepTiming(
 }
 
 /** A comment's place in the legacy pass: it takes no time. */
+// @remove-in: 2.0.0 [kitchen-step-timings]
 function commentSchedule(section: number, step: number): StepSchedule {
 	return {
 		taskId: taskIds.step(section, step),
