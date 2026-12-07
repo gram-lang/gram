@@ -20,7 +20,7 @@ Cette page répertorie l'ensemble des éléments dépréciés dans Gram, organis
 | Rendu de la recette HTML avec les options de `toHTML()` (`@gram-lang/renderer`) | Consultez [L'option `interactiveNutrition`](#loption-interactivenutrition) et [L'option `interactiveScaling`](#loption-interactivescaling). |
 | Intégration programmatique de `@gram-lang/scheduler` | Voir [L'export `scheduleALAP`](#lexport-schedulealap). |
 | Rédaction de prompts d'IA avec `@gram-lang/i18n` | Voir [L'export `getAiLanguageInstruction`](#lexport-getailanguageinstruction). |
-| Compte rendu des modifications du formateur avec `@gram-lang/format` | Voir [L'export `summarizeChanges`](#lexport-summarizechanges). |
+| Compte rendu des modifications du formateur avec `@gram-lang/format` | Voir [L'export `summarizeChanges`](#lexport-summarizechanges) et [Le compte `lowercasedIds`](#le-compte-lowercasedids). |
 | Rendu ou analyse avec `@gram-lang/renderer` ou `@gram-lang/analyzer` d'un JSON produit par votre propre code | Voir [Groupes d'alternatives de type `group`](#groupes-dalternatives-de-type-group). |
 | Lecture des chaînes de `@gram-lang/i18n` pour construire une vue personnalisée | Consultez [La chaîne `runSheetRange`](#la-chaîne-runsheetrange) et [Libellés des vues du playground](#libellés-des-vues-du-playground). |
 
@@ -339,6 +339,21 @@ const { changes } = formatGram(source);
 for (const { rule, count } of listChanges(changes)) {
   console.log(`${rule}: ${count}`);
 }
+```
+
+### Le compte `lowercasedIds`
+
+<Since v="1.7.0" type="deprecated" />
+
+**Déprécié :** le compte `lowercasedIds` de `FormatterChanges` dans `@gram-lang/format`. **Remplacement recommandé :** aucun, cessez simplement de le lire.
+
+Depuis la 1.6.4, le formateur conserve la casse d'un ingrédient telle qu'écrite (`@Carambar{15}` reste `@Carambar{15}`), car c'est le nom qu'affiche la recette. `lowercasedIds` vaut donc toujours `0`, et `listChanges` ne le renvoie jamais. Le champ reste dans `FormatterChanges` jusqu'à la 2.0.0.
+
+```typescript
+// Avant
+if (changes.lowercasedIds > 0) console.log(`${changes.lowercasedIds} ids en minuscules`);
+
+// Après : rien à lire, le formateur ne change plus la casse d'un identifiant
 ```
 
 ### Groupes d'alternatives de type `group`

@@ -280,6 +280,17 @@ deprecations:
       - "packages/format/src/index.ts"
       - "packages/format/tests/formatter.test.ts"
 
+  - id: format-lowercased-ids
+    layer: api
+    deprecatedIn: "1.7.0"
+    targetRemoval: "2.0.0"
+    status: active
+    description: "The lowercasedIds count of FormatterChanges in @gram-lang/format, always 0 since the formatter keeps an ingredient's case as written (the case is the name a recipe shows, #386)"
+    replacement: "Nothing to replace: stop reading lowercasedIds, as listChanges never reports it"
+    files:
+      - "packages/format/src/index.ts"
+      - "packages/cli/src/ui/format-summary.ts"
+
   - id: renderer-alternative-group-type
     layer: renderer
     deprecatedIn: "1.7.0"

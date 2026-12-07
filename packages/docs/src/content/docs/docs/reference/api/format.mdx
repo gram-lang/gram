@@ -21,7 +21,7 @@ interface FormatOptions {
 }
 
 interface FormatterChanges {
-  lowercasedIds: number;
+  lowercasedIds: number; // deprecated, always 0
   spacesBeforeBrace: number;
   spacesInsideBraces: number;
   trailingZeros: number;
@@ -54,6 +54,10 @@ listChanges(changes); // [{ rule: 'trailingZeros', count: 2 }, { rule: 'quantity
 
 :::caution[Deprecated]
 <Since v="1.7.0" type="deprecated" /> `summarizeChanges`, which writes the counts as one English line, is removed in 2.0.0. Use `listChanges` and write the counts in your own words. See [Deprecated features](/docs/how-to/deprecations/#the-summarizechanges-export).
+:::
+
+:::caution[Deprecated]
+<Since v="1.7.0" type="deprecated" /> `lowercasedIds` is always `0`, since the formatter keeps an ingredient's case as written (rule 1). It is removed in 2.0.0, and `listChanges` never reports it. See [Deprecated features](/docs/how-to/deprecations/#the-lowercasedids-count).
 :::
 
 <Since v="1.7.0" /> `options.ast` is the AST of `source`, as `getAST(source)` returns it, for a caller that already has one (the language server keeps one per open document): the formatter then skips its own parse, most of its cost on a long recipe. The output is the same with or without it. It is read, never changed, and used only when the repairs (rules 6 to 8) leave the text as it was; otherwise the repaired text is parsed as before. Pass only the AST of this very text.
@@ -107,7 +111,7 @@ Rules 1 to 5 touch the elements the parser finds (ingredients, references, cookw
 
 <CardGrid>
   <Card title="Quantities" icon="star">
-    - **1. Ids keep their case** (`lowercasedIds`, always `0`): `@Carambar` stays `@Carambar`, since the case written is the name the recipe shows. Before 1.6.4, the formatter lowercased ids.
+    - **1. Ids keep their case** (`lowercasedIds`, always `0`, deprecated): `@Carambar` stays `@Carambar`, since the case written is the name the recipe shows. Before 1.6.4, the formatter lowercased ids.
     - **2. No space before a brace** (`spacesBeforeBrace`): `@flour {200g}` → `@flour{200g}`.
     - **3. No space inside braces** (`spacesInsideBraces`): `{ 200g }` → `{200g}`.
     - **4. Trailing zeros** (`trailingZeros`): `{500.0g}` → `{500g}`, `{1,50 kg}` → `{1,5 kg}`. `{1,000 g}` is left as written: the compiler flags it (`AMBIGUOUS_NUMBER`).

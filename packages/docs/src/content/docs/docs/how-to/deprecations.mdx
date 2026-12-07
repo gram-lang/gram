@@ -20,7 +20,7 @@ This page documents all features currently deprecated across Gram, categorized b
 | Rendering the HTML recipe with `toHTML()` options (`@gram-lang/renderer`) | See [The `interactiveNutrition` option](#the-interactivenutrition-option) and [The `interactiveScaling` option](#the-interactivescaling-option). |
 | Programmatic integration of `@gram-lang/scheduler` | See [The `scheduleALAP` export](#the-schedulealap-export). |
 | Writing AI prompts with `@gram-lang/i18n` | See [The `getAiLanguageInstruction` export](#the-getailanguageinstruction-export). |
-| Reporting formatter changes with `@gram-lang/format` | See [The `summarizeChanges` export](#the-summarizechanges-export). |
+| Reporting formatter changes with `@gram-lang/format` | See [The `summarizeChanges` export](#the-summarizechanges-export) and [The `lowercasedIds` count](#the-lowercasedids-count). |
 | Rendering or analyzing JSON built by your own code with `@gram-lang/renderer` or `@gram-lang/analyzer` | See [Alternative groups typed `group`](#alternative-groups-typed-group). |
 | Reading the strings of `@gram-lang/i18n` to build a custom view | See [The `runSheetRange` string](#the-runsheetrange-string) and [Playground view labels](#playground-view-labels). |
 
@@ -339,6 +339,21 @@ const { changes } = formatGram(source);
 for (const { rule, count } of listChanges(changes)) {
   console.log(`${rule}: ${count}`);
 }
+```
+
+### The `lowercasedIds` count
+
+<Since v="1.7.0" type="deprecated" />
+
+**Deprecated:** the `lowercasedIds` count of `FormatterChanges` in `@gram-lang/format`. **Recommended replacement:** none, stop reading it.
+
+Since 1.6.4, the formatter keeps an ingredient's case as written (`@Carambar{15}` stays `@Carambar{15}`), because that case is the name the recipe shows. `lowercasedIds` is therefore always `0`, and `listChanges` never reports it. The field stays in `FormatterChanges` until 2.0.0.
+
+```typescript
+// Before
+if (changes.lowercasedIds > 0) console.log(`${changes.lowercasedIds} ids lowercased`);
+
+// After: nothing to read, the formatter no longer changes an id's case
 ```
 
 ### Alternative groups typed `group`

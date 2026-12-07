@@ -10,6 +10,7 @@ import {
  * every rule, so a new rule of the formatter does not build without its words.
  */
 const RULE_WORDS: Record<FormatterRule, [string, string, string]> = {
+	// @remove-in: 2.0.0 [format-lowercased-ids]
 	lowercasedIds: ["ID", "IDs", "lowercased"],
 	spacesBeforeBrace: ["space", "spaces", "before brace removed"],
 	spacesInsideBraces: ["brace", "braces", "interior trimmed"],

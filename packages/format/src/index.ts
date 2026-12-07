@@ -1,6 +1,10 @@
 import { getAST, type RecipeAST } from "@gram-lang/parser";
 
 export interface FormatterChanges {
+	/**
+	 * @deprecated Since 1.7.0, will be removed in 2.0.0. (Ref: format-lowercased-ids)
+	 * Always `0`: the formatter keeps an ingredient's case as written (#386).
+	 */
 	lowercasedIds: number;
 	spacesBeforeBrace: number;
 	spacesInsideBraces: number;
@@ -18,6 +22,7 @@ export interface FormatterChanges {
 
 export function hasChanges(changes: FormatterChanges): boolean {
 	return (
+		// @remove-in: 2.0.0 [format-lowercased-ids]
 		changes.lowercasedIds > 0 ||
 		changes.spacesBeforeBrace > 0 ||
 		changes.spacesInsideBraces > 0 ||
@@ -70,6 +75,7 @@ export function listChanges(changes: FormatterChanges): FormatterChange[] {
 export function summarizeChanges(changes: FormatterChanges): string {
 	const parts: string[] = [];
 	const p = (n: number, word: string) => `${n} ${word}${n > 1 ? "s" : ""}`;
+	// @remove-in: 2.0.0 [format-lowercased-ids]
 	if (changes.lowercasedIds > 0)
 		parts.push(`${p(changes.lowercasedIds, "ID")} lowercased`);
 	if (changes.spacesBeforeBrace > 0)
@@ -675,6 +681,7 @@ export function formatGram(
 	changes: FormatterChanges;
 } {
 	const changes: FormatterChanges = {
+		// @remove-in: 2.0.0 [format-lowercased-ids]
 		lowercasedIds: 0,
 		spacesBeforeBrace: 0,
 		spacesInsideBraces: 0,
