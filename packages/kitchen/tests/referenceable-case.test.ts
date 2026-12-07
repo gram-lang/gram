@@ -8,9 +8,9 @@ const undefinedRefs = (source: string) =>
 	);
 
 // `@&flour` mentions an ingredient written earlier. It finds it by registry
-// id, as the shopping list merges `@Flour` and `@flour`, and as `gram format`
-// lowercases ids: an error that formatting makes vanish would be a change of
-// meaning (found by the fuzzer, `format-preserves-meaning`).
+// id, as the shopping list merges `@Flour` and `@flour`. Found by the fuzzer
+// (`format-preserves-meaning`) while `gram format` still lowercased ids
+// (until #386): changing an id's case must not change the meaning.
 describe("@& reference to an ingredient written with other capitals", () => {
 	it("finds the ingredient whatever its case", () => {
 		expect(undefinedRefs("Add @Flour{100 g}.\n\nMix @&flour.\n")).toEqual([]);

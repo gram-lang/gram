@@ -67,7 +67,7 @@ title: Pancakes
 
 ##Batter
 
-Whisk @Flour {1.50 cup+2.0 tbsp} with @milk{ 1 cup-2 tbsp }.
+Whisk @flour {1.50 cup+2.0 tbsp} with @milk{ 1 cup-2 tbsp }.
 
 
 
@@ -90,7 +90,7 @@ Heat ^{180°C} and add @eggs{1-2}. ->&batter{}
   <TabItem label="changes">
 ```typescript
 {
-  lowercasedIds: 1, spacesBeforeBrace: 1, spacesInsideBraces: 1, trailingZeros: 2,
+  lowercasedIds: 0, spacesBeforeBrace: 1, spacesInsideBraces: 1, trailingZeros: 2,
   quantityOperatorSpacing: 2, temperatureSpacing: 1, compositeSeparatorSpacing: 0,
   arrowDeclarationSpacing: 1, headerSpacing: 1, tabsToSpaces: 0,
   consecutiveBlankLines: 1, trailingWhitespace: 0, eofNewline: false
@@ -107,7 +107,7 @@ Rules 1 to 5 touch the elements the parser finds (ingredients, references, cookw
 
 <CardGrid>
   <Card title="Quantities" icon="star">
-    - **1. Lowercase ids** (`lowercasedIds`): `@Flour` → `@flour`.
+    - **1. Ids keep their case** (`lowercasedIds`, always `0`): `@Carambar` stays `@Carambar`, since the case written is the name the recipe shows. Before 1.6.4, the formatter lowercased ids.
     - **2. No space before a brace** (`spacesBeforeBrace`): `@flour {200g}` → `@flour{200g}`.
     - **3. No space inside braces** (`spacesInsideBraces`): `{ 200g }` → `{200g}`.
     - **4. Trailing zeros** (`trailingZeros`): `{500.0g}` → `{500g}`, `{1,50 kg}` → `{1,5 kg}`. `{1,000 g}` is left as written: the compiler flags it (`AMBIGUOUS_NUMBER`).

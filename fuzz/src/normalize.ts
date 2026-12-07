@@ -61,32 +61,12 @@ function normalizeText(text: string, isLast: boolean): string {
 	return isLast ? out.replace(/[ \t]+$/, "") : out;
 }
 
-/**
- * Whether the children of `key` (inside `parent`) name ingredients as the
- * author wrote them: the registry's ingredients, the shopping list and a
- * composite's `{ parent }`. Rule 1 lowercases ingredient ids only, so only
- * there may a `name` or a `parent` differ in case; a cookware, a timer or a
- * reference (`&Dough`) keeps its case, and a change of it is a formatter bug.
- */
-function namesIngredients(
-	key: string,
-	parent: Record<string, unknown>,
-): boolean {
-	if (key === "shopping_list" || key === "composite") return true;
-	// `registry.ingredients`, not a section's `ingredients`: a section lists
-	// its references (`&Dough`) there too, whose case rule 1 never touches.
-	return key === "ingredients" && "cookware" in parent;
-}
-
-/** Rule 1's ingredient id, `@` included, as packages/format matches it. */
-const RULE_1_ID = /@[a-zA-Z][a-zA-Z0-9_-]*/g;
-
-export function normalize(value: unknown, inIngredient = false): unknown {
+export function normalize(value: unknown): unknown {
 	if (Array.isArray(value)) {
 		return value.map((v, i) =>
 			typeof v === "string"
 				? normalizeText(v, i === value.length - 1)
-				: normalize(v, inIngredient),
+				: normalize(v),
 		);
 	}
 	if (value && typeof value === "object") {
@@ -100,66 +80,6 @@ export function normalize(value: unknown, inIngredient = false): unknown {
 			// A warning's message quotes the source spelling (`"180 °C"`);
 			// its `code` and the rest of its fields are still compared.
 			if (key === "message" && "code" in record) continue;
-			// Rule 1 lowercases ingredient ids (`@Farine` → `@farine`), and
-			// an ingredient's displayed name follows the source's case.
-			// The same goes for a composite's parent as written (`<@Flour`,
-			// shown as is in a section's list: an id would show `citron-vert`)
-			// and for the reference a warning quotes (`&@Flour`), which
-			// follows the source's spelling like its `message` (#208).
-			// Only in an ingredient's context (`namesIngredients`): any other
-			// `name` is compared as written.
-			if (
-				((inIngredient && (key === "name" || key === "parent")) ||
-					(key === "item" && "code" in record)) &&
-				typeof v === "string"
-			) {
-				out[key] = v.toLowerCase();
-				continue;
-			}
-			// A reference to an ingredient keeps its `@` in its name (`&@Flour`,
-			// #208), and rule 1 lowercases the id after it, whatever the author
-			// typed before (`&#@Flour`, an invisible mark inside the name):
-			// canonicalize that id exactly as rule 1 does. A reference with no
-			// `@` (`&Dough`) is compared as written.
-			if (
-				key === "name" &&
-				record.type === "reference" &&
-				typeof v === "string"
-			) {
-				out[key] = v.replace(RULE_1_ID, (id) => id.toLowerCase());
-				continue;
-			}
-			// Rule 1 again: the glued parent a SPACED_COMPOSITE suggests
-			// (`<@Lemon`) quotes it as written, like `parent`. Today rule 6
-			// glues every `<` kitchen flags, so I6 skips those inputs; this
-			// keeps a blank kitchen would flag but rule 6 misses (a no-break
-			// space before the fix) from reporting a case change as a change
-			// of meaning. The same goes for the `@&Flour` a
-			// REFERENCE_TO_INGREDIENT suggests for `&Flour`: it quotes the
-			// name as written, like `item`. And for the name and the glued
-			// spelling an ALIAS_AFTER_BLANK suggests (`@Huile:d'olive{10ml}`):
-			// its `alias` stays compared as written, and so does the step's
-			// text that holds it.
-			if (
-				key === "data" &&
-				(record.code === "SPACED_COMPOSITE" ||
-					record.code === "REFERENCE_TO_INGREDIENT" ||
-					record.code === "ALIAS_AFTER_BLANK") &&
-				v &&
-				typeof v === "object" &&
-				typeof (v as { suggestion?: unknown }).suggestion === "string"
-			) {
-				const data = v as { suggestion: string; name?: unknown };
-				out[key] = normalize({
-					...data,
-					suggestion: data.suggestion.toLowerCase(),
-					...(record.code === "ALIAS_AFTER_BLANK" &&
-					typeof data.name === "string"
-						? { name: data.name.toLowerCase() }
-						: {}),
-				});
-				continue;
-			}
 			// Rule 4 drops a number's trailing decimal zeros (`1.30` → `1.3`),
 			// and the duration an INVALID_DURATION suggests (`~{1.30% h}` →
 			// `1.30 h`, since 1.6) quotes the source spelling, like its
@@ -179,7 +99,7 @@ export function normalize(value: unknown, inIngredient = false): unknown {
 				});
 				continue;
 			}
-			out[key] = normalize(v, inIngredient || namesIngredients(key, record));
+			out[key] = normalize(v);
 		}
 		return out;
 	}
