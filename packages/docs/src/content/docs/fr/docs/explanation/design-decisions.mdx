@@ -19,7 +19,7 @@ Cooklang brille si vous cherchez un balisage léger accompagné d'applications m
 
 ## Hors-ligne et déterministe
 
-Tout le [pipeline de compilation](/fr/docs/explanation/engine/lifecycle/) (parsing, résolution de modules, mise à l'échelle, ordonnancement ALAP, analyse des masses et de la nutrition, rendu) tourne en local, sans appel réseau ni IA. Pour un même fichier `.gram` et une même base `ingredients.yaml`, le compilateur sort toujours exactement le même JSON. Il ne devine aucune quantité manquante et ne réécrit pas vos instructions.
+Tout le [pipeline de compilation](/fr/docs/explanation/engine/lifecycle/) (parsing, résolution de modules, adaptation des quantités, ordonnancement ALAP, analyse des masses et de la nutrition, rendu) tourne en local, sans appel réseau ni IA. Pour un même fichier `.gram` et une même base `ingredients.yaml`, le compilateur sort toujours exactement le même JSON. Il s'en tient à ce qui est écrit et à la configuration explicite : il ne devine ni langue, ni densité, ni unité étrangère, et ne réécrit pas vos instructions ; dès qu'une donnée manque ou reste ambiguë, il conserve l'original ou émet un avertissement.
 
 Les seules commandes assistées par IA se trouvent dans la CLI : `gram import` (pour convertir une page web, un bloc JSON-LD ou une vidéo YouTube en `.gram`), `gram db enrich` (pour proposer des densités ou valeurs nutritionnelles manquantes) et `gram db lint` (pour repérer les doublons ou incohérences de pluriel dans `ingredients.yaml`), toujours avec validation interactive avant écriture. Toutes trois sont strictement optionnelles et utilisent votre propre clé API (BYOK). Ni le compilateur, ni le serveur de langage, ni le moteur de rendu n'en dépendent.
 
