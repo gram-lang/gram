@@ -50,6 +50,34 @@ export function outputById(id: string): OutputDefinition | undefined {
 	return outputs.find((output) => output.id === id);
 }
 
+/** Whether `output` is a view laid out in time: it reads the run sheet. */
+export function isTimedView(output: OutputDefinition | undefined): boolean {
+	return output?.kind === "renderer" && output.needs.includes("runSheet");
+}
+
+function firstId(
+	test: (output: OutputDefinition) => boolean,
+	fallback?: OutputDefinition,
+): string {
+	const output = outputs.find(test) ?? fallback ?? outputs[0];
+	if (!output) throw new Error("The renderer registers no output.");
+	return output.id;
+}
+
+/** The output shown first: the registry's first view. */
+export const INITIAL_OUTPUT_ID: string = firstId(
+	(output) => output.kind === "renderer",
+);
+
+/** The inspector the "Inspect" tab opens first: the tree, else the first inspector. */
+export const INITIAL_INSPECTOR_ID: string = firstId(
+	(output) => output.kind === "inspector" && output.presentation === "tree",
+	outputs.find((output) => output.kind === "inspector"),
+);
+
+/** The view that shows the run sheet: the first view laid out in time. */
+export const TIMED_VIEW_ID: string = firstId(isTimedView);
+
 /** The formats of an output the playground can show, in the renderer's order. `[]` for an inspector. */
 export function screenFormatsOf(
 	output: OutputDefinition | undefined,

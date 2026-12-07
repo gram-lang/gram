@@ -1,15 +1,15 @@
 /*
  * The views protocol of the language server, as the extension reads it. The
- * shapes are the server's own (`language-server/src/protocol.ts`), imported
+ * shapes are the server's own (`@gram-lang/language-server/protocol`), imported
  * as types only: nothing of the server is bundled, and the two cannot drift.
  * What is here is the client's: reading what the server and the page send.
  */
 
 import type {
 	InspectorPayload,
+	Session,
 	ViewsCapability,
-} from "@gram-lang/language-server/src/protocol";
-import type { Session } from "@gram-lang/language-server/src/protocol";
+} from "@gram-lang/language-server/protocol";
 
 export type {
 	InspectorPayload,
@@ -21,7 +21,7 @@ export type {
 	SessionStrings,
 	ViewUpdate,
 	ViewsCapability,
-} from "@gram-lang/language-server/src/protocol";
+} from "@gram-lang/language-server/protocol";
 
 /** One output the server can render, from `capabilities.experimental.gramViews`. */
 export type OutputInfo = ViewsCapability["outputs"][number];
@@ -33,6 +33,16 @@ export type OutputInfo = ViewsCapability["outputs"][number];
  */
 export const isPlanned = (output: OutputInfo): boolean =>
 	output.kind === "renderer" && (output.needs ?? []).includes("runSheet");
+
+/** The output of `Gram: Live Preview`: the server's first view. */
+export const previewOf = (
+	outputs: readonly OutputInfo[],
+): OutputInfo | undefined => outputs.find((o) => o.kind === "renderer");
+
+/** The output of `Gram: Run Sheet`: the server's first view laid out in time. */
+export const runSheetOf = (
+	outputs: readonly OutputInfo[],
+): OutputInfo | undefined => outputs.find(isPlanned);
 
 /**
  * A change to the session asked by the page: each part given replaces the

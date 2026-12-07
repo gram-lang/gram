@@ -111,6 +111,12 @@ A client opts into the protocol by providing `initializationOptions: { views: tr
 
 The `initialize` response advertises available views via `capabilities.experimental.gramViews`: `outputs` describes each output's `id`, `kind`, and localized `label` (matching the editor's language), plus, for a view, what it `needs` from the plan (a view that needs `runSheet` is laid out in time, so a client offers its serving time controls), while `strings` provides UI translations for surrounding panel controls (`strings.serving` for the serving time field and its suggestions, `strings.session` for the scale, baker's reference and stock controls). Output IDs align with the renderer's exported list: `recipe` and `runSheet` (`kind: "renderer"`), plus `ast`, `json`, and `json-tree` (`kind: "inspector"`). Client implementations consuming this list dynamically support newly added views without requiring client-side updates.
 
+<Since v="1.7.0" /> A client written in TypeScript can read the shapes of this protocol (`GramInitializationOptions`, `ViewsCapability`, `ViewUpdate`, `SessionChoices`, ...) from `@gram-lang/language-server/protocol`, as types only: nothing of the server is loaded. They refer to types of `@gram-lang/renderer` and `@gram-lang/i18n`, which the client then needs among its development dependencies.
+
+```typescript
+import type { ViewUpdate, ViewsCapability } from '@gram-lang/language-server/protocol';
+```
+
 - With `state: "ok"`, `payload` contains the rendered HTML for a view, or `null` if the recipe has no corresponding content (such as a run sheet for a recipe without schedulable steps). For inspectors, `payload` is `{ presentation, language, text }`: formatted source text for a code pane (`presentation: "code"`, highlighted as `json` or `scheme`), or structured HTML for an interactive tree view (`presentation: "tree"`).
 - With `state: "paused"`, compilation errors prevent view updates and `payload` is omitted: editor clients should retain their last valid rendered view and surface the failure via `error` (`title`, `description`, `code`, `message`, and source `range`). The error title is localized using the editor's configured locale (`locale` from `initialize`). Full error details continue to be reported via standard LSP diagnostics.
 

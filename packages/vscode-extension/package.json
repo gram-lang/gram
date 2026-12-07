@@ -1,7 +1,7 @@
 {
   "name": "gram-lang",
-  "displayName": "Gram - Recipe Language",
-  "description": "Syntax highlighting and language intelligence for Gram recipe files",
+  "displayName": "%displayName%",
+  "description": "%description%",
   "version": "1.6.3",
   "private": true,
   "qna": false,
@@ -9,6 +9,7 @@
   "license": "GPL-3.0-or-later",
   "author": "gram-lang",
   "main": "./dist/extension.cjs",
+  "l10n": "./l10n",
   "icon": "media/icon.png",
   "repository": {
     "type": "git",
@@ -36,27 +37,27 @@
     "commands": [
       {
         "command": "gram.showView",
-        "title": "Gram: Show View...",
+        "title": "%command.showView.title%",
         "icon": "$(layout-panel)"
       },
       {
         "command": "gram.showPreview",
-        "title": "Gram: Live Preview",
+        "title": "%command.showPreview.title%",
         "icon": "$(open-preview)"
       },
       {
         "command": "gram.showNutrition",
-        "title": "Gram: Macros",
+        "title": "%command.showNutrition.title%",
         "icon": "$(symbol-numeric)"
       },
       {
         "command": "gram.showRunSheet",
-        "title": "Gram: Run Sheet",
+        "title": "%command.showRunSheet.title%",
         "icon": "$(checklist)"
       },
       {
         "command": "gram.showGantt",
-        "title": "Gram: Gantt Chart (deprecated, opens the run sheet)",
+        "title": "%command.showGantt.title%",
         "icon": "$(graph)"
       }
     ],
@@ -106,7 +107,7 @@
         "gram.ingredientDatabase.path": {
           "type": "string",
           "default": "",
-          "description": "Path to a YAML ingredient database file. Leave empty to use the database: of the workspace's .gram/config.yaml, else .gram/ingredients.yaml in the workspace root."
+          "description": "%config.ingredientDatabase.path.description%"
         },
         "gram.miseEnPlace": {
           "type": "string",
@@ -116,12 +117,12 @@
             "perDay"
           ],
           "enumDescriptions": [
-            "Each section's mise en place happens right before that section.",
-            "All the mise en place happens at the start of the recipe.",
-            "The mise en place of each working day happens at the start of that day (days come from the sections' ~{-Nd} anchors)."
+            "%config.miseEnPlace.perSection%",
+            "%config.miseEnPlace.upfront%",
+            "%config.miseEnPlace.perDay%"
           ],
           "default": "perSection",
-          "description": "When the mise en place (gathering and preparing ingredients and cookware) is planned. Drives the total time in the preview, the run sheet and the title hint."
+          "description": "%config.miseEnPlace.description%"
         },
         "gram.rests": {
           "type": "string",
@@ -131,12 +132,12 @@
             "longest"
           ],
           "enumDescriptions": [
-            "A rest written as a range (~_{12-24h}) lasts the shortest of it: ready as early as it can be.",
-            "A rest written as a range lasts the middle of it.",
-            "A rest written as a range lasts the longest of it."
+            "%config.rests.shortest%",
+            "%config.rests.balanced%",
+            "%config.rests.longest%"
           ],
           "default": "shortest",
-          "description": "How long a rest written as a range lasts. An exact rest and an active timer (~{20-25min}, planned on its longest figure) are not affected. Drives the total time in the preview, the run sheet and the title hint."
+          "description": "%config.rests.description%"
         },
         "gram.comments": {
           "type": "string",
@@ -145,11 +146,11 @@
             "hide"
           ],
           "enumDescriptions": [
-            "The comments of the recipe (// like this) are shown in the preview and the run sheet, discreetly in the run sheet.",
-            "The comments of the recipe are left out of the preview and the run sheet."
+            "%config.comments.show%",
+            "%config.comments.hide%"
           ],
           "default": "show",
-          "description": "Whether the preview and the run sheet show the comments of the recipe: the notes alone on a line and the ones at the end of a line."
+          "description": "%config.comments.description%"
         },
         "gram.nutritionBasis": {
           "type": "string",
@@ -160,18 +161,18 @@
             "per100g"
           ],
           "enumDescriptions": [
-            "Per 100 g and per portion side by side, with the whole recipe under them.",
-            "Always the whole recipe.",
-            "Always per portion (the whole recipe when the recipe declares no portions).",
-            "Always per 100 g."
+            "%config.nutritionBasis.auto%",
+            "%config.nutritionBasis.total%",
+            "%config.nutritionBasis.perPortion%",
+            "%config.nutritionBasis.per100g%"
           ],
           "default": "auto",
-          "description": "Which nutrition basis the preview shows. With auto, per 100 g and per portion side by side; any other value pins one."
+          "description": "%config.nutritionBasis.description%"
         },
         "gram.bakersMathOnly": {
           "type": "boolean",
           "default": false,
-          "description": "Show only the baker's percentages in the preview, without the weights."
+          "description": "%config.bakersMathOnly.description%"
         },
         "gram.stepQuantities": {
           "type": "string",
@@ -180,11 +181,11 @@
             "hide"
           ],
           "enumDescriptions": [
-            "The quantity of each ingredient is written in the text of the steps, after its name.",
-            "The steps name the ingredients only; their quantities stay in the ingredient lists and in the tooltip."
+            "%config.stepQuantities.show%",
+            "%config.stepQuantities.hide%"
           ],
           "default": "show",
-          "description": "Whether the preview writes the quantities of the ingredients in the text of the steps."
+          "description": "%config.stepQuantities.description%"
         },
         "gram.clock": {
           "type": "string",
@@ -194,32 +195,32 @@
             "24h"
           ],
           "enumDescriptions": [
-            "As your system's region writes the time. Without auto, the `clock` setting of the project's .gram/config.yaml is used when it sets one.",
-            "12 hours: 1:00 PM.",
-            "24 hours: 13:00."
+            "%config.clock.auto%",
+            "%config.clock.12h%",
+            "%config.clock.24h%"
           ],
           "default": "auto",
-          "description": "How the run sheet and the serving time suggestions write the times of day."
+          "description": "%config.clock.description%"
         },
         "gram.bakersMath": {
           "type": "boolean",
           "default": true,
-          "description": "Compute the baker's percentages, from the ingredient marked with * in the recipe."
+          "description": "%config.bakersMath.description%"
         },
         "gram.massStandardization": {
           "type": "boolean",
           "default": true,
-          "description": "Convert the quantities to grams with the ingredient database."
+          "description": "%config.massStandardization.description%"
         },
         "gram.yieldCalculation": {
           "type": "boolean",
           "default": true,
-          "description": "Account for the part of an ingredient lost when it is prepared (peel, stones), so the weight to buy differs from the weight used."
+          "description": "%config.yieldCalculation.description%"
         },
         "gram.nutritionEstimation": {
           "type": "boolean",
           "default": true,
-          "description": "Estimate the nutrition of the recipe from the ingredient database."
+          "description": "%config.nutritionEstimation.description%"
         }
       }
     },

@@ -20,6 +20,7 @@ This page documents all features currently deprecated across Gram, categorized b
 | Rendering the HTML recipe with `toHTML()` options (`@gram-lang/renderer`) | See [The `interactiveNutrition` option](#the-interactivenutrition-option) and [The `interactiveScaling` option](#the-interactivescaling-option). |
 | Programmatic integration of `@gram-lang/scheduler` | See [The `scheduleALAP` export](#the-schedulealap-export). |
 | Writing AI prompts with `@gram-lang/i18n` | See [The `getAiLanguageInstruction` export](#the-getailanguageinstruction-export). |
+| Reporting formatter changes with `@gram-lang/format` | See [The `summarizeChanges` export](#the-summarizechanges-export). |
 | Reading the strings of `@gram-lang/i18n` to build a custom view | See [The `runSheetRange` string](#the-runsheetrange-string) and [Playground view labels](#playground-view-labels). |
 
 To audit your application code, see [Identify deprecated usages in your codebase](#identify-deprecated-usages-in-your-codebase).
@@ -315,6 +316,28 @@ const instruction = getAiLanguageInstruction('fr');
 
 // After
 const instruction = 'Respond exclusively in French.';
+```
+
+### The `summarizeChanges` export
+
+<Since v="1.7.0" type="deprecated" />
+
+**Deprecated:** the `summarizeChanges` export of `@gram-lang/format`. **Recommended replacement:** `listChanges`, which returns each rule that changed with its count, written in your own words.
+
+`summarizeChanges(changes)` writes the formatter's counts as one English line. The wording belongs to each tool, in its own language, so `@gram-lang/format` now gives the counts as data. The export keeps working until 2.0.0.
+
+```typescript
+// Before
+import { formatGram, summarizeChanges } from '@gram-lang/format';
+const { changes } = formatGram(source);
+console.log(summarizeChanges(changes));
+
+// After
+import { formatGram, listChanges } from '@gram-lang/format';
+const { changes } = formatGram(source);
+for (const { rule, count } of listChanges(changes)) {
+  console.log(`${rule}: ${count}`);
+}
 ```
 
 ### Backwards compatibility with older JSON

@@ -13,7 +13,8 @@ The canonical code formatter for `.gram` files. It powers the `gram format` CLI 
 ```typescript
 function formatGram(source: string, options?: FormatOptions): { content: string; changes: FormatterChanges }
 function hasChanges(changes: FormatterChanges): boolean
-function summarizeChanges(changes: FormatterChanges): string
+function listChanges(changes: FormatterChanges): FormatterChange[]
+function summarizeChanges(changes: FormatterChanges): string // deprecated
 
 interface FormatOptions {
   ast?: RecipeAST; // the AST of `source`, from @gram-lang/parser
@@ -34,9 +35,26 @@ interface FormatterChanges {
   trailingWhitespace: number;
   eofNewline: boolean;
 }
+
+type FormatterRule = keyof FormatterChanges;
+
+interface FormatterChange {
+  rule: FormatterRule;
+  count: number; // at least 1; `eofNewline` counts 1
+}
 ```
 
-`formatGram` returns the formatted source and a count of edits per rule. `hasChanges` tells whether anything changed (what `gram format --check` relies on), and `summarizeChanges` writes the counts as one line (`2 trailing zeros removed · 2 sums spacing fixed`).
+`formatGram` returns the formatted source and a count of edits per rule. `hasChanges` tells whether anything changed (what `gram format --check` relies on).
+
+<Since v="1.7.0" /> `listChanges` returns the rules that changed the source, with their counts, in the order of `FormatterChanges`: data with no words, which a tool writes in its own language (`gram format` prints `2 trailing zeros removed · 2 sums spacing fixed`).
+
+```typescript
+listChanges(changes); // [{ rule: 'trailingZeros', count: 2 }, { rule: 'quantityOperatorSpacing', count: 2 }]
+```
+
+:::caution[Deprecated]
+<Since v="1.7.0" type="deprecated" /> `summarizeChanges`, which writes the counts as one English line, is removed in 2.0.0. Use `listChanges` and write the counts in your own words. See [Deprecated features](/docs/how-to/deprecations/#the-summarizechanges-export).
+:::
 
 <Since v="1.7.0" /> `options.ast` is the AST of `source`, as `getAST(source)` returns it, for a caller that already has one (the language server keeps one per open document): the formatter then skips its own parse, most of its cost on a long recipe. The output is the same with or without it. It is read, never changed, and used only when the repairs (rules 6 to 8) leave the text as it was; otherwise the repaired text is parsed as before. Pass only the AST of this very text.
 

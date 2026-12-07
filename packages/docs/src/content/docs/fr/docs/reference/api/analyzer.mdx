@@ -129,6 +129,15 @@ Chaque référentiel est calculé directement à partir des sommes non arrondies
 
 L'inventaire des nutriments gérés, leurs unités et leurs règles d'arrondi proviennent d'une table unique exportée `NUTRIENTS`, assurant une parité stricte entre `gram db enrich`, `gram db lint`, `gram db search`, l'infobulle du serveur LSP et l'ensemble des moteurs de rendu.
 
+Le sous-chemin `@gram-lang/analyzer/nutrients` exporte cette table sans le reste de l'analyseur, pour un bundle de navigateur. <Since v="1.7.0" /> Il regroupe aussi les règles d'une étiquette nutritionnelle, que toutes les vues appliquent de la même façon :
+
+| Export | Règle |
+|---|---|
+| `saltFromSodium(sodiumMg)` | Le sel en grammes à partir du sodium en milligrammes (× 2,5), à deux décimales. |
+| `kcalToKj(kcal)` | Les kilojoules à partir des kilocalories (× 4,184), arrondis. |
+| `REFERENCE_INTAKES` | Les apports de référence d'un adulte type (2000 kcal), selon le règlement européen 1169/2011, par nutriment (`salt` à la place de `sodium`). |
+| `referenceIntakePercent(key, value)` | Une valeur en pourcentage entier de son apport de référence, ou `undefined` pour un nutriment qui n'en a pas (les fibres, par exemple). |
+
 ## `diffRecipes`
 
 ```typescript

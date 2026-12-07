@@ -1,0 +1,5 @@
+{
+  "The Gram language server failed to start: {0}": "Le serveur de langage Gram n'a pas pu démarrer : {0}",
+  "Show a view of the recipe": "Afficher une vue de la recette",
+  "The Gantt chart has been replaced by the run sheet. `Gram: Gantt Chart` opens it for now and will be removed in 2.0.0: use `Gram: Run Sheet`.": "Le diagramme de Gantt a laissé place au plan de marche. `Gram : Diagramme de Gantt` l'ouvre pour l'instant et disparaîtra en 2.0.0 : utilisez `Gram : Plan de marche`."
+}

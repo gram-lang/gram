@@ -20,6 +20,7 @@ Cette page répertorie l'ensemble des éléments dépréciés dans Gram, organis
 | Rendu de la recette HTML avec les options de `toHTML()` (`@gram-lang/renderer`) | Consultez [L'option `interactiveNutrition`](#loption-interactivenutrition) et [L'option `interactiveScaling`](#loption-interactivescaling). |
 | Intégration programmatique de `@gram-lang/scheduler` | Voir [L'export `scheduleALAP`](#lexport-schedulealap). |
 | Rédaction de prompts d'IA avec `@gram-lang/i18n` | Voir [L'export `getAiLanguageInstruction`](#lexport-getailanguageinstruction). |
+| Compte rendu des modifications du formateur avec `@gram-lang/format` | Voir [L'export `summarizeChanges`](#lexport-summarizechanges). |
 | Lecture des chaînes de `@gram-lang/i18n` pour construire une vue personnalisée | Consultez [La chaîne `runSheetRange`](#la-chaîne-runsheetrange) et [Libellés des vues du playground](#libellés-des-vues-du-playground). |
 
 Pour vérifier l'état de votre code applicatif, reportez-vous à la section [Identifier les usages dépréciés dans votre code](#identifier-les-usages-dépréciés-dans-votre-code).
@@ -162,7 +163,7 @@ Le diagramme de Gantt historique est officiellement remplacé par le [plan de ma
 | `toGanttHTML()`, `attachGanttInteractivity()`, `formatTime()`, `formatAxisTime()` et types `Gantt*` (`@gram-lang/renderer`) | Utilisez les fonctions de rendu du plan de marche (`runSheetToHTML()`, `runSheetToText()`, `runSheetToMarkdown()`, `runSheetToPrintHTML()`) sur l'objet `RunSheet` issu de `runSheet()`, ou concevez votre propre vue personnalisée à partir de ces données. |
 | `@gram-lang/renderer/gantt.css` | Non requis : les styles du plan de marche sont désormais intégrés directement dans `gram.css`. |
 | Clés `gantt_*` de `playground.views` (`@gram-lang/i18n`) | Non requis : le plan de marche s'appuie sur les clés `runSheet*` du dictionnaire du renderer. |
-| Commande `gram.showGantt`, `Gram: Gantt Chart` (VS Code) | Commande `gram.showRunSheet` (`Gram: Run Sheet`). L'ancienne commande ouvre la nouvelle vue tout en affichant un avertissement explicatif unique. |
+| Commande `gram.showGantt`, `Gram : Diagramme de Gantt` (VS Code) | Commande `gram.showRunSheet` (`Gram : Plan de marche`). L'ancienne commande ouvre la nouvelle vue tout en affichant un avertissement explicatif unique. |
 | Notification `gram/ganttUpdated` (serveur de langage) | Lisez `gram/viewUpdated` pour la sortie `runSheet` (voir [Notification d'aperçu du serveur de langage](#notification-daperçu-du-serveur-de-langage)), ou consommez directement les données de la recette compilée. |
 
 La fonction `toGanttHTML()` émet un avertissement unique dans la console lors de son exécution.
@@ -315,6 +316,28 @@ const instruction = getAiLanguageInstruction('fr');
 
 // Après
 const instruction = 'Respond exclusively in French.';
+```
+
+### L'export `summarizeChanges`
+
+<Since v="1.7.0" type="deprecated" />
+
+**Déprécié :** l'export `summarizeChanges` de `@gram-lang/format`. **Remplacement recommandé :** `listChanges`, qui renvoie chaque règle appliquée avec son compte, à écrire avec vos propres mots.
+
+`summarizeChanges(changes)` écrit les comptes du formateur sur une ligne en anglais. La formulation revient à chaque outil, dans sa propre langue : `@gram-lang/format` donne donc désormais les comptes sous forme de données. L'export reste disponible jusqu'à la 2.0.0.
+
+```typescript
+// Avant
+import { formatGram, summarizeChanges } from '@gram-lang/format';
+const { changes } = formatGram(source);
+console.log(summarizeChanges(changes));
+
+// Après
+import { formatGram, listChanges } from '@gram-lang/format';
+const { changes } = formatGram(source);
+for (const { rule, count } of listChanges(changes)) {
+  console.log(`${rule}: ${count}`);
+}
 ```
 
 ### Compatibilité avec les versions antérieures

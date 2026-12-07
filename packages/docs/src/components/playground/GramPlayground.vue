@@ -46,7 +46,11 @@ import {
 	suggestServeTimes,
 } from "@gram-lang/renderer";
 import {
+	INITIAL_INSPECTOR_ID,
+	INITIAL_OUTPUT_ID,
+	TIMED_VIEW_ID,
 	formatFor,
+	isTimedView,
 	outputById,
 	inspectorOptions,
 	paneOf,
@@ -158,7 +162,7 @@ const errorFiles = computed(() => {
 // The output shown (an id of the renderer's `outputs`: a view or an
 // inspector) and, for a view, its format. A format the new output does not
 // have falls back on its first.
-const outputId = ref("recipe");
+const outputId = ref(INITIAL_OUTPUT_ID);
 const format = ref<Format>("html");
 const currentOutput = computed(() => outputById(outputId.value));
 const formatOptions = computed(() =>
@@ -169,7 +173,7 @@ const formatOptions = computed(() =>
 );
 const pane = computed(() => paneOf(currentOutput.value, format.value));
 // The inspector the "Inspect" tab opens: the last one shown, the tree first.
-const lastInspectorId = ref("json-tree");
+const lastInspectorId = ref(INITIAL_INSPECTOR_ID);
 watch(outputId, () => {
 	format.value = formatFor(currentOutput.value, format.value);
 	if (currentOutput.value?.kind === "inspector") {
@@ -318,7 +322,7 @@ function closeStudio() {
  * screen, the studio closes so the plan can be seen.
  */
 function showRunSheet() {
-	outputId.value = "runSheet";
+	outputId.value = TIMED_VIEW_ID;
 	if (!isWideScreen.value) {
 		isDrawerOpen.value = false;
 		mobileTab.value = "preview";
@@ -754,8 +758,7 @@ function renderCurrentOutput(result: any, composedAst: unknown): string | null {
 	const input = prepareInput(result);
 	// The plan is checked whenever there is one to check, whatever is shown,
 	// so a mistake in the plan's controls is said where they are.
-	const needsPlan =
-		output.kind === "renderer" && output.needs.includes("runSheet");
+	const needsPlan = isTimedView(output);
 	if (result?.tasks && (plan.value.serveAt || needsPlan)) {
 		try {
 			void input.runSheet;

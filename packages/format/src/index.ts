@@ -34,6 +34,39 @@ export function hasChanges(changes: FormatterChanges): boolean {
 	);
 }
 
+/** One rule of the formatter, by its key in `FormatterChanges`. */
+export type FormatterRule = keyof FormatterChanges;
+
+/** How many times one rule changed the source. */
+export interface FormatterChange {
+	rule: FormatterRule;
+	/** At least 1. `eofNewline` counts 1 when the final newline was added. */
+	count: number;
+}
+
+/**
+ * The rules that changed the source, with their counts, in the order of
+ * `FormatterChanges`: data only, so each surface writes them in its own words
+ * and language. `[]` when nothing changed.
+ */
+export function listChanges(changes: FormatterChanges): FormatterChange[] {
+	const list: FormatterChange[] = [];
+	for (const rule of Object.keys(changes) as FormatterRule[]) {
+		const value = changes[rule];
+		const count = typeof value === "boolean" ? Number(value) : value;
+		if (count > 0) list.push({ rule, count });
+	}
+	return list;
+}
+
+/**
+ * The changes as one English line (`2 trailing zeros removed · 1 sum spacing
+ * fixed`).
+ *
+ * @deprecated Since 1.7.0, will be removed in 2.0.0. (Ref: format-summarize-changes)
+ * Use `listChanges` and write the counts in the surface's own words.
+ */
+// @remove-in: 2.0.0 [format-summarize-changes]
 export function summarizeChanges(changes: FormatterChanges): string {
 	const parts: string[] = [];
 	const p = (n: number, word: string) => `${n} ${word}${n > 1 ? "s" : ""}`;

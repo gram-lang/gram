@@ -1,6 +1,11 @@
 import { describe, it, expect } from "bun:test";
 import { getAST } from "@gram-lang/parser";
-import { formatGram, hasChanges, summarizeChanges } from "../src/index";
+import {
+	formatGram,
+	hasChanges,
+	listChanges,
+	summarizeChanges,
+} from "../src/index";
 
 const emptyChanges = {
 	lowercasedIds: 0,
@@ -383,6 +388,40 @@ describe("hasChanges", () => {
 	});
 });
 
+describe("listChanges", () => {
+	it("lists nothing when nothing changed", () => {
+		expect(listChanges(emptyChanges)).toEqual([]);
+	});
+
+	it("lists each rule that changed, with its count, in the order of the changes", () => {
+		expect(
+			listChanges({
+				...emptyChanges,
+				trailingZeros: 2,
+				lowercasedIds: 1,
+				eofNewline: true,
+			}),
+		).toEqual([
+			{ rule: "lowercasedIds", count: 1 },
+			{ rule: "trailingZeros", count: 2 },
+			{ rule: "eofNewline", count: 1 },
+		]);
+	});
+
+	it("agrees with hasChanges", () => {
+		for (const rule of Object.keys(
+			emptyChanges,
+		) as (keyof typeof emptyChanges)[]) {
+			const changes = {
+				...emptyChanges,
+				[rule]: typeof emptyChanges[rule] === "boolean" ? true : 1,
+			};
+			expect(listChanges(changes).length > 0).toBe(hasChanges(changes));
+		}
+	});
+});
+
+// @remove-in: 2.0.0 [format-summarize-changes]
 describe("summarizeChanges", () => {
 	it("returns an empty string when nothing changed", () => {
 		expect(summarizeChanges(emptyChanges)).toBe("");
@@ -426,7 +465,9 @@ describe("formatGram and sums of quantities", () => {
 			"Add @flour{1cup + 1tbsp}, @sugar{1 cup - 2 tbsp} and &dough{1 kg + 200 g}.\n",
 		);
 		expect(changes.quantityOperatorSpacing).toBe(3);
-		expect(summarizeChanges(changes)).toContain("3 sums spacing fixed");
+		expect(listChanges(changes)).toEqual([
+			{ rule: "quantityOperatorSpacing", count: 3 },
+		]);
 	});
 
 	it("spaces a composite parent's sum too", () => {

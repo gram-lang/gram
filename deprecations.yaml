@@ -265,3 +265,14 @@ deprecations:
       - "packages/i18n/src/ai.ts"
       - "packages/i18n/tests/ai.test.ts"
       - "packages/cli/tests/prompt-language.test.ts"
+
+  - id: format-summarize-changes
+    layer: api
+    deprecatedIn: "1.7.0"
+    targetRemoval: "2.0.0"
+    status: active
+    description: "The summarizeChanges export of @gram-lang/format, which writes the formatter's counts as one English line: wording belongs to each surface, in its own language"
+    replacement: "listChanges, which returns each rule that changed with its count, written in the surface's own words"
+    files:
+      - "packages/format/src/index.ts"
+      - "packages/format/tests/formatter.test.ts"

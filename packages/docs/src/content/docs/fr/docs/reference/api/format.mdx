@@ -13,7 +13,8 @@ Le formateur canonique des fichiers `.gram`. Il sert la commande `gram format` d
 ```typescript
 function formatGram(source: string, options?: FormatOptions): { content: string; changes: FormatterChanges }
 function hasChanges(changes: FormatterChanges): boolean
-function summarizeChanges(changes: FormatterChanges): string
+function listChanges(changes: FormatterChanges): FormatterChange[]
+function summarizeChanges(changes: FormatterChanges): string // déprécié
 
 interface FormatOptions {
   ast?: RecipeAST; // l'AST de `source`, venu de @gram-lang/parser
@@ -34,9 +35,26 @@ interface FormatterChanges {
   trailingWhitespace: number;
   eofNewline: boolean;
 }
+
+type FormatterRule = keyof FormatterChanges;
+
+interface FormatterChange {
+  rule: FormatterRule;
+  count: number; // au moins 1 ; `eofNewline` compte 1
+}
 ```
 
-`formatGram` renvoie la source formatée et le nombre de modifications par règle. `hasChanges` indique si quelque chose a changé (ce sur quoi s'appuie `gram format --check`), et `summarizeChanges` écrit ces comptes sur une ligne (`2 trailing zeros removed · 2 sums spacing fixed`).
+`formatGram` renvoie la source formatée et le nombre de modifications par règle. `hasChanges` indique si quelque chose a changé (ce sur quoi s'appuie `gram format --check`).
+
+<Since v="1.7.0" /> `listChanges` renvoie les règles qui ont modifié la source, avec leurs comptes, dans l'ordre de `FormatterChanges` : des données sans mots, qu'un outil écrit dans sa propre langue (`gram format` affiche `2 trailing zeros removed · 2 sums spacing fixed`).
+
+```typescript
+listChanges(changes); // [{ rule: 'trailingZeros', count: 2 }, { rule: 'quantityOperatorSpacing', count: 2 }]
+```
+
+:::caution[Déprécié]
+<Since v="1.7.0" type="deprecated" /> `summarizeChanges`, qui écrit ces comptes sur une ligne en anglais, disparaît en 2.0.0. Utilisez `listChanges` et écrivez les comptes avec vos propres mots. Voir [Fonctionnalités dépréciées](/fr/docs/how-to/deprecations/#lexport-summarizechanges).
+:::
 
 <Since v="1.7.0" /> `options.ast` est l'AST de `source`, tel que le renvoie `getAST(source)`, pour l'appelant qui l'a déjà sous la main (le serveur de langage en garde un par document ouvert) : le formateur s'épargne alors son propre parse, qui fait l'essentiel de son coût sur une longue recette. Le résultat est le même avec ou sans. L'AST est lu, jamais modifié, et ne sert que si les réparations (règles 6 à 8) laissent le texte tel quel ; sinon, le texte réparé est parsé comme avant. Ne passez que l'AST de ce texte-là.
 

@@ -111,6 +111,12 @@ Le client active ce protocole en transmettant `initializationOptions: { views: t
 
 La réponse à la requête `initialize` énumère l'ensemble des sorties disponibles dans `capabilities.experimental.gramViews` : `outputs` précise l'`id`, le `kind` et le `label` traduit de chaque vue (dans la langue de l'éditeur), ainsi que, pour une vue, ce qu'elle lit de l'ordonnancement (`needs` : une vue qui lit `runSheet` est calée dans le temps, et un client lui propose donc le choix de l'heure de service), tandis que `strings` fournit les libellés de l'interface environnante (`strings.serving` pour le champ d'heure de service et ses suggestions, `strings.session` pour l'échelle, la référence boulangère et le stock). Les identifiants correspondent aux sorties déclarées par le moteur de rendu : `recipe` et `runSheet` (`kind: "renderer"`), ainsi que `ast`, `json` et `json-tree` (`kind: "inspector"`). Un client qui construit dynamiquement son menu de vues à partir de cette liste prend ainsi en charge toute nouvelle vue ajoutée au moteur sans nécessiter de mise à jour spécifique.
 
+<Since v="1.7.0" /> Un client écrit en TypeScript peut lire les formes de ce protocole (`GramInitializationOptions`, `ViewsCapability`, `ViewUpdate`, `SessionChoices`...) depuis `@gram-lang/language-server/protocol`, sous forme de types uniquement : rien du serveur n'est chargé. Ces types renvoient à ceux de `@gram-lang/renderer` et de `@gram-lang/i18n`, que le client doit alors avoir parmi ses dépendances de développement.
+
+```typescript
+import type { ViewUpdate, ViewsCapability } from '@gram-lang/language-server/protocol';
+```
+
 - Lorsque `state: "ok"`, `payload` contient le code HTML rendu de la vue, ou `null` si la recette ne comporte aucun contenu correspondant (par exemple un plan de marche pour une recette dépourvue d'étapes minutées). Pour un inspecteur, `payload` contient `{ presentation, language, text }` : du texte formaté pour un volet de code (`presentation: "code"`, coloré en `json` ou en `scheme`), ou une structure HTML pour une arborescence interactive (`presentation: "tree"`).
 - Lorsque `state: "paused"`, les erreurs de compilation empêchent la génération des vues et `payload` est omis : l'éditeur doit conserver le dernier état valide affiché et signaler l'erreur via la propriété `error` (`title`, `description`, `code`, `message` et `range`). Le titre de l'erreur est traduit selon la locale de l'éditeur (`locale` d'`initialize`). Les détails complets de l'erreur demeurent accessibles via les diagnostics LSP habituels.
 

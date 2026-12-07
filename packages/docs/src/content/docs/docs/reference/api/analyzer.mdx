@@ -129,6 +129,15 @@ Every basis is derived directly from unrounded raw sums and rounded independentl
 
 The list of tracked nutrients, their units, and their precision rules are defined in a single exported `NUTRIENTS` table, ensuring strict parity between `gram db enrich`, `gram db lint`, `gram db search`, editor hover hints, and all visual renderers.
 
+The `@gram-lang/analyzer/nutrients` subpath exports this table without the rest of the analyzer, for a browser bundle. <Since v="1.7.0" /> It also holds the rules a nutrition label follows, which every view applies the same way:
+
+| Export | Rule |
+|---|---|
+| `saltFromSodium(sodiumMg)` | Salt in grams from sodium in milligrams (× 2.5), to two decimals. |
+| `kcalToKj(kcal)` | Kilojoules from kilocalories (× 4.184), rounded. |
+| `REFERENCE_INTAKES` | The reference intakes of an average adult (2000 kcal), from EU regulation 1169/2011, keyed by nutrient (`salt` in place of `sodium`). |
+| `referenceIntakePercent(key, value)` | A value as a whole percentage of its reference intake, or `undefined` when the nutrient has none (fibre, for example). |
+
 ## `diffRecipes`
 
 ```typescript
