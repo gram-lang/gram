@@ -80,44 +80,6 @@ export function normalize(value: unknown): unknown {
 			// A warning's message quotes the source spelling (`"180 °C"`);
 			// its `code` and the rest of its fields are still compared.
 			if (key === "message" && "code" in record) continue;
-			// Rule 1 lowercases ingredient ids (`@Farine` → `@farine`), and
-			// the displayed name follows the source's case.
-			// The same goes for a composite's parent as written (`<@Flour`,
-			// shown as is in a section's list: an id would show `citron-vert`)
-			// and for the reference a warning quotes (`&@Flour`), which
-			// follows the source's spelling like its `message` (#208).
-			if (
-				(key === "name" ||
-					key === "parent" ||
-					(key === "item" && "code" in record)) &&
-				typeof v === "string"
-			) {
-				out[key] = v.toLowerCase();
-				continue;
-			}
-			// Rule 1 again: the glued parent a SPACED_COMPOSITE suggests
-			// (`<@Lemon`) quotes it as written, like `parent`. Today rule 6
-			// glues every `<` kitchen flags, so I6 skips those inputs; this
-			// keeps a blank kitchen would flag but rule 6 misses (a no-break
-			// space before the fix) from reporting a case change as a change
-			// of meaning. The same goes for the `@&Flour` a
-			// REFERENCE_TO_INGREDIENT suggests for `&Flour`: it quotes the
-			// name as written, like `item`.
-			if (
-				key === "data" &&
-				(record.code === "SPACED_COMPOSITE" ||
-					record.code === "REFERENCE_TO_INGREDIENT") &&
-				v &&
-				typeof v === "object" &&
-				typeof (v as { suggestion?: unknown }).suggestion === "string"
-			) {
-				const data = v as { suggestion: string };
-				out[key] = normalize({
-					...data,
-					suggestion: data.suggestion.toLowerCase(),
-				});
-				continue;
-			}
 			// Rule 4 drops a number's trailing decimal zeros (`1.30` → `1.3`),
 			// and the duration an INVALID_DURATION suggests (`~{1.30% h}` →
 			// `1.30 h`, since 1.6) quotes the source spelling, like its

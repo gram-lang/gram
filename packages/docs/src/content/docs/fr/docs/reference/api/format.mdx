@@ -42,7 +42,7 @@ title: Pancakes
 
 ##Batter
 
-Whisk @Flour {1.50 cup+2.0 tbsp} with @milk{ 1 cup-2 tbsp }.
+Whisk @flour {1.50 cup+2.0 tbsp} with @milk{ 1 cup-2 tbsp }.
 
 
 
@@ -65,7 +65,7 @@ Heat ^{180°C} and add @eggs{1-2}. ->&batter{}
   <TabItem label="changes">
 ```typescript
 {
-  lowercasedIds: 1, spacesBeforeBrace: 1, spacesInsideBraces: 1, trailingZeros: 2,
+  lowercasedIds: 0, spacesBeforeBrace: 1, spacesInsideBraces: 1, trailingZeros: 2,
   quantityOperatorSpacing: 2, temperatureSpacing: 1, compositeSeparatorSpacing: 0,
   arrowDeclarationSpacing: 1, headerSpacing: 1, tabsToSpaces: 0,
   consecutiveBlankLines: 1, trailingWhitespace: 0, eofNewline: false
@@ -82,7 +82,7 @@ Les règles 1 à 5 ne s’appliquent qu’aux éléments que trouve le parser (i
 
 <CardGrid>
   <Card title="Quantités" icon="star">
-    - **1. Identifiants en minuscules** (`lowercasedIds`) : `@Flour` → `@flour`.
+    - **1. Casse des identifiants conservée** (`lowercasedIds`, toujours `0`) : `@Carambar` reste `@Carambar`, car la casse écrite est le nom qu'affiche la recette. Avant la 1.6.4, le formateur mettait les identifiants en minuscules.
     - **2. Pas d’espace avant une accolade** (`spacesBeforeBrace`) : `@flour {200g}` → `@flour{200g}`.
     - **3. Pas d’espace dans les accolades** (`spacesInsideBraces`) : `{ 200g }` → `{200g}`.
     - **4. Zéros superflus** (`trailingZeros`) : `{500.0g}` → `{500g}`, `{1,50 kg}` → `{1,5 kg}`. `{1,000 g}` reste tel qu’écrit : le compilateur le signale (`AMBIGUOUS_NUMBER`).

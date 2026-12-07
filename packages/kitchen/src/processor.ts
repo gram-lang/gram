@@ -778,7 +778,7 @@ function processIngredient(
 		if (usage.modifiers.length === 0) delete usage.modifiers;
 	}
 	// By registry id, not as written: `@&flour` mentions `@Flour` again, as
-	// the shopping list and `gram format` (which lowercases ids) read them.
+	// the shopping list reads them.
 	if (item.modifiers?.includes("&")) {
 		if (!ctx.seenNames.has(id)) {
 			pushWarning(ctx, WarningCode.UNDEFINED_REFERENCE, {

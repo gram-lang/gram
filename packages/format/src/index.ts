@@ -481,7 +481,7 @@ function formatNumbers(
 }
 
 /**
- * Rules 1-5 on one element's span (`@Flour {500.0 g}(sifted)`, `~{1.50 h}`,
+ * Rules 2-5 on one element's span (`@Flour {500.0 g}(sifted)`, `~{1.50 h}`,
  * `={ ribbon stage }`). Its head runs up to its braces, or to its
  * preparation's `(` when it has no braces; only braces before any `(` are
  * the element's own, so a `{` in a preparation stays as written. No rule
@@ -502,12 +502,9 @@ function formatElement(
 	const rest = open === -1 ? "" : span.slice(open);
 
 	if (kind === "ingredient") {
-		// Rule 1: Lowercase ingredient IDs (@Farine → @farine)
-		head = head.replace(/(?<=@)([a-zA-Z][a-zA-Z0-9_-]*)/g, (match) => {
-			const lower = match.toLowerCase();
-			if (lower !== match) changes.lowercasedIds++;
-			return lower;
-		});
+		// Rule 1 is gone: an ingredient keeps its case as written, since that
+		// case is its displayed name (`@Carambar` shows `Carambar`, #386).
+		// `changes.lowercasedIds` stays 0.
 		// Rule 2: Remove space between @id and opening brace (@ing {10g} → @ing{10g})
 		if (hasBraces) {
 			head = head.replace(/(@[a-zA-Z][a-zA-Z0-9_-]*)[ \t]+$/, (_, id) => {
