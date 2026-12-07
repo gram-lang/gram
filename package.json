@@ -35,7 +35,7 @@
     "test:parallel": "bun run scripts/test-parallel.ts",
     "change": "changeset",
     "check-changesets": "bun run check-changesets.ts",
-    "version-packages": "bun dedupe && bun prune && bun run generate-release-note.ts && changeset version && bun run --cwd packages/kitchen prebuild && bun update",
+    "version-packages": "bun run generate-release-note.ts && changeset version && bun run --cwd packages/kitchen prebuild && bun update && bun run tidy && bun run dedupe:check",
     "release": "bun run scripts/publish-release.ts",
     "conformance": "bun run --cwd conformance conformance",
     "conformance:update": "bun run --cwd conformance conformance:update",
