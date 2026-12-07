@@ -59,9 +59,7 @@ export function compiledRatios(state: DocumentState): CompiledRatio[] {
 			resolved:
 				qty?.type === "RatioQuantity"
 					? null
-					: formatUsageQuantity(usage as unknown as Record<string, unknown>, {
-							lang,
-						}),
+					: formatUsageQuantity(usage, { lang }),
 		});
 	};
 

@@ -41,7 +41,7 @@ export function isScaled(scaleFactor: number | undefined): boolean {
  * as its step wrote it.
  */
 export interface SectionMentions {
-	mentions?: Record<string, unknown>[];
+	mentions?: object[];
 }
 
 /**
@@ -69,18 +69,18 @@ export interface SummedTerms {
  * joined by ` + `. Empty when there is no amount.
  */
 export function formatUsageQuantity(
-	item: Record<string, unknown>,
+	entry: object,
 	ctx: QuantityContext = {},
 ): string {
+	// Any object, so that kitchen's own interfaces (`Usage`,
+	// `ShoppingListItem`), which have no index signature, need no cast:
+	// the fields are only read.
+	const item = entry as Record<string, unknown>;
 	// A section entry: each mention written on its own, joined by ` + `
 	// (`100 g + 100 g`, two portions to weigh), never added up.
 	const mentions = (item as SectionMentions).mentions;
 	if (Array.isArray(mentions)) {
-		return joinAmounts(
-			mentions.map((m) =>
-				formatUsageQuantity(m as Record<string, unknown>, ctx),
-			),
-		);
+		return joinAmounts(mentions.map((m) => formatUsageQuantity(m, ctx)));
 	}
 	const parts = item.parts as QuantityPart[] | undefined;
 	const summed = (item as SummedTerms).terms;
