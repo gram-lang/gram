@@ -18,6 +18,11 @@ export interface HomepageCopy {
 		details: string;
 		link: string;
 	}>;
+	cooklangNote: {
+		prompt: string;
+		linkLabel: string;
+		href: string;
+	};
 
 	discoverGram: string;
 	discoverDesc: string;
@@ -129,6 +134,11 @@ export const homepageCopy: Record<"en" | "fr", HomepageCopy> = {
 				link: "/docs/reference/tooling/cli",
 			},
 		],
+		cooklangNote: {
+			prompt: "Coming from Cooklang?",
+			linkLabel: "See how Gram differs",
+			href: "/docs/explanation/design-decisions/#how-gram-differs-from-cooklang",
+		},
 
 		discoverGram: "Gram in practice",
 		discoverDesc:
@@ -426,6 +436,11 @@ export const homepageCopy: Record<"en" | "fr", HomepageCopy> = {
 				link: "/fr/docs/reference/tooling/cli",
 			},
 		],
+		cooklangNote: {
+			prompt: "Vous connaissez déjà Cooklang ?",
+			linkLabel: "Découvrez en quoi Gram diffère",
+			href: "/fr/docs/explanation/design-decisions/#en-quoi-gram-diffère-de-cooklang",
+		},
 
 		discoverGram: "Gram en pratique",
 		discoverDesc:
