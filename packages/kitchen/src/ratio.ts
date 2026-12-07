@@ -5,7 +5,7 @@ import {
 	sameCountUnit,
 	type Term,
 	type TermValue,
-} from "@gram-lang/i18n";
+} from "@gram-lang/i18n/units";
 import type { UnitConverter } from "./scale/types";
 import { termsOfUsage } from "./terms";
 import type {

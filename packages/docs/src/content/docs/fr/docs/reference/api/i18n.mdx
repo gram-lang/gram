@@ -5,9 +5,31 @@ description: "Normalisation partagée des unités et du temps, et chaînes UI lo
 
 import GeneratedTable from '../../../../../../components/GeneratedTable.astro';
 import { unitsTable, timeUnitsTable, categoriesTable } from '../../../../../../data/api-reference';
+import Since from '../../../../../../components/Since.astro';
 import { LinkCard, CardGrid } from '@astrojs/starlight/components';
 
 Ce package centralise la normalisation des unités, des durées et les dictionnaires de chaînes d'interface, exploités en interne par tout le pipeline (le parseur ne normalise pas les unités : cette étape a lieu lors du redimensionnement dans `@gram-lang/kitchen` et de la standardisation des masses dans `@gram-lang/analyzer`). Le but : que `"càs"`, `"tbsp"` et `"cuillère à soupe"` soient toujours reconnus comme la même unité, quelle que soit la langue de rédaction de la recette ou de la base de données.
+
+## Points d'entrée
+
+<Since v="1.7.0" /> En plus de l'export racine, qui exporte toujours tout, le package propose deux sous-chemins :
+
+| Import | Contenu | Utilisé par |
+|---|---|---|
+| `@gram-lang/i18n/units` | Unités, durées, nombres, sommes de quantités et clés de catégories : la logique, sans aucun texte destiné au lecteur | `@gram-lang/kitchen`, `@gram-lang/analyzer` |
+| `@gram-lang/i18n/locales` | Les dictionnaires `en` et `fr` (`getDictionary`) et `fillTemplate` | Les vues, la CLI, le serveur de langage |
+| `@gram-lang/i18n` | Les deux, plus `getAiLanguageInstruction` (déprécié) | |
+
+Les deux sous-chemins ne s'importent jamais l'un l'autre : un programme qui se contente de calculer des quantités importe `/units` et ne charge pas les dictionnaires.
+
+```typescript
+import { normalizeUnit, parseDuration } from '@gram-lang/i18n/units';
+import { getDictionary, fillTemplate } from '@gram-lang/i18n/locales';
+```
+
+:::caution[Déprécié]
+<Since v="1.7.0" type="deprecated" /> `getAiLanguageInstruction`, la phrase qui demande à un modèle d'IA de répondre dans une langue donnée, disparaît en 2.0.0. C'était un détail des prompts de la CLI, qui en garde désormais sa propre copie : construisez cette consigne dans votre propre code de prompt. Voir [Fonctionnalités dépréciées](/fr/docs/how-to/deprecations/#lexport-getailanguageinstruction).
+:::
 
 ## Unités canoniques & alias
 

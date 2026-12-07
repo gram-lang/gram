@@ -1,4 +1,4 @@
-import { normalizeUnit } from "@gram-lang/i18n";
+import { normalizeUnit } from "@gram-lang/i18n/units";
 import { slugify, scaleQty, round2, cleanObject } from "../utils";
 import { kitchenConverter, resolveRatios } from "../ratio";
 import { recomputeSchedule } from "../recompute";

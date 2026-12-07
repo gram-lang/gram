@@ -5,7 +5,7 @@ import type { CompilationResult, Warning } from "@gram-lang/kitchen";
 import { warningSeverityOf } from "@gram-lang/modules";
 import type { AnalysisResult, IngredientData } from "@gram-lang/analyzer";
 import { formatGram } from "@gram-lang/format";
-import { getAiLanguageInstruction } from "@gram-lang/i18n";
+import { getAiLanguageInstruction } from "../prompts/language";
 import { GramCLIError, ExitCode, getErrorMessage } from "../errors";
 import { fetchTextWithSsrfGuard } from "../core/http";
 import {

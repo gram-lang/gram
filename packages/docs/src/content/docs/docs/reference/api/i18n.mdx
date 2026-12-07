@@ -5,9 +5,31 @@ description: "Shared unit and time normalization plus localized UI strings used 
 
 import GeneratedTable from '../../../../../components/GeneratedTable.astro';
 import { unitsTable, timeUnitsTable, categoriesTable } from '../../../../../data/api-reference';
+import Since from '../../../../../components/Since.astro';
 import { LinkCard, CardGrid } from '@astrojs/starlight/components';
 
 Shared unit/time normalization and UI-string dictionaries, used internally across the pipeline (the parser doesn't normalize units: that happens in `@gram-lang/kitchen`'s scaling engine and `@gram-lang/analyzer`'s mass standardization) so `"càs"`, `"tbsp"`, and `"cuillère à soupe"` are all recognized as the same unit regardless of which locale a recipe or a database entry was written in.
+
+## Entry points
+
+<Since v="1.7.0" /> The package has two subpaths besides its root export, which still exports everything:
+
+| Import | Contents | Used by |
+|---|---|---|
+| `@gram-lang/i18n/units` | Units, durations, numbers, sums of quantities and category keys: the logic, with no text shown to a reader | `@gram-lang/kitchen`, `@gram-lang/analyzer` |
+| `@gram-lang/i18n/locales` | The `en` and `fr` dictionaries (`getDictionary`) and `fillTemplate` | Views, the CLI, the language server |
+| `@gram-lang/i18n` | Both, plus `getAiLanguageInstruction` (deprecated) | |
+
+The two subpaths never import each other: a program that only computes quantities imports `/units` and does not load the dictionaries.
+
+```typescript
+import { normalizeUnit, parseDuration } from '@gram-lang/i18n/units';
+import { getDictionary, fillTemplate } from '@gram-lang/i18n/locales';
+```
+
+:::caution[Deprecated]
+<Since v="1.7.0" type="deprecated" /> `getAiLanguageInstruction`, the sentence that asks an AI model to answer in a language, is removed in 2.0.0. It was a prompt detail of the CLI, which now keeps its own copy: build the instruction in your own prompt code. See [Deprecated features](/docs/how-to/deprecations/#the-getailanguageinstruction-export).
+:::
 
 ## Canonical units & aliases
 

@@ -9,7 +9,7 @@ import type {
 	ShoppingListItem,
 	CompositeItem,
 } from "@gram-lang/kitchen";
-import { formatTerms, normalizeUnit } from "@gram-lang/i18n";
+import { formatTerms, normalizeUnit } from "@gram-lang/i18n/units";
 import {
 	numericTotal,
 	scheduleFor,

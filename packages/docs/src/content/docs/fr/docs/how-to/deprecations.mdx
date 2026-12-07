@@ -19,6 +19,7 @@ Cette page répertorie l'ensemble des éléments dépréciés dans Gram, organis
 | Intégration programmatique de `@gram-lang/kitchen` ou `@gram-lang/analyzer` | Consultez [Champs du JSON compilé](#champs-du-json-compilé), [`calculatePreparationTime`](#la-fonction-calculatepreparationtime) et [Compatibilité avec les versions antérieures](#compatibilité-avec-les-versions-antérieures). |
 | Rendu de la recette HTML avec les options de `toHTML()` (`@gram-lang/renderer`) | Consultez [L'option `interactiveNutrition`](#loption-interactivenutrition) et [L'option `interactiveScaling`](#loption-interactivescaling). |
 | Intégration programmatique de `@gram-lang/scheduler` | Voir [L'export `scheduleALAP`](#lexport-schedulealap). |
+| Rédaction de prompts d'IA avec `@gram-lang/i18n` | Voir [L'export `getAiLanguageInstruction`](#lexport-getailanguageinstruction). |
 | Lecture des chaînes de `@gram-lang/i18n` pour construire une vue personnalisée | Consultez [La chaîne `runSheetRange`](#la-chaîne-runsheetrange) et [Libellés des vues du playground](#libellés-des-vues-du-playground). |
 
 Pour vérifier l'état de votre code applicatif, reportez-vous à la section [Identifier les usages dépréciés dans votre code](#identifier-les-usages-dépréciés-dans-votre-code).
@@ -297,6 +298,23 @@ scheduleALAP(schedules, sections, diagnostics); // modifie schedules
 import { layout } from '@gram-lang/scheduler';
 
 const { schedule, diagnostics } = layout(recipe.tasks, { miseEnPlace: 'upfront' });
+```
+
+### L'export `getAiLanguageInstruction`
+
+<Since v="1.7.0" type="deprecated" />
+
+**Déprécié :** l'export `getAiLanguageInstruction` de `@gram-lang/i18n`. **Remplacement recommandé :** construire la consigne de langue dans votre propre code de prompt.
+
+`getAiLanguageInstruction(lang)` renvoie la phrase qui demande à un modèle d'IA de répondre dans une langue donnée. Ce n'était qu'un détail des prompts de `gram import` et `gram db`, qui en gardent désormais leur propre copie, et cette phrase n'a pas sa place parmi les unités et les dictionnaires de `@gram-lang/i18n`. L'export reste disponible jusqu'à la 2.0.0.
+
+```typescript
+// Avant
+import { getAiLanguageInstruction } from '@gram-lang/i18n';
+const instruction = getAiLanguageInstruction('fr');
+
+// Après
+const instruction = 'Respond exclusively in French.';
 ```
 
 ### Compatibilité avec les versions antérieures

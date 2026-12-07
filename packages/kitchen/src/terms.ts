@@ -24,7 +24,7 @@ import {
 	type TermsTotal,
 	termsTotal,
 	termValueNumber,
-} from "@gram-lang/i18n";
+} from "@gram-lang/i18n/units";
 // Imported from "./scale/types" (not the "./scale" barrel) to avoid a cycle.
 import { InvalidFactorError } from "./scale/types";
 import type { Usage } from "./types";

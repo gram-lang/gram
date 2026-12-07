@@ -70,7 +70,7 @@ import {
 	parseDuration,
 	unitContainsQuantity,
 	isMeasureUnit,
-} from "@gram-lang/i18n";
+} from "@gram-lang/i18n/units";
 import { type Warning, WarningCode, pushWarning } from "./warnings";
 import { looksLikeTwoQuantities, readSum } from "./compound";
 import { writeSum } from "./terms";

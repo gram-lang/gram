@@ -14,7 +14,7 @@ import {
 	termValueNumber,
 	UNIT_CONVERSIONS,
 	unitContainsQuantity,
-} from "@gram-lang/i18n";
+} from "@gram-lang/i18n/units";
 
 import { getIngredientData } from "./ingredient_db";
 import type { IngredientData } from "./types";

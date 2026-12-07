@@ -24,7 +24,7 @@ import {
 	type Term,
 	termsTotal,
 	termValueNumber,
-} from "@gram-lang/i18n";
+} from "@gram-lang/i18n/units";
 import type { ProcessedSection, Registry, Usage } from "./types";
 import type { CompilerOptions } from "./core";
 import { isPurchasableReference } from "./registry";

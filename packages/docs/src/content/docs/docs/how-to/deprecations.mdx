@@ -19,6 +19,7 @@ This page documents all features currently deprecated across Gram, categorized b
 | Programmatic integration of `@gram-lang/kitchen` or `@gram-lang/analyzer` | See [Compiled JSON fields](#compiled-json-fields), [`calculatePreparationTime`](#the-calculatepreparationtime-function), and [Backwards compatibility with older JSON](#backwards-compatibility-with-older-json). |
 | Rendering the HTML recipe with `toHTML()` options (`@gram-lang/renderer`) | See [The `interactiveNutrition` option](#the-interactivenutrition-option) and [The `interactiveScaling` option](#the-interactivescaling-option). |
 | Programmatic integration of `@gram-lang/scheduler` | See [The `scheduleALAP` export](#the-schedulealap-export). |
+| Writing AI prompts with `@gram-lang/i18n` | See [The `getAiLanguageInstruction` export](#the-getailanguageinstruction-export). |
 | Reading the strings of `@gram-lang/i18n` to build a custom view | See [The `runSheetRange` string](#the-runsheetrange-string) and [Playground view labels](#playground-view-labels). |
 
 To audit your application code, see [Identify deprecated usages in your codebase](#identify-deprecated-usages-in-your-codebase).
@@ -297,6 +298,23 @@ scheduleALAP(schedules, sections, diagnostics); // writes on schedules
 import { layout } from '@gram-lang/scheduler';
 
 const { schedule, diagnostics } = layout(recipe.tasks, { miseEnPlace: 'upfront' });
+```
+
+### The `getAiLanguageInstruction` export
+
+<Since v="1.7.0" type="deprecated" />
+
+**Deprecated:** the `getAiLanguageInstruction` export of `@gram-lang/i18n`. **Recommended replacement:** build the language instruction in your own prompt code.
+
+`getAiLanguageInstruction(lang)` returns the sentence that asks an AI model to answer in a language. It was a prompt detail of `gram import` and `gram db`, which now keep their own copy, and it has no place among the units and dictionaries of `@gram-lang/i18n`. The export keeps working until 2.0.0.
+
+```typescript
+// Before
+import { getAiLanguageInstruction } from '@gram-lang/i18n';
+const instruction = getAiLanguageInstruction('fr');
+
+// After
+const instruction = 'Respond exclusively in French.';
 ```
 
 ### Backwards compatibility with older JSON

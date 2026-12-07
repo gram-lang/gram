@@ -253,3 +253,15 @@ deprecations:
     replacement: "layout(graph, options), which runs the backward pass on schedules of its own and never modifies the task graph it is given"
     files:
       - "packages/scheduler/src/index.ts"
+
+  - id: i18n-ai-language-instruction
+    layer: api
+    deprecatedIn: "1.7.0"
+    targetRemoval: "2.0.0"
+    status: active
+    description: "The getAiLanguageInstruction export of @gram-lang/i18n, the sentence that asks an AI model to answer in a language: a prompt detail of the CLI, which now keeps its own copy"
+    replacement: "Build the language instruction in your own prompt code"
+    files:
+      - "packages/i18n/src/ai.ts"
+      - "packages/i18n/tests/ai.test.ts"
+      - "packages/cli/tests/prompt-language.test.ts"

@@ -16,7 +16,7 @@ import {
 	scaleTermValue,
 	termValueNumber,
 	TIME_TO_MINUTES,
-} from "@gram-lang/i18n";
+} from "@gram-lang/i18n/units";
 import type { CompilerOptions } from "./core";
 // Imported from "./scale/types" (not the "./scale" barrel) to avoid a cycle:
 // "./scale" re-exports engine.ts, which itself imports from this file.

@@ -23,7 +23,7 @@ import type {
 	RatioProblem,
 	RatioSpec,
 } from "@gram-lang/kitchen";
-import type { Term } from "@gram-lang/i18n";
+import type { Term } from "@gram-lang/i18n/units";
 import {
 	convertUnitInFamily,
 	groupTerms,
@@ -32,7 +32,7 @@ import {
 	mergeKey,
 	termsTotal,
 	termValueNumber,
-} from "@gram-lang/i18n";
+} from "@gram-lang/i18n/units";
 import {
 	termsOfUsage,
 	WarningCode,
