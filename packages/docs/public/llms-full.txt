@@ -3,7 +3,7 @@
 
 <!-- Source: https://gram-lang.org/docs/explanation/philosophy -->
 
-Gram is an open-source recipe DSL (GPL-3.0) for developers who cook, and for anyone building culinary tools.
+Gram is an open-source recipe DSL (`GPL-3.0-or-later`) for developers who cook, and for anyone building culinary tools.
 
 ## Why a recipe language?
 

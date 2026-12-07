@@ -1,3 +1,4 @@
+import { WarningCode } from "@gram-lang/kitchen";
 import { allWarningInfo } from "../warnings";
 import type { LintSeverity } from "./types";
 
@@ -117,6 +118,16 @@ const payloadProxy = new Proxy(
 	{ get: (_t, prop) => `{${String(prop)}}` },
 ) as never;
 
+// The templates whose logic a stand-in payload cannot run (a helper of the
+// reason, a duration formatted from minutes, a sum): their shape written by
+// hand, kept in step with `warningTemplates` in kitchen (#414).
+const summaryOverrides: Partial<Record<string, string>> = {
+	[WarningCode.RELATIVE_QUANTITY_UNKNOWN_MASS]:
+		"Cannot compute the amount of '{item}': {reason}",
+	[WarningCode.DAY_OVERFLOW]:
+		"Working day {day} (from section '{section}') starts {overflowMinutes} before its 24 h window opens: a long rest pushes it back. Anchor the section further back, for example ~{-{day + 1}d}, or shorten the rest.",
+};
+
 let cache: DiagnosticInfo[] | null = null;
 
 /**
@@ -134,7 +145,7 @@ export function allDiagnosticInfo(): DiagnosticInfo[] {
 				severity,
 				...(deprecated ? { deprecated } : {}),
 				origin: "compiler",
-				summary: template(payloadProxy),
+				summary: summaryOverrides[code] ?? template(payloadProxy),
 			}),
 		),
 		...LINT_RULES.map(
