@@ -105,6 +105,7 @@ type KitItem = {
 	isEstimate?: boolean;
 	bakersPercentage?: number;
 	multiUnit?: boolean;
+	modifiers?: string[];
 	options?: KitItem[];
 	usage?: KitItem[];
 	[key: string]: unknown;
@@ -274,7 +275,12 @@ function renderKitItem(
 
 	let html = `        <li class="${kindClass}"><label><input type="checkbox"><span>`;
 	html += `<span class="kit-name-col">`;
-	html += `<span class="kit-name ${itemTypeClass}" data-name="${escapeHtml(item.name || item.id)}"${refAttr}${parentDataAttr}>${escapeHtml(name)}${parentHtml}</span>`;
+	// An optional ingredient says so, as in the step and the Markdown lists:
+	// an entry merging several mentions is optional only when all are (#401).
+	const optionalHtml = item.modifiers?.includes("optional")
+		? ` <span class="${options.classes?.optionalText || "opt"}">(${escapeHtml(t.renderer.optional.toLocaleLowerCase(localeOf(options.lang)))})</span>`
+		: "";
+	html += `<span class="kit-name ${itemTypeClass}" data-name="${escapeHtml(item.name || item.id)}"${refAttr}${parentDataAttr}>${escapeHtml(name)}${parentHtml}${optionalHtml}</span>`;
 	if (prep) {
 		html += `<span class="kit-prep">${escapeHtml(prep)}</span>`;
 	}

@@ -1,3 +1,4 @@
+import { mergeModifiers } from "./modifiers";
 import { slugify } from "./utils";
 import {
 	formulaText,
@@ -58,6 +59,8 @@ export interface ShoppingListItem {
 	_usageIds?: string[];
 	allFixed?: boolean;
 	isRelative?: boolean;
+	// No longer set: the modifiers are merged into `modifiers` as they come.
+	// Still declared so code that read it keeps type-checking.
 	modifierSet?: Set<string>;
 	// Set by @gram-lang/analyzer, not by kitchen itself — same fields as
 	// Usage's own (see that type's comment), declared here too since
@@ -343,7 +346,8 @@ export function generateShoppingList(
 		// (`cup` and `ml`) or two families keep an entry each (`multiUnit`).
 		const key = `${id}::${mergeKey(unit || null, "ladder")}::${isGhost ? "ghost" : "real"}`;
 
-		if (!listMap.has(key)) {
+		const firstMention = !listMap.has(key);
+		if (firstMention) {
 			const name = registry.ingredients.get(id)?.name || item.name;
 
 			listMap.set(key, {
@@ -368,13 +372,12 @@ export function generateShoppingList(
 		if (item.formula) existing.isRelative = true;
 		// Propagate modifiers (e.g. the `*` baker's-percentage reference marker)
 		// so consumers reading the shopping list — not just per-usage AST nodes —
-		// can find it too.
-		if (item.modifiers && item.modifiers.length > 0) {
-			if (!existing.modifierSet) existing.modifierSet = new Set();
-			item.modifiers.forEach((m: string) => {
-				existing.modifierSet?.add(m);
-			});
-		}
+		// can find it too; `optional` only when every mention is (#439).
+		existing.modifiers = mergeModifiers(
+			existing.modifiers,
+			item.modifiers,
+			firstMention,
+		);
 
 		if (!isGhost && numericQty !== null) {
 			const entryTerms = termsByKey.get(key);
@@ -409,8 +412,7 @@ export function generateShoppingList(
 		}
 		if (item.allFixed) res.fixed = true;
 		if (item.isRelative) res.relative = true;
-		if (item.modifierSet && item.modifierSet.size > 0)
-			res.modifiers = [...item.modifierSet];
+		if (item.modifiers) res.modifiers = item.modifiers;
 
 		const terms = termsByKey.get(key);
 		if (terms) {

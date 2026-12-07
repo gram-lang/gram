@@ -1,3 +1,4 @@
+import { mergeModifiers } from "./modifiers";
 import type { QuantityPart } from "./terms";
 import type { StepToken, Usage } from "./types";
 import { round2 } from "./utils";
@@ -16,6 +17,11 @@ export interface AggregatedIngredient {
 	// Raw Usage.composite.preparation — a preparation on the PARENT itself (e.g.
 	// "cut in half"), distinct from this entry's own `preparation` above.
 	parentPreparation?: string | null;
+	/**
+	 * The modifiers of the mentions it merges (`optional`, `hidden`...);
+	 * `optional` only when every mention is optional. Since 1.6.4.
+	 */
+	modifiers?: string[];
 	// null = unmeasured (Rule 2: dedup); array = measured mentions in order, one
 	// per mention, never added up (Rule 1: listing)
 	// Rule 3 (segregation): a given id can have both an unmeasured entry AND a measured entry simultaneously
@@ -43,9 +49,15 @@ function createBaseEntry(
 	name: string | undefined,
 ): Pick<
 	AggregatedIngredient,
-	"id" | "name" | "type" | "preparation" | "parent" | "parentPreparation"
+	| "id"
+	| "name"
+	| "type"
+	| "preparation"
+	| "parent"
+	| "parentPreparation"
+	| "modifiers"
 > {
-	return {
+	const entry: ReturnType<typeof createBaseEntry> = {
 		id: ing.id,
 		name,
 		type: ing.type,
@@ -53,6 +65,16 @@ function createBaseEntry(
 		parent: ing.composite?.parent,
 		parentPreparation: ing.composite?.preparation,
 	};
+	const modifiers = mergeModifiers(undefined, ing.modifiers, true);
+	if (modifiers) entry.modifiers = modifiers;
+	return entry;
+}
+
+// One more mention merged into an entry: its modifiers join the entry's.
+function mergeMentionModifiers(entry: AggregatedIngredient, ing: Usage): void {
+	const modifiers = mergeModifiers(entry.modifiers, ing.modifiers, false);
+	if (modifiers) entry.modifiers = modifiers;
+	else delete entry.modifiers;
 }
 
 type SectionQuantity = NonNullable<AggregatedIngredient["quantities"]>[number];
@@ -79,6 +101,8 @@ function quantityOfMention(ing: Usage): SectionQuantity {
  *                         portions to weigh); the shopping list adds them up
  *   Rule 2 — Dedup:       unmeasured + unmeasured → one entry
  *   Rule 3 — Segregation: measured ≠ unmeasured → always two separate entries
+ *
+ * An entry is optional only when every mention it merges is optional.
  *
  * Insertion order from the source list is preserved.
  * Grouping is done by `id` AND `preparation`.
@@ -120,6 +144,7 @@ export function aggregateSectionIngredients(
 			const existing = measuredByKey.get(key);
 			if (existing) {
 				existing.quantities!.push(quantityOfMention(ing));
+				mergeMentionModifiers(existing, ing);
 				if (ing.normalizedMass) {
 					existing.normalizedMass =
 						(existing.normalizedMass || 0) + ing.normalizedMass;
@@ -146,7 +171,10 @@ export function aggregateSectionIngredients(
 				order.push(entry);
 			}
 		} else {
-			if (!unmeasuredByKey.has(key)) {
+			const existing = unmeasuredByKey.get(key);
+			if (existing) {
+				mergeMentionModifiers(existing, ing);
+			} else {
 				const entry: AggregatedIngredient = {
 					...createBaseEntry(ing, name),
 					quantities: null,

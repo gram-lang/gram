@@ -69,6 +69,8 @@ You can combine modifiers (e.g., `@?-thyme`). However, absurd combinations (e.g.
 
 Use `?` to mark an `@ingredient` as optional, useful for garnishes or substitutions the cook may skip. Use `-` to hide an `@ingredient` from the generated shopping list entirely, e.g. something you always have on hand.
 
+The shopping list and a section's ingredient list mark an ingredient optional only when every mention of it is: an ingredient optional in one step and required in another is needed, so its line carries no mark.
+
 ```gram
 [Garnish] Sprinkle with @?thyme{} and a pinch of @-salt{} to taste.
 ```
