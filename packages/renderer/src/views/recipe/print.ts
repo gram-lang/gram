@@ -3,7 +3,7 @@ import type { RenderBackend } from "./traversal";
 import { renderRecipe } from "./traversal";
 import { escapeHtml } from "../../shared/utils";
 import { stripTooltips } from "../../shared/tooltip-card";
-import { getDictionary } from "@gram-lang/i18n";
+import { getDictionary, localeOf } from "@gram-lang/i18n";
 import { PRINT_BASE_CSS } from "../../shared/print-css";
 import { htmlBackend } from "./html";
 import css from "./print.css" with { type: "text" };
@@ -51,7 +51,7 @@ export const printBackend: RenderBackend = {
 			getDictionary(options.lang).renderer.outputs.recipe ||
 			"Recipe";
 		return `<!DOCTYPE html>
-<html lang="${escapeHtml(String(data.meta?.language ?? options.lang ?? "en"))}">
+<html lang="${escapeHtml(localeOf(String(data.meta?.language ?? options.lang ?? "en")))}">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">

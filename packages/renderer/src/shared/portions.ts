@@ -1,4 +1,4 @@
-import { fillTemplate, getDictionary } from "@gram-lang/i18n";
+import { fillTemplate, getDictionary, localeOf } from "@gram-lang/i18n";
 import type { RenderableCompilationResult } from "../types";
 
 /**
@@ -19,7 +19,7 @@ export function portionsLabel(
 	if (typeof scale === "number" && Math.abs(scale - 1) > 1e-6) {
 		return fillTemplate(t.servingsScaled, {
 			count: String(portions),
-			factor: new Intl.NumberFormat(lang || "en", {
+			factor: new Intl.NumberFormat(localeOf(lang), {
 				maximumFractionDigits: 2,
 			}).format(scale),
 		});
@@ -37,11 +37,11 @@ export function portionsUnit(count: unknown, lang?: string): string {
 	const n =
 		typeof count === "number" ? count : Number.parseFloat(String(count));
 	if (Number.isNaN(n)) return units.other;
-	const category = new Intl.PluralRules(lang || "en").select(n);
+	const category = new Intl.PluralRules(localeOf(lang)).select(n);
 	return category === "one" ? units.one : units.other;
 }
 
 /** A scale factor as the hero bar shows it: "×1.5", "×0,5". */
 export function formatScaleFactor(factor: number, lang?: string): string {
-	return `×${new Intl.NumberFormat(lang || "en", { maximumFractionDigits: 2 }).format(factor)}`;
+	return `×${new Intl.NumberFormat(localeOf(lang), { maximumFractionDigits: 2 }).format(factor)}`;
 }

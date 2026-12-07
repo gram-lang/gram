@@ -1,4 +1,4 @@
-import { fillTemplate, getDictionary } from "@gram-lang/i18n";
+import { fillTemplate, getDictionary, localeOf } from "@gram-lang/i18n";
 import type { RunSheet } from "@gram-lang/scheduler";
 import type { RenderableCompilationResult } from "../../types";
 import { kitLines, sectionHeading } from "./lines";
@@ -19,7 +19,7 @@ export function runSheetToText(
 	const t = getDictionary(options.lang).renderer;
 	const model = describeRunSheet(sheet, data, options);
 	const upper = (value: string) =>
-		value.toLocaleUpperCase(options.lang || "en");
+		value.toLocaleUpperCase(localeOf(options.lang));
 	const sectionHead = sectionHeading(t);
 	const startOf = (l: RunSheetProgramLine) =>
 		l.startTime ? fillTemplate(t.runSheetStart, { time: l.startTime }) : "";

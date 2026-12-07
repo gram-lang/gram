@@ -4,6 +4,7 @@
  * data attribute, JSON, `.gram` source) keeps its point.
  */
 
+import { localeOf } from "./locales";
 import { normalizeUnit } from "./units";
 
 const formatters = new Map<string, Intl.NumberFormat>();
@@ -18,11 +19,7 @@ function formatter(lang: string | undefined, maxDecimals: number) {
 			// would also read as a decimal comma in English.
 			useGrouping: false,
 		};
-		try {
-			format = new Intl.NumberFormat(lang || "en", options);
-		} catch {
-			format = new Intl.NumberFormat("en", options);
-		}
+		format = new Intl.NumberFormat(localeOf(lang), options);
 		formatters.set(key, format);
 	}
 	return format;

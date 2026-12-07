@@ -1,4 +1,4 @@
-import { fillTemplate, getDictionary } from "@gram-lang/i18n";
+import { fillTemplate, getDictionary, localeOf } from "@gram-lang/i18n";
 import {
 	EARLIEST_SERVE_HORIZON_DAYS,
 	type EarliestServe,
@@ -147,7 +147,7 @@ function shortLabel(
 	lang: string | undefined,
 	hourCycle: HourCycle,
 ): string {
-	return new Intl.DateTimeFormat(lang || "en", {
+	return new Intl.DateTimeFormat(localeOf(lang), {
 		timeZone: "UTC",
 		weekday: "short",
 		day: "numeric",
