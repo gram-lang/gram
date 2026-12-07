@@ -127,10 +127,16 @@ L'inventaire des nutriments gérés, leurs unités et leurs règles d'arrondi pr
 ## `diffRecipes`
 
 ```typescript
-function diffRecipes(a: CompilationResult, b: CompilationResult): DiffResult
+function diffRecipes(
+  a: CompilationResult,
+  b: CompilationResult,
+  options?: DiffRecipesOptions, // { lang?: string }
+): DiffResult
 ```
 
 Calcule le diff structurel entre deux recettes compilées (par exemple deux révisions d'un même fichier, ou la version de base comparée à sa version ajustée). Il détecte les variations de quantités ou d'unités d'ingrédients (avec calcul de `percentChange`), les modifications de préparation, les deltas d'ordonnancement (`totalTime`, `idleTime`, `activeTime`, `preparationTime`), les ajouts, suppressions ou remaniements de sections, les variations de température et de durée, ainsi que les modifications du frontmatter (`meta`). La propriété `hasChanges` vaut `true` dès qu'un écart est identifié.
+
+Chaque écart d'ingrédient porte aussi ses quantités sous forme de texte (`fromText`, `toText`), écrites comme la liste de courses les écrit (`1 cup + 1 tbsp`, `2-3 g`). L'option `options.lang` (`fr`, `en-US`) les écrit dans la langue du lecteur : un lecteur francophone garde `12 càs` au lieu de `3/4 cup`. Sans elle, les règles de la liste de courses anglaise s'appliquent.
 
 Les écarts de durée comparent les temps de l'ordonnancement théorique par défaut (`schedule`) : `totalTime`, `idleTime`, `activeTime` et `preparationTime` proviennent tous de `schedule`. Un minuteur actif défini par un intervalle (`~{20-25min}`) retient sa borne maximale par sécurité. Ces repères temporels sont rigoureusement identiques des deux côtés de la comparaison et correspondent à la vue par défaut générée par `gram view`.
 

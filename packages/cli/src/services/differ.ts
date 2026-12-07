@@ -14,6 +14,7 @@ import { GramCLIError, ExitCode } from "../errors";
 import { createCliModuleHost } from "../core/module-host";
 import { findProjectRoot } from "../core/workspace";
 import { loadConfig } from "../core/config";
+import type { GramConfig } from "../types";
 
 export type { DiffResult };
 
@@ -65,10 +66,12 @@ async function composeAndCompile(
 	return finalizeComposed(compile(composed.ast), composed);
 }
 
-async function compileFile(filePath: string): Promise<CompilationResult> {
+async function compileFile(
+	filePath: string,
+	paths: GramConfig["paths"],
+): Promise<CompilationResult> {
 	const projectRoot = await findProjectRoot(dirname(filePath));
-	const config = await loadConfig();
-	const host = createCliModuleHost(projectRoot, config.paths);
+	const host = createCliModuleHost(projectRoot, paths);
 	return composeAndCompile(
 		filePath,
 		host,
@@ -79,16 +82,16 @@ async function compileFile(filePath: string): Promise<CompilationResult> {
 async function compileAtRef(
 	ref: string,
 	absPath: string,
+	paths: GramConfig["paths"],
 ): Promise<CompilationResult> {
 	const root = await gitRoot(resolve(absPath, ".."));
 	const projectRoot = await findProjectRoot(dirname(absPath));
-	const config = await loadConfig();
 	// `read` failures (a missing import, same as any other host) are swallowed
 	// into a MODULE_NOT_FOUND diagnostic by `loadModuleGraph` regardless of
 	// what this throws, so there's no point catching/rewrapping `run()`'s
 	// rejection here — only the entry file itself gets a dedicated,
 	// git-specific error, via `composeAndCompile`'s `notFound` below.
-	const host = createCliModuleHost(projectRoot, config.paths, (uri) =>
+	const host = createCliModuleHost(projectRoot, paths, (uri) =>
 		run("git", ["show", `${ref}:${relative(root, uri)}`], root),
 	);
 	return composeAndCompile(absPath, host, () => {
@@ -104,12 +107,16 @@ export interface DiffOptions {
 	fileA: string;
 	fileB?: string;
 	ref?: string;
+	/** The reader's language for the amounts; the configured one by default. */
+	lang?: string;
 }
 
 export async function computeDiff(
 	opts: DiffOptions,
 ): Promise<{ result: DiffResult; label: string }> {
 	const absA = resolve(opts.fileA);
+	const config = await loadConfig();
+	const lang = opts.lang ?? config.language;
 
 	let compiled_a: CompilationResult;
 	let compiled_b: CompilationResult;
@@ -119,17 +126,17 @@ export async function computeDiff(
 		// Two explicit files
 		const absB = resolve(opts.fileB);
 		[compiled_a, compiled_b] = await Promise.all([
-			compileFile(absA),
-			compileFile(absB),
+			compileFile(absA, config.paths),
+			compileFile(absB, config.paths),
 		]);
 		label = `${opts.fileA} → ${opts.fileB}`;
 	} else {
 		// Git mode: working tree vs ref (default HEAD)
 		const ref = opts.ref ?? "HEAD";
-		compiled_b = await compileFile(absA);
-		compiled_a = await compileAtRef(ref, absA);
+		compiled_b = await compileFile(absA, config.paths);
+		compiled_a = await compileAtRef(ref, absA, config.paths);
 		label = `${opts.fileA} (${ref} → working tree)`;
 	}
 
-	return { result: diffRecipes(compiled_a, compiled_b), label };
+	return { result: diffRecipes(compiled_a, compiled_b, { lang }), label };
 }
