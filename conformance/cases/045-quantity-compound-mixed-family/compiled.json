@@ -108,6 +108,17 @@
       ],
       "qty": 14,
       "unit": "tbsp",
+      "parts": [
+        {
+          "qty": 1,
+          "unit": "cup"
+        },
+        {
+          "qty": 2,
+          "unit": "tbsp",
+          "minus": true
+        }
+      ],
       "multiUnit": true
     },
     {

@@ -1,8 +1,10 @@
 import {
 	isRefusedSum,
 	type QuantityPart,
+	type QuantityHolder,
 	termsOfParts,
 	termsOfUsage,
+	termsToBuy,
 } from "@gram-lang/kitchen";
 import { formatTerms, localizeDecimals, type Term } from "@gram-lang/i18n";
 import type { RenderContext } from "../types";
@@ -88,6 +90,12 @@ export function formatUsageQuantity(
 	let refused = false;
 	if (Array.isArray(summed)) {
 		terms = summed;
+	} else if (ctx.buying && parts?.length && typeof item.qty === "number") {
+		// What a cook buys is worked out from a shopping entry's total, never
+		// from the terms its author wrote (it keeps both since 1.7.0, #440):
+		// `1/2 cup - 2 tbsp` of sugar is bought as `6 tbsp`. An alternative's
+		// option, a usage, keeps its own terms.
+		terms = termsToBuy(item as QuantityHolder & { _usageId?: unknown });
 	} else if (parts?.length) {
 		refused = isRefusedSum(item);
 		terms = termsOfParts(parts);

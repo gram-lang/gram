@@ -46,6 +46,22 @@ describe("diffRecipes — temperature ranges", () => {
 	});
 });
 
+// A shopping entry keeps the terms its author wrote (`parts`, #440): the
+// diff still writes what to buy from its total.
+describe("diffRecipes — an entry that keeps its terms", () => {
+	it("writes the amount from the total, not from the terms", () => {
+		const a = compileRecipe("## Section\n\nMix @sugar{1/2 cup - 2 tbsp}.\n");
+		const b = compileRecipe("## Section\n\nMix @sugar{1/2 cup + 2 tbsp}.\n");
+		const { ingredients } = diffRecipes(a, b);
+		expect(ingredients).toHaveLength(1);
+		expect(ingredients[0]).toMatchObject({
+			fromQty: 6,
+			toQty: 10,
+			fromText: "6 tbsp",
+		});
+	});
+});
+
 // An ingredient bought in two units is two shopping entries of one id: the
 // diff kept only the last one, and missed a change to the other.
 describe("diffRecipes — an ingredient in two units", () => {

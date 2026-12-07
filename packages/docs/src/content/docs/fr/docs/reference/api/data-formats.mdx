@@ -313,6 +313,8 @@ Une [somme de quantités](/fr/docs/reference/syntax/ingredients/#sommes-de-quant
 
 Les mêmes champs apparaissent sur une référence (`&pâte{1 kg + 200 g}`) et sur un parent composite (`<@oranges{1 lb + 4 oz}`). Dans la liste de courses, une somme compte comme plusieurs mentions : ses termes rejoignent les entrées de leur unité, et une entrée dont les quantités comprennent une fourchette garde son milieu dans `qty`, plus `range: { min, max }`, additionné borne par borne.
 
+<Since v="1.7.0" /> Une entrée de la liste de courses dont le total réunit plusieurs termes les garde aussi dans `parts`, additionnés unité par unité, tels que l'auteur les a écrits : `@beurre{1 cup + 2 tbsp}` puis `@beurre{1 tbsp}` donnent `qty` `19`, `unit` `tbsp` et `parts` `[ { "qty": 1, "unit": "cup" }, { "qty": 3, "unit": "tbsp" } ]`. Une entrée dont le total tient en un seul terme n'a pas de `parts`. `formatUsageQuantity` de `@gram-lang/renderer` écrit ces termes tels quels (`1 cup + 3 tbsp`), et calcule la forme à acheter à partir du total avec `{ buying: true }`.
+
 ## 3. Recettes composées (`@gram-lang/modules`)
 
 Lorsqu'une recette importe des sous-modules via la directive modulaire `@use`, `finalizeComposed()` transforme le `CompilationResult` standard en un `ComposedCompilationResult`. Il ajoute des métadonnées modulaires à la racine de la charge utile ainsi que sur chaque section injectée :

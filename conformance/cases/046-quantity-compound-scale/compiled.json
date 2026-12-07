@@ -55,7 +55,17 @@
         "1"
       ],
       "qty": 34,
-      "unit": "tbsp"
+      "unit": "tbsp",
+      "parts": [
+        {
+          "qty": 2,
+          "unit": "cup"
+        },
+        {
+          "qty": 2,
+          "unit": "tbsp"
+        }
+      ]
     },
     {
       "id": "sugar",
@@ -64,7 +74,18 @@
         "2"
       ],
       "qty": 12,
-      "unit": "tbsp"
+      "unit": "tbsp",
+      "parts": [
+        {
+          "qty": 1,
+          "unit": "cup"
+        },
+        {
+          "qty": 4,
+          "unit": "tbsp",
+          "minus": true
+        }
+      ]
     },
     {
       "id": "salt",
@@ -99,7 +120,24 @@
       "range": {
         "min": 34,
         "max": 36
-      }
+      },
+      "parts": [
+        {
+          "qty": 2,
+          "unit": "cup"
+        },
+        {
+          "qty": {
+            "type": "range",
+            "value": 3,
+            "range": {
+              "min": 2,
+              "max": 4
+            }
+          },
+          "unit": "tbsp"
+        }
+      ]
     },
     {
       "id": "butter",

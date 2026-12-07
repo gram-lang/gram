@@ -12,8 +12,10 @@ import {
 	shoppingAmount,
 	termsOfComposite,
 	termsOfUsage,
+	type QuantityPart,
 	writeSum,
 } from "./terms";
+import { shoppingParts } from "./parts";
 import { detectCycles } from "./graph";
 import { ASTNodeType } from "@gram-lang/parser";
 import {
@@ -50,6 +52,12 @@ export interface ShoppingListItem {
 	relative?: boolean;
 	multiUnit?: boolean;
 	modifiers?: string[];
+	/**
+	 * The terms of a total made of several, added up unit by unit, as the
+	 * author wrote them (`1 cup + 2 tbsp` next to `qty` 18 `tbsp`). Absent
+	 * when the total is a single term. Since 1.7.0.
+	 */
+	parts?: QuantityPart[];
 	// Internal fields for calculation
 	// No longer set: the sum is kept as terms, outside the item. Still declared
 	// so code that read it keeps type-checking.
@@ -415,6 +423,8 @@ export function generateShoppingList(
 		const terms = termsByKey.get(key);
 		if (terms) {
 			Object.assign(res, shoppingAmount(termsTotal(terms), item.unit || null));
+			const parts = shoppingParts(terms);
+			if (parts) res.parts = parts;
 		}
 
 		if (item.variableParts && item.variableParts.length > 0) {

@@ -313,6 +313,8 @@ A [sum of quantities](/docs/reference/syntax/ingredients/#sums-of-quantities) (`
 
 The same fields appear on a reference (`&dough{1 kg + 200 g}`) and a composite parent (`<@oranges{1 lb + 4 oz}`). In the shopping list, a sum counts as separate mentions: its terms join the entries of their unit, and an entry whose amounts include a range keeps `qty` as its middle plus `range: { min, max }`, added bound by bound.
 
+<Since v="1.7.0" /> A shopping entry whose total is made of several terms also keeps them in `parts`, added up unit by unit, the way the author wrote them: `@butter{1 cup + 2 tbsp}` then `@butter{1 tbsp}` give `qty` `19`, `unit` `tbsp`, and `parts` `[ { "qty": 1, "unit": "cup" }, { "qty": 3, "unit": "tbsp" } ]`. An entry whose total is a single term has no `parts`. `formatUsageQuantity` from `@gram-lang/renderer` writes these terms as they are (`1 cup + 3 tbsp`), and works out its buying form from the total with `{ buying: true }`.
+
 ## 3. Composed recipes (`@gram-lang/modules`)
 
 When a recipe imports sub-modules via the `@use` directive, `finalizeComposed()` decorates the standard `CompilationResult` into a `ComposedCompilationResult`. It adds module metadata to both the root payload and individual spliced sections:

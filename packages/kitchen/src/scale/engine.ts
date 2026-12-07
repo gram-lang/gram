@@ -1,4 +1,4 @@
-import { normalizeUnit } from "@gram-lang/i18n/units";
+import { normalizeUnit, termsTotal } from "@gram-lang/i18n/units";
 import { slugify, scaleQty, round2, cleanObject } from "../utils";
 import { kitchenConverter, resolveRatios } from "../ratio";
 import { recomputeSchedule } from "../recompute";
@@ -13,6 +13,7 @@ import {
 	termsOfUsage,
 	writeSum,
 } from "../terms";
+import { partOfTerm } from "../parts";
 import type { CompilationResult, Usage } from "../types";
 import type { ShoppingListItem, CompositeItem } from "../shopping";
 import {
@@ -188,6 +189,23 @@ export function resolveScaleFactor(
 	return { factor, resolvedFrom: "target", targetId: id, unitConverted };
 }
 
+/**
+ * A shopping entry that keeps its terms (`parts`, #440): they scale term by
+ * term, and its total is written again as a shopping entry stores it (a
+ * range as its middle plus its bounds), never as a usage's sum.
+ */
+function scaleShoppingParts(
+	item: ShoppingListItem,
+	factor: number,
+	scaled: WeakSet<object>,
+): void {
+	if (scaled.has(item) || item.fixed) return;
+	scaled.add(item);
+	const terms = scaleTermsChecked(termsOfParts(item.parts), factor);
+	Object.assign(item, shoppingAmount(termsTotal(terms), item.unit ?? null));
+	item.parts = terms.map(partOfTerm);
+}
+
 // Real call sites pass a Usage, a Partial<Usage> (a composite's `.usage`
 // entries), or a StepToken (which includes plain strings — the `typeof
 // item !== "object"` guard below already handles that case safely) — no
@@ -325,6 +343,8 @@ export function applyScale(
 				item.qty = scaleQty(item.qty, factor) as number;
 			}
 			for (const u of item.usage ?? []) mutateUsage(u, factor, scaled);
+		} else if ((item as ShoppingListItem).parts?.length) {
+			scaleShoppingParts(item as ShoppingListItem, factor, scaled);
 		} else {
 			mutateUsage(item, factor, scaled);
 		}

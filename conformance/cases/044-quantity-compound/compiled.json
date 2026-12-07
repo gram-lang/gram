@@ -37,7 +37,17 @@
         "1"
       ],
       "qty": 17,
-      "unit": "tbsp"
+      "unit": "tbsp",
+      "parts": [
+        {
+          "qty": 1,
+          "unit": "cup"
+        },
+        {
+          "qty": 1,
+          "unit": "tbsp"
+        }
+      ]
     },
     {
       "id": "sugar",
@@ -46,7 +56,18 @@
         "2"
       ],
       "qty": 14,
-      "unit": "tbsp"
+      "unit": "tbsp",
+      "parts": [
+        {
+          "qty": 1,
+          "unit": "cup"
+        },
+        {
+          "qty": 2,
+          "unit": "tbsp",
+          "minus": true
+        }
+      ]
     },
     {
       "id": "milk",
@@ -59,7 +80,25 @@
       "range": {
         "min": 17,
         "max": 18
-      }
+      },
+      "parts": [
+        {
+          "qty": 1,
+          "unit": "cup"
+        },
+        {
+          "qty": {
+            "type": "range",
+            "value": 1.5,
+            "range": {
+              "min": 1,
+              "max": 2
+            },
+            "text": "1-2"
+          },
+          "unit": "tbsp"
+        }
+      ]
     },
     {
       "id": "butter",
@@ -68,7 +107,29 @@
         "4"
       ],
       "qty": 8,
-      "unit": "tsp"
+      "unit": "tsp",
+      "parts": [
+        {
+          "qty": {
+            "type": "fraction",
+            "value": 2.5,
+            "numerator": 5,
+            "denominator": 2,
+            "text": "2 1/2"
+          },
+          "unit": "tbsp"
+        },
+        {
+          "qty": {
+            "type": "fraction",
+            "value": 0.5,
+            "numerator": 1,
+            "denominator": 2,
+            "text": "½"
+          },
+          "unit": "tsp"
+        }
+      ]
     },
     {
       "id": "salt",

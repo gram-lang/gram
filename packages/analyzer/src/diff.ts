@@ -15,6 +15,7 @@ import {
 	scheduleFor,
 	scheduleTimes,
 	termsOfUsage,
+	termsToBuy,
 } from "@gram-lang/kitchen";
 
 // Structural, analyzer-local shapes for the module-composition metadata a
@@ -244,7 +245,8 @@ const numericQty = (item: ShoppingItem): number | null =>
  * or `undefined` when it has no terms (a text quantity, no quantity).
  */
 const amountText = (item: ShoppingItem): string | undefined => {
-	const terms = termsOfUsage(item);
+	// An entry's total, not the terms its author wrote (`parts`, #440).
+	const terms = termsToBuy(item);
 	if (terms.length > 0)
 		return formatTerms(terms, { minus: " - ", mode: "computed", buying: true });
 	// A ratio still waiting for its target's amount, as written.
