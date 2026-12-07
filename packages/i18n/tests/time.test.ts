@@ -49,12 +49,36 @@ describe("TIME_TO_MINUTES", () => {
 	});
 
 	it("has a factor for every canonical time unit declared in the dictionaries", () => {
-		const canonicals = new Set([
-			...Object.keys(TIME_DICTIONARIES.en),
-			...Object.keys(TIME_DICTIONARIES.fr),
-		]);
+		const canonicals = new Set(
+			Object.values(TIME_DICTIONARIES).flatMap((dict) => Object.keys(dict)),
+		);
 		for (const canonical of canonicals) {
 			expect(TIME_TO_MINUTES[canonical]).toBeDefined();
 		}
+	});
+});
+
+// TIME_GLOBAL merges every language into one table, where the last language
+// silently wins: a word must never name two different units across languages.
+describe("TIME_DICTIONARIES", () => {
+	it("never maps one word to two different canonical time units across languages", () => {
+		const seen = new Map<string, { lang: string; canonical: string }>();
+		const collisions: string[] = [];
+		for (const [lang, dict] of Object.entries(TIME_DICTIONARIES)) {
+			for (const [canonical, aliases] of Object.entries(dict)) {
+				for (const alias of [canonical, ...aliases]) {
+					// Same key as compileDictionary builds.
+					const key = alias.toLowerCase();
+					const prev = seen.get(key);
+					if (prev && prev.canonical !== canonical) {
+						collisions.push(
+							`"${key}": ${prev.lang} → ${prev.canonical}, ${lang} → ${canonical}`,
+						);
+					}
+					if (!prev) seen.set(key, { lang, canonical });
+				}
+			}
+		}
+		expect(collisions).toEqual([]);
 	});
 });
