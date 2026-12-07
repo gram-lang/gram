@@ -4,7 +4,7 @@ Gram is licensed under the GNU General Public License, version 3 or later (`GPL-
 
 ## Output exception (GPLv3 Section 7)
 
-As a special exception under Section 7 of the GNU General Public License, version 3, the output produced by running Gram (`@gram-lang/parser`, `@gram-lang/modules`, `@gram-lang/kitchen`, `@gram-lang/scheduler`, `@gram-lang/analyzer`, `@gram-lang/renderer`, `@gram-lang/format`, `@gram-lang/cli`, `@gram-lang/language-server`, and the VS Code extension) on your `.gram` recipe files is not covered by the GPL merely because templates, markup, labels, inline styles, or icons from Gram are copied into that output.
+As a special exception under Section 7 of the GNU General Public License, version 3, the output produced by running Gram (`@gram-lang/parser`, `@gram-lang/modules`, `@gram-lang/kitchen`, `@gram-lang/scheduler`, `@gram-lang/analyzer`, `@gram-lang/i18n`, `@gram-lang/renderer`, `@gram-lang/format`, `@gram-lang/cli`, `@gram-lang/language-server`, and the VS Code extension) on your `.gram` recipe files is not covered by the GPL merely because templates, markup, labels (including localized strings from `@gram-lang/i18n`), inline styles, or icons from Gram are copied into that output.
 
 This covers compiled or analyzed JSON, HTML (`toHTML`, `runSheetToHTML`), print HTML (`toPrintHTML`, `runSheetToPrintHTML`), Markdown, plain text, run sheets, and formatted `.gram` files. You may use, publish, distribute, and license your recipes and their generated outputs under any terms of your choice, including commercial or proprietary terms.
 
