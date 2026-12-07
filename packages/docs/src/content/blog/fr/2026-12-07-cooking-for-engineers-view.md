@@ -1,5 +1,5 @@
 ---
-title: "Pourquoi Gram n'a pas (encore) de vue « Cooking for Engineers »"
+title: "Pourquoi Gram n'a pas (encore) de vue « Cooking for Engineers »"
 date: 2026-12-07
 locale: "fr"
 topic: "Devlog"
@@ -8,7 +8,7 @@ description: "C'était l'une de mes premières idées pour Gram et la suggestion
 
 Quand j'ai commencé à travailler sur Gram, proposer une vue inspirée de *Cooking for Engineers* faisait partie de mes tout premiers objectifs. Et visiblement, je ne suis pas le seul à y avoir pensé : dès que je partage le projet, la suggestion revient presque systématiquement dans les commentaires.
 
-Sur le papier, l'association paraît tellement évidente qu'on dirait que Gram a été conçu pour ça : les ingrédients sont déclarés au cœur des étapes, les préparations intermédiaires sont reliées entre elles, les durées et les températures sont typées. Il ne resterait qu'à « projeter » tout ça dans un tableau.
+Sur le papier, l'association paraît tellement évidente qu'on dirait que Gram a été conçu pour ça : les ingrédients sont déclarés au cœur des étapes, les préparations intermédiaires sont reliées entre elles, les durées et les températures sont typées. Il ne resterait qu'à « projeter » tout ça dans un tableau.
 
 J'y ai cru, j'ai même bricolé plusieurs prototypes… avant de buter sur une série de murs très concrets. À ce jour, j'ai mis l'idée en pause. Voici pourquoi un format aussi brillant soit-il résiste autant à une génération automatique fiable, du moins avec Gram.
 
@@ -235,7 +235,7 @@ Voici à quoi ressemble l'une de ces cartes emblématiques, le *Carrot Pulp Cake
       </div>
     </div>
   </div>
-  <figcaption class="cfe-article-caption">Adaptation de la carte <em>Carrot Pulp Cake</em> de Cooking for Engineers. Remarquez les formes en « L » (<em>verser en filet</em> englobe l'huile et le mélange précédent) et les conduits ouverts (la pulpe de carotte et le glaçage traversent plusieurs colonnes sans cloison interne jusqu'à leur étape d'incorporation).</figcaption>
+  <figcaption class="cfe-article-caption">Adaptation de la carte <em>Carrot Pulp Cake</em> de Cooking for Engineers. Remarquez les formes en « L » (<em>verser en filet</em> englobe l'huile et le mélange précédent) et les conduits ouverts (la pulpe de carotte et le glaçage traversent plusieurs colonnes sans cloison interne jusqu'à leur étape d'incorporation).</figcaption>
 </figure>
 
 On comprend tout de suite pourquoi ce format fascine. En un coup d'œil, on voit ce qui se prépare en parallèle, ce qui fusionne ensemble et dans quel ordre. Pas de mur de texte, pas d'allers-retours entre une liste d'ingrédients en haut de page et des paragraphes en bas.
@@ -248,7 +248,7 @@ Pour y arriver, l'auteur a pris des dizaines de micro-décisions invisibles :
 - il a résumé toute la préparation du glaçage en une seule ligne (`glaçage cream cheese`) ;
 - il a placé le préchauffage et le graissage du moule dans une bannière à part, au-dessus de la grille.
 
-Lors de mes premiers essais, j'ai d'abord résolu la partie géométrique : comment dessiner ces formes en « L » et ces conduits ouverts en CSS Grid sans bordures parasites. Sur le *Carrot Cake*, le résultat était assez bluffant. Puis j'ai branché le prototype sur de vraies recettes `.gram`, celles du [playground](/fr/play/). C'est là que ça a fait mal :D
+Lors de mes premiers essais, j'ai d'abord résolu la partie géométrique : comment dessiner ces formes en « L » et ces conduits ouverts en CSS Grid sans bordures parasites. Sur le *Carrot Cake*, le résultat était assez bluffant. Puis j'ai branché le prototype sur de vraies recettes `.gram`, celles du [playground](/fr/play/). C'est là que ça a fait mal :D
 
 ## Ce qui coince sur des recettes réelles
 
@@ -324,7 +324,7 @@ Dans le *Carrot Cake* plus haut, Michael Chu a tranché en deux secondes : il a 
 
 Un humain choisit au cas par cas selon le contexte. Un moteur générique, lui, doit trancher pour toutes les recettes sans exception.
 
-### Les recettes longues et « l'effet couloir »
+### Les recettes longues et « l'effet couloir »
 
 Le troisième mur m'a rappelé un vieux souvenir : c'est presque exactement le même défaut qui m'avait conduit à [abandonner le diagramme de Gantt au profit du plan de marche](/fr/blog/2026-11-19-cooking-in-visits-run-sheet/).
 
@@ -421,7 +421,7 @@ Dans Gram, la balise `[Action]` en début d'étape est volontairement optionnell
 Verser le &lait chaud{} sur les &poudres et fouetter vigoureusement jusqu'à obtenir une pâte lisse.
 ```
 
-S'il n'y a pas de `[Mélanger]` devant cette phrase, qu'affiche-t-on dans la cellule ? Tronquer au bout de 15 caractères donne du charabia. Afficher la phrase complète fait exploser la largeur de la colonne. Et à l'inverse, même avec un `[Cuire]` explicite comme sur la fin des cannelés, n'afficher que le mot « Cuire » fait disparaître l'information cruciale (*« baisser à 180 °C jusqu'à caramélisation complète »*). Dans un tableau fait main, l'auteur réécrit l'étape pour qu'elle tienne dans la case ; un compilateur ne peut pas résumer du texte libre de façon fiable sans risquer de faire disparaître un détail important.
+S'il n'y a pas de `[Mélanger]` devant cette phrase, qu'affiche-t-on dans la cellule ? Tronquer au bout de 15 caractères donne du charabia. Afficher la phrase complète fait exploser la largeur de la colonne. Et à l'inverse, même avec un `[Cuire]` explicite comme sur la fin des cannelés, n'afficher que le mot « Cuire » fait disparaître l'information cruciale (*« baisser à 180 °C jusqu'à caramélisation complète »*). Dans un tableau fait main, l'auteur réécrit l'étape pour qu'elle tienne dans la case ; un compilateur ne peut pas résumer du texte libre de façon fiable sans risquer de faire disparaître un détail important.
 
 ## Un choix de conception, pas une limite technique
 
@@ -432,7 +432,7 @@ Une promesse essentielle de Gram, c'est qu'**une même recette `.gram` doit pouv
 Si j'ajoutais aujourd'hui une vue *Cooking for Engineers* qui :
 - fonctionne bien sur un gâteau linéaire,
 - devient bancale dès qu'un ingrédient est réutilisé ou qu'une recette dure deux jours,
-- ou oblige à écrire ses fichiers `.gram` d'une façon très particulière « pour que le tableau sorte proprement »,
+- ou oblige à écrire ses fichiers `.gram` d'une façon très particulière « pour que le tableau sorte proprement »,
 
 je casserais précisément cette garantie. Un format de rendu ne doit jamais dicter comment on écrit une recette.
 

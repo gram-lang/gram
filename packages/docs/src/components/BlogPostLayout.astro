@@ -79,6 +79,7 @@ const topicHref = `${basePath}/topic/${getTopicSlug(post.data.topic)}`;
     padding-bottom: 0.75rem;
     color: var(--sl-color-white);
     line-height: 1.2;
+    text-wrap: balance;
     border-bottom: 8px solid var(--sl-color-accent);
   }
 
@@ -109,6 +110,10 @@ const topicHref = `${basePath}/topic/${getTopicSlug(post.data.topic)}`;
     font-size: 1.125rem;
     line-height: 1.7;
     color: var(--sl-color-text);
+  }
+
+  .post-content :global(:is(h2, h3, h4, h5, h6)) {
+    text-wrap: balance;
   }
 
   .post-content :global(h2) {
