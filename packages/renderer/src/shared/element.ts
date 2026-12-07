@@ -13,7 +13,12 @@ import {
 	roundGrams,
 } from "./utils";
 import { formatUsageQuantity, quantityContext } from "./quantity";
-import { formatNumber, getDictionary, isTermValue } from "@gram-lang/i18n";
+import {
+	formatNumber,
+	getDictionary,
+	localeOf,
+	isTermValue,
+} from "@gram-lang/i18n";
 
 import { DEFAULT_ICONS } from "./icons";
 import { type TooltipRow, tooltipCardAttrs } from "./tooltip-card";
@@ -371,7 +376,7 @@ const strategies: Record<
 				}
 				if (isOptional) {
 					const optClass = context.classes?.optionalText || "opt";
-					html += ` <span class="${optClass}">(${t.renderer.optional.toLocaleLowerCase(context.lang || "en")})</span>`;
+					html += ` <span class="${optClass}">(${t.renderer.optional.toLocaleLowerCase(localeOf(context.lang))})</span>`;
 				}
 				html += `</span>`;
 				return html;
@@ -391,7 +396,7 @@ const strategies: Record<
 			}
 			if (isOptional) {
 				extras.push(
-					`(${t.renderer.optional.toLocaleLowerCase(context.lang || "en")})`,
+					`(${t.renderer.optional.toLocaleLowerCase(localeOf(context.lang))})`,
 				);
 			}
 			return [
@@ -419,7 +424,7 @@ const strategies: Record<
 				else md += ` (${mdPrep})`;
 			}
 			if (isOptional)
-				md += ` (${t.renderer.optional.toLocaleLowerCase(context.lang || "en")})`;
+				md += ` (${t.renderer.optional.toLocaleLowerCase(localeOf(context.lang))})`;
 			return md;
 		}
 	},

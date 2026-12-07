@@ -525,3 +525,20 @@ describe("diffRecipes — target states (1.5)", () => {
 		expect(result.hasChanges).toBe(false);
 	});
 });
+
+describe("diffRecipes — the reader's language (#447)", () => {
+	const a = compileRecipe("## Prép\n\n[Mélanger] Ajouter @farine{4 càs}.\n");
+	const b = compileRecipe("## Prép\n\n[Mélanger] Ajouter @farine{12 càs}.\n");
+
+	it("keeps French spoons as spoons for a French reader", () => {
+		const [farine] = diffRecipes(a, b, { lang: "fr" }).ingredients;
+		expect(farine?.fromText).toBe("4 càs");
+		expect(farine?.toText).toBe("12 càs");
+	});
+
+	it("climbs to cups when no language is named, as before", () => {
+		const [farine] = diffRecipes(a, b).ingredients;
+		expect(farine?.fromText).toBe("1/4 cup");
+		expect(farine?.toText).toBe("3/4 cup");
+	});
+});

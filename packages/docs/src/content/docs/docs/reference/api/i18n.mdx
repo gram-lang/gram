@@ -219,6 +219,20 @@ formatTerms([{ value: 34, unit: 'tbsp' }], { mode: 'computed', buying: true }); 
 ladderOf('cups')?.size;                                      // 48 (teaspoons in a cup)
 ```
 
+## Language tags
+
+A `lang` arrives as a caller writes it: `fr`, `fr-FR`, but also a POSIX locale such as `fr_FR` (a recipe's `language:` key, a terminal's `LANG`). `localeOf` gives the BCP 47 tag the runtime's locale functions (`toLocaleLowerCase`, `Intl.DateTimeFormat`...) accept: a POSIX locale reads as its tag, and a value that names no locale reads as `en`. `getDictionary` reads its language from the same tag, so `fr_FR` gets the French words. The renderer passes every `lang` through it.
+
+```typescript
+import { localeOf, getDictionary } from '@gram-lang/i18n';
+
+localeOf('fr_FR');        // "fr-FR"
+localeOf('en_US.UTF-8');  // "en-US"
+localeOf('C');            // "en"
+localeOf(undefined);      // "en"
+getDictionary('fr_FR');   // the French dictionary
+```
+
 ## Related resources
 
 <CardGrid>

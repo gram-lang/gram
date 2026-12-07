@@ -282,7 +282,9 @@ describe("buildShoppingList", () => {
 			);
 			const result = await buildShoppingList([a, b], { lang: "fr" });
 			const find = (id: string) => result.items.find((i) => i.id === id);
-			expect(find("flour")?.displayQty).toBe("2 cup + 3 tbsp");
+			// A French reader never gets a cup Gram brings in: the summed entry
+			// no longer holds the cups written (#440 would keep them).
+			expect(find("flour")?.displayQty).toBe("35 tbsp");
 			expect(numbers(find("flour"))).toEqual({ amount: 35, unit: "tbsp" });
 			expect(numbers(find("oil"))).toEqual({ amount: 3, unit: "tbsp" });
 		});

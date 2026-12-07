@@ -244,11 +244,16 @@ const numericQty = (item: ShoppingItem): number | null =>
  * shopping list writes it (`1 cup + 1 tbsp` for 17 tbsp, `2-3 g`, `1.5 kg`),
  * or `undefined` when it has no terms (a text quantity, no quantity).
  */
-const amountText = (item: ShoppingItem): string | undefined => {
+const amountText = (item: ShoppingItem, lang?: string): string | undefined => {
 	// An entry's total, not the terms its author wrote (`parts`, #440).
 	const terms = termsToBuy(item);
 	if (terms.length > 0)
-		return formatTerms(terms, { minus: " - ", mode: "computed", buying: true });
+		return formatTerms(terms, {
+			minus: " - ",
+			mode: "computed",
+			buying: true,
+			lang,
+		});
 	// A ratio still waiting for its target's amount, as written.
 	const qty = (item as { qty?: unknown }).qty as {
 		type?: string;
@@ -261,9 +266,10 @@ const amountText = (item: ShoppingItem): string | undefined => {
 function texts(
 	aItem: ShoppingItem | null,
 	bItem: ShoppingItem | null,
+	lang?: string,
 ): Pick<IngredientDelta, "fromText" | "toText"> {
-	const fromText = aItem ? amountText(aItem) : undefined;
-	const toText = bItem ? amountText(bItem) : undefined;
+	const fromText = aItem ? amountText(aItem, lang) : undefined;
+	const toText = bItem ? amountText(bItem, lang) : undefined;
 	return {
 		...(fromText !== undefined && { fromText }),
 		...(toText !== undefined && { toText }),
@@ -445,6 +451,7 @@ function diffMeta(
 function diffIngredients(
 	a: ShoppingItem[],
 	b: ShoppingItem[],
+	lang?: string,
 ): IngredientDelta[] {
 	// An ingredient bought in two units is two shopping entries of one id
 	// (500 g here, 2 cups there): each entry is compared, not only the last
@@ -468,8 +475,9 @@ function diffIngredients(
 		for (const [aItem, bItem] of pairByUnit(
 			aMap.get(id) ?? [],
 			bMap.get(id) ?? [],
+			lang,
 		)) {
-			const delta = diffIngredient(id, aItem, bItem);
+			const delta = diffIngredient(id, aItem, bItem, lang);
 			if (delta) deltas.push(delta);
 		}
 	}
@@ -485,14 +493,15 @@ function diffIngredients(
 function pairByUnit(
 	a: SimpleShoppingItem[],
 	b: SimpleShoppingItem[],
+	lang?: string,
 ): [SimpleShoppingItem | null, SimpleShoppingItem | null][] {
 	const pairs: [SimpleShoppingItem | null, SimpleShoppingItem | null][] = [];
 	const bLeft = [...b];
 	const aLeft: SimpleShoppingItem[] = [];
 	for (const aItem of a) {
-		const unit = normalizeUnit(aItem.unit);
+		const unit = normalizeUnit(aItem.unit, lang);
 		const index = bLeft.findIndex(
-			(bItem) => normalizeUnit(bItem.unit) === unit,
+			(bItem) => normalizeUnit(bItem.unit, lang) === unit,
 		);
 		if (index === -1) {
 			aLeft.push(aItem);
@@ -511,6 +520,7 @@ function diffIngredient(
 	id: string,
 	aItem: SimpleShoppingItem | null,
 	bItem: SimpleShoppingItem | null,
+	lang?: string,
 ): IngredientDelta | null {
 	if (aItem && !bItem) {
 		return {
@@ -519,7 +529,7 @@ function diffIngredient(
 			change: "removed",
 			fromQty: numericQty(aItem) ?? undefined,
 			fromUnit: aItem.unit ?? null,
-			...texts(aItem, null),
+			...texts(aItem, null, lang),
 		};
 	}
 	if (!aItem && bItem) {
@@ -529,7 +539,7 @@ function diffIngredient(
 			change: "added",
 			toQty: numericQty(bItem) ?? undefined,
 			toUnit: bItem.unit ?? null,
-			...texts(null, bItem),
+			...texts(null, bItem, lang),
 		};
 	}
 	if (!aItem || !bItem) return null;
@@ -539,7 +549,7 @@ function diffIngredient(
 	const aUnit = aItem.unit ?? null;
 	const bUnit = bItem.unit ?? null;
 
-	const sameUnit = normalizeUnit(aUnit) === normalizeUnit(bUnit);
+	const sameUnit = normalizeUnit(aUnit, lang) === normalizeUnit(bUnit, lang);
 
 	// Same middle, other bounds (`2-4 g` → `1-5 g`) is a change too.
 	const sameRange =
@@ -557,7 +567,7 @@ function diffIngredient(
 		fromUnit: aUnit,
 		toQty: bQty ?? undefined,
 		toUnit: bUnit,
-		...texts(aItem, bItem),
+		...texts(aItem, bItem, lang),
 	};
 
 	if (aQty !== null && bQty !== null && sameUnit && aQty !== 0) {
@@ -906,9 +916,20 @@ function diffModules(
 
 // ── Main export ───────────────────────────────────────────────────────────────
 
+/** Options of {@link diffRecipes}. */
+export interface DiffRecipesOptions {
+	/**
+	 * The reader's language (`fr`, `en-US`): the amounts of the ingredient
+	 * deltas (`fromText`, `toText`) are written the way its shopping list
+	 * writes them, so a French reader never gets a cup Gram brings in.
+	 */
+	lang?: string;
+}
+
 export function diffRecipes(
 	a: DiffableCompilationResult,
 	b: DiffableCompilationResult,
+	options: DiffRecipesOptions = {},
 ): DiffResult {
 	const aSections = ownSections(a.sections ?? []);
 	const bSections = ownSections(b.sections ?? []);
@@ -916,6 +937,7 @@ export function diffRecipes(
 	const ingredients = diffIngredients(
 		a.shopping_list ?? [],
 		b.shopping_list ?? [],
+		options.lang,
 	);
 	const preparations = diffPreparations(aSections, bSections);
 	const timings = diffTimings(a, b);

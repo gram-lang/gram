@@ -1,5 +1,5 @@
 import { aggregateSectionIngredients } from "@gram-lang/kitchen";
-import { formatNumber, getDictionary } from "@gram-lang/i18n";
+import { formatNumber, getDictionary, localeOf } from "@gram-lang/i18n";
 import { formatElement } from "../../shared/element";
 import {
 	getMetrics,
@@ -68,7 +68,7 @@ const style = (
 ) => options.textStyle?.[kind]?.(text) ?? text;
 
 const upper = (text: string, lang?: string) =>
-	text.toLocaleUpperCase(lang || "en");
+	text.toLocaleUpperCase(localeOf(lang));
 
 /** The heading of a part of the recipe, in capitals: `SHOPPING LIST`. */
 const heading = (options: RendererOptions, text: string) =>

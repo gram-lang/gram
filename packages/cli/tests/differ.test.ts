@@ -57,6 +57,15 @@ describe("computeDiff — two explicit files", () => {
 		expect(sugar?.change).toBe("removed");
 	});
 
+	it("writes the amounts in the reader's language (#447)", async () => {
+		const a = await tmp("## Prép\n\n[Mélanger] Ajouter @farine{4 càs}.\n");
+		const b = await tmp("## Prép\n\n[Mélanger] Ajouter @farine{12 càs}.\n");
+		const { result } = await computeDiff({ fileA: a, fileB: b, lang: "fr" });
+		const farine = result.ingredients.find((i) => i.id === "farine");
+		expect(farine?.fromText).toBe("4 càs");
+		expect(farine?.toText).toBe("12 càs");
+	});
+
 	it("reports no changes for two identical files", async () => {
 		const a = await tmp("## Prep\n[Mix] Add @flour{200g}.\n");
 		const b = await tmp("## Prep\n[Mix] Add @flour{200g}.\n");

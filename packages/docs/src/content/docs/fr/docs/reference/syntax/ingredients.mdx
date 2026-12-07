@@ -69,6 +69,8 @@ Vous pouvez combiner des modificateurs (ex. : `@?-thym`). Les combinaisons incom
 
 Utilisez `?` pour marquer un `@ingrédient` comme facultatif (utile pour une garniture que l'on peut omettre). Utilisez `-` pour masquer un `@ingrédient` de la liste de courses (pratique pour les basiques déjà dans les placards, comme l'eau ou le poivre).
 
+La liste de courses et la liste d'ingrédients d'une section ne marquent un ingrédient comme facultatif que si toutes ses mentions le sont : un ingrédient facultatif dans une étape mais requis dans une autre reste nécessaire, sa ligne ne porte donc pas la mention.
+
 ```gram
 [Garnir] Parsemer de @?thym{} et d'une pincée de @-sel{} selon le goût.
 ```

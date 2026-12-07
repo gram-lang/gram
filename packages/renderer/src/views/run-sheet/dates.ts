@@ -5,6 +5,8 @@
  * reader's or the runtime's, ever moves it to another day.
  */
 
+import { localeOf } from "@gram-lang/i18n";
+
 /** Midday UTC of the "YYYY-MM-DD" a date or local date-time starts with. */
 const noonOf = (date: string) =>
 	Date.UTC(
@@ -19,9 +21,10 @@ const dateFormat = (
 	lang: string | undefined,
 	options: Intl.DateTimeFormatOptions,
 ) =>
-	new Intl.DateTimeFormat(lang || "en", { timeZone: "UTC", ...options }).format(
-		noonOf(date),
-	);
+	new Intl.DateTimeFormat(localeOf(lang), {
+		timeZone: "UTC",
+		...options,
+	}).format(noonOf(date));
 
 /** "Sunday, October 11". */
 export const longDate = (date: string, lang?: string) =>

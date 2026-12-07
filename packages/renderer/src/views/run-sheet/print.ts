@@ -1,3 +1,4 @@
+import { localeOf } from "@gram-lang/i18n";
 import { PRINT_BASE_CSS } from "../../shared/print-css";
 import { type RunSheetRenderOptions, describeRunSheet } from "./model";
 import { runSheetToHTML } from "./html";
@@ -14,7 +15,7 @@ export function runSheetToPrintHTML(
 ): string {
 	const model = describeRunSheet(sheet, data, options);
 	return `<!DOCTYPE html>
-<html lang="${escapeHtml(options.lang || "en")}">
+<html lang="${escapeHtml(localeOf(options.lang))}">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">

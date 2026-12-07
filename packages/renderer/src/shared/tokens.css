@@ -19,11 +19,11 @@
 	/* The elements of a step */
 	--item-ingredient-text: #7c3aed;
 	--item-cookware-text: #2563eb;
-	--item-timer-text: #d97706;
+	--item-timer-text: #b45309;
 	--item-temp-text: #dc2626;
-	--item-checkpoint-text: #0891b2;
-	--item-ref-text: #059669;
-	--item-decl-text: #059669;
+	--item-checkpoint-text: #0e7490;
+	--item-ref-text: #047857;
+	--item-decl-text: #047857;
 	--item-qty-text: var(--color-text-strong);
 
 	/* Grays */
@@ -52,7 +52,7 @@
 	--color-surface-raised: var(--gray-0);
 	--color-border: var(--gray-200);
 	--color-border-strong: var(--gray-300);
-	--color-text-muted: var(--gray-500);
+	--color-text-muted: oklch(51% 0 0);
 	--color-text: var(--gray-700);
 	--color-text-strong: var(--gray-900);
 }
@@ -77,7 +77,7 @@ body.vscode-dark,
 	--color-surface-raised: oklch(from var(--bg-dark-anchor) calc(l + 0.06) c h);
 	--color-border: oklch(from var(--bg-dark-anchor) calc(l + 0.14) c h);
 	--color-border-strong: oklch(from var(--bg-dark-anchor) calc(l + 0.22) c h);
-	--color-text-muted: oklch(from var(--bg-dark-anchor) calc(l + 0.42) c h);
+	--color-text-muted: oklch(from var(--bg-dark-anchor) calc(l + 0.45) c h);
 	--color-text: oklch(from var(--bg-dark-anchor) calc(l + 0.6) c h);
 	--color-text-strong: var(--vp-c-text-1, oklch(100% 0 0));
 }

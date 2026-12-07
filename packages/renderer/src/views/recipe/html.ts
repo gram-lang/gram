@@ -58,7 +58,12 @@ import {
 	round2,
 	type TimeBreakdownItem,
 } from "@gram-lang/kitchen";
-import { fillTemplate, formatNumber, getDictionary } from "@gram-lang/i18n";
+import {
+	fillTemplate,
+	formatNumber,
+	getDictionary,
+	localeOf,
+} from "@gram-lang/i18n";
 import { FRONTMATTER_KEYS } from "@gram-lang/kitchen";
 import {
 	resolveContributingUsage,
@@ -100,6 +105,7 @@ type KitItem = {
 	isEstimate?: boolean;
 	bakersPercentage?: number;
 	multiUnit?: boolean;
+	modifiers?: string[];
 	options?: KitItem[];
 	usage?: KitItem[];
 	[key: string]: unknown;
@@ -269,7 +275,12 @@ function renderKitItem(
 
 	let html = `        <li class="${kindClass}"><label><input type="checkbox"><span>`;
 	html += `<span class="kit-name-col">`;
-	html += `<span class="kit-name ${itemTypeClass}" data-name="${escapeHtml(item.name || item.id)}"${refAttr}${parentDataAttr}>${escapeHtml(name)}${parentHtml}</span>`;
+	// An optional ingredient says so, as in the step and the Markdown lists:
+	// an entry merging several mentions is optional only when all are (#401).
+	const optionalHtml = item.modifiers?.includes("optional")
+		? ` <span class="${options.classes?.optionalText || "opt"}">(${escapeHtml(t.renderer.optional.toLocaleLowerCase(localeOf(options.lang)))})</span>`
+		: "";
+	html += `<span class="kit-name ${itemTypeClass}" data-name="${escapeHtml(item.name || item.id)}"${refAttr}${parentDataAttr}>${escapeHtml(name)}${parentHtml}${optionalHtml}</span>`;
 	if (prep) {
 		html += `<span class="kit-prep">${escapeHtml(prep)}</span>`;
 	}
@@ -622,7 +633,7 @@ function nutrientValue(
 
 /** A basis label inside a sentence: "per portion", "pour 100 g". */
 function inlineBasisLabel(basis: ResolvedBasis, lang?: string): string {
-	return basis.label.toLocaleLowerCase(lang || "en");
+	return basis.label.toLocaleLowerCase(localeOf(lang));
 }
 
 export const htmlBackend: RenderBackend = {
@@ -880,7 +891,7 @@ export const htmlBackend: RenderBackend = {
 				),
 			].filter(Boolean);
 			const runSheetName = t.renderer.outputs.runSheet?.toLocaleLowerCase(
-				options.lang || "en",
+				localeOf(options.lang),
 			);
 			const totalRows = [
 				totalParts.join("\n"),
