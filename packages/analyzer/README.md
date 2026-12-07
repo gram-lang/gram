@@ -61,7 +61,8 @@ console.log(analysisResult.result.shopping_list); // Purchasing mass auto-calcul
 - `src/diff.ts`: computes semantic diffs between two analyzed recipes, including default schedule timings.
 - `src/nutrients.ts`: supported nutrients and their units.
 - `src/usage_selection.ts`: resolves which item usages count toward mass and nutrition totals.
-- `src/schemas.ts`: Zod schemas for analyzer options and ingredient database entries.
+- `src/schemas.ts`: Zod schemas for analyzer options and ingredient database entries, and `validateIngredientDatabase` (also served as the `@gram-lang/analyzer/schemas` subpath).
+- `src/options.ts`: the zod-free guard `analyze()` runs on its options.
 
 ## License
 

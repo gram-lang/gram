@@ -6,6 +6,7 @@ description: "Enrich compiled recipes with standardized mass, purchasing yield, 
 import GeneratedTable from '../../../../../components/GeneratedTable.astro';
 import { unitConversionsTable } from '../../../../../data/api-reference';
 import { LinkCard, CardGrid } from '@astrojs/starlight/components';
+import Since from '../../../../../components/Since.astro';
 
 Enriches a `CompilationResult` (from `@gram-lang/kitchen`) with physical properties (standardized mass, purchasing yield, nutrition estimates, and baker's percentages) by cross-referencing an ingredient database. This is the only stage in the pipeline that requires a database; parsing and compilation operate purely on any `.gram` source text without any external dependencies.
 
@@ -50,6 +51,8 @@ All enrichment flags default to enabled (via internal `!== false` checks): pass 
 | `portions` | `number` | Overrides the recipe's own `portions:` frontmatter as the divisor for `metrics.nutrition.perPortion`. |
 | `lang` | `string` | Optional locale code (e.g. `'en'`, `'fr'`) for locale-scoped unit normalization and category sorting. |
 
+<Since v="1.7.0" /> Invalid options throw a `TypeError` naming each key at fault: a flag that is not a boolean, a `bakersReference` or `lang` that is not a string, a `portions` that is not a positive, finite number. Unknown keys are ignored.
+
 ## `validateIngredientDatabase`
 
 ```typescript
@@ -60,6 +63,8 @@ function validateIngredientDatabase(rawDb: unknown): {
 ```
 
 Validates entry-by-entry rather than all-or-nothing: one malformed ingredient does not prevent valid entries from loading. Pass `data` to the pipeline and surface `rejected` issues to the user (e.g. via `gram db validate`). See [Data formats](/docs/reference/api/data-formats) for the `IngredientData` YAML schema.
+
+<Since v="1.7.0" /> `validateIngredientDatabase` and the zod schemas it relies on (`IngredientDataSchema`, `NutritionSchema`, `AnalyzerOptionsSchema`) also live on the `@gram-lang/analyzer/schemas` subpath. The root export still re-exports them, but a bundle that only imports `analyze` no longer carries zod.
 
 ## Mass utilities
 

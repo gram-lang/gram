@@ -6,6 +6,7 @@ description: "Enrichit les recettes compilées avec masses standardisées, rende
 import GeneratedTable from '../../../../../../components/GeneratedTable.astro';
 import { unitConversionsTable } from '../../../../../../data/api-reference';
 import { LinkCard, CardGrid } from '@astrojs/starlight/components';
+import Since from '../../../../../../components/Since.astro';
 
 Enrichit un `CompilationResult` (issu de `@gram-lang/kitchen`) avec des propriétés physiques (masse standardisée, rendement d'achat, estimations nutritionnelles et pourcentages du boulanger) en les croisant avec une base de données d'ingrédients. Il s'agit de la seule étape du pipeline qui requiert une base de données : l'analyse syntaxique et la compilation fonctionnent de manière pure sur n'importe quel texte `.gram`, sans la moindre dépendance externe.
 
@@ -50,6 +51,8 @@ Toutes les options d'enrichissement sont activées par défaut (via des vérific
 | `portions` | `number` | Remplace le nombre de portions du frontmatter pour le diviseur de `metrics.nutrition.perPortion`. |
 | `lang` | `string` | Code de langue (ex. : `'en'`, `'fr'`) pour la normalisation des unités et le tri des catégories. |
 
+<Since v="1.7.0" /> Des options invalides lèvent une `TypeError` qui nomme chaque clé fautive : un drapeau qui n'est pas un booléen, un `bakersReference` ou un `lang` qui n'est pas une chaîne, un `portions` qui n'est pas un nombre positif et fini. Les clés inconnues sont ignorées.
+
 ## `validateIngredientDatabase`
 
 ```typescript
@@ -60,6 +63,8 @@ function validateIngredientDatabase(rawDb: unknown): {
 ```
 
 Valide la base entrée par entrée plutôt que selon une approche tout-ou-rien : une entrée malformée n'interrompt pas le chargement des autres ingrédients valides. Transmettez `data` au pipeline et remontez les anomalies du tableau `rejected` à l'utilisateur (par exemple via la commande `gram db validate`). Consultez [Formats de données](/fr/docs/reference/api/data-formats) pour le schéma YAML détaillé de `IngredientData`.
+
+<Since v="1.7.0" /> `validateIngredientDatabase` et les schémas zod sur lesquels elle s'appuie (`IngredientDataSchema`, `NutritionSchema`, `AnalyzerOptionsSchema`) sont aussi disponibles sur le sous-chemin `@gram-lang/analyzer/schemas`. L'export racine les réexporte toujours, mais un bundle qui n'importe que `analyze` n'embarque plus zod.
 
 ## Utilitaires de masse
 
