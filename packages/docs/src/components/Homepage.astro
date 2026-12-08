@@ -162,6 +162,17 @@ const mockNutrientRows = portionRows
           )
         }
       </div>
+      {
+        t.cooklangNote && (
+          <p class="philosophy-note">
+            <span>{t.cooklangNote.prompt}</span>{" "}
+            <a href={t.cooklangNote.href} class="learn-more-link">
+              {t.cooklangNote.linkLabel}
+              <span aria-hidden="true"> &rarr;</span>
+            </a>
+          </p>
+        )
+      }
     </div>
   </section>
 
@@ -875,6 +886,19 @@ const mockNutrientRows = portionRows
 
   .section.philosophy {
     border-block-start: 10px solid var(--sl-color-accent);
+  }
+
+  .philosophy-note {
+    margin: 3rem 0 0;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--sl-color-border);
+    color: var(--sl-color-gray-3);
+    font-size: 0.95rem;
+  }
+
+  .philosophy-note .learn-more-link {
+    font-size: 0.95rem;
+    margin-left: 0.35rem;
   }
 
   /* Cards for Get Involved */

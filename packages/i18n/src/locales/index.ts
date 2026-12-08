@@ -9,6 +9,13 @@ const dictionaries: Record<string, GramLocale> = {
 const locales = new Map<string, string>();
 
 /**
+ * The most tags `localeOf` remembers. A language server reads the tag an
+ * author is still typing (`f`, `fr`, `fr_`…), so the cache drops its oldest
+ * entry past this size instead of growing for as long as the server runs.
+ */
+const LOCALE_CACHE_LIMIT = 64;
+
+/**
  * A BCP 47 tag that every locale-aware function accepts (`toLocaleLowerCase`,
  * `Intl.DateTimeFormat`…), for a `lang` as a caller writes it. A POSIX locale
  * reads as its tag (`fr_FR` is `fr-FR`, `en_US.UTF-8` is `en-US`). No tag, or
@@ -27,6 +34,10 @@ export function localeOf(lang?: string): string {
 			} catch {
 				// Not a tag: the default case rules, as `getDictionary` reads it.
 			}
+		}
+		if (locales.size >= LOCALE_CACHE_LIMIT) {
+			const oldest = locales.keys().next().value;
+			if (oldest !== undefined) locales.delete(oldest);
 		}
 		locales.set(lang, tag);
 	}
