@@ -9,8 +9,14 @@ import { normalizeUnit } from "./units";
 
 const formatters = new Map<string, Intl.NumberFormat>();
 
+/** The most formatters kept: past it, the oldest is dropped, as in `localeOf`. */
+const FORMATTER_CACHE_LIMIT = 64;
+
 function formatter(lang: string | undefined, maxDecimals: number) {
-	const key = `${lang ?? "en"}|${maxDecimals}`;
+	// Keyed by the locale a tag reads as, not the tag: every tag that names no
+	// locale shares the English entry.
+	const locale = localeOf(lang);
+	const key = `${locale}|${maxDecimals}`;
 	let format = formatters.get(key);
 	if (!format) {
 		const options: Intl.NumberFormatOptions = {
@@ -19,7 +25,11 @@ function formatter(lang: string | undefined, maxDecimals: number) {
 			// would also read as a decimal comma in English.
 			useGrouping: false,
 		};
-		format = new Intl.NumberFormat(localeOf(lang), options);
+		format = new Intl.NumberFormat(locale, options);
+		if (formatters.size >= FORMATTER_CACHE_LIMIT) {
+			const oldest = formatters.keys().next().value;
+			if (oldest !== undefined) formatters.delete(oldest);
+		}
 		formatters.set(key, format);
 	}
 	return format;
