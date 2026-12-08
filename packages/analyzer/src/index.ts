@@ -39,6 +39,7 @@ import {
 	round2,
 	roundQuantity,
 	isPurchasableReference,
+	isUsage,
 	pushRatioWarnings,
 	pushWarning,
 	cleanObject,
@@ -173,7 +174,7 @@ function standardizeSectionMasses(
 				// ever finds those fields on the wrapper's own top-level item
 				// (never present for an alternative) and would silently no-op.
 				item.options.forEach((opt) => {
-					if (typeof opt === "string" || !("id" in opt) || !opt.id) return;
+					if (!isUsage(opt) || !opt.id) return;
 					trackMissingIngredient(
 						opt,
 						database,
@@ -852,10 +853,10 @@ function enrichShoppingList(
 				// calculateMassMetrics already read a per-option normalizedMass
 				// directly (the latter picks options[0] as the representative
 				// for aggregate totals), so no wrapper-level field is needed.
-				// A StepToken option can be a plain string (e.g. free text) —
-				// standardizeUsageMass needs an object with an `id`.
+				// A StepToken option can be a plain string (e.g. free text);
+				// standardizeUsageMass needs a mention.
 				item.options.forEach((opt) => {
-					if (typeof opt === "string" || !("id" in opt) || !opt.id) return;
+					if (!isUsage(opt) || !opt.id) return;
 					// A share resolved by pass 1.5 already carries its mass,
 					// copied from the section by `withResolvedEntries`: weighed
 					// again, it would lose its `relative` provenance.

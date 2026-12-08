@@ -115,8 +115,6 @@ export function aggregateSectionIngredients(
 	const order: AggregatedIngredient[] = [];
 
 	for (const ing of ingredients) {
-		if (ing.type === "composite") continue;
-
 		if (ing.type === "alternative") {
 			// Every alternative group shares the literal id "alternative" (see
 			// processAlternative in kitchen/src/processor.ts), so it can't go

@@ -27,12 +27,7 @@ export function calculateMassMetrics(
 			else hasPrecise = true;
 		} else {
 			// Log missing physical data for raw, non-functional ingredients
-			if (
-				target.type !== "cookware" &&
-				target.type !== "timer" &&
-				target.type !== "temperature" &&
-				target.type !== "reference"
-			) {
+			if (target.type !== "reference") {
 				missing.push(target.name || target.id || "?");
 			}
 		}
