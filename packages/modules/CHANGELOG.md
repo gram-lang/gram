@@ -1,5 +1,18 @@
 # @gram-lang/modules
 
+## 1.6.4
+
+### Patch Changes
+
+- f057d1f: **Licensing**: Clarified licensing across all packages: generated recipe outputs are covered by a GPLv3 output exception (`LICENSE-EXCEPTIONS.md`), and the default stylesheets (`gram.css`, `print.css`, `gantt.css`) are licensed under MIT.
+- Updated dependencies [f057d1f]
+- Updated dependencies [0f87f7d]
+- Updated dependencies
+- Updated dependencies [16e98ef]
+  - @gram-lang/analyzer@1.6.4
+  - @gram-lang/kitchen@1.6.4
+  - @gram-lang/parser@1.6.4
+
 ## 1.6.3
 
 ### Patch Changes

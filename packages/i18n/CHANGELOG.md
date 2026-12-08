@@ -1,5 +1,14 @@
 # @gram-lang/i18n
 
+## 1.6.4
+
+### Patch Changes
+
+- f057d1f: **Licensing**: Clarified licensing across all packages: generated recipe outputs are covered by a GPLv3 output exception (`LICENSE-EXCEPTIONS.md`), and the default stylesheets (`gram.css`, `print.css`, `gantt.css`) are licensed under MIT.
+- **i18n, CLI & Renderer**: Improved language and locale handling across shopping lists, diffs, and views:
+    - Shopping lists and `gram diff` now stay within the units of the selected language instead of converting to unfamiliar ones (for example, tablespoons no longer convert to cups in French); `diffRecipes` accepts an optional `{ lang }`.
+    - Views now accept locale tags such as `fr_FR` or `en_US.UTF-8` and fall back to English on unrecognized values instead of failing (adds `localeOf` in `@gram-lang/i18n`).
+
 ## 1.6.3
 
 ### Patch Changes

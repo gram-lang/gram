@@ -1,5 +1,27 @@
 # @gram-lang/renderer
 
+## 1.6.4
+
+### Patch Changes
+
+- f057d1f: **Licensing**: Clarified licensing across all packages: generated recipe outputs are covered by a GPLv3 output exception (`LICENSE-EXCEPTIONS.md`), and the default stylesheets (`gram.css`, `print.css`, `gantt.css`) are licensed under MIT.
+- 3b7896a: **Renderer**: `formatUsageQuantity` now accepts compiled `Usage` and `ShoppingListItem` objects directly in strict TypeScript without a cast.
+- **i18n, CLI & Renderer**: Improved language and locale handling across shopping lists, diffs, and views:
+    - Shopping lists and `gram diff` now stay within the units of the selected language instead of converting to unfamiliar ones (for example, tablespoons no longer convert to cups in French); `diffRecipes` accepts an optional `{ lang }`.
+    - Views now accept locale tags such as `fr_FR` or `en_US.UTF-8` and fall back to English on unrecognized values instead of failing (adds `localeOf` in `@gram-lang/i18n`).
+- 16e98ef: **Kitchen & Renderer**: An ingredient is now marked optional in a list only when every mention of it is optional:
+    - Shopping lists no longer mark an entry optional when at least one mention is required (for example, `@?sugar{10 g}` followed by `@sugar{20 g}` needs 30 g).
+    - Section ingredient lists and the HTML shopping list now preserve and display "(optional)" across HTML, Markdown, and text views (`aggregateSectionIngredients` now returns `modifiers`).
+- Updated dependencies [f057d1f]
+- Updated dependencies [0f87f7d]
+- Updated dependencies
+- Updated dependencies [16e98ef]
+  - @gram-lang/analyzer@1.6.4
+  - @gram-lang/i18n@1.6.4
+  - @gram-lang/kitchen@1.6.4
+  - @gram-lang/parser@1.6.4
+  - @gram-lang/scheduler@1.6.4
+
 ## 1.6.3
 
 ### Patch Changes

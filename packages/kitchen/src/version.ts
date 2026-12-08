@@ -1,2 +1,2 @@
 // AUTO-GENERATED FILE. DO NOT EDIT.
-export const KITCHEN_VERSION = "1.6.3";
+export const KITCHEN_VERSION = "1.6.4";
