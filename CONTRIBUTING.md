@@ -12,7 +12,7 @@ Primary development, issue tracking, and pull requests take place on the officia
 
 ## Getting started
 
-Local development of the monorepo requires [Bun](https://bun.sh/) (v1.3+).
+Local development of the monorepo requires [Bun](https://bun.sh/) (v1.4+) and [Node.js](https://nodejs.org/) (v22+).
 
 ### Prerequisites and setup
 
