@@ -1,5 +1,22 @@
 # @gram-lang/docs
 
+## 1.6.4
+
+### Patch Changes
+
+- Updated dependencies [f057d1f]
+- Updated dependencies [3b7896a]
+- Updated dependencies [0f87f7d]
+- Updated dependencies
+- Updated dependencies [16e98ef]
+  - @gram-lang/analyzer@1.6.4
+  - @gram-lang/i18n@1.6.4
+  - @gram-lang/kitchen@1.6.4
+  - @gram-lang/modules@1.6.4
+  - @gram-lang/parser@1.6.4
+  - @gram-lang/renderer@1.6.4
+  - @gram-lang/scheduler@1.6.4
+
 ## 1.6.3
 
 ### Patch Changes
