@@ -1,5 +1,5 @@
 ---
-title: "L'énigme des 7 minutes : pourquoi Gram planifie votre cuisine en « visites »"
+title: "L'énigme des 7 minutes : pourquoi Gram planifie votre cuisine en « visites »"
 date: 2026-11-19
 locale: "fr"
 topic: "Devlog"

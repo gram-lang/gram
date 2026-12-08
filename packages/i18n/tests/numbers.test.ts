@@ -1,4 +1,4 @@
-import { describe, expect, it } from "bun:test";
+import { describe, expect, it, spyOn } from "bun:test";
 import {
 	amountDecimals,
 	commonFraction,
@@ -40,6 +40,36 @@ describe("formatNumber", () => {
 		expect(() => formatNumber(1.5, "not a language!", 500)).toThrow(
 			/maximumFractionDigits/,
 		);
+	});
+
+	it("forgets its oldest formatters instead of growing without bound", () => {
+		const create = spyOn(Intl, "NumberFormat");
+		try {
+			expect(formatNumber(1.5, "fr-CA", 7)).toBe("1,5");
+			for (let i = 0; i <= 64; i++) formatNumber(1.5, "de", 20 + i);
+			const calls = create.mock.calls.length;
+			// The newest formatter is still kept, the oldest one was dropped.
+			expect(formatNumber(1.5, "de", 84)).toBe("1,5");
+			expect(create.mock.calls.length).toBe(calls);
+			expect(formatNumber(1.5, "fr-CA", 7)).toBe("1,5");
+			expect(create.mock.calls.length).toBe(calls + 1);
+		} finally {
+			create.mockRestore();
+		}
+	});
+
+	it("shares one formatter between tags that read as the same locale", () => {
+		const create = spyOn(Intl, "NumberFormat");
+		try {
+			formatNumber(1.5, "C", 9);
+			const calls = create.mock.calls.length;
+			for (const lang of ["POSIX", "not a tag", "_", undefined]) {
+				expect(formatNumber(1.5, lang, 9)).toBe("1.5");
+			}
+			expect(create.mock.calls.length).toBe(calls);
+		} finally {
+			create.mockRestore();
+		}
 	});
 });
 

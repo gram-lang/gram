@@ -1,4 +1,4 @@
-import { describe, it, expect } from "bun:test";
+import { describe, it, expect, spyOn } from "bun:test";
 import { getDictionary, localeOf } from "../src/locales";
 import { en } from "../src/locales/en";
 import { fr } from "../src/locales/fr";
@@ -62,6 +62,22 @@ describe("localeOf", () => {
 			const tag = localeOf(lang);
 			expect(() => "a".toLocaleLowerCase(tag)).not.toThrow();
 			expect(() => new Intl.DateTimeFormat(tag)).not.toThrow();
+		}
+	});
+
+	it("forgets its oldest tags instead of growing without bound", () => {
+		const canonicalize = spyOn(Intl, "getCanonicalLocales");
+		try {
+			localeOf("fr_BE");
+			for (let i = 0; i < 64; i++) localeOf(`zz_${i}`);
+			const calls = canonicalize.mock.calls.length;
+			// The newest tag is still remembered, the oldest one was dropped.
+			expect(localeOf("zz_63")).toBe("en");
+			expect(canonicalize.mock.calls.length).toBe(calls);
+			expect(localeOf("fr_BE")).toBe("fr-BE");
+			expect(canonicalize.mock.calls.length).toBe(calls + 1);
+		} finally {
+			canonicalize.mockRestore();
 		}
 	});
 });
