@@ -1,0 +1,8 @@
+* text=auto eol=lf
+
+# Generated files: collapse in forge diffs and exclude from language stats
+bun.lock linguist-generated=true
+packages/parser/src/grammar-content.ts linguist-generated=true
+packages/parser/syntaxes/gram.tmLanguage linguist-generated=true
+packages/kitchen/src/version.ts linguist-generated=true
+packages/docs/public/llms-full.txt linguist-generated=true
