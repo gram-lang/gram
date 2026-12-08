@@ -8,6 +8,7 @@ import {
 } from "@gram-lang/i18n/units";
 import type { UnitConverter } from "./scale/types";
 import { termsOfUsage } from "./terms";
+import { isUsage } from "./token-kind";
 import type {
 	PendingRatio,
 	ProcessedSection,
@@ -230,9 +231,6 @@ const ratioOf = (usage: Usage): RatioSpec | undefined =>
 const isPending = (usage: Usage) =>
 	usage.formula !== undefined && !isTermValue(usage.qty);
 
-const isUsage = (token: StepToken): token is Usage =>
-	typeof token === "object" && token !== null && "id" in token;
-
 const isRatioTimer = (token: StepToken): token is ProcessedTimer =>
 	typeof token === "object" &&
 	token !== null &&
@@ -355,7 +353,7 @@ export function resolveRatios(
 		for (const item of mentions) {
 			if (item.type === "alternative") {
 				const earlier: Usage[] = [];
-				for (const opt of item.options ?? []) {
+				for (const opt of item.options) {
 					if (!isUsage(opt)) continue;
 					const spec = ratioOf(opt);
 					if (spec) entries.push({ usage: opt, spec, earlier: [...earlier] });
@@ -418,7 +416,7 @@ export function resolveRatios(
 					if (token.minutes !== before) timersChanged = true;
 				} else if (isUsage(token) && token.type === "alternative") {
 					const earlier: Usage[] = [];
-					for (const opt of token.options ?? []) {
+					for (const opt of token.options) {
 						if (!isUsage(opt)) continue;
 						resolveToken(opt, [...earlier]);
 						earlier.push(opt);

@@ -35,14 +35,14 @@ export function stepTiming(
 	const consumed: string[] = [];
 
 	for (const token of content) {
-		if (typeof token === "string" || !("type" in token)) continue;
+		if (typeof token === "string" || token.type === undefined) continue;
 		// Intermediates link by id, as references resolve: `&Dough` uses what
 		// `->&dough` makes (#208).
 		if (token.type === "reference" && token.name) {
 			consumed.push(token.id);
 		} else if (token.type === "declaration" && token.name) {
 			produced.push(token.id);
-		} else if (token.type === "timer" && !("id" in token) && token.quantity) {
+		} else if (token.type === "timer" && token.quantity) {
 			const time = { value: token.quantity, unit: token.unit };
 			const duration = quantityToMinutes(time);
 			const { min, max } = quantityToMinutesRange(time);

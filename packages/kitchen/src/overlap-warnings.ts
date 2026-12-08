@@ -1,5 +1,6 @@
 import type { Location } from "@gram-lang/parser";
 import type { Schedule } from "@gram-lang/scheduler";
+import { isUsage, tokenKind } from "./token-kind";
 import type { ProcessedSection, StepToken } from "./types";
 import { type Warning, WarningCode, pushWarning } from "./warnings";
 
@@ -22,9 +23,10 @@ function cookwareOf(
 ): Set<string> {
 	const item = section?.steps[step];
 	const ids = new Set<string>();
-	if (item?.type !== "step") return ids;
+	if (!section || item?.type !== "step") return ids;
 	for (const token of item.content as StepToken[]) {
-		if (typeof token === "string" || !("id" in token)) continue;
+		// `tokenKind`, not the id: `@pan{1}` is no cookware, even next to `#pan`.
+		if (!isUsage(token) || tokenKind(token, section) !== "cookware") continue;
 		if (known.has(token.id)) ids.add(token.id);
 	}
 	return ids;

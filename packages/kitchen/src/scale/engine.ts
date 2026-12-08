@@ -14,6 +14,7 @@ import {
 	writeSum,
 } from "../terms";
 import { partOfTerm } from "../parts";
+import { isUsage } from "../token-kind";
 import type { CompilationResult, Usage } from "../types";
 import type { ShoppingListItem, CompositeItem } from "../shopping";
 import {
@@ -73,9 +74,7 @@ function findAlternativeSiblings(
 	for (const item of shoppingList) {
 		if (item && item.type === "alternative" && "options" in item) {
 			const options = item.options ?? [];
-			const usageOptions = options.filter(
-				(o): o is Usage => typeof o === "object" && o !== null && "id" in o,
-			);
+			const usageOptions = options.filter(isUsage);
 			if (usageOptions.some((o) => o.id === id)) {
 				return usageOptions.filter((o) => o.id !== id).map((o) => o.id);
 			}
@@ -369,18 +368,10 @@ export function applyScale(
 		for (const stepItem of section.steps ?? []) {
 			if (!stepItem || stepItem.type === "comment") continue;
 			for (const token of stepItem.content ?? []) {
-				if (!token || typeof token !== "object") continue;
-				// Ingredient usage tokens have an 'id' and no token-type discriminator,
-				// except an alternative group, which has both an 'id' ("alternative")
-				// and a 'type' — handled by mutateUsageOrAlternative below — and a
-				// reference to an intermediate (`&dough{100g}`, `type: "reference"`),
-				// whose quantity scales like any other.
-				const type = (token as Partial<Usage>).type;
-				if (
-					"id" in token &&
-					(type === undefined || type === "alternative" || type === "reference")
-				)
-					mutateUsageOrAlternative(token, factor, scaled);
+				// Every mention scales: ingredient, cookware, a reference to an
+				// intermediate (`&dough{100g}`) and the options of an alternative
+				// (handled by mutateUsageOrAlternative).
+				if (isUsage(token)) mutateUsageOrAlternative(token, factor, scaled);
 			}
 		}
 	}
