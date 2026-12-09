@@ -47,6 +47,7 @@ export function commitTimeline(
 	// @remove-in: 2.0.0 [kitchen-step-background-tasks]
 	for (const { entry, start } of timeline.passives) {
 		const stepObj = stepOf(entry.sched);
+		stepObj.backgroundTasks ??= [];
 		stepObj.backgroundTasks.push({
 			name: entry.task.sourceName,
 			duration: entry.task.duration,

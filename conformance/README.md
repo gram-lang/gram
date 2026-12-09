@@ -152,8 +152,8 @@ message changed by accident still fails the suite here. A checker for another
 implementation leaves it out. `--update` always writes the whole `error.json`, `message`
 included.
 
-The runner exits non-zero if any case doesn't match its golden(s), so it's
-suitable for CI.
+The runner exits non-zero if any case doesn't match its golden(s), or if a
+result is outside the JSON Schema (see below), so it's suitable for CI.
 
 ## Adding a case
 
@@ -225,6 +225,31 @@ suitable for CI.
 ## The `generator` field
 
 Compiled and analyzed results carry a `generator` field (`@gram-lang/kitchen@<version>`). The runner drops it before writing or comparing `compiled.json` / `analyzed.json`, since it changes on every release. Every other field is compared as usual.
+
+## The JSON Schema (`schema/`)
+
+`schema/compiled.schema.json` and `schema/analyzed.schema.json` describe the
+shape of every `compiled.json` and `analyzed.json` (JSON Schema draft
+2020-12): the fields allowed (`additionalProperties: false`), the optional
+ones (an absent key means "no value"), the kinds of each token or mention,
+and the deprecated fields (`deprecated: true`, the reason in `description`).
+A checker in another language can read them as they are.
+
+They are generated from the TypeScript types of the packages (`src/`), the
+only description maintained by hand, by `schema/generate.ts`
+(`ts-json-schema-generator`, then a short pass to draft 2020-12):
+
+```sh
+bun run schema         # from this directory: rewrite both files
+bun run schema:check   # fail if a file is not up to date with the types
+```
+
+`bun run conformance` runs `schema:check` first, and `conformance:update`
+regenerates the schema before the goldens. Then `run.ts` validates each
+compiled and analyzed result against its schema, before dropping
+`generator`. A result outside the schema fails its case and is never
+written, `--update` included: fix the output, or, if the field is
+legitimate, the types, then regenerate the schema.
 
 ## The scheduler suite (`schedule/`)
 

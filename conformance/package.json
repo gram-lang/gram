@@ -4,9 +4,11 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "conformance": "bun run run.ts --strict-prose --only-failures && bun run schedule/run.ts --only-failures",
-    "conformance:verbose": "bun run run.ts --strict-prose && bun run schedule/run.ts",
-    "conformance:update": "bun run run.ts --update && bun run schedule/run.ts --update"
+    "conformance": "bun run schema/generate.ts --check && bun run run.ts --strict-prose --only-failures && bun run schedule/run.ts --only-failures",
+    "conformance:verbose": "bun run schema/generate.ts --check && bun run run.ts --strict-prose && bun run schedule/run.ts",
+    "conformance:update": "bun run schema/generate.ts && bun run run.ts --update && bun run schedule/run.ts --update",
+    "schema": "bun run schema/generate.ts",
+    "schema:check": "bun run schema/generate.ts --check"
   },
   "dependencies": {
     "@gram-lang/analyzer": "workspace:*",
@@ -16,6 +18,8 @@
     "@gram-lang/scheduler": "workspace:*"
   },
   "devDependencies": {
-    "@types/node": "^26.1.1"
+    "@types/node": "^26.1.1",
+    "ajv": "^8.20.0",
+    "ts-json-schema-generator": "^2.10.0"
   }
 }

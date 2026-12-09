@@ -1,5 +1,9 @@
 import type { Meta } from "@gram-lang/parser";
 import type { CompilationResult, ProcessedSection } from "@gram-lang/kitchen";
+import type {
+	AnalyzedCompilationResult,
+	AnalyzedSection,
+} from "@gram-lang/analyzer";
 
 // One imported module's contribution to a composed document (module-imports
 // RFC §D.7): frontmatter of an imported module is never merged into the
@@ -35,5 +39,18 @@ export interface ComposedSection extends ProcessedSection {
 // no-import document (the conformance corpus's whole premise).
 export interface ComposedCompilationResult extends CompilationResult {
 	sections: ComposedSection[];
+	modules?: ModuleInfo[];
+}
+
+// What `analyze()` returns for a composed result: the analyzer copies
+// `modules` and each section's `module` through without knowing them, and
+// may not depend on this package to declare them. Since 1.7.0.
+export interface ComposedAnalyzedSection extends AnalyzedSection {
+	module?: Pick<ModuleInfo, "binding" | "uri" | "title" | "mode">;
+}
+
+export interface ComposedAnalyzedCompilationResult
+	extends Omit<AnalyzedCompilationResult, "sections"> {
+	sections: ComposedAnalyzedSection[];
 	modules?: ModuleInfo[];
 }

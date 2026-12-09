@@ -38,8 +38,8 @@ interface CompilerOptions {
 ```typescript
 interface CompilationResult {
   generator: string;                 // "@gram-lang/kitchen@<version>": compiler version that generated this JSON
-  title: string | null;
-  slug: string | null;
+  title?: string | null;             // absent when the recipe has no title
+  slug?: string | null;              // absent when the recipe has no title
   meta: Meta;                        // parsed frontmatter metadata
   scaleFactor?: number;              // present whenever a scale factor was applied
   registry: {
@@ -56,9 +56,9 @@ interface CompilationResult {
     // Deprecated since 1.4.0, removed in 2.0.0 (see below):
     totalTime: number;
     idleTime: number;
-    activeBreakdown: TimeBreakdownItem[];
-    prepBreakdown: TimeBreakdownItem[];
-    totalBreakdown: TimeBreakdownItem[];
+    activeBreakdown?: TimeBreakdownItem[];   // absent when empty
+    prepBreakdown?: TimeBreakdownItem[];
+    totalBreakdown?: TimeBreakdownItem[];
   };
   miseEnPlace: SectionMiseEnPlace[]; // required preparation tasks and durations per section
   tasks: TaskGraph;                  // neutral task graph with durations and dependencies

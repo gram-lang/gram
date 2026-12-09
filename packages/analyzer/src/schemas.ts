@@ -3,7 +3,12 @@ import { z } from "zod";
 // schema library into a browser bundle. The renderer and the VS Code webview
 // reach it through the package's `./nutrients` subpath for exactly that
 // reason — see packages/analyzer/package.json.
-import { NUTRIENTS, type NutrientDef, type NutrientKey } from "./nutrients";
+import {
+	NUTRIENTS,
+	type Macros,
+	type NutrientDef,
+	type NutrientKey,
+} from "./nutrients";
 import type { IngredientData } from "./types";
 
 export * from "./nutrients";
@@ -47,12 +52,20 @@ const nutritionShape = Object.fromEntries(
 
 export const NutritionSchema = z.object(nutritionShape);
 
-/**
- * One nutrient profile: per 100 g for a database entry, per whole recipe /
- * portion / 100 g for an analyzed one. Both sides share this shape by
- * construction — the aggregation multiplies the former into the latter.
- */
-export type Macros = z.infer<typeof NutritionSchema>;
+// `Macros` (in `./nutrients`, re-exported above) and the schema describe the
+// same shape: a nutrient added to the table changes both, and this check
+// fails to compile if they ever drift. Assignability both ways rather than
+// strict identity, which an intersection never has with zod's flat object.
+type SameShape<A, B> = [A] extends [B]
+	? [B] extends [A]
+		? true
+		: false
+	: false;
+const macrosMatchSchema: SameShape<
+	z.infer<typeof NutritionSchema>,
+	Macros
+> = true;
+void macrosMatchSchema;
 
 export const IngredientDataSchema = z.object({
 	name: z.string(),

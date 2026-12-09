@@ -2,6 +2,7 @@ import type {
 	QuantityValueAST,
 	RelativeQuantityAST,
 	RatioQuantityAST,
+	RatioTermAST,
 	TextQuantityAST,
 	Meta,
 	ImportDecl,
@@ -21,9 +22,9 @@ export interface RatioSpec {
 	 * The amount per target amount, in the unit written (`1`, `15 g`). On a
 	 * timer, its duration as read (`15 min`, `1:30 h` as `90 min`).
 	 */
-	numerator: { value: QuantityValueAST; unit: string | null };
+	numerator: { value: QuantityValueAST; unit?: string | null };
 	/** The target amount: `value` 1 when no number is written (`/ L`, `/ @&cutlet`). */
-	denominator: { value: number; unit: string | null };
+	denominator: { value: number; unit?: string | null };
 	/** The target as written (`flour`, `dough`). */
 	target: string;
 	/** The target's id: an ingredient's, or an intermediate's. */
@@ -38,11 +39,26 @@ export interface RatioSpec {
 }
 
 /**
+ * One side of a pending ratio, as the compiled JSON carries it: the parser's
+ * term, with `value` and `unit` absent where the parser writes `null` (the
+ * compiled result drops `null` fields). Since 1.7.0.
+ */
+export interface PendingRatioTerm extends Omit<RatioTermAST, "value" | "unit"> {
+	value?: QuantityValueAST | null;
+	unit?: string | null;
+}
+
+/**
  * A ratio not resolved yet, as `qty` keeps it: the parser's node without its
  * `loc`. It waits for the analyzer (a density, a unit weight), or never
- * resolves (a warning says why). Since 1.5.0.
+ * resolves (a warning says why). Since 1.5.0; its terms are
+ * `PendingRatioTerm` since 1.7.0.
  */
-export type PendingRatio = Omit<RatioQuantityAST, "loc">;
+export interface PendingRatio
+	extends Omit<RatioQuantityAST, "loc" | "numerator" | "denominator"> {
+	numerator: PendingRatioTerm;
+	denominator: PendingRatioTerm;
+}
 
 /** A share of another ingredient (`70% @&flour`), as 1.3.0 published it. */
 export interface PercentFormula {
@@ -367,7 +383,7 @@ export interface ProcessedStep {
 		activeDuration: number; // How long the cook is blocked on this step
 	};
 	/** @deprecated Since 1.4.0, will be removed in 2.0.0. Read the `passive` blocks of `schedule.blocks` instead. (Ref: kitchen-step-background-tasks) */
-	backgroundTasks: Array<{
+	backgroundTasks?: Array<{
 		name?: string; // E.g., "baking" or the timer name
 		duration: number; // In minutes
 		startOffset: number; // Relative to step start
@@ -379,7 +395,8 @@ export interface ProcessedStep {
 export type ProcessedStepItem = ProcessedStep | ProcessedComment;
 
 export interface ProcessedSection {
-	title: string | null;
+	/** Absent when the section has no title. */
+	title?: string | null;
 	ingredients: Usage[];
 	cookware: Usage[];
 	steps: ProcessedStepItem[];
@@ -410,8 +427,10 @@ export type {
 export interface CompilationResult {
 	/** Version of the compiler that produced this JSON: "@gram-lang/kitchen@<version>". */
 	generator: string;
-	title: string | null;
-	slug: string | null;
+	/** Absent when the recipe has no title. */
+	title?: string | null;
+	/** Absent when the recipe has no title. */
+	slug?: string | null;
 	meta: Meta;
 	scaleFactor?: number;
 	registry: {
@@ -431,11 +450,11 @@ export interface CompilationResult {
 		/** @deprecated Since 1.4.0, will be removed in 2.0.0. Use `schedule.totalTime` / `schedule.idleTime`. (Ref: kitchen-metrics-times) */
 		totalTime: number; // preparationTime + activeTime + idleTime
 		/** @deprecated Since 1.4.0, will be removed in 2.0.0. Use `miseEnPlace[].items` and `schedule.blocks`. (Ref: kitchen-metrics-breakdowns) */
-		activeBreakdown: TimeBreakdownItem[]; // Added for exact tooltip calculation
+		activeBreakdown?: TimeBreakdownItem[]; // Added for exact tooltip calculation
 		/** @deprecated Since 1.4.0, will be removed in 2.0.0. Use `miseEnPlace[].items` and `schedule.blocks`. (Ref: kitchen-metrics-breakdowns) */
-		prepBreakdown: TimeBreakdownItem[];
+		prepBreakdown?: TimeBreakdownItem[];
 		/** @deprecated Since 1.4.0, will be removed in 2.0.0. Use `miseEnPlace[].items` and `schedule.blocks`. (Ref: kitchen-metrics-breakdowns) */
-		totalBreakdown: TimeBreakdownItem[]; // The critical path
+		totalBreakdown?: TimeBreakdownItem[]; // The critical path
 	};
 	/** What preparing each section costs — independent of the chosen schedule. */
 	miseEnPlace: SectionMiseEnPlace[];

@@ -120,7 +120,6 @@ Mélanger @farine{200g} et @lait{200ml}.
   "sections": [
     {
       "title": "Pâte",
-      "retro_planning": null,
       "ingredients": [
         { "id": "farine", "usageId": "1", "qty": 200, "unit": "g" },
         { "id": "lait", "usageId": "2", "qty": 200, "unit": "ml" }
@@ -212,7 +211,6 @@ Mélanger @farine{200g} et @lait{200ml}.
   "sections": [
     {
       "title": "Pâte",
-      "retro_planning": null,
       "ingredients": [
         { "id": "farine", "name": "farine", "qty": 200, "unit": "g", "usageId": "1", "normalizedMass": 200 },
         { "id": "lait", "name": "lait", "qty": 200, "unit": "ml", "usageId": "2", "normalizedMass": 206 }
@@ -320,6 +318,18 @@ Une [somme de quantités](/fr/docs/reference/syntax/ingredients/#sommes-de-quant
 Les mêmes champs apparaissent sur une référence (`&pâte{1 kg + 200 g}`) et sur un parent composite (`<@oranges{1 lb + 4 oz}`). Dans la liste de courses, une somme compte comme plusieurs mentions : ses termes rejoignent les entrées de leur unité, et une entrée dont les quantités comprennent une fourchette garde son milieu dans `qty`, plus `range: { min, max }`, additionné borne par borne.
 
 <Since v="1.7.0" /> Une entrée de la liste de courses dont le total réunit plusieurs termes les garde aussi dans `parts`, additionnés unité par unité, tels que l'auteur les a écrits : `@beurre{1 cup + 2 tbsp}` puis `@beurre{1 tbsp}` donnent `qty` `19`, `unit` `tbsp` et `parts` `[ { "qty": 1, "unit": "cup" }, { "qty": 3, "unit": "tbsp" } ]`. Une entrée dont le total tient en un seul terme n'a pas de `parts`. `formatUsageQuantity` de `@gram-lang/renderer` écrit ces termes tels quels (`1 cup + 3 tbsp`), et calcule la forme à acheter à partir du total avec `{ buying: true }`.
+
+### JSON Schema
+
+<Since v="1.7.0" /> Deux JSON Schemas (draft 2020-12), générés depuis les types TypeScript des paquets, décrivent ces résultats : [`compiled.schema.json`](https://git.gram-lang.org/gram-lang/gram/src/branch/main/conformance/schema/compiled.schema.json) pour ce que renvoie `compile()`, et [`analyzed.schema.json`](https://git.gram-lang.org/gram-lang/gram/src/branch/main/conformance/schema/analyzed.schema.json) pour ce que renvoie `analyze()`. Tous deux couvrent aussi les [recettes composées](#3-recettes-composées-gram-langmodules) : une recette sans `@use` n'a ni `modules`, ni `module` sur ses sections. Chaque cas de conformance du dépôt est vérifié par rapport à eux.
+
+Une clé absente veut dire « pas de valeur » : le JSON compilé omet les champs `null`, ainsi que les tableaux vides autres que les tableaux structurels (`sections`, `ingredients`, `cookware`, `steps`, `shopping_list`, `warnings`, `miseEnPlace`, et les tableaux de `tasks` et de `schedule`). `null` n'apparaît que comme `title` d'un module sans titre, dans `modules[]` et dans le `module` d'une section. Parmi les champs qui peuvent manquer :
+
+- `title` et `slug` d'une recette sans titre, et `title` d'une section sans en-tête ;
+- `unit` d'un terme de quantité ou d'un terme de proportion sans unité ;
+- `backgroundTasks` (déprécié) sur une étape, et `metrics.activeBreakdown`, `prepBreakdown` et `totalBreakdown`, quand ils sont vides.
+
+Les types TypeScript déclarent eux aussi ces champs optionnels (`title?: string | null`) : un code qui lit `result.title` comme `string | null` doit aussi traiter `undefined`, que le compilateur renvoyait déjà.
 
 ## 3. Recettes composées (`@gram-lang/modules`)
 

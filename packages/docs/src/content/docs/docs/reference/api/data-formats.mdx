@@ -120,7 +120,6 @@ Mix @flour{200g} and @milk{200ml}.
   "sections": [
     {
       "title": "Batter",
-      "retro_planning": null,
       "ingredients": [
         { "id": "flour", "usageId": "1", "qty": 200, "unit": "g" },
         { "id": "milk", "usageId": "2", "qty": 200, "unit": "ml" }
@@ -212,7 +211,6 @@ Mix @flour{200g} and @milk{200ml}.
   "sections": [
     {
       "title": "Batter",
-      "retro_planning": null,
       "ingredients": [
         { "id": "flour", "name": "flour", "qty": 200, "unit": "g", "usageId": "1", "normalizedMass": 200 },
         { "id": "milk", "name": "milk", "qty": 200, "unit": "ml", "usageId": "2", "normalizedMass": 206 }
@@ -320,6 +318,18 @@ A [sum of quantities](/docs/reference/syntax/ingredients/#sums-of-quantities) (`
 The same fields appear on a reference (`&dough{1 kg + 200 g}`) and a composite parent (`<@oranges{1 lb + 4 oz}`). In the shopping list, a sum counts as separate mentions: its terms join the entries of their unit, and an entry whose amounts include a range keeps `qty` as its middle plus `range: { min, max }`, added bound by bound.
 
 <Since v="1.7.0" /> A shopping entry whose total is made of several terms also keeps them in `parts`, added up unit by unit, the way the author wrote them: `@butter{1 cup + 2 tbsp}` then `@butter{1 tbsp}` give `qty` `19`, `unit` `tbsp`, and `parts` `[ { "qty": 1, "unit": "cup" }, { "qty": 3, "unit": "tbsp" } ]`. An entry whose total is a single term has no `parts`. `formatUsageQuantity` from `@gram-lang/renderer` writes these terms as they are (`1 cup + 3 tbsp`), and works out its buying form from the total with `{ buying: true }`.
+
+### JSON Schema
+
+<Since v="1.7.0" /> Two JSON Schemas (draft 2020-12) describe these results, generated from the TypeScript types of the packages: [`compiled.schema.json`](https://git.gram-lang.org/gram-lang/gram/src/branch/main/conformance/schema/compiled.schema.json) for what `compile()` returns, and [`analyzed.schema.json`](https://git.gram-lang.org/gram-lang/gram/src/branch/main/conformance/schema/analyzed.schema.json) for what `analyze()` returns. Both also cover [composed recipes](#3-composed-recipes-gram-langmodules): a recipe without `@use` has no `modules` and no `module` on its sections. Every conformance case of the repository is checked against them.
+
+An absent key means "no value": the compiled JSON leaves out `null` fields, and empty arrays other than the structural ones (`sections`, `ingredients`, `cookware`, `steps`, `shopping_list`, `warnings`, `miseEnPlace`, and the arrays of `tasks` and `schedule`). `null` only appears as the `title` of a module without a title, in `modules[]` and in a section's `module`. Among the fields that may be absent:
+
+- `title` and `slug` of a recipe without a title, and `title` of a section without a header;
+- `unit` of a quantity part or of a ratio term without a unit;
+- the deprecated `backgroundTasks` of a step and `metrics.activeBreakdown`, `prepBreakdown` and `totalBreakdown`, when empty.
+
+The TypeScript types declare these fields optional too (`title?: string | null`): code that reads `result.title` as `string | null` must also handle `undefined`, which the compiler already returned.
 
 ## 3. Composed recipes (`@gram-lang/modules`)
 

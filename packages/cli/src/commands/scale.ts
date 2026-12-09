@@ -110,7 +110,7 @@ export default defineCommand({
 				timerKinds(original),
 			);
 			renderScaleResult(
-				original.title,
+				original.title ?? null,
 				factor,
 				items,
 				warnings,

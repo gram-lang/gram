@@ -41,7 +41,8 @@ export { familyOf };
  */
 export interface QuantityPart {
 	qty: TermValue;
-	unit: string | null;
+	/** Absent when the term has no unit. */
+	unit?: string | null;
 	minus?: true;
 }
 

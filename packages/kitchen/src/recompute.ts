@@ -41,7 +41,7 @@ export function recomputeSchedule(result: CompilationResult): void {
 	// section keeps its own empty lists).
 	for (const sec of result.sections) {
 		for (const step of sec.steps) {
-			if (step.type === "step" && step.backgroundTasks.length === 0) {
+			if (step.type === "step" && step.backgroundTasks?.length === 0) {
 				delete (step as Partial<ProcessedStep>).backgroundTasks;
 			}
 		}

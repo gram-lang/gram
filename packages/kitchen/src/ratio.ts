@@ -142,7 +142,7 @@ export function resolveRatio(
 	final: boolean,
 	lang?: string,
 ): RatioResolution {
-	const denUnit = spec.denominator.unit;
+	const denUnit = spec.denominator.unit ?? null;
 	if (denUnit && LINKING_WORD.test(denUnit)) {
 		return { ok: false, reason: "incompatibleUnits" };
 	}
@@ -182,7 +182,7 @@ export function resolveRatio(
 		ok: true,
 		amount: {
 			value: multiply(spec.numerator.value, { min: lo / per, max: hi / per }),
-			unit: spec.numerator.unit,
+			unit: spec.numerator.unit ?? null,
 		},
 	};
 }
@@ -208,7 +208,7 @@ export interface RatioPassResult {
 export function pendingRatio(spec: RatioSpec): PendingRatio {
 	const term = (
 		value: RatioSpec["numerator"]["value"] | null,
-		unit: string | null,
+		unit: string | null | undefined,
 	) => (unit ? { value, unit } : { value });
 	return {
 		type: "RatioQuantity",
