@@ -8,7 +8,10 @@ import StepView from "../src/ui/cook/StepView";
 const ANSI = /\x1b\[[0-9;]*m/g;
 
 /** The ingredients (`•`) and cookware (`○`) `gram cook` lists for a step. */
-function listed(source: string): { ingredients: string[]; cookware: string[] } {
+function listed(
+	source: string,
+	lang?: string,
+): { ingredients: string[]; cookware: string[]; text: string } {
 	const recipe = prepareRecipeData(compile(getAST(source)));
 	const out = renderToString(
 		<StepView
@@ -24,6 +27,7 @@ function listed(source: string): { ingredients: string[]; cookware: string[] } {
 			registry={recipe.registry}
 			massMap={{}}
 			width={50}
+			lang={lang}
 		/>,
 		{ columns: 50 },
 	).replace(ANSI, "");
@@ -31,6 +35,7 @@ function listed(source: string): { ingredients: string[]; cookware: string[] } {
 	return {
 		ingredients: lines.filter((l) => l.startsWith("• ")),
 		cookware: lines.filter((l) => l.startsWith("○ ")),
+		text: lines.join(" "),
 	};
 }
 
@@ -49,6 +54,18 @@ describe("gram cook: the mentions of a step", () => {
 		);
 		expect(ingredients).toHaveLength(1);
 		expect(cookware).toHaveLength(1);
+	});
+
+	it("names a group by its options, in the lists and the instruction", () => {
+		const source = "## Sauce\n\n[Heat] @butter|@oil{1} in #pan|#skillet.\n";
+		const { ingredients, cookware, text } = listed(source);
+		expect(ingredients).toEqual(["• butter or oil 1"]);
+		expect(cookware).toEqual(["○ pan or skillet"]);
+		expect(text).toContain("butter or oil in pan or skillet.");
+		expect(text).not.toContain("alternative");
+		const fr = listed(source, "fr");
+		expect(fr.ingredients).toEqual(["• butter ou oil 1"]);
+		expect(fr.cookware).toEqual(["○ pan ou skillet"]);
 	});
 
 	it("leaves a declaration out", () => {
