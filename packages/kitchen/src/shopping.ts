@@ -87,13 +87,20 @@ export interface ShoppingListItem {
 	/** @deprecated Since 1.7.0, will be removed in 2.0.0. Never set: read `modifiers`. (Ref: api-shopping-item-working-fields) */
 	// @remove-in: 2.0.0 [api-shopping-item-working-fields]
 	modifierSet?: Set<string>;
-	// Set by @gram-lang/analyzer, not by kitchen itself — same fields as
-	// Usage's own (see that type's comment), declared here too since
-	// analyze() enriches shopping-list items of every shape in place.
+	/** @deprecated Since 1.7.0, will be removed in 2.0.0. Set by analyze(): read it on the analyzer's types (AnalyzedShoppingListItem). (Ref: api-analyzed-fields-on-kitchen-types) */
+	// @remove-in: 2.0.0 [api-analyzed-fields-on-kitchen-types]
 	normalizedMass?: number;
+	/** @deprecated Since 1.7.0, will be removed in 2.0.0. Set by analyze(): read it on the analyzer's types (AnalyzedShoppingListItem). (Ref: api-analyzed-fields-on-kitchen-types) */
+	// @remove-in: 2.0.0 [api-analyzed-fields-on-kitchen-types]
 	conversionMethod?: ConversionMethod;
+	/** @deprecated Since 1.7.0, will be removed in 2.0.0. Set by analyze(): read it on the analyzer's types (AnalyzedShoppingListItem). (Ref: api-analyzed-fields-on-kitchen-types) */
+	// @remove-in: 2.0.0 [api-analyzed-fields-on-kitchen-types]
 	isEstimate?: boolean;
+	/** @deprecated Since 1.7.0, will be removed in 2.0.0. Set by analyze(): read it on the analyzer's types (AnalyzedShoppingListItem). (Ref: api-analyzed-fields-on-kitchen-types) */
+	// @remove-in: 2.0.0 [api-analyzed-fields-on-kitchen-types]
 	purchasingMass?: number;
+	/** @deprecated Since 1.7.0, will be removed in 2.0.0. Set by analyze(): read it on the analyzer's types (AnalyzedShoppingListItem). (Ref: api-analyzed-fields-on-kitchen-types) */
+	// @remove-in: 2.0.0 [api-analyzed-fields-on-kitchen-types]
 	bakersPercentage?: number;
 }
 
@@ -119,18 +126,21 @@ export interface CompositeItem {
 	fixed?: boolean;
 	relative?: boolean;
 	modifiers?: string[];
-	// Set by @gram-lang/analyzer's Baker's Percentage pass, generic over
-	// every shopping-list entry shape — never actually meaningful for a
-	// composite parent in practice, but declared for the same reason as
-	// fixed/relative/multiUnit above.
-	bakersPercentage?: number;
-	// Set by @gram-lang/analyzer on the composite parent itself (summed from
-	// its children's own normalizedMass, not read off unit_weight) — see
-	// ShoppingListItem's identical fields for why they're declared here.
+	/** @deprecated Since 1.7.0, will be removed in 2.0.0. Set by analyze(): read it on the analyzer's types (AnalyzedCompositeItem). (Ref: api-analyzed-fields-on-kitchen-types) */
+	// @remove-in: 2.0.0 [api-analyzed-fields-on-kitchen-types]
 	normalizedMass?: number;
+	/** @deprecated Since 1.7.0, will be removed in 2.0.0. Set by analyze(): read it on the analyzer's types (AnalyzedCompositeItem). (Ref: api-analyzed-fields-on-kitchen-types) */
+	// @remove-in: 2.0.0 [api-analyzed-fields-on-kitchen-types]
 	conversionMethod?: ConversionMethod;
+	/** @deprecated Since 1.7.0, will be removed in 2.0.0. Set by analyze(): read it on the analyzer's types (AnalyzedCompositeItem). (Ref: api-analyzed-fields-on-kitchen-types) */
+	// @remove-in: 2.0.0 [api-analyzed-fields-on-kitchen-types]
 	isEstimate?: boolean;
+	/** @deprecated Since 1.7.0, will be removed in 2.0.0. Set by analyze(): read it on the analyzer's types (AnalyzedCompositeItem). (Ref: api-analyzed-fields-on-kitchen-types) */
+	// @remove-in: 2.0.0 [api-analyzed-fields-on-kitchen-types]
 	purchasingMass?: number;
+	/** @deprecated Since 1.7.0, will be removed in 2.0.0. Set by analyze(): read it on the analyzer's types (AnalyzedCompositeItem). (Ref: api-analyzed-fields-on-kitchen-types) */
+	// @remove-in: 2.0.0 [api-analyzed-fields-on-kitchen-types]
+	bakersPercentage?: number;
 }
 
 /** What a shopping entry with a usage in a cycle of formulas says. */

@@ -65,8 +65,8 @@ export function aggToRendererItem(
 	if (agg.conversionMethod !== undefined)
 		base.conversionMethod = agg.conversionMethod;
 	if (agg.isEstimate !== undefined) base.isEstimate = agg.isEstimate;
-	if ((agg as any).bakersPercentage !== undefined)
-		base.bakersPercentage = (agg as any).bakersPercentage;
+	if (agg.bakersPercentage !== undefined)
+		base.bakersPercentage = agg.bakersPercentage;
 
 	if (!agg.quantities || agg.quantities.length === 0) {
 		return base;

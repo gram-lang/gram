@@ -188,13 +188,20 @@ export interface MentionFields {
 	/** @deprecated Since 1.7.0, will be removed in 2.0.0. Read `usageId` instead (same value). (Ref: json-internal-usage-ids) */
 	// @remove-in: 2.0.0 [json-internal-usage-ids]
 	_usageId?: string;
+	/** @deprecated Since 1.7.0, will be removed in 2.0.0. Set by analyze(): read it on the analyzer's types (AnalyzedUsage). (Ref: api-analyzed-fields-on-kitchen-types) */
+	// @remove-in: 2.0.0 [api-analyzed-fields-on-kitchen-types]
 	normalizedMass?: number;
+	/** @deprecated Since 1.7.0, will be removed in 2.0.0. Set by analyze(): read it on the analyzer's types (AnalyzedUsage). (Ref: api-analyzed-fields-on-kitchen-types) */
+	// @remove-in: 2.0.0 [api-analyzed-fields-on-kitchen-types]
 	conversionMethod?: ConversionMethod;
+	/** @deprecated Since 1.7.0, will be removed in 2.0.0. Set by analyze(): read it on the analyzer's types (AnalyzedUsage). (Ref: api-analyzed-fields-on-kitchen-types) */
+	// @remove-in: 2.0.0 [api-analyzed-fields-on-kitchen-types]
 	isEstimate?: boolean;
+	/** @deprecated Since 1.7.0, will be removed in 2.0.0. Set by analyze(): read it on the analyzer's types (AnalyzedUsage). (Ref: api-analyzed-fields-on-kitchen-types) */
+	// @remove-in: 2.0.0 [api-analyzed-fields-on-kitchen-types]
 	purchasingMass?: number;
-	// Set by @gram-lang/analyzer, not by kitchen itself — declared here like
-	// the other analyzer-added fields above, since analyze() enriches the
-	// same Usage objects in place rather than producing a separate type.
+	/** @deprecated Since 1.7.0, will be removed in 2.0.0. Set by analyze(): read it on the analyzer's types (AnalyzedUsage). (Ref: api-analyzed-fields-on-kitchen-types) */
+	// @remove-in: 2.0.0 [api-analyzed-fields-on-kitchen-types]
 	bakersPercentage?: number;
 }
 

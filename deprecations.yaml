@@ -331,3 +331,14 @@ deprecations:
     replacement: "The entry's own fields: variable_entries, fixed, relative, modifiers"
     files:
       - "packages/kitchen/src/shopping.ts"
+
+  - id: api-analyzed-fields-on-kitchen-types
+    layer: api
+    deprecatedIn: "1.7.0"
+    targetRemoval: "2.0.0"
+    status: active
+    description: "Reading normalizedMass, conversionMethod, isEstimate, purchasingMass or bakersPercentage on the kitchen types Usage, ShoppingListItem and CompositeItem: compile never sets them, only analyze() does"
+    replacement: "The analyzer's types, on the result of analyze(): AnalyzedUsage, AnalyzedShoppingListItem, AnalyzedCompositeItem, AnalyzedShoppingEntry (from @gram-lang/analyzer)"
+    files:
+      - "packages/kitchen/src/types.ts"
+      - "packages/kitchen/src/shopping.ts"

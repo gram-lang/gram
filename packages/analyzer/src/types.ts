@@ -81,11 +81,10 @@ export type AnalyzedShoppingListItem = ShoppingListItem & AnalyzedMentionFields;
  * A composite entry of the analyzed shopping list (`@jaune<@oeuf`): the
  * parent's mass is the sum of its children's, each weighed. Since 1.7.0.
  */
-export interface AnalyzedCompositeItem
-	extends Omit<CompositeItem, "usage">,
-		AnalyzedMentionFields {
-	usage: Partial<AnalyzedUsage>[];
-}
+export type AnalyzedCompositeItem = CompositeItem &
+	AnalyzedMentionFields & {
+		usage: Partial<AnalyzedUsage>[];
+	};
 
 /** Any entry of the analyzed shopping list. Since 1.7.0. */
 export type AnalyzedShoppingEntry =

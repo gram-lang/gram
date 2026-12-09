@@ -745,7 +745,8 @@ function enrichShoppingList(
 				// Same duplication as the section-level pass above (finding
 				// B6/I10): standardize each child through the one shared
 				// function instead of re-deriving the same sequence inline.
-				for (const child of item.usage) {
+				const children: Partial<AnalyzedUsage>[] = item.usage;
+				for (const child of children) {
 					if (!child.id) continue;
 					standardizeUsageMass(
 						child,
@@ -782,8 +783,9 @@ function enrichShoppingList(
 				// for aggregate totals), so no wrapper-level field is needed.
 				// A StepToken option can be a plain string (e.g. free text);
 				// standardizeUsageMass needs a mention.
-				item.options.forEach((opt) => {
-					if (!isUsage(opt) || !opt.id) return;
+				item.options.forEach((token) => {
+					if (!isUsage(token) || !token.id) return;
+					const opt: AnalyzedUsage = token;
 					// A share resolved by pass 1.5 already carries its mass,
 					// copied from the section by `withResolvedEntries`: weighed
 					// again, it would lose its `relative` provenance.
