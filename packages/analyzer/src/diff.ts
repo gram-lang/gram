@@ -11,6 +11,7 @@ import type {
 } from "@gram-lang/kitchen";
 import { formatTerms, normalizeUnit } from "@gram-lang/i18n/units";
 import {
+	isUsage,
 	numericTotal,
 	scheduleFor,
 	scheduleTimes,
@@ -348,20 +349,6 @@ function isProcessedCheckpoint(token: StepToken): token is ProcessedCheckpoint {
 		token !== null &&
 		"type" in token &&
 		token.type === "checkpoint"
-	);
-}
-
-// A plain ingredient/cookware/reference usage — the only StepToken variants
-// carrying a `.preparation`/`.id` pair relevant to diffPreparations().
-// ProcessedDeclaration also has a string `.id`, so it must be excluded
-// explicitly — it's the only other StepToken variant that does.
-function isUsageToken(token: StepToken): token is Usage {
-	return (
-		typeof token === "object" &&
-		token !== null &&
-		"id" in token &&
-		typeof token.id === "string" &&
-		(!("type" in token) || token.type !== "declaration")
 	);
 }
 
@@ -802,7 +789,7 @@ function diffPreparations(
 				for (const step of section.steps ?? []) {
 					if (step.type !== "step") continue;
 					for (const token of step.content ?? []) {
-						if (!isUsageToken(token)) continue;
+						if (!isUsage(token)) continue;
 						if (token.type && SKIP_TOKEN_TYPES.has(token.type)) continue;
 						const bucket = byId.get(token.id) ?? [];
 						bucket.push(token);

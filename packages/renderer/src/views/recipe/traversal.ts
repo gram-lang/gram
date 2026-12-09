@@ -118,6 +118,7 @@ export function renderRecipe(
 	if (!showsComments(options.comments)) data = withoutComments(data);
 	const context = {
 		...backend.buildContext(data, options),
+		section: { cookware: data.cookware ?? [] },
 		times: input.times,
 	};
 	const title = backend.renderTitle(data, context, options);

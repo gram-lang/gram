@@ -13,7 +13,7 @@ This page documents all features currently deprecated across Gram, categorized b
 | Usage scenario | Recommended action |
 |---|---|
 | Authoring `.gram` recipes via CLI, renderer, or playground | Only if your frontmatter uses `servings`, `yield` or `yields`: see [Frontmatter keys `servings`, `yield` and `yields`](#frontmatter-keys-servings-yield-and-yields). |
-| Consuming compiled JSON (`gram build`, custom UI applications, scripts) | See [Compiled JSON fields](#compiled-json-fields) and [Backwards compatibility with older JSON](#backwards-compatibility-with-older-json). |
+| Consuming compiled JSON (`gram build`, custom UI applications, scripts) | See [Compiled JSON fields](#compiled-json-fields), [A mention's kind read from its missing `type`](#a-mentions-kind-read-from-its-missing-type) and [Backwards compatibility with older JSON](#backwards-compatibility-with-older-json). |
 | Rendering a Gantt chart, VS Code command or language server notifications | See [Replacement of the Gantt chart and its components](#replacement-of-the-gantt-chart-and-its-components). |
 | Writing an editor client for the language server | See [Language server preview notification](#language-server-preview-notification). |
 | Programmatic integration of `@gram-lang/kitchen` or `@gram-lang/analyzer` | See [Compiled JSON fields](#compiled-json-fields), [`calculatePreparationTime`](#the-calculatepreparationtime-function), and [Backwards compatibility with older JSON](#backwards-compatibility-with-older-json). |
@@ -370,6 +370,24 @@ In the compiled JSON, an alternative group (`@butter|@margarine`) has the type `
 
 ```json title="After"
 { "type": "alternative", "options": [] }
+```
+
+### A mention's kind read from its missing `type`
+
+<Since v="1.7.0" type="deprecated" />
+
+**Deprecated:** telling an ingredient mention from a cookware mention of the compiled JSON by its missing `type`, or by a lookup of its `id` in `registry.cookware`. **Recommended replacement:** `tokenKind(token, section)` from `@gram-lang/kitchen`, which reads where the mention was found.
+
+In a step, an ingredient (`@pan{1}`) and a piece of cookware (`#pan`) both have no `type` and can share the same id, here `pan`: a lookup in `registry.cookware` then takes the ingredient for cookware. A reference keeps its `type: "reference"` and an alternative group its `type: "alternative"`. From 2.0.0, every mention carries its own `type`, `"ingredient"` or `"cookware"`, and the section is no longer needed.
+
+```ts title="Before"
+const isCookware = !token.type && token.id in compiled.registry.cookware;
+```
+
+```ts title="After"
+import { tokenKind } from '@gram-lang/kitchen';
+
+const isCookware = tokenKind(token, section) === 'cookware'; // the section the step belongs to
 ```
 
 ### Backwards compatibility with older JSON

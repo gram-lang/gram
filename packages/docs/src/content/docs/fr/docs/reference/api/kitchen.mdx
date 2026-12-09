@@ -216,6 +216,30 @@ readAnchor('-1h30');   // { ok: true, value: 90, unit: "min" }
 readAnchor('-1-2d');   // { ok: false, problem: { code: "INVALID_DURATION", reason: "anchorRange" } }
 ```
 
+## Nature des jetons
+
+<Since v="1.7.0" />
+
+```typescript
+type TokenKind =
+  | "text" | "ingredient" | "cookware" | "reference" | "alternative"
+  | "timer" | "temperature" | "checkpoint" | "comment" | "declaration"
+
+function tokenKind(token: StepToken, section: { cookware: readonly Usage[] }): TokenKind
+function isUsage(token: StepToken | null | undefined): token is Usage
+```
+
+`tokenKind` indique la nature d'un jeton de `step.content`, `section.ingredients` ou `section.cookware` (`"text"` pour une simple chaîne). Il lui faut la section du jeton, n'importe quelle `ProcessedSection` du résultat : un ingrédient et un ustensile n'ont pas de `type` avant la 2.0.0, et leurs identifiants peuvent coïncider (`@poêle{1}` et `#poêle`), si bien que la nature se lit dans la liste `cookware` de la section. `isUsage` vaut `true` pour une mention (ingrédient, ustensile, référence ou groupe d'alternatives) et `false` pour une déclaration (`->&pâte`), qui a pourtant elle aussi un `id`.
+
+```typescript
+for (const section of compiled.sections) {
+  for (const step of section.steps) {
+    if (step.type !== 'step') continue;
+    const ustensiles = step.content.filter((token) => tokenKind(token, section) === 'cookware');
+  }
+}
+```
+
 ## `RecipeRegistry`
 
 Le registre mutable d'ingrédients et de matériel construit durant la compilation, indexé par `slugify(name)`. Il implémente l'interface `Registry` (`ingredients: Map`, `cookware: Map`, `warnings: Warning[]`).

@@ -2,6 +2,7 @@ import type {
 	CompilationResult,
 	MiseEnPlaceMode,
 	RestChoice,
+	TokenKindContext,
 } from "@gram-lang/kitchen";
 import type {
 	AnalyzedCompilationResult,
@@ -243,6 +244,14 @@ export interface RenderContext {
 		ingredients?: Record<string, any>;
 		cookware?: Record<string, any>;
 	};
+	/**
+	 * Where the mentions being written were found: their section, or the
+	 * whole recipe (`{ cookware: recipe.cookware }`). It tells an ingredient
+	 * from a piece of cookware (`tokenKind`), which the registry cannot do
+	 * when both share an id (`@pan{1}` and `#pan`). Without it, a mention
+	 * with no `type` is looked up in `registry.cookware`. Since 1.7.0.
+	 */
+	section?: TokenKindContext;
 	icons?: RendererIcons;
 	classes?: RendererClasses;
 	formatFraction?: (value: number) => string;

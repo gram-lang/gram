@@ -55,7 +55,12 @@ export interface NutritionMetrics {
 
 export type IngredientData = z.infer<typeof IngredientDataSchema>;
 
-export interface AnalyzedUsage extends Usage {
+/**
+ * The fields `analyze()` adds to a mention. Since 1.7.0, `AnalyzedUsage` is
+ * `Usage & AnalyzedMentionFields` (a type, no longer an interface), because
+ * `Usage` became a union of its kinds.
+ */
+export interface AnalyzedMentionFields {
 	normalizedMass?: number;
 	conversionMethod?:
 		| "physical"
@@ -69,6 +74,8 @@ export interface AnalyzedUsage extends Usage {
 	purchasingMass?: number;
 	bakersPercentage?: number;
 }
+
+export type AnalyzedUsage = Usage & AnalyzedMentionFields;
 
 export interface AnalyzedSection extends ProcessedSection {
 	ingredients: AnalyzedUsage[];

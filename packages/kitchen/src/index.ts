@@ -7,6 +7,7 @@ export * from "./registry";
 export * from "./warnings";
 export * from "./frontmatter";
 export * from "./types";
+export * from "./token-kind";
 export * from "./section";
 export * from "./terms";
 export * from "./compound";

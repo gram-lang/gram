@@ -130,7 +130,13 @@ export interface Context {
 	usageCounter: { value: number };
 }
 
-export interface Usage {
+/**
+ * The fields every mention can carry, whatever it is. The four kinds below
+ * all extend it, so reading `usage.qty` or `usage.options` on a `Usage`
+ * still type-checks; the kinds only narrow `type`, `id`, `name` and
+ * `options`. Since 1.7.0.
+ */
+export interface MentionFields {
 	id: string;
 	qty?:
 		| number
@@ -160,9 +166,6 @@ export interface Usage {
 	 * 1.5.0 a ratio (`ratio`). Tell them apart with `"percent" in formula`.
 	 */
 	formula?: PercentFormula | RatioFormula;
-	type?: string;
-	options?: StepToken[]; // For alternatives — recursively processed block results, not raw AST
-	name?: string;
 	_usageId?: string;
 	normalizedMass?: number;
 	conversionMethod?: string;
@@ -173,6 +176,60 @@ export interface Usage {
 	// same Usage objects in place rather than producing a separate type.
 	bakersPercentage?: number;
 }
+
+/**
+ * An ingredient mention (`@flour{500g}`). It has no `type` in 1.7: tell it
+ * from a cookware mention with `tokenKind(token, section)`, never from the
+ * absence of `type` (deprecated, `json-mention-without-type`). Since 1.7.0.
+ */
+export interface IngredientUsage extends MentionFields {
+	// @remove-in: 2.0.0 [json-mention-without-type] becomes `type: "ingredient"`
+	type?: undefined;
+	options?: undefined;
+	name?: string;
+}
+
+/**
+ * A cookware mention (`#bowl`). Same shape as an ingredient mention in 1.7;
+ * see `IngredientUsage`. Since 1.7.0.
+ */
+export interface CookwareUsage extends MentionFields {
+	// @remove-in: 2.0.0 [json-mention-without-type] becomes `type: "cookware"`
+	type?: undefined;
+	options?: undefined;
+	name?: string;
+}
+
+/** A reference to an intermediate (`&dough{200g}`). Since 1.7.0. */
+export interface ReferenceUsage extends MentionFields {
+	type: "reference";
+	/** The name as written, trailing punctuation removed. */
+	name: string;
+	options?: undefined;
+}
+
+/**
+ * Interchangeable options (`@butter|@margarine`, `#whisk|#fork`): all
+ * ingredients or all cookware, never mixed. Every group shares the id
+ * `"alternative"` and has no `_usageId`; its options are mentions with
+ * their own. Since 1.7.0.
+ */
+export interface AlternativeGroup extends MentionFields {
+	id: "alternative";
+	type: "alternative";
+	options: StepToken[];
+	name?: string;
+}
+
+/**
+ * Any mention: ingredient, cookware, reference or alternative group. Narrow
+ * it with `tokenKind(token, section)`.
+ */
+export type Usage =
+	| IngredientUsage
+	| CookwareUsage
+	| ReferenceUsage
+	| AlternativeGroup;
 
 export interface ProcessedComment {
 	type: "comment";
@@ -256,9 +313,9 @@ export interface RetroPlanning {
 
 /**
  * A single element inside a processed step's `content` array. Plain narrative
- * text is a bare `string`; ingredients/cookware/references/alternatives share
- * the `Usage` shape (distinguished by their optional `.type`); everything else
- * carries its own `type` discriminant. These are the compiler's actual output
+ * text is a bare `string`; ingredients/cookware/references/alternatives are
+ * the `Usage` union; everything else carries its own `type` discriminant.
+ * Read the kind of any token with `tokenKind(token, section)`. These are the compiler's actual output
  * tokens — a deliberately separate, lowercase vocabulary from the parser's
  * PascalCase `ASTNodeType` (which only describes the input AST).
  */
