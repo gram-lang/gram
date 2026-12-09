@@ -159,9 +159,9 @@
               "modifiers": [
                 "bakers_percentage"
               ],
-              "normalizedMass": 250,
               "conversionMethod": "physical",
               "isEstimate": false,
+              "normalizedMass": 250,
               "bakersPercentage": 96.15
             },
             ", a ",
@@ -252,9 +252,9 @@
               "modifiers": [
                 "reference"
               ],
-              "normalizedMass": 10,
               "conversionMethod": "physical",
               "isEstimate": false,
+              "normalizedMass": 10,
               "bakersPercentage": 3.85
             },
             "to the ",

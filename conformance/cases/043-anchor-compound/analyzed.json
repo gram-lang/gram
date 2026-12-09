@@ -137,9 +137,9 @@
               "usageId": "2",
               "qty": 500,
               "unit": "g",
-              "normalizedMass": 500,
               "conversionMethod": "physical",
-              "isEstimate": false
+              "isEstimate": false,
+              "normalizedMass": 500
             },
             "."
           ],

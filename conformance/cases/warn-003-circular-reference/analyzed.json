@@ -89,9 +89,9 @@
               "qty": 200,
               "unit": "g",
               "isCircular": true,
-              "normalizedMass": 200,
               "conversionMethod": "physical",
-              "isEstimate": false
+              "isEstimate": false,
+              "normalizedMass": 200
             },
             "then add more ",
             {

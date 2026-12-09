@@ -163,9 +163,9 @@
               "usageId": "1",
               "qty": 100,
               "unit": "g",
-              "normalizedMass": 100,
               "conversionMethod": "physical",
-              "isEstimate": false
+              "isEstimate": false,
+              "normalizedMass": 100
             },
             "and ",
             {
@@ -197,9 +197,9 @@
                 "quantity": 120,
                 "unit": "g"
               },
-              "normalizedMass": 50,
               "conversionMethod": "physical",
-              "isEstimate": false
+              "isEstimate": false,
+              "normalizedMass": 50
             },
             ", then ",
             {
@@ -212,9 +212,9 @@
                 "parent": "butter",
                 "quantity": 2
               },
-              "normalizedMass": 20,
               "conversionMethod": "physical",
-              "isEstimate": false
+              "isEstimate": false,
+              "normalizedMass": 20
             },
             "."
           ],

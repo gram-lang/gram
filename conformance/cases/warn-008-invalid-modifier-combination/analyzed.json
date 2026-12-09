@@ -73,9 +73,9 @@
                 "optional",
                 "bakers_percentage"
               ],
-              "normalizedMass": 200,
               "conversionMethod": "physical",
               "isEstimate": false,
+              "normalizedMass": 200,
               "bakersPercentage": 100
             },
             "."

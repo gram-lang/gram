@@ -59,9 +59,9 @@
               "usageId": "1",
               "qty": 10,
               "unit": "ml",
-              "normalizedMass": 11.4,
               "conversionMethod": "density",
-              "isEstimate": true
+              "isEstimate": true,
+              "normalizedMass": 11.4
             },
             "."
           ],

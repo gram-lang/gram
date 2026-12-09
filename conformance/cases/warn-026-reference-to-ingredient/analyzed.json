@@ -86,9 +86,9 @@
               "usageId": "1",
               "qty": 500,
               "unit": "g",
-              "normalizedMass": 500,
               "conversionMethod": "physical",
-              "isEstimate": false
+              "isEstimate": false,
+              "normalizedMass": 500
             },
             "with ",
             {
@@ -161,9 +161,9 @@
               "usageId": "4",
               "qty": 20,
               "unit": "g",
-              "normalizedMass": 20,
               "conversionMethod": "physical",
-              "isEstimate": false
+              "isEstimate": false,
+              "normalizedMass": 20
             },
             ", then bake."
           ],

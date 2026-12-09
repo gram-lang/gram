@@ -388,9 +388,9 @@
               "usageId": "1",
               "qty": 800,
               "unit": "g",
-              "normalizedMass": 800,
               "conversionMethod": "physical",
-              "isEstimate": false
+              "isEstimate": false,
+              "normalizedMass": 800
             },
             {
               "type": "timer",
@@ -434,9 +434,9 @@
               "usageId": "2",
               "qty": 100,
               "unit": "g",
-              "normalizedMass": 100,
               "conversionMethod": "physical",
-              "isEstimate": false
+              "isEstimate": false,
+              "normalizedMass": 100
             },
             ", ",
             {
@@ -501,9 +501,9 @@
               "usageId": "5",
               "qty": 1,
               "unit": "kg",
-              "normalizedMass": 1000,
               "conversionMethod": "physical",
-              "isEstimate": false
+              "isEstimate": false,
+              "normalizedMass": 1000
             },
             {
               "type": "timer",

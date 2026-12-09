@@ -297,9 +297,9 @@
               "usageId": "2",
               "qty": 100,
               "unit": "g",
-              "normalizedMass": 100,
               "conversionMethod": "physical",
-              "isEstimate": false
+              "isEstimate": false,
+              "normalizedMass": 100
             },
             ", then add ",
             {
@@ -425,9 +425,9 @@
               "usageId": "6",
               "qty": 150,
               "unit": "g",
-              "normalizedMass": 150,
               "conversionMethod": "physical",
-              "isEstimate": false
+              "isEstimate": false,
+              "normalizedMass": 150
             },
             "in a ",
             {
@@ -443,9 +443,9 @@
               "usageId": "8",
               "qty": 200,
               "unit": "g",
-              "normalizedMass": 200,
               "conversionMethod": "physical",
-              "isEstimate": false
+              "isEstimate": false,
+              "normalizedMass": 200
             },
             "."
           ],
@@ -560,9 +560,9 @@
               "usageId": "9",
               "qty": 150,
               "unit": "g",
-              "normalizedMass": 150,
               "conversionMethod": "physical",
-              "isEstimate": false
+              "isEstimate": false,
+              "normalizedMass": 150
             },
             "with ",
             {
@@ -571,9 +571,9 @@
               "usageId": "10",
               "qty": 300,
               "unit": "g",
-              "normalizedMass": 300,
               "conversionMethod": "physical",
-              "isEstimate": false
+              "isEstimate": false,
+              "normalizedMass": 300
             },
             "and ",
             {
@@ -583,9 +583,9 @@
               "qty": 150,
               "unit": "g",
               "preparation": "cold, cut into cubes",
-              "normalizedMass": 150,
               "conversionMethod": "physical",
-              "isEstimate": false
+              "isEstimate": false,
+              "normalizedMass": 150
             },
             "in a ",
             {
@@ -665,9 +665,9 @@
               "usageId": "13",
               "qty": 50,
               "unit": "g",
-              "normalizedMass": 50,
               "conversionMethod": "physical",
-              "isEstimate": false
+              "isEstimate": false,
+              "normalizedMass": 50
             },
             "with ",
             {
@@ -684,9 +684,9 @@
               "usageId": "15",
               "qty": 80,
               "unit": "g",
-              "normalizedMass": 80,
               "conversionMethod": "physical",
-              "isEstimate": false
+              "isEstimate": false,
+              "normalizedMass": 80
             },
             "for ",
             {
@@ -766,9 +766,9 @@
               "usageId": "16",
               "qty": 30,
               "unit": "g",
-              "normalizedMass": 30,
               "conversionMethod": "physical",
-              "isEstimate": false
+              "isEstimate": false,
+              "normalizedMass": 30
             },
             "with ",
             {
@@ -777,9 +777,9 @@
               "usageId": "17",
               "qty": 100,
               "unit": "g",
-              "normalizedMass": 100,
               "conversionMethod": "physical",
-              "isEstimate": false
+              "isEstimate": false,
+              "normalizedMass": 100
             },
             "until powdery."
           ],
@@ -859,9 +859,9 @@
               "usageId": "18",
               "qty": 400,
               "unit": "g",
-              "normalizedMass": 400,
               "conversionMethod": "physical",
-              "isEstimate": false
+              "isEstimate": false,
+              "normalizedMass": 400
             },
             "for ",
             {
@@ -906,9 +906,9 @@
               "usageId": "19",
               "qty": 100,
               "unit": "g",
-              "normalizedMass": 100,
               "conversionMethod": "physical",
-              "isEstimate": false
+              "isEstimate": false,
+              "normalizedMass": 100
             },
             "on the tart, then dust with ",
             {
@@ -919,9 +919,9 @@
               "usageId": "20",
               "qty": 50,
               "unit": "g",
-              "normalizedMass": 50,
               "conversionMethod": "physical",
-              "isEstimate": false
+              "isEstimate": false,
+              "normalizedMass": 50
             },
             "."
           ],

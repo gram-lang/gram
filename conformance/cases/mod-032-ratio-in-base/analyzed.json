@@ -164,9 +164,9 @@
               "usageId": "1",
               "qty": 500,
               "unit": "g",
-              "normalizedMass": 500,
               "conversionMethod": "physical",
-              "isEstimate": false
+              "isEstimate": false,
+              "normalizedMass": 500
             },
             "and ",
             {
@@ -175,9 +175,9 @@
               "usageId": "2",
               "qty": 300,
               "unit": "g",
-              "normalizedMass": 300,
               "conversionMethod": "physical",
-              "isEstimate": false
+              "isEstimate": false,
+              "normalizedMass": 300
             },
             ". ",
             {
@@ -309,10 +309,10 @@
                 },
                 "isGhost": false
               },
-              "unit": "g",
-              "normalizedMass": 16,
               "conversionMethod": "physical",
-              "isEstimate": false
+              "isEstimate": false,
+              "normalizedMass": 16,
+              "unit": "g"
             },
             "into the ",
             {
@@ -323,9 +323,9 @@
               "usageId": "4",
               "qty": 800,
               "unit": "g",
-              "normalizedMass": 800,
               "conversionMethod": "physical",
-              "isEstimate": false
+              "isEstimate": false,
+              "normalizedMass": 800
             },
             "."
           ],
@@ -428,9 +428,9 @@
               "usageId": "5",
               "qty": 250,
               "unit": "g",
-              "normalizedMass": 250,
               "conversionMethod": "physical",
-              "isEstimate": false
+              "isEstimate": false,
+              "normalizedMass": 250
             },
             "and ",
             {
@@ -439,9 +439,9 @@
               "usageId": "6",
               "qty": 200,
               "unit": "g",
-              "normalizedMass": 200,
               "conversionMethod": "physical",
-              "isEstimate": false
+              "isEstimate": false,
+              "normalizedMass": 200
             },
             ". ",
             {

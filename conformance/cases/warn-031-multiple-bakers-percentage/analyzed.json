@@ -130,9 +130,9 @@
               "modifiers": [
                 "bakers_percentage"
               ],
-              "normalizedMass": 500,
               "conversionMethod": "physical",
               "isEstimate": false,
+              "normalizedMass": 500,
               "bakersPercentage": 100
             },
             "and ",
@@ -142,9 +142,9 @@
               "usageId": "2",
               "qty": 100,
               "unit": "g",
-              "normalizedMass": 100,
               "conversionMethod": "physical",
               "isEstimate": false,
+              "normalizedMass": 100,
               "bakersPercentage": 20
             },
             "."
@@ -165,9 +165,9 @@
               "usageId": "3",
               "qty": 350,
               "unit": "g",
-              "normalizedMass": 350,
               "conversionMethod": "physical",
               "isEstimate": false,
+              "normalizedMass": 350,
               "bakersPercentage": 70
             },
             "."

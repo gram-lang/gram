@@ -554,9 +554,9 @@
                   "unit": "g"
                 }
               ],
-              "normalizedMass": 2400,
               "conversionMethod": "physical",
-              "isEstimate": false
+              "isEstimate": false,
+              "normalizedMass": 2400
             },
             "on a tray."
           ],
