@@ -1,5 +1,8 @@
 import {
+	type ChoiceSetting,
 	type ClockMode,
+	type TemperatureUnit,
+	type ViewSettings,
 	VIEW_SETTINGS,
 	chooseClock,
 	systemLocale,
@@ -212,18 +215,68 @@ export function resolveClock(
 	configured?: unknown,
 	env: Record<string, string | undefined> = process.env,
 ): ClockChoice {
-	if (
-		configured !== undefined &&
-		configured !== null &&
-		!VIEW_SETTINGS.clock.accepts(configured)
-	) {
-		return fail(
-			`Unknown \`clock\` setting "${String(configured)}" in .gram/config.yaml: use ${VIEW_SETTINGS.clock.values.join(", ")}, or fix it with \`gram config set clock <value>\`.`,
-		);
-	}
+	const setting = configuredViewSetting("clock", configured);
 	const locale = systemLocale(env, process.platform);
 	return {
-		clock: chooseClock(flag, configured as ClockMode | undefined),
+		clock: chooseClock(flag, setting),
 		...(locale !== undefined && { locale }),
 	};
+}
+
+/** The view settings `.gram/config.yaml` may give a default to. */
+type ConfigurableViewSetting = "clock" | "temperatureUnit";
+
+/**
+ * A view setting of the project (or global) config, checked against its
+ * values: `undefined` when it is not set, and a typo ends the command with
+ * the fix. Only checked by the commands that use it, so a typo never stops
+ * the others.
+ */
+export function configuredViewSetting<K extends ConfigurableViewSetting>(
+	key: K,
+	configured: unknown,
+): ViewSettings[K] | undefined {
+	if (configured === undefined || configured === null) return undefined;
+	// Both are choices: `ConfigurableViewSetting` lists no flag.
+	const setting = VIEW_SETTINGS[key] as ChoiceSetting;
+	if (!setting.accepts(configured)) {
+		return fail(
+			`Unknown \`${key}\` setting "${String(configured)}" in .gram/config.yaml: use ${setting.values.join(", ")}, or fix it with \`gram config set ${key} <value>\`.`,
+		);
+	}
+	return configured as ViewSettings[K];
+}
+
+/**
+ * `settings` with the unit of the temperatures resolved against the config
+ * (see `resolveTemperatureUnit`), for the commands that show a recipe.
+ */
+export function withConfiguredTemperatureUnit(
+	settings: Partial<ViewSettings>,
+	config: { temperatureUnit?: unknown },
+): Partial<ViewSettings> {
+	return {
+		...settings,
+		temperatureUnit: resolveTemperatureUnit(
+			settings.temperatureUnit,
+			config.temperatureUnit,
+		),
+	};
+}
+
+/**
+ * The unit the temperatures are shown in, from the first of:
+ * `--temperature-unit`, the `temperatureUnit` setting of the project (or
+ * global) config, `source`. An explicit `--temperature-unit source` wins over
+ * the config. Since 1.7.0.
+ */
+export function resolveTemperatureUnit(
+	flag: TemperatureUnit | undefined,
+	configured?: unknown,
+): TemperatureUnit {
+	return (
+		flag ??
+		configuredViewSetting("temperatureUnit", configured) ??
+		VIEW_SETTINGS.temperatureUnit.default
+	);
 }

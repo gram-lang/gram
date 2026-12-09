@@ -434,6 +434,48 @@ describe("gram plan --find", () => {
 		}
 	});
 
+	it("shows the temperatures in the unit of --temperature-unit or the project (1.7)", async () => {
+		const project = await mkdtemp(join(tmpdir(), "gram-cli-temperature-"));
+		try {
+			await mkdir(join(project, ".gram"), { recursive: true });
+			await writeFile(
+				join(project, ".gram", "config.yaml"),
+				"temperatureUnit: fahrenheit\n",
+			);
+			await writeFile(
+				join(project, "bread.gram"),
+				BREAD.replace("bake for ~{30min}.", "bake at ^{230°C} for ~{30min}."),
+			);
+			const run = async (...extra: string[]) =>
+				await planAt(
+					project,
+					{},
+					...PLAN,
+					"--available",
+					"08:00-22:00",
+					...extra,
+				);
+			expect((await run()).out).toContain("446 °F");
+			const source = (await run("--temperature-unit", "source")).out;
+			expect(source).toContain("230 °C");
+			expect(source).not.toContain("°F");
+			expect((await run("--temperature-unit", "celsius")).out).toContain(
+				"230 °C",
+			);
+
+			await writeFile(
+				join(project, ".gram", "config.yaml"),
+				"temperatureUnit: kelvin\n",
+			);
+			const bad = await run();
+			expect(bad.code).toBe(1);
+			expect(bad.err).toContain('Unknown `temperatureUnit` setting "kelvin"');
+			expect(bad.err).toContain("gram config set temperatureUnit <value>");
+		} finally {
+			await rm(project, { recursive: true, force: true });
+		}
+	});
+
 	it("takes the meal times from the project setting", async () => {
 		const project = await mkdtemp(join(tmpdir(), "gram-cli-meals-"));
 		try {

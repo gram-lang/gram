@@ -36,6 +36,7 @@ const VIEW_DESCRIPTIONS: Partial<Record<ViewSettingKey, string>> = {
 	comments: `Whether to show the comments of the recipe (// like this): ${flagValueList(VIEW_SETTINGS.comments)} (default: ${flagDefault(VIEW_SETTINGS.comments)}).`,
 	nutritionBasis: `Which nutrition basis to show: ${flagValueList(VIEW_SETTINGS.nutritionBasis)} (default: ${flagDefault(VIEW_SETTINGS.nutritionBasis)} — per portion when the recipe declares one, otherwise the whole recipe)`,
 	bakersMathOnly: "Only show the percentages and hide absolute weights.",
+	temperatureUnit: `Which unit to show the temperatures in: ${flagValueList(VIEW_SETTINGS.temperatureUnit)} (default: ${flagDefault(VIEW_SETTINGS.temperatureUnit)}, as written, or the \`temperatureUnit\` of .gram/config.yaml). A converted temperature has at most one decimal.`,
 	stepQuantities: `Whether ingredient quantities are repeated in step text: ${flagValueList(VIEW_SETTINGS.stepQuantities)} (default: ${flagDefault(VIEW_SETTINGS.stepQuantities)}). Quantities in a section's mise en place are always shown.`,
 };
 

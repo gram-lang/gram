@@ -120,6 +120,7 @@ export function renderRecipe(
 		...backend.buildContext(data, options),
 		section: { cookware: data.cookware ?? [] },
 		times: input.times,
+		temperatureUnit: options.temperatureUnit,
 	};
 	const title = backend.renderTitle(data, context, options);
 	const meta = backend.renderMeta(data, context, options);

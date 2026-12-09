@@ -18,6 +18,7 @@ import {
 	parseMealTimes,
 	parseServe,
 	resolveClock,
+	resolveTemperatureUnit,
 } from "./plan-flags";
 import { PLAN_FLAG_ARGS, resolveKitchenContext } from "./plan-options";
 import { resolveScaleArg } from "./scaler";
@@ -126,13 +127,10 @@ export async function runPlan(
 		);
 	}
 	// An unknown value is thrown, like every other bad flag of the plan.
-	const { miseEnPlace, rests, comments, clock } = readViewSettingArgs(
-		args,
-		RUN_SHEET_SETTINGS,
-		(error) => {
+	const { miseEnPlace, rests, comments, clock, temperatureUnit } =
+		readViewSettingArgs(args, RUN_SHEET_SETTINGS, (error) => {
 			throw error;
-		},
-	);
+		});
 	const stock = resolveStockFromConfig(args.stock, config, cwd);
 	const scaleFactor =
 		(await resolveScaleArg(
@@ -151,6 +149,10 @@ export async function runPlan(
 		miseEnPlace,
 		rests,
 		comments,
+		temperatureUnit: resolveTemperatureUnit(
+			temperatureUnit,
+			config.temperatureUnit,
+		),
 		...resolveClock(clock, config.clock, env),
 		scaleFactor,
 		lang: config.language,

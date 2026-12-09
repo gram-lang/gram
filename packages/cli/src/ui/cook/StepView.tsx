@@ -1,7 +1,11 @@
 import React from "react";
 import { Box, Text } from "ink";
 import chalk from "chalk";
-import { formatTemperature, formatTimerDuration } from "@gram-lang/renderer";
+import {
+	type TemperatureUnit,
+	formatTemperature,
+	formatTimerDuration,
+} from "@gram-lang/renderer";
 import { fillTemplate, getDictionary } from "@gram-lang/i18n";
 import type { ActiveTimer, FlatStep } from "./types";
 import { isUsage, tokenKind } from "@gram-lang/kitchen";
@@ -18,9 +22,16 @@ import {
 	stepTargetStates,
 } from "./prepare";
 
-/** A temperature as the views show it (`180 °C`, `vif`), with its note. */
-export function getTempDisplay(token: any): string {
-	const value = formatTemperature(token);
+/**
+ * A temperature as the views show it (`180 °C`, `vif`), in the unit asked
+ * for (`356 °F`), with its note.
+ */
+export function getTempDisplay(
+	token: any,
+	unit?: TemperatureUnit,
+	lang?: string,
+): string {
+	const value = formatTemperature(token, lang, { unit });
 	return token.note ? `${value} (${token.note})` : value;
 }
 
@@ -50,6 +61,7 @@ function buildInstruction(
 	registry: CompilationResult["registry"],
 	section: TokenKindContext,
 	or: string,
+	temperature: { unit?: TemperatureUnit; lang?: string } = {},
 ): string {
 	const parts: string[] = [];
 
@@ -67,7 +79,9 @@ function buildInstruction(
 		}
 
 		if (token.type === "temperature") {
-			parts.push(chalk.red(getTempDisplay(token)));
+			parts.push(
+				chalk.red(getTempDisplay(token, temperature.unit, temperature.lang)),
+			);
 			continue;
 		}
 
@@ -133,6 +147,7 @@ interface Props {
 	massMap: Record<string, number>;
 	width: number;
 	lang?: string;
+	temperatureUnit?: TemperatureUnit;
 }
 
 // Ingredients and cookware carry no `type`, and may share an id (`@pan{1}`
@@ -158,6 +173,7 @@ export default function StepView({
 	massMap,
 	width,
 	lang,
+	temperatureUnit,
 }: Props) {
 	const words = getDictionary(lang);
 	const cookWords = words.cook;
@@ -227,6 +243,7 @@ export default function StepView({
 		registry,
 		section,
 		or,
+		{ unit: temperatureUnit, lang },
 	);
 	const targetLines = stepTargetStates(step).map((c, i) => (
 		// biome-ignore lint/suspicious/noArrayIndexKey: target states have no natural id
@@ -257,7 +274,7 @@ export default function StepView({
 					{stepTempTokens.map((t: any, i: number) => (
 						// biome-ignore lint/suspicious/noArrayIndexKey: inline temperature tokens have no natural id
 						<Text key={i} color="red">
-							{getTempDisplay(t)}{" "}
+							{getTempDisplay(t, temperatureUnit, lang)}{" "}
 						</Text>
 					))}
 					{stepTimerTokens.map((t: any, i: number) => (

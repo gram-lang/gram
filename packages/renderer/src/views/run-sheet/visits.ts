@@ -168,6 +168,7 @@ function describeProgram(pass: VisitPass, p: RunSheetVisit) {
 				lang,
 				comments: options.comments,
 				formatDuration: options.formatDuration,
+				temperatureUnit: options.temperatureUnit,
 			}),
 		};
 		program.push(entry);

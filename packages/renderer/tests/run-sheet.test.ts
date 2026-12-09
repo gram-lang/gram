@@ -636,7 +636,7 @@ describe("the run sheet carries the steps of the recipe", () => {
 			'<li value="1"><span class="step-action-badge">Mix</span> <span class="step-content">Mix ',
 		);
 		expect(html).toContain(
-			'<span class="temp" data-value="230" data-unit="°C">',
+			'<span class="temp" data-value="230" data-unit="°C" data-celsius="230">',
 		);
 		expect(html).toContain('<span class="timer" ');
 		for (const icon of [

@@ -48,11 +48,16 @@ const EXPOSED: Record<
 	// The run sheet: no nutrition, no quantities in steps, no analysis.
 	plan: {
 		command: plan,
-		view: ["miseEnPlace", "rests", "comments", "clock"],
+		view: ["miseEnPlace", "rests", "comments", "clock", "temperatureUnit"],
 		recipe: [],
 	},
-	// Cooking: the timeline (total time, timers) and the analyzed masses.
-	cook: { command: cook, view: ["miseEnPlace", "rests"], recipe: ALL_RECIPE },
+	// Cooking: the timeline (total time, timers), the analyzed masses and
+	// the unit of the temperatures.
+	cook: {
+		command: cook,
+		view: ["miseEnPlace", "rests", "temperatureUnit"],
+		recipe: ALL_RECIPE,
+	},
 	// Analyzed data, not a view of the recipe.
 	build: { command: build, view: [], recipe: ALL_RECIPE },
 	watch: { command: watch, view: [], recipe: ALL_RECIPE },

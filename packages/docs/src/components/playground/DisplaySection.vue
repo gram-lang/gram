@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, useId } from "vue";
-import type { ClockMode } from "@gram-lang/renderer";
+import type { ClockMode, TemperatureUnit } from "@gram-lang/renderer";
 import GramSelect from "./GramSelect.vue";
 import OptionsSection from "./OptionsSection.vue";
 import PlaygroundTooltip from "./PlaygroundTooltip.vue";
@@ -9,7 +9,7 @@ import { settingChoices } from "./settingLabels";
 import type { PlaygroundOptions } from "./settingsStorage";
 import { useI18n } from "./useI18n";
 
-/** "Display": the comments of the recipe, the quantities in its steps, the clock. */
+/** "Display": the comments of the recipe, the quantities in its steps, the clock, the unit of the temperatures. */
 const props = defineProps<{
 	open: boolean;
 	options: PlaygroundOptions;
@@ -26,6 +26,11 @@ const modified = computed(() => isDisplayModified(props.options));
 
 const clockId = useId();
 const clockOptions = computed(() => settingChoices("clock", t.value));
+
+const temperatureUnitId = useId();
+const temperatureUnitOptions = computed(() =>
+	settingChoices("temperatureUnit", t.value),
+);
 
 // The comments of the recipe: shown unless this is switched off.
 const showComments = computed({
@@ -89,6 +94,20 @@ const showStepQuantities = computed({
         :model-value="props.options.clock"
         :options="clockOptions"
         @update:model-value="(value: string) => emit('update:options', { ...props.options, clock: value as ClockMode })"
+      />
+    </div>
+
+    <div class="studio-field">
+      <div class="studio-label-row">
+        <label class="studio-label" :for="temperatureUnitId">{{ t.playground.options.temperatureUnit }}</label>
+        <PlaygroundTooltip :text="t.playground.help.temperatureUnit" />
+      </div>
+      <GramSelect
+        block
+        :id="temperatureUnitId"
+        :model-value="props.options.temperatureUnit"
+        :options="temperatureUnitOptions"
+        @update:model-value="(value: string) => emit('update:options', { ...props.options, temperatureUnit: value as TemperatureUnit })"
       />
     </div>
   </OptionsSection>

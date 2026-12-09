@@ -202,6 +202,8 @@ export const fr: GramLocale = {
 		tooltipPreparation: "Préparation",
 		tooltipBakers: "% boulanger",
 		tooltipTakenFrom: "Prélevé sur",
+		// La bulle d'une température affichée dans une autre unité : telle qu'écrite.
+		recipeTemperature: "Recette",
 		alternatives: "Alternatives",
 		// Une proportion avec unités (`1 / 100 g @&farine`) : sa ligne dans la
 		// bulle, et les deux formes relatives (`70 %`, `1 / 100 g`) tant
@@ -387,6 +389,10 @@ export const fr: GramLocale = {
 			clockAuto: "Automatique (selon votre région)",
 			clock12h: "12 heures (1:00 PM)",
 			clock24h: "24 heures (13:00)",
+			temperatureUnit: "Températures",
+			temperatureUnitSource: "Telles qu'écrites",
+			temperatureUnitCelsius: "Celsius (°C)",
+			temperatureUnitFahrenheit: "Fahrenheit (°F)",
 			rejectedSlots: "Créneaux non retenus :",
 			forceReference: "Forcer la référence :",
 			autoDetect: "Auto (détecte @*)",
@@ -424,6 +430,8 @@ export const fr: GramLocale = {
 				"Affiche ou masque les commentaires écrits dans la recette avec // : les notes seules sur une ligne et celles en fin de ligne. Dans le plan de marche, ils sont mis à part, discrètement.",
 			clock:
 				"La façon d'écrire l'heure dans le plan de marche et les horaires suggérés. En automatique, elle suit la région de votre navigateur.",
+			temperatureUnit:
+				"Affiche toutes les températures en Celsius ou en Fahrenheit, avec une décimale au plus. Survolez une température convertie pour la voir telle que la recette l'écrit. Une température en mots (feu vif) reste telle qu'écrite.",
 			stepQuantities:
 				"Rappelle chaque quantité dans l'étape qui l'utilise, avec son poids en grammes si les masses sont standardisées. Décochez pour des étapes plus courtes : les quantités restent dans les listes d'ingrédients.",
 			nutritionBasis:

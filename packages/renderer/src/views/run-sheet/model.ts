@@ -8,7 +8,11 @@ import { workingDayLabel } from "../../shared/mise-en-place";
 import { portionsLabel } from "../../shared/portions";
 import { type HourCycle, clockFormatOptions } from "../../shared/clock";
 import { durationFormatter } from "../../shared/utils";
-import type { CommentsMode, RenderableCompilationResult } from "../../types";
+import type {
+	CommentsMode,
+	RenderableCompilationResult,
+	TemperatureUnit,
+} from "../../types";
 import { longDate, shortDay } from "./dates";
 import type { KitItem, ProgramStep } from "./parts";
 import { type VisitPass, describeDay, startPass } from "./visits";
@@ -30,6 +34,8 @@ export interface RunSheetRenderOptions {
 	 * recipe in the steps: a note alone on a line, and one at the end of a line.
 	 */
 	comments?: CommentsMode;
+	/** The unit the temperatures of the steps are shown in. Since 1.7.0. */
+	temperatureUnit?: TemperatureUnit;
 }
 
 /** One line of the schedule of the days: a visit, what continues without the cook, or the service. */

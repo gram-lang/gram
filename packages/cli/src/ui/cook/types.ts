@@ -1,3 +1,4 @@
+import type { TemperatureUnit } from "@gram-lang/renderer";
 import type {
 	CompilationResult,
 	AggregatedIngredient,
@@ -41,6 +42,8 @@ export interface RecipeData {
 	massMap: Record<string, number>;
 	/** The language of the cook's words (`Target:`), from the config. */
 	lang?: string;
+	/** The unit the temperatures are shown in (`--temperature-unit`). Since 1.7.0. */
+	temperatureUnit?: TemperatureUnit;
 }
 
 export type Phase = "mise-en-place" | "section-start" | "cooking" | "end";

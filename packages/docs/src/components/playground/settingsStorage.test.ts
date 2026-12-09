@@ -101,6 +101,7 @@ describe("studio options", () => {
 			bakersMathOnly: false,
 			stepQuantities: "show",
 			clock: "auto",
+			temperatureUnit: "source",
 			bakersReference: undefined,
 		});
 	});

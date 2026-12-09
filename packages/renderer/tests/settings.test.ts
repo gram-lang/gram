@@ -74,6 +74,7 @@ describe("parseViewSettings", () => {
 			bakersMathOnly: false,
 			stepQuantities: "show",
 			clock: "auto",
+			temperatureUnit: "source",
 		});
 	});
 
@@ -88,6 +89,7 @@ describe("parseViewSettings", () => {
 				bakersMathOnly: "true",
 				stepQuantities: "hide",
 				clock: "12H",
+				temperatureUnit: "Celsius",
 				unrelated: 1,
 			}),
 		).toEqual({
@@ -98,8 +100,12 @@ describe("parseViewSettings", () => {
 			bakersMathOnly: false,
 			stepQuantities: "hide",
 			clock: "auto",
+			temperatureUnit: "source",
 		});
 		expect(parseViewSettings({ clock: "12h" }).clock).toBe("12h");
+		expect(
+			parseViewSettings({ temperatureUnit: "fahrenheit" }).temperatureUnit,
+		).toBe("fahrenheit");
 	});
 
 	it("matches values exactly: no other case, no empty value", () => {
@@ -148,6 +154,7 @@ describe("settings to options", () => {
 			nutritionBasis: "per100g",
 			bakersMathOnly: false,
 			hideStepQty: true,
+			temperatureUnit: "source",
 		});
 	});
 

@@ -21,6 +21,7 @@ export const SETTING_STORAGE_KEYS: Record<StoredSettingKey, string> = {
 	bakersMathOnly: "gram-playground-bakers-math-only",
 	stepQuantities: "gram-playground-step-quantities",
 	clock: "gram-playground-clock",
+	temperatureUnit: "gram-playground-temperature-unit",
 	bakersMath: "gram-playground-bakers-math",
 	massStandardization: "gram-playground-mass-standardization",
 	yieldCalculation: "gram-playground-yield-calculation",

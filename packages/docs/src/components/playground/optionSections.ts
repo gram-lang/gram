@@ -14,6 +14,7 @@ const DISPLAY_KEYS = [
 	"comments",
 	"stepQuantities",
 	"clock",
+	"temperatureUnit",
 ] as const satisfies readonly (typeof OPTION_SETTING_KEYS)[number][];
 
 /** Baker's math: on, only the percentages, or a chosen reference. */
@@ -44,7 +45,7 @@ export function resetBakers(options: PlaygroundOptions): PlaygroundOptions {
 	};
 }
 
-/** Display: the comments, the quantities in the steps and the clock. */
+/** Display: the comments, the quantities in the steps, the clock and the unit of the temperatures. */
 export function isDisplayModified(options: PlaygroundOptions): boolean {
 	return DISPLAY_KEYS.some((key) => isOptionModified(options, key));
 }
@@ -56,6 +57,7 @@ export function resetDisplay(options: PlaygroundOptions): PlaygroundOptions {
 		comments: defaults.comments,
 		stepQuantities: defaults.stepQuantities,
 		clock: defaults.clock,
+		temperatureUnit: defaults.temperatureUnit,
 	};
 }
 

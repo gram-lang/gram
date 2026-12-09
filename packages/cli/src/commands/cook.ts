@@ -18,6 +18,7 @@ import {
 	type TimerKinds,
 	timerKinds,
 } from "../services/scaler";
+import { resolveTemperatureUnit } from "../services/plan-flags";
 import { prepareRecipeData } from "../ui/cook/prepare";
 import {
 	TIMELINE_SETTINGS,
@@ -55,7 +56,7 @@ export default defineCommand({
 			description: "Skip ingredient database",
 			default: false,
 		},
-		...viewSettingArgs(TIMELINE_SETTINGS),
+		...viewSettingArgs([...TIMELINE_SETTINGS, "temperatureUnit"]),
 		...recipeSettingArgs(),
 		stock: {
 			type: "string",
@@ -78,7 +79,10 @@ export default defineCommand({
 				config.language,
 				config.paths,
 			)) ?? 1;
-		const { miseEnPlace, rests } = readViewSettingArgs(args, TIMELINE_SETTINGS);
+		const { miseEnPlace, rests, temperatureUnit } = readViewSettingArgs(args, [
+			...TIMELINE_SETTINGS,
+			"temperatureUnit",
+		]);
 		const recipeSettings = readRecipeSettingArgs(args);
 		const stock = resolveStockFromConfig(args.stock, config);
 
@@ -110,6 +114,10 @@ export default defineCommand({
 			recipe = {
 				...prepareRecipeData(compiled, massMap, rests),
 				lang: config.language,
+				temperatureUnit: resolveTemperatureUnit(
+					temperatureUnit,
+					config.temperatureUnit,
+				),
 			};
 			const factorStr =
 				scaleFactor !== 1

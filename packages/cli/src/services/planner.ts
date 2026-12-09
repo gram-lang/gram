@@ -7,6 +7,8 @@ import {
 	escapeHtml,
 	getView,
 	prepareViews,
+	runSheetOptionsOf,
+	type TemperatureUnit,
 	type ViewInput,
 } from "@gram-lang/renderer";
 import type {
@@ -58,6 +60,8 @@ export interface PlanOptions {
 	miseEnPlace?: MiseEnPlaceMode;
 	rests?: RestChoice;
 	comments?: CommentsMode;
+	/** The unit the temperatures of the steps are shown in. Since 1.7.0. */
+	temperatureUnit?: TemperatureUnit;
 	/** The clock of the run sheet, and the machine's locale for `auto`. */
 	clock?: ClockMode;
 	locale?: string;
@@ -105,6 +109,7 @@ export async function planRecipe(
 			rests: options.rests,
 			comments: options.comments,
 			clock: options.clock,
+			temperatureUnit: options.temperatureUnit,
 		},
 		{
 			...(options.lang !== undefined && { lang: options.lang }),
@@ -202,7 +207,11 @@ export function findPlan(
 	return `${lines.map((l) => (format === "md" ? `- ${l}` : l)).join("\n")}\n`;
 }
 
-/** The run sheet as an iCalendar file, every event stamped `stamp` (an ISO instant, UTC). */
+/**
+ * The run sheet as an iCalendar file, every event stamped `stamp` (an ISO
+ * instant, UTC). It follows the settings of the run sheet view (comments,
+ * clock, temperature unit), as `gram plan` writes it.
+ */
 export function planToICS(
 	result: PlanResult,
 	stamp: string,
@@ -210,8 +219,8 @@ export function planToICS(
 ): string {
 	return buildICS(
 		describeRunSheet(result.sheet, result.compiled, {
+			...runSheetOptionsOf(result.views),
 			lang,
-			hourCycle: result.views.hourCycle,
 		}),
 		{ stamp },
 	);
