@@ -1053,20 +1053,15 @@ function applyBakersMath(
 						section.steps.forEach((step) => {
 							if (step && step.type === "step" && Array.isArray(step.content)) {
 								step.content.forEach((node) => {
-									// kitchen's createCleanUsage never sets `.type` on a
-									// plain ingredient token, so `node.type ===
-									// "ingredient"` was always false here — Baker's
-									// Percentage never reached an ingredient's inline
-									// step-text mention, only its section/shopping-list
-									// entries. `id` present with no `type` is the same
-									// "plain ingredient usage" signal kitchen itself
-									// relies on elsewhere (e.g. scale/engine.ts).
+									// An inline mention carries its baker's percentage like
+									// its section entry: an ingredient (no `type`) and a
+									// reference (`&pate{200g}`) alike.
 									if (
 										node &&
 										typeof node !== "string" &&
 										"id" in node &&
 										node.id &&
-										!node.type &&
+										(!node.type || node.type === "reference") &&
 										"normalizedMass" in node
 									) {
 										const bp = computeBakers(node.normalizedMass);
