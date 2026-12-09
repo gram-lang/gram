@@ -35,6 +35,45 @@ describe("Baker's Percentage propagation to inline step mentions", () => {
 		) as any;
 		expect(sectionFlour.bakersPercentage).toBe(flourToken.bakersPercentage);
 	});
+
+	it("sets it on a reference's inline token too, like its section entry", () => {
+		const source =
+			"## Dough ->&dough\n\nMix @*flour{500g} and @water{300g}.\n\n## Final\n\nUse &dough{200g}.\n";
+		const { result } = analyze(compile(getAST(source)), database, {
+			enableBakersMath: true,
+		});
+
+		const final = result.sections[1]!;
+		const entry = final.ingredients.find((i: any) => i.id === "dough") as any;
+		const token = (final.steps[0] as any).content.find(
+			(c: any) => c && c.id === "dough",
+		);
+
+		expect(entry.bakersPercentage).toBe(40);
+		expect(token.bakersPercentage).toBe(40);
+	});
+
+	it("leaves an alternative's options without one, in the section and the steps", () => {
+		const source =
+			"## Section\n\nMix @*flour{500g} with @water{300g}|@milk{300g}.\n";
+		const { result } = analyze(compile(getAST(source)), database, {
+			enableBakersMath: true,
+		});
+
+		const sec = result.sections[0]!;
+		const listed = sec.ingredients.find(
+			(i: any) => i.type === "alternative",
+		) as any;
+		const inline = (sec.steps[0] as any).content.find(
+			(c: any) => c && c.type === "alternative",
+		);
+
+		for (const group of [listed, inline]) {
+			expect(group.options.length).toBe(2);
+			for (const opt of group.options)
+				expect(opt.bakersPercentage).toBeUndefined();
+		}
+	});
 });
 
 describe("Baker's Percentage warnings", () => {
