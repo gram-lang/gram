@@ -240,6 +240,36 @@ for (const section of compiled.sections) {
 }
 ```
 
+## Copies d'une mention
+
+<Since v="1.7.0" />
+
+```typescript
+interface MentionCopies {
+  usageId: string;
+  copies: Usage[]; // l'entrée de la section d'abord, puis chaque copie dans les étapes
+}
+
+function mentionCopies(section: ProcessedSection): MentionCopies[]
+function alignCopies(mention: MentionCopies): void
+```
+
+Jusqu'à la 2.0.0, un résultat compilé écrit chaque mention deux fois : dans la liste de sa section (`ingredients`, `cookware`, ou les `options` d'une alternative) et dans le `step.content` de l'étape qui la cite. Ces deux copies sont des objets distincts qui portent les mêmes données. `mentionCopies` les apparie par `usageId`, pour une section : d'abord les mentions de ses listes, dans leur ordre, puis celles qui n'apparaissent que dans ses étapes (`@&farine` sans quantité). Un groupe d'alternatives n'a pas lui-même d'`usageId` : ce sont ses options qui sont appariées, pas le groupe.
+
+Pour modifier une mention dans un résultat compilé ou analysé, modifiez toutes ses copies, ou bien l'entrée de la section puis appelez `alignCopies`. Cette fonction rend chaque copie identique à la première : mêmes champs, dans le même ordre, sans objet imbriqué partagé entre copies.
+
+```typescript
+for (const section of compiled.sections) {
+  for (const mention of mentionCopies(section)) {
+    const [entree] = mention.copies;
+    if (entree?.id === 'farine') entree.preparation = 'tamisée';
+    alignCopies(mention);
+  }
+}
+```
+
+À partir de la 2.0.0, les jetons d'étape pointent vers leur mention au lieu de la recopier, et ces deux fonctions deviennent inutiles.
+
 ## `RecipeRegistry`
 
 Le registre mutable d'ingrédients et de matériel construit durant la compilation, indexé par `slugify(name)`. Il implémente l'interface `Registry` (`ingredients: Map`, `cookware: Map`, `warnings: Warning[]`).
