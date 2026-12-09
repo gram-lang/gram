@@ -286,4 +286,8 @@ export interface RenderContext {
 	// State for footnotes
 	_inlineComments?: string[];
 	_renderId?: string;
+	// Internal: the cookware list the mentions being written were found next
+	// to (the recipe's, or a section's). It tells an ingredient from a piece
+	// of cookware sharing its id, by `_usageId` (see `mentionKind`).
+	_cookware?: readonly unknown[];
 }
