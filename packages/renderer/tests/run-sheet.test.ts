@@ -984,6 +984,41 @@ describe("the weight and the cookware of the mise en place", () => {
 		expect(tools.map((i) => i.text)).toEqual(["tray ×3 (large)", "tin (24cm)"]);
 	});
 
+	it("names a group by its options, in the reader's language", () => {
+		const c = compile(
+			getAST(
+				"## A\n\nMelt @butter|@oil{10g} in a #pan{2}|#skillet.\n\n## B\n\nWarm it in the #pan|#skillet.\n",
+			),
+		);
+		const texts = (mode: MiseEnPlaceMode, lang?: string) =>
+			describeRunSheet(planIn(c, mode), c, { lang }).days.flatMap((d) =>
+				d.visits.flatMap((p) => kitTexts(p)),
+			);
+		expect(texts("perDay")).toEqual([
+			"butter or oil 10 g",
+			"pan or skillet ×2",
+		]);
+		expect(texts("perSection")).toEqual([
+			"butter or oil 10 g",
+			"pan or skillet ×2",
+		]);
+		expect(texts("perDay", "fr")).toEqual([
+			"butter ou oil 10 g",
+			"pan ou skillet ×2",
+		]);
+	});
+
+	it("tells apart two groups of tools", () => {
+		const c = compile(
+			getAST("## A\n\nHeat the #pan|#skillet, then the #pot|#casserole.\n"),
+		);
+		const tools = kitFor(c, "perDay").filter((i) => i.kind === "cookware");
+		expect(tools.map((i) => i.name)).toEqual([
+			"pan or skillet",
+			"pot or casserole",
+		]);
+	});
+
 	it("writes the tool details in the HTML and the text", () => {
 		const c = compile(getAST(SRC));
 		const sheet = planIn(c, "perDay");

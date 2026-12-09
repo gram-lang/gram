@@ -240,7 +240,7 @@ function describeKit(
 		// the visit asks of it: the tray of the second section is the first one's.
 		const cookwareKey = (c: KitItem) => `${c.name}|${c.note ?? ""}`;
 		const mostCookware = new Map(
-			kitCookware(data, rawSections).map((c) => [cookwareKey(c), c]),
+			kitCookware(data, rawSections, { lang }).map((c) => [cookwareKey(c), c]),
 		);
 		const seenCookware = new Set<string>();
 		for (const s of own) {
@@ -248,7 +248,7 @@ function describeKit(
 				...(rawSections.includes(s) ? kitIngredients(data, [s], { lang }) : []),
 				...(preparedSections.includes(s) ? prepared([s]) : []),
 				...(rawSections.includes(s)
-					? kitCookware(data, [s]).flatMap((c) => {
+					? kitCookware(data, [s], { lang }).flatMap((c) => {
 							const key = cookwareKey(c);
 							if (seenCookware.has(key)) return [];
 							seenCookware.add(key);
@@ -266,7 +266,7 @@ function describeKit(
 		const items = [
 			...kitIngredients(data, rawSections, { lang }),
 			...prepared(preparedSections),
-			...kitCookware(data, rawSections),
+			...kitCookware(data, rawSections, { lang }),
 		];
 		if (items.length > 0) kit.push({ items: items.map(kitLine) });
 	}

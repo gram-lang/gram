@@ -35,12 +35,21 @@ function visibleEnd(s: string): string {
 	return s.replace(ANSI_RE, "");
 }
 
+/** The options of a group (`@butter|@oil`, `#pan|#skillet`), else the item alone. */
+function optionsOf(item: Usage): Usage[] {
+	return item?.type === "alternative" && Array.isArray(item.options)
+		? (item.options as Usage[])
+		: [item];
+}
+
 // Build instruction string with chalk-colored timers (yellow) and temperatures (red).
 // Using a plain string avoids ink Fragment/nested-Text rendering quirks with wrap="wrap".
+// `or` joins the options of a group, as the recipe view does ("pan or skillet").
 function buildInstruction(
 	content: any[],
 	registry: CompilationResult["registry"],
 	section: TokenKindContext,
+	or: string,
 ): string {
 	const parts: string[] = [];
 
@@ -76,12 +85,19 @@ function buildInstruction(
 		}
 
 		if (token.id) {
-			// `#pan` and `@pan{1}` share an id: name it from its own registry.
-			const entry =
-				tokenKind(token, section) === "cookware"
-					? registry.cookware?.[token.id]
-					: registry.ingredients[token.id];
-			parts.push(token.alias ?? entry?.name ?? token.name ?? token.id);
+			// `#pan` and `@pan{1}` share an id: name each option from its own
+			// registry, a group by its options ("pan or skillet").
+			parts.push(
+				optionsOf(token)
+					.map((option) => {
+						const entry =
+							tokenKind(option, section) === "cookware"
+								? registry.cookware?.[option.id]
+								: registry.ingredients[option.id];
+						return option.alias ?? entry?.name ?? option.name ?? option.id;
+					})
+					.join(or),
+			);
 			continue;
 		}
 
@@ -143,7 +159,9 @@ export default function StepView({
 	width,
 	lang,
 }: Props) {
-	const cookWords = getDictionary(lang).cook;
+	const words = getDictionary(lang);
+	const cookWords = words.cook;
+	const or = ` ${words.renderer.or} `;
 	const { step, timers, sectionTitle } = flatStep;
 	const now = Date.now();
 
@@ -169,8 +187,22 @@ export default function StepView({
 
 	const getIngredientName = (item: any) =>
 		item.alias ?? registry.ingredients[item.id]?.name ?? item.name ?? item.id;
+	// A group is named by its options: "pan or skillet".
 	const getCookwareName = (item: any) =>
-		registry.cookware?.[item.id]?.name ?? item.name ?? item.id;
+		optionsOf(item)
+			.map((o) => registry.cookware?.[o.id]?.name ?? o.name ?? o.id)
+			.join(or);
+	// An ingredient and its quantity, each option of a group with its own:
+	// "butter or oil 10 g".
+	const ingredientLabel = (item: Usage) =>
+		optionsOf(item).map((o, i) => (
+			// biome-ignore lint/suspicious/noArrayIndexKey: the options of a group keep their order
+			<React.Fragment key={i}>
+				{i > 0 && or}
+				<Text color="yellow">{getIngredientName(o)}</Text>
+				<Text dimColor>{fmtQty(o)}</Text>
+			</React.Fragment>
+		));
 	const showMass = (item: any, mass: number | undefined) =>
 		mass != null && shouldShowMass(item.unit);
 
@@ -190,7 +222,12 @@ export default function StepView({
 	const twoCol = hasStepContent && innerW >= 56;
 	const rightW = Math.max(20, innerW - LEFT_W - 2);
 
-	const instruction = buildInstruction(step.content ?? [], registry, section);
+	const instruction = buildInstruction(
+		step.content ?? [],
+		registry,
+		section,
+		or,
+	);
 	const targetLines = stepTargetStates(step).map((c, i) => (
 		// biome-ignore lint/suspicious/noArrayIndexKey: target states have no natural id
 		<Text key={i} wrap="wrap">
@@ -255,8 +292,7 @@ export default function StepView({
 								<React.Fragment key={`${item.id}-${i}`}>
 									<Text>
 										<Text color="yellow">{"• "}</Text>
-										<Text color="yellow">{getIngredientName(item)}</Text>
-										<Text dimColor>{fmtQty(item)}</Text>
+										{ingredientLabel(item)}
 									</Text>
 									{showMass(item, mass) && (
 										<Text dimColor>
@@ -295,8 +331,7 @@ export default function StepView({
 									<React.Fragment key={`${item.id}-${i}`}>
 										<Text>
 											{"  • "}
-											<Text color="yellow">{getIngredientName(item)}</Text>
-											<Text dimColor>{fmtQty(item)}</Text>
+											{ingredientLabel(item)}
 										</Text>
 										{showMass(item, mass) && (
 											<Text dimColor>
