@@ -451,6 +451,22 @@ Heat @=oil{50ml} in a pan.
 			expect(altOptions[1].qty).toBe(240);
 		});
 
+		it("scales a cookware group's options in the section and global lists, like its step token", () => {
+			const source = "## Section\n\nBoil in #pot{2}|#wok.\n";
+			const viaCompile: any = compile(getAST(source), { scaleFactor: 2.5 });
+			const viaApplyScale: any = applyScale(compile(getAST(source)), 2.5);
+
+			expect(viaApplyScale.sections).toEqual(viaCompile.sections);
+			expect(viaApplyScale.cookware).toEqual(viaCompile.cookware);
+			const listed = viaApplyScale.sections[0].cookware[0].options[0];
+			const inline = viaApplyScale.sections[0].steps[0].content.find(
+				(t: any) => t?.type === "alternative",
+			).options[0];
+			expect(listed.qty).toBe(5);
+			expect(inline.qty).toBe(5);
+			expect(viaApplyScale.cookware[0].options[0].qty).toBe(5);
+		});
+
 		it("scales a composite child's own parent-quantity the same way through both entry points", () => {
 			const ast = getAST(altCompositeSource);
 			const viaCompile: any = compile(ast, { scaleFactor: 3 });
