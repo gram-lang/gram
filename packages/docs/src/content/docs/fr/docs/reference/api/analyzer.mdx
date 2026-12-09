@@ -37,6 +37,44 @@ const { result: analyzed, missingIngredients } = analyze(compiled, myIngredientD
 
 `analyze()` est une fonction pure qui ne modifie jamais son argument `result`. L'objet `AnalyzedCompilationResult` étend `CompilationResult` en y intégrant les propriétés physiques pour chaque utilisation d'ingrédient (`normalizedMass`, `conversionMethod`, `isEstimate`, `purchasingMass`, `bakersPercentage`), ainsi qu'un bloc de métriques `metrics.nutrition`. Consultez la page [Formats de données](/fr/docs/reference/api/data-formats) pour un exemple entièrement annoté.
 
+### Types analysés
+
+<Since v="1.7.0" /> Les champs qu'ajoute `analyze()` sont déclarés sur les types de l'analyzer, pour les mentions comme pour chaque entrée de la liste de courses :
+
+```typescript
+// ConversionMethod est exporté par @gram-lang/kitchen
+type ConversionMethod =
+  | "physical" | "density" | "unit_weight" | "default"
+  | "explicit" | "estimate" | "relative";
+
+interface AnalyzedMentionFields {
+  normalizedMass?: number;          // grammes
+  conversionMethod?: ConversionMethod;
+  isEstimate?: boolean;
+  purchasingMass?: number;          // grammes achetés, pertes comprises
+  bakersPercentage?: number;
+}
+
+type AnalyzedUsage = Usage & AnalyzedMentionFields;
+type AnalyzedShoppingListItem = ShoppingListItem & AnalyzedMentionFields;
+type AnalyzedCompositeItem = CompositeItem & AnalyzedMentionFields & {
+  usage: Partial<AnalyzedUsage>[];
+};
+type AnalyzedShoppingEntry =
+  | AnalyzedUsage
+  | AnalyzedShoppingListItem
+  | AnalyzedCompositeItem;
+
+interface AnalyzedCompilationResult
+  extends Omit<CompilationResult, "sections" | "metrics"> {
+  sections: AnalyzedSection[];      // ingredients et cookware : AnalyzedUsage[]
+  shopping_list: AnalyzedShoppingEntry[];
+  metrics: CompilationResult["metrics"] & MassMetrics & { nutrition?: NutritionMetrics };
+}
+```
+
+Ces champs se lisent sur le résultat d'`analyze()`, à travers ces types. Les types `Usage`, `ShoppingListItem` et `CompositeItem` de kitchen les déclarent encore jusqu'à la 2.0.0, dépréciés : `compile()` ne les remplit jamais (voir [`CompilationResult`](/fr/docs/reference/api/kitchen#compilationresult)).
+
 ### `AnalyzerOptions`
 
 Toutes les options d'enrichissement sont activées par défaut (via des vérifications internes `!== false`). Il suffit de transmettre la valeur explicite `false` pour désactiver une passe de calcul spécifique.
@@ -101,7 +139,7 @@ Facteurs de conversion par défaut employés par `standardizeMass` et `convertUn
 
 ```typescript
 function calculateNutrition(
-  ingredients: AnalyzedUsage[],
+  ingredients: NutritionItem[],     // AnalyzedShoppingEntry, ou un composite et ses enfants
   database: Record<string, IngredientData>,
   portions?: number,
   massStatus?: 'precise' | 'estimated' | 'incomplete',

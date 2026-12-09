@@ -12,6 +12,8 @@ import type {
 	NutritionMetrics,
 	IngredientData,
 	AnalyzedUsage,
+	AnalyzedShoppingEntry,
+	AnalyzedShoppingListItem,
 	MassMetrics,
 } from "./types";
 
@@ -37,7 +39,10 @@ export interface NutritionComposite {
 }
 
 /** One entry of the shopping list as `analyze()` leaves it. */
-export type NutritionItem = AnalyzedUsage | NutritionComposite;
+export type NutritionItem = AnalyzedShoppingEntry | NutritionComposite;
+
+/** A usage whose mass counts: a mention, a composite's child, a plain entry. */
+type CountedUsage = Partial<AnalyzedUsage> | AnalyzedShoppingListItem;
 
 function emptyTotals(): Totals {
 	const totals: Totals = {};
@@ -102,11 +107,12 @@ export function calculateNutrition(
 	};
 
 	// Flatten composite ingredients and alternatives
-	const flatList: AnalyzedUsage[] = [];
+	const flatList: CountedUsage[] = [];
 
 	ingredients.forEach((item) => {
 		if (item.type === "composite") {
-			if (!item.usage) return;
+			// A plain entry's `type` is a free string: only a composite has `usage`.
+			if (!("usage" in item) || !item.usage) return;
 			// A composite parent marked optional takes its children with it.
 			if (item.modifiers?.includes("optional")) return;
 			flatList.push(...item.usage);

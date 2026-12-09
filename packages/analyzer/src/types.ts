@@ -14,6 +14,7 @@ import type {
 	Warning,
 	ShoppingListItem,
 	CompositeItem,
+	ConversionMethod,
 } from "@gram-lang/kitchen";
 
 export interface MassMetrics {
@@ -62,20 +63,34 @@ export type IngredientData = z.infer<typeof IngredientDataSchema>;
  */
 export interface AnalyzedMentionFields {
 	normalizedMass?: number;
-	conversionMethod?:
-		| "physical"
-		| "density"
-		| "unit_weight"
-		| "default"
-		| "explicit"
-		| "estimate"
-		| "relative";
+	conversionMethod?: ConversionMethod;
 	isEstimate?: boolean;
 	purchasingMass?: number;
 	bakersPercentage?: number;
 }
 
 export type AnalyzedUsage = Usage & AnalyzedMentionFields;
+
+/**
+ * A plain entry of the analyzed shopping list: one ingredient in one unit
+ * ladder, with the mass of the mentions it gathers. Since 1.7.0.
+ */
+export type AnalyzedShoppingListItem = ShoppingListItem & AnalyzedMentionFields;
+
+/**
+ * A composite entry of the analyzed shopping list (`@jaune<@oeuf`): the
+ * parent's mass is the sum of its children's, each weighed. Since 1.7.0.
+ */
+export type AnalyzedCompositeItem = CompositeItem &
+	AnalyzedMentionFields & {
+		usage: Partial<AnalyzedUsage>[];
+	};
+
+/** Any entry of the analyzed shopping list. Since 1.7.0. */
+export type AnalyzedShoppingEntry =
+	| AnalyzedUsage
+	| AnalyzedShoppingListItem
+	| AnalyzedCompositeItem;
 
 export interface AnalyzedSection extends ProcessedSection {
 	ingredients: AnalyzedUsage[];
@@ -86,7 +101,7 @@ export interface AnalyzedSection extends ProcessedSection {
 export interface AnalyzedCompilationResult
 	extends Omit<CompilationResult, "sections" | "metrics"> {
 	sections: AnalyzedSection[];
-	shopping_list: (AnalyzedUsage | ShoppingListItem | CompositeItem)[];
+	shopping_list: AnalyzedShoppingEntry[];
 	metrics: CompilationResult["metrics"] &
 		MassMetrics & {
 			nutrition?: NutritionMetrics;
