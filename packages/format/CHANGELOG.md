@@ -1,5 +1,14 @@
 # @gram-lang/format
 
+## 1.6.4
+
+### Patch Changes
+
+- f057d1f: **Licensing**: Clarified licensing across all packages: generated recipe outputs are covered by a GPLv3 output exception (`LICENSE-EXCEPTIONS.md`), and the default stylesheets (`gram.css`, `print.css`, `gantt.css`) are licensed under MIT.
+- 165bfe5: **Format**: `gram format` no longer lowercases ingredient names (for example, `@Parmesan{50 g}` stays `@Parmesan{50 g}`), so formatting preserves the names shown in recipes.
+- Updated dependencies [f057d1f]
+  - @gram-lang/parser@1.6.4
+
 ## 1.6.3
 
 ### Patch Changes

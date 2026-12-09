@@ -7,7 +7,7 @@
     "@changesets/config": "^4.1.0",
     "@changesets/read": "^1.1.0",
     "@manypkg/get-packages": "^3.1.0",
-		"lefthook": "^2.3.1",
+    "lefthook": "^2.3.2",
     "tsup": "^8.5.1",
     "turbo": "^2.11.14",
     "typescript": "^6.0.3"

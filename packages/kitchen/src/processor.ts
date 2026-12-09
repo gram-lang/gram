@@ -1684,13 +1684,7 @@ export function processSections(
 			registry.warnings.push(w);
 		}
 	}
-	pushPassiveOverlapWarnings(
-		registry.warnings,
-		schedule,
-		sections,
-		new Set(registry.cookware.keys()),
-		locationOf,
-	);
+	pushPassiveOverlapWarnings(registry.warnings, schedule, sections, locationOf);
 
 	return {
 		sections,
