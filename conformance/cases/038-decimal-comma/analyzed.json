@@ -223,9 +223,9 @@
               "usageId": "1",
               "qty": 1.5,
               "unit": "kg",
-              "normalizedMass": 1500,
               "conversionMethod": "physical",
-              "isEstimate": false
+              "isEstimate": false,
+              "normalizedMass": 1500
             },
             ", ",
             {
@@ -234,9 +234,9 @@
               "usageId": "2",
               "qty": 0.125,
               "unit": "kg",
-              "normalizedMass": 125,
               "conversionMethod": "physical",
-              "isEstimate": false
+              "isEstimate": false,
+              "normalizedMass": 125
             },
             ", ",
             {
@@ -245,9 +245,9 @@
               "usageId": "3",
               "qty": 1,
               "unit": "kg",
-              "normalizedMass": 1000,
               "conversionMethod": "physical",
-              "isEstimate": false
+              "isEstimate": false,
+              "normalizedMass": 1000
             },
             "and ",
             {

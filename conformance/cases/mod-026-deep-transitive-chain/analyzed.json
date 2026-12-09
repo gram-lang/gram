@@ -114,9 +114,9 @@
               "usageId": "1",
               "qty": 216.21,
               "unit": "g",
-              "normalizedMass": 216.21,
               "conversionMethod": "physical",
-              "isEstimate": false
+              "isEstimate": false,
+              "normalizedMass": 216.21
             },
             "for ",
             {
@@ -192,9 +192,9 @@
               "usageId": "2",
               "qty": 200,
               "unit": "g",
-              "normalizedMass": 200,
               "conversionMethod": "physical",
-              "isEstimate": false
+              "isEstimate": false,
+              "normalizedMass": 200
             },
             "with ",
             {
@@ -203,9 +203,9 @@
               "usageId": "3",
               "qty": 54.06,
               "unit": "g",
-              "normalizedMass": 54.06,
               "conversionMethod": "physical",
-              "isEstimate": false
+              "isEstimate": false,
+              "normalizedMass": 54.06
             },
             "for ",
             {
@@ -281,9 +281,9 @@
               "usageId": "4",
               "qty": 500,
               "unit": "g",
-              "normalizedMass": 500,
               "conversionMethod": "physical",
-              "isEstimate": false
+              "isEstimate": false,
+              "normalizedMass": 500
             },
             "with ",
             {
@@ -292,9 +292,9 @@
               "usageId": "5",
               "qty": 48.65,
               "unit": "g",
-              "normalizedMass": 48.65,
               "conversionMethod": "physical",
-              "isEstimate": false
+              "isEstimate": false,
+              "normalizedMass": 48.65
             },
             "for ",
             {
@@ -367,9 +367,9 @@
               "usageId": "6",
               "qty": 1000,
               "unit": "g",
-              "normalizedMass": 1000,
               "conversionMethod": "physical",
-              "isEstimate": false
+              "isEstimate": false,
+              "normalizedMass": 1000
             },
             "."
           ],

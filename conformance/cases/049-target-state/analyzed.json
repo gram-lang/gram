@@ -130,9 +130,9 @@
               "usageId": "2",
               "qty": 80,
               "unit": "g",
-              "normalizedMass": 80,
               "conversionMethod": "physical",
-              "isEstimate": false
+              "isEstimate": false,
+              "normalizedMass": 80
             },
             "jusqu'au ",
             {

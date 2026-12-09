@@ -89,9 +89,9 @@
               "usageId": "1",
               "qty": 500,
               "unit": "g",
-              "normalizedMass": 500,
               "conversionMethod": "physical",
-              "isEstimate": false
+              "isEstimate": false,
+              "normalizedMass": 500
             },
             " ",
             "and ",
@@ -101,9 +101,9 @@
               "usageId": "2",
               "qty": 300,
               "unit": "g",
-              "normalizedMass": 300,
               "conversionMethod": "physical",
-              "isEstimate": false
+              "isEstimate": false,
+              "normalizedMass": 300
             },
             "."
           ],

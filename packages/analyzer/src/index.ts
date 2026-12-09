@@ -40,7 +40,8 @@ import {
 	roundQuantity,
 	isPurchasableReference,
 	isUsage,
-	tokenKind,
+	alignCopies,
+	mentionCopies,
 	pushRatioWarnings,
 	pushWarning,
 	cleanObject,
@@ -598,82 +599,6 @@ function resolveShare(
 }
 
 /**
- * Pass 1.8: syncs analyzed values back into step content objects using
- * `usageId` (because cleanObject deep clones during compilation,
- * referential integrity between a section's ingredient list and its steps'
- * inline mentions is lost, so this re-links them by id).
- */
-function syncEnrichedFieldsIntoSteps(sections: AnalyzedSection[]): void {
-	sections.forEach((sec) => {
-		const usageMap = new Map<string, AnalyzedUsage>();
-		sec.ingredients.forEach((i) => {
-			const id = usageIdOf(i);
-			if (id) usageMap.set(id, i);
-			// An alternative's own options carry the analyzed data (the group
-			// itself has no single mass) — register them too, so the group's
-			// inline step-text mention can look each option up the same way.
-			if (i.type === "alternative" && Array.isArray(i.options)) {
-				i.options.forEach((opt) => {
-					const optId = isUsage(opt) ? usageIdOf(opt) : undefined;
-					if (optId) usageMap.set(optId, opt as AnalyzedUsage);
-				});
-			}
-		});
-		if (sec.cookware) {
-			sec.cookware.forEach((c) => {
-				const id = usageIdOf(c);
-				if (id) usageMap.set(id, c);
-			});
-		}
-
-		const syncEnrichedFields = (
-			target: Partial<Usage>,
-			enriched: AnalyzedUsage,
-		) => {
-			if (enriched.normalizedMass !== undefined)
-				target.normalizedMass = enriched.normalizedMass;
-			if (enriched.qty !== undefined) target.qty = enriched.qty;
-			if (enriched.unit !== undefined) target.unit = enriched.unit;
-			if (enriched.conversionMethod !== undefined)
-				target.conversionMethod = enriched.conversionMethod;
-			if (enriched.isEstimate !== undefined)
-				target.isEstimate = enriched.isEstimate;
-			if (enriched.purchasingMass !== undefined)
-				target.purchasingMass = enriched.purchasingMass;
-		};
-
-		sec.steps.forEach((step) => {
-			if (step.type === "step" && Array.isArray(step.content)) {
-				step.content.forEach((contentItem) => {
-					if (!contentItem || typeof contentItem !== "object") return;
-
-					if (!isUsage(contentItem)) return;
-
-					if (
-						contentItem.type === "alternative" &&
-						Array.isArray(contentItem.options)
-					) {
-						contentItem.options.forEach((opt) => {
-							if (!isUsage(opt)) return;
-							const optId = usageIdOf(opt);
-							const enriched = optId ? usageMap.get(optId) : undefined;
-							if (enriched) syncEnrichedFields(opt, enriched);
-						});
-						return;
-					}
-
-					const itemId = usageIdOf(contentItem);
-					if (itemId) {
-						const enriched = usageMap.get(itemId);
-						if (enriched) syncEnrichedFields(contentItem, enriched);
-					}
-				});
-			}
-		});
-	});
-}
-
-/**
  * The mass a shopping entry holds of one usage. A usage is bought whole in
  * one entry, unless it is a sum over several ladders (`{1 cup + 20 g}`):
  * the shopping list then buys one entry per ladder (`byLadder` in kitchen),
@@ -1008,27 +933,6 @@ function applyBakersMath(
 							if (bp !== undefined) item.bakersPercentage = bp;
 						});
 					}
-					if (Array.isArray(section.steps)) {
-						section.steps.forEach((step) => {
-							if (step && step.type === "step" && Array.isArray(step.content)) {
-								step.content.forEach((node) => {
-									// An inline mention carries its baker's percentage like
-									// its section entry: an ingredient and a reference
-									// (`&pate{200g}`) alike.
-									const kind = node ? tokenKind(node, section) : undefined;
-									if (
-										node &&
-										(kind === "ingredient" || kind === "reference") &&
-										isUsage(node) &&
-										"normalizedMass" in node
-									) {
-										const bp = computeBakers(node.normalizedMass);
-										if (bp !== undefined) node.bakersPercentage = bp;
-									}
-								});
-							}
-						});
-					}
 				});
 			}
 		}
@@ -1142,8 +1046,6 @@ export function analyze(
 		sec.metrics = calculateMassMetrics(sec.ingredients);
 	});
 
-	syncEnrichedFieldsIntoSteps(sections);
-
 	let shopping_list = withResolvedEntries(
 		result.shopping_list ? structuredClone(result.shopping_list) : [],
 		sections,
@@ -1159,6 +1061,12 @@ export function analyze(
 	);
 
 	applyBakersMath(shopping_list, sections, opts, warnings);
+
+	// Everything above is computed on a section's entries: each step token
+	// copy of a mention takes them as they are.
+	for (const sec of sections) {
+		for (const mention of mentionCopies(sec)) alignCopies(mention);
+	}
 
 	const nutrition = estimateNutrition(
 		shopping_list,

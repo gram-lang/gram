@@ -144,9 +144,9 @@
               "qty": 1,
               "unit": "g",
               "alias": "black",
-              "normalizedMass": 1,
               "conversionMethod": "physical",
-              "isEstimate": false
+              "isEstimate": false,
+              "normalizedMass": 1
             },
             "."
           ],

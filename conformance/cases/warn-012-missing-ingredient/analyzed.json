@@ -59,9 +59,9 @@
               "usageId": "1",
               "qty": 5,
               "unit": "g",
-              "normalizedMass": 5,
               "conversionMethod": "physical",
-              "isEstimate": false
+              "isEstimate": false,
+              "normalizedMass": 5
             },
             "."
           ],

@@ -99,9 +99,9 @@
               "usageId": "1",
               "qty": 100,
               "unit": "g",
-              "normalizedMass": 100,
               "conversionMethod": "physical",
-              "isEstimate": false
+              "isEstimate": false,
+              "normalizedMass": 100
             },
             "with ",
             {
@@ -110,9 +110,9 @@
               "usageId": "2",
               "qty": 25,
               "unit": "g",
-              "normalizedMass": 25,
               "conversionMethod": "physical",
-              "isEstimate": false
+              "isEstimate": false,
+              "normalizedMass": 25
             },
             "."
           ],
@@ -166,9 +166,9 @@
               "usageId": "3",
               "qty": 250,
               "unit": "g",
-              "normalizedMass": 250,
               "conversionMethod": "physical",
-              "isEstimate": false
+              "isEstimate": false,
+              "normalizedMass": 250
             },
             "tel quel."
           ],
@@ -223,9 +223,9 @@
               "usageId": "4",
               "qty": 250,
               "unit": "g",
-              "normalizedMass": 250,
               "conversionMethod": "physical",
-              "isEstimate": false
+              "isEstimate": false,
+              "normalizedMass": 250
             },
             "."
           ],

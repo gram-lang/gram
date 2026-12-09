@@ -114,9 +114,9 @@
               "usageId": "2",
               "qty": 200,
               "unit": "g",
-              "normalizedMass": 200,
               "conversionMethod": "physical",
-              "isEstimate": false
+              "isEstimate": false,
+              "normalizedMass": 200
             },
             ", puis ",
             {
@@ -125,9 +125,9 @@
               "usageId": "3",
               "qty": 2,
               "unit": "gousses",
-              "normalizedMass": 10,
               "conversionMethod": "unit_weight",
-              "isEstimate": true
+              "isEstimate": true,
+              "normalizedMass": 10
             },
             "."
           ],

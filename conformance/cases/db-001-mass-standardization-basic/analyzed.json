@@ -59,9 +59,9 @@
               "usageId": "1",
               "qty": 2,
               "unit": "cups",
-              "normalizedMass": 250.78,
               "conversionMethod": "density",
-              "isEstimate": true
+              "isEstimate": true,
+              "normalizedMass": 250.78
             },
             "."
           ],

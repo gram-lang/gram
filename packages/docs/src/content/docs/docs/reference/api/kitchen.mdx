@@ -240,6 +240,36 @@ for (const section of compiled.sections) {
 }
 ```
 
+## Mention copies
+
+<Since v="1.7.0" />
+
+```typescript
+interface MentionCopies {
+  usageId: string;
+  copies: Usage[]; // the section's entry first, then each copy in the steps
+}
+
+function mentionCopies(section: ProcessedSection): MentionCopies[]
+function alignCopies(mention: MentionCopies): void
+```
+
+Until 2.0.0, a compiled result writes each mention twice: in its section's list (`ingredients`, `cookware`, or an alternative's `options`) and in the `step.content` of the step that mentions it. The two copies are separate objects that carry the same data. `mentionCopies` pairs them by `usageId`, for one section: the mentions of its lists first, in their order, then those written only in its steps (`@&flour` without an amount). An alternative group itself has no `usageId`, so its options are paired, not the group.
+
+To change a mention in a compiled or analyzed result, change every copy, or change the section's entry and call `alignCopies`. It makes every copy equal to the first one: same fields, in the same order, with no nested object shared between copies.
+
+```typescript
+for (const section of compiled.sections) {
+  for (const mention of mentionCopies(section)) {
+    const [entry] = mention.copies;
+    if (entry?.id === 'flour') entry.preparation = 'sifted';
+    alignCopies(mention);
+  }
+}
+```
+
+From 2.0.0, step tokens point at their mention instead of copying it, and these two functions are no longer needed.
+
 ## `RecipeRegistry`
 
 The mutable registry of ingredients and cookware built during compilation, keyed by `slugify(name)`. It implements the `Registry` interface (`ingredients: Map`, `cookware: Map`, `warnings: Warning[]`).

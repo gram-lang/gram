@@ -204,9 +204,9 @@
               "usageId": "1",
               "qty": 2,
               "unit": "kg",
-              "normalizedMass": 2000,
               "conversionMethod": "physical",
-              "isEstimate": false
+              "isEstimate": false,
+              "normalizedMass": 2000
             },
             "with ",
             {
@@ -247,10 +247,10 @@
                 },
                 "isGhost": false
               },
-              "unit": "g",
-              "normalizedMass": 30,
               "conversionMethod": "physical",
-              "isEstimate": false
+              "isEstimate": false,
+              "normalizedMass": 30,
+              "unit": "g"
             },
             "and ",
             {
@@ -260,9 +260,9 @@
               "qty": 2,
               "unit": "g",
               "fixed": true,
-              "normalizedMass": 2,
               "conversionMethod": "physical",
-              "isEstimate": false
+              "isEstimate": false,
+              "normalizedMass": 2
             },
             ", then ",
             {

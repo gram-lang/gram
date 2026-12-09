@@ -60,9 +60,9 @@
               "_usageId": "1",
               "usageId": "1",
               "qty": 1,
-              "normalizedMass": 500,
               "conversionMethod": "unit_weight",
-              "isEstimate": true
+              "isEstimate": true,
+              "normalizedMass": 500
             },
             "."
           ],

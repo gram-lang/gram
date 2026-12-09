@@ -172,9 +172,9 @@
               "usageId": "1",
               "qty": 200,
               "unit": "g",
-              "normalizedMass": 200,
               "conversionMethod": "physical",
-              "isEstimate": false
+              "isEstimate": false,
+              "normalizedMass": 200
             },
             "(sifted and ",
             {
@@ -232,9 +232,9 @@
               "qty": 20,
               "unit": "g",
               "preparation": "soft, cubed",
-              "normalizedMass": 20,
               "conversionMethod": "physical",
-              "isEstimate": false
+              "isEstimate": false,
+              "normalizedMass": 20
             },
             "."
           ],

@@ -156,9 +156,9 @@
               "usageId": "1",
               "qty": 1,
               "unit": "kg",
-              "normalizedMass": 1000,
               "conversionMethod": "physical",
-              "isEstimate": false
+              "isEstimate": false,
+              "normalizedMass": 1000
             },
             "with ",
             {
@@ -167,9 +167,9 @@
               "usageId": "2",
               "qty": 200,
               "unit": "g",
-              "normalizedMass": 200,
               "conversionMethod": "physical",
-              "isEstimate": false
+              "isEstimate": false,
+              "normalizedMass": 200
             },
             "and ",
             {
@@ -178,9 +178,9 @@
               "usageId": "3",
               "qty": 20,
               "unit": "g",
-              "normalizedMass": 20,
               "conversionMethod": "physical",
-              "isEstimate": false
+              "isEstimate": false,
+              "normalizedMass": 20
             },
             ", then rest ",
             {
@@ -311,9 +311,9 @@
               "usageId": "5",
               "qty": 300,
               "unit": "g",
-              "normalizedMass": 300,
               "conversionMethod": "physical",
-              "isEstimate": false
+              "isEstimate": false,
+              "normalizedMass": 300
             },
             "."
           ],

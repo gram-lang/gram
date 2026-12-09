@@ -195,9 +195,9 @@
               "usageId": "2",
               "qty": 1,
               "unit": "g",
-              "normalizedMass": 1,
               "conversionMethod": "physical",
-              "isEstimate": false
+              "isEstimate": false,
+              "normalizedMass": 1
             },
             "et la ",
             {
@@ -206,9 +206,9 @@
               "usageId": "3",
               "qty": 100,
               "unit": "g",
-              "normalizedMass": 100,
               "conversionMethod": "physical",
-              "isEstimate": false
+              "isEstimate": false,
+              "normalizedMass": 100
             },
             "."
           ],
@@ -228,9 +228,9 @@
               "usageId": "4",
               "qty": 2,
               "unit": "g",
-              "normalizedMass": 2,
               "conversionMethod": "physical",
-              "isEstimate": false
+              "isEstimate": false,
+              "normalizedMass": 2
             },
             "et le ",
             {
@@ -239,9 +239,9 @@
               "usageId": "5",
               "qty": 80,
               "unit": "g",
-              "normalizedMass": 80,
               "conversionMethod": "physical",
-              "isEstimate": false
+              "isEstimate": false,
+              "normalizedMass": 80
             },
             "pendant ",
             {

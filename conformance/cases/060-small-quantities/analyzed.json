@@ -172,9 +172,9 @@
               "usageId": "1",
               "qty": 0.004,
               "unit": "g",
-              "normalizedMass": 0.004,
               "conversionMethod": "physical",
-              "isEstimate": false
+              "isEstimate": false,
+              "normalizedMass": 0.004
             },
             "in ",
             {
@@ -234,10 +234,10 @@
                 },
                 "isGhost": false
               },
-              "unit": "g",
-              "normalizedMass": 0.0047,
               "conversionMethod": "physical",
-              "isEstimate": false
+              "isEstimate": false,
+              "normalizedMass": 0.0047,
+              "unit": "g"
             },
             "and ",
             {
@@ -246,9 +246,9 @@
               "usageId": "4",
               "qty": 0.002,
               "unit": "kg",
-              "normalizedMass": 2,
               "conversionMethod": "physical",
-              "isEstimate": false
+              "isEstimate": false,
+              "normalizedMass": 2
             },
             "."
           ],

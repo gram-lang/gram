@@ -14,6 +14,7 @@ import {
 	writeSum,
 } from "../terms";
 import { partOfTerm } from "../parts";
+import { mentionCopies } from "../copies";
 import { isUsage } from "../token-kind";
 import type { CompilationResult, Usage } from "../types";
 import type { ShoppingListItem, CompositeItem } from "../shopping";
@@ -362,20 +363,11 @@ export function applyScale(
 	for (const cw of cloned.cookware ?? [])
 		mutateUsageOrAlternative(cw, factor, scaled);
 
+	// Every mention scales, on every copy of it: ingredient, cookware, a
+	// reference to an intermediate (`&dough{100g}`), an alternative's options.
 	for (const section of cloned.sections ?? []) {
-		for (const ing of section.ingredients ?? [])
-			mutateUsageOrAlternative(ing, factor, scaled);
-		for (const cw of section.cookware ?? [])
-			mutateUsageOrAlternative(cw, factor, scaled);
-		for (const stepItem of section.steps ?? []) {
-			if (!stepItem || stepItem.type === "comment") continue;
-			for (const token of stepItem.content ?? []) {
-				// Every mention scales: ingredient, cookware, a reference to an
-				// intermediate (`&dough{100g}`) and the options of an alternative
-				// (handled by mutateUsageOrAlternative).
-				if (isUsage(token)) mutateUsageOrAlternative(token, factor, scaled);
-			}
-		}
+		for (const { copies } of mentionCopies(section))
+			for (const copy of copies) mutateUsage(copy, factor, scaled);
 	}
 
 	if (withRatios) {

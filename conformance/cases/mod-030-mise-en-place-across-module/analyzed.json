@@ -179,9 +179,9 @@
               "usageId": "1",
               "qty": 331.13,
               "unit": "g",
-              "normalizedMass": 331.13,
               "conversionMethod": "physical",
-              "isEstimate": false
+              "isEstimate": false,
+              "normalizedMass": 331.13
             },
             "with ",
             {
@@ -191,9 +191,9 @@
               "qty": 165.56,
               "unit": "g",
               "preparation": "cold, cubed",
-              "normalizedMass": 165.56,
               "conversionMethod": "physical",
-              "isEstimate": false
+              "isEstimate": false,
+              "normalizedMass": 165.56
             },
             "and ",
             {
@@ -202,9 +202,9 @@
               "usageId": "3",
               "qty": 3.31,
               "unit": "g",
-              "normalizedMass": 3.31,
               "conversionMethod": "physical",
-              "isEstimate": false
+              "isEstimate": false,
+              "normalizedMass": 3.31
             },
             "."
           ],
@@ -304,9 +304,9 @@
               "qty": 300,
               "unit": "g",
               "preparation": "finely sliced",
-              "normalizedMass": 300,
               "conversionMethod": "physical",
-              "isEstimate": false
+              "isEstimate": false,
+              "normalizedMass": 300
             },
             "with ",
             {
@@ -315,9 +315,9 @@
               "usageId": "5",
               "qty": 20,
               "unit": "g",
-              "normalizedMass": 20,
               "conversionMethod": "physical",
-              "isEstimate": false
+              "isEstimate": false,
+              "normalizedMass": 20
             },
             "in a ",
             {
@@ -386,9 +386,9 @@
               "usageId": "7",
               "qty": 500,
               "unit": "g",
-              "normalizedMass": 500,
               "conversionMethod": "physical",
-              "isEstimate": false
+              "isEstimate": false,
+              "normalizedMass": 500
             },
             "with ",
             {

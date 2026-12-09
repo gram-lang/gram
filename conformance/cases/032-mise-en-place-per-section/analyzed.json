@@ -192,9 +192,9 @@
               "usageId": "1",
               "qty": 500,
               "unit": "g",
-              "normalizedMass": 500,
               "conversionMethod": "physical",
-              "isEstimate": false
+              "isEstimate": false,
+              "normalizedMass": 500
             },
             ", ",
             {
@@ -211,9 +211,9 @@
               "usageId": "3",
               "qty": 5,
               "unit": "g",
-              "normalizedMass": 5,
               "conversionMethod": "physical",
-              "isEstimate": false
+              "isEstimate": false,
+              "normalizedMass": 5
             },
             "in a ",
             {
@@ -317,9 +317,9 @@
               "qty": 200,
               "unit": "g",
               "preparation": "finely sliced",
-              "normalizedMass": 200,
               "conversionMethod": "physical",
-              "isEstimate": false
+              "isEstimate": false,
+              "normalizedMass": 200
             },
             "with ",
             {
@@ -329,9 +329,9 @@
               "qty": 30,
               "unit": "g",
               "preparation": "cut into cubes",
-              "normalizedMass": 30,
               "conversionMethod": "physical",
-              "isEstimate": false
+              "isEstimate": false,
+              "normalizedMass": 30
             },
             "in a ",
             {

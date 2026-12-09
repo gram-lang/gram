@@ -57,9 +57,9 @@
               "_usageId": "1",
               "usageId": "1",
               "qty": 1,
-              "normalizedMass": 140,
               "conversionMethod": "unit_weight",
               "isEstimate": true,
+              "normalizedMass": 140,
               "purchasingMass": 200
             },
             "."

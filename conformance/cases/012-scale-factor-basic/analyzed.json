@@ -104,9 +104,9 @@
               "usageId": "1",
               "qty": 400,
               "unit": "g",
-              "normalizedMass": 400,
               "conversionMethod": "physical",
-              "isEstimate": false
+              "isEstimate": false,
+              "normalizedMass": 400
             },
             ", ",
             {

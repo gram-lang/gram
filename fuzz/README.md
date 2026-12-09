@@ -26,6 +26,7 @@ Every invariant is awaited by the runner:
 - `scale-no-throw`: `applyScale` (`×0.5`, `×2`, `×3.7`) never throws.
 - `scheduler-modes-no-throw`: `layout()` + `runSheet()` under every mise en place × rests combination never throws.
 - `diff-reflexive`: `diffRecipes(r, r)` reports no change.
+- `mention-copies`: after `compile`, `applyScale` and `analyze`, every copy of a mention in the steps matches its section entry (fields compared whatever their order).
 - `compose-memory-host`: composing the source as a base behind a small `@use` importer on `createMemoryHost` runs load, compose, compile, finalize, and analyze without throwing.
 - Parse + compile + format + lint stay within a time budget.
 

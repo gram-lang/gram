@@ -344,9 +344,9 @@
               "usageId": "1",
               "qty": 500,
               "unit": "g",
-              "normalizedMass": 500,
               "conversionMethod": "physical",
-              "isEstimate": false
+              "isEstimate": false,
+              "normalizedMass": 500
             },
             "with ",
             {
@@ -386,9 +386,9 @@
                 },
                 "isGhost": false
               },
-              "normalizedMass": 250,
               "conversionMethod": "unit_weight",
-              "isEstimate": true
+              "isEstimate": true,
+              "normalizedMass": 250
             },
             "."
           ],
@@ -468,9 +468,9 @@
               "usageId": "5",
               "qty": 500,
               "unit": "g",
-              "normalizedMass": 500,
               "conversionMethod": "physical",
-              "isEstimate": false
+              "isEstimate": false,
+              "normalizedMass": 500
             },
             "and ",
             {
@@ -511,10 +511,10 @@
                 },
                 "isGhost": false
               },
-              "unit": "g",
-              "normalizedMass": 7.5,
               "conversionMethod": "physical",
-              "isEstimate": true
+              "isEstimate": true,
+              "normalizedMass": 7.5,
+              "unit": "g"
             },
             "."
           ],
@@ -576,9 +576,9 @@
               "usageId": "7",
               "qty": 1.2,
               "unit": "kg",
-              "normalizedMass": 1200,
               "conversionMethod": "physical",
-              "isEstimate": false
+              "isEstimate": false,
+              "normalizedMass": 1200
             },
             "and roast ",
             {
@@ -630,9 +630,9 @@
               "usageId": "8",
               "qty": 2,
               "unit": "kg",
-              "normalizedMass": 2000,
               "conversionMethod": "physical",
-              "isEstimate": false
+              "isEstimate": false,
+              "normalizedMass": 2000
             },
             {
               "type": "timer",

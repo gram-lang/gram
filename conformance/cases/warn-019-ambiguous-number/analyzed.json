@@ -82,9 +82,9 @@
               "usageId": "1",
               "qty": 1,
               "unit": "g",
-              "normalizedMass": 1,
               "conversionMethod": "physical",
-              "isEstimate": false
+              "isEstimate": false,
+              "normalizedMass": 1
             },
             "."
           ],
