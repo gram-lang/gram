@@ -13,7 +13,7 @@ Cette page répertorie l'ensemble des éléments dépréciés dans Gram, organis
 | Profil d'utilisation | Actions à prévoir |
 |---|---|
 | Rédaction de recettes `.gram` via la CLI, le moteur de rendu ou le playground | Seulement si votre frontmatter utilise `servings`, `yield` ou `yields` : voir [Clés `servings`, `yield` et `yields` du frontmatter](#clés-servings-yield-et-yields-du-frontmatter). |
-| Consommation du JSON compilé (`gram build`, interface web personnalisée, scripts) | Consultez les sections [Champs du JSON compilé](#champs-du-json-compilé) et [Compatibilité avec les versions antérieures](#compatibilité-avec-les-versions-antérieures). |
+| Consommation du JSON compilé (`gram build`, interface web personnalisée, scripts) | Consultez les sections [Champs du JSON compilé](#champs-du-json-compilé), [Nature d'une mention déduite de l'absence de `type`](#nature-dune-mention-déduite-de-labsence-de-type) et [Compatibilité avec les versions antérieures](#compatibilité-avec-les-versions-antérieures). |
 | Rendu d'un diagramme de Gantt, commande VS Code ou notifications du serveur de langage | Voir [Remplacement du diagramme de Gantt et de ses composants](#remplacement-du-diagramme-de-gantt-et-de-ses-composants). |
 | Développement d'un client d'éditeur pour le serveur de langage | Voir [Notification d'aperçu du serveur de langage](#notification-daperçu-du-serveur-de-langage). |
 | Intégration programmatique de `@gram-lang/kitchen` ou `@gram-lang/analyzer` | Consultez [Champs du JSON compilé](#champs-du-json-compilé), [`calculatePreparationTime`](#la-fonction-calculatepreparationtime) et [Compatibilité avec les versions antérieures](#compatibilité-avec-les-versions-antérieures). |
@@ -370,6 +370,24 @@ Dans le JSON compilé, un groupe d'alternatives (`@beurre|@margarine`) a le type
 
 ```json title="Après"
 { "type": "alternative", "options": [] }
+```
+
+### Nature d'une mention déduite de l'absence de `type`
+
+<Since v="1.7.0" type="deprecated" />
+
+**Déprécié :** distinguer une mention d'ingrédient d'une mention d'ustensile du JSON compilé par l'absence de `type`, ou en cherchant son `id` dans `registry.cookware`. **Remplacement recommandé :** `tokenKind(token, section)` de `@gram-lang/kitchen`, qui regarde où figure la mention.
+
+Dans une étape, un ingrédient (`@poêle{1}`) et un ustensile (`#poêle`) n'ont ni l'un ni l'autre de `type` et peuvent partager le même identifiant, ici `poêle` : une recherche dans `registry.cookware` prend alors l'ingrédient pour un ustensile. Une référence garde son `type: "reference"` et un groupe d'alternatives son `type: "alternative"`. À partir de la 2.0.0, chaque mention porte son propre `type`, `"ingredient"` ou `"cookware"`, et la section devient inutile.
+
+```ts title="Avant"
+const estUstensile = !token.type && token.id in compiled.registry.cookware;
+```
+
+```ts title="Après"
+import { tokenKind } from '@gram-lang/kitchen';
+
+const estUstensile = tokenKind(token, section) === 'cookware'; // la section de l'étape
 ```
 
 ### Compatibilité avec les versions antérieures

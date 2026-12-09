@@ -118,7 +118,9 @@ Bien que le parseur produise initialement un arbre syntaxique abstrait (AST) bru
    Voici une implémentation illustrant le rendu du tableau `steps` et de ses jetons inline avec React :
 
    ```tsx
-   function RecipeStep({ step }) {
+   import { tokenKind } from '@gram-lang/kitchen';
+
+   function RecipeStep({ step, section }) {
      // Si c'est un nœud de commentaire
      if (step.type === 'comment') {
        return <p className="text-gray-500 italic">{step.value}</p>;
@@ -130,7 +132,7 @@ Bien que le parseur produise initialement un arbre syntaxique abstrait (AST) bru
          <li>
            {step.action && <strong>[{step.action}] </strong>}
            {step.content.map((token, i) => (
-             <StepToken key={i} token={token} />
+             <StepToken key={i} token={token} section={section} />
            ))}
          </li>
        );
@@ -138,25 +140,19 @@ Bien que le parseur produise initialement un arbre syntaxique abstrait (AST) bru
    }
 
    // Composant polymorphe pour afficher les jetons inline
-   function StepToken({ token, cookwareRegistry }) {
+   function StepToken({ token, section }) {
      // 1. Les chaînes de caractères représentent du texte brut
      if (typeof token === 'string') {
        return <span>{token}</span>;
      }
 
-     // 2. Les ingrédients et le matériel sont des objets sans champ 'type', identifiés par leur 'id'.
-     if (!token.type && token.id) {
-       const isCookware = !!cookwareRegistry[token.id];
-       
-       if (isCookware) {
+     // 2. tokenKind distingue un ingrédient d'un ustensile : aucun n'a de 'type',
+     //    et un même id peut désigner les deux (@poêle{1} et #poêle).
+     switch (tokenKind(token, section)) {
+       case 'cookware':
          return <span className="text-blue-600 font-bold">{token.id}</span>;
-       } else {
+       case 'ingredient':
          return <span className="text-green-600 font-bold">{token.id} ({token.qty}{token.unit})</span>;
-       }
-     }
-
-     // 3. Les autres jetons (minuteurs, températures) portent un discriminant 'type' explicite
-     switch (token.type) {
        case 'timer':
          return <span className="bg-yellow-100 px-1 rounded">{token.quantity?.value}{token.unit}</span>;
        case 'temperature':

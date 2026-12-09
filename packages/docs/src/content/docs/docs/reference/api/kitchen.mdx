@@ -216,6 +216,30 @@ readAnchor('-1h30');   // { ok: true, value: 90, unit: "min" }
 readAnchor('-1-2d');   // { ok: false, problem: { code: "INVALID_DURATION", reason: "anchorRange" } }
 ```
 
+## Token kinds
+
+<Since v="1.7.0" />
+
+```typescript
+type TokenKind =
+  | "text" | "ingredient" | "cookware" | "reference" | "alternative"
+  | "timer" | "temperature" | "checkpoint" | "comment" | "declaration"
+
+function tokenKind(token: StepToken, section: { cookware: readonly Usage[] }): TokenKind
+function isUsage(token: StepToken | null | undefined): token is Usage
+```
+
+`tokenKind` tells what a token of `step.content`, `section.ingredients` or `section.cookware` is (`"text"` for a bare string). It needs the section the token belongs to, any `ProcessedSection` of the result: an ingredient and a piece of cookware carry no `type` until 2.0.0, and their ids can match (`@pan{1}` and `#pan`), so the kind comes from the section's `cookware` list. `isUsage` is true for a mention (ingredient, cookware, reference or alternative group) and false for a declaration (`->&dough`), even though a declaration has an `id` too.
+
+```typescript
+for (const section of compiled.sections) {
+  for (const step of section.steps) {
+    if (step.type !== 'step') continue;
+    const tools = step.content.filter((token) => tokenKind(token, section) === 'cookware');
+  }
+}
+```
+
 ## `RecipeRegistry`
 
 The mutable registry of ingredients and cookware built during compilation, keyed by `slugify(name)`. It implements the `Registry` interface (`ingredients: Map`, `cookware: Map`, `warnings: Warning[]`).
