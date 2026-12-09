@@ -4,6 +4,11 @@ import {
 	type LintDiagnostic,
 	type TextPatch,
 } from "@gram-lang/modules/lint";
+import {
+	type CompilationResult,
+	mentionCopies,
+	type ProcessedSection,
+} from "@gram-lang/kitchen";
 import { GramParseError } from "@gram-lang/parser";
 import {
 	firstDifference,
@@ -44,6 +49,32 @@ function describe(error: unknown): string {
 	return error instanceof Error
 		? `${error.name}: ${error.message}`
 		: String(error);
+}
+
+// JSON with its keys sorted: two copies match whatever their field order.
+function canonical(value: unknown): string {
+	return JSON.stringify(value, (_key, v) =>
+		v && typeof v === "object" && !Array.isArray(v)
+			? Object.fromEntries(
+					Object.entries(v).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)),
+				)
+			: v,
+	);
+}
+
+/** The first copy of a mention that differs from its section entry. */
+function strayCopy(
+	sections: readonly ProcessedSection[] | undefined,
+): string | null {
+	for (const section of sections ?? []) {
+		for (const { usageId, copies } of mentionCopies(section)) {
+			const [first, ...rest] = copies;
+			const expected = canonical(first);
+			if (rest.some((copy) => canonical(copy) !== expected))
+				return `${first?.id ?? "?"} (usageId ${usageId})`;
+		}
+	}
+	return null;
 }
 
 /** A stage that threw where it must not. */
@@ -498,6 +529,36 @@ export const INVARIANTS: readonly Invariant[] = [
 					"diff-reflexive",
 					"diffRecipes(r, r) has hasChanges with every list empty",
 				);
+			return null;
+		},
+	},
+	{
+		id: "mention-copies",
+		check: (p) => {
+			const stages: [string, CompilationResult | undefined][] = [
+				["compile", p.compile?.ok ? p.compile.value : undefined],
+				...(p.scaled ?? []).map(
+					({ factor, outcome }) =>
+						[
+							`applyScale ×${factor}`,
+							outcome.ok ? outcome.value : undefined,
+						] as [string, CompilationResult | undefined],
+				),
+				[
+					"analyze",
+					p.analyze?.ok
+						? (p.analyze.value as { result: CompilationResult }).result
+						: undefined,
+				],
+			];
+			for (const [stage, result] of stages) {
+				const stray = result && strayCopy(result.sections);
+				if (stray)
+					return violation(
+						"mention-copies",
+						`after ${stage}, a copy of ${stray} differs from its section entry`,
+					);
+			}
 			return null;
 		},
 	},
