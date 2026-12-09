@@ -55,7 +55,14 @@ interface AnalyzedMentionFields {
   bakersPercentage?: number;
 }
 
-type AnalyzedUsage = Usage & AnalyzedMentionFields;
+// One analyzed type per kind of mention, each exported:
+// AnalyzedIngredientUsage, AnalyzedCookwareUsage, AnalyzedReferenceUsage
+// and AnalyzedAlternativeGroup (the kitchen kind plus AnalyzedMentionFields)
+type AnalyzedUsage =
+  | AnalyzedIngredientUsage
+  | AnalyzedCookwareUsage
+  | AnalyzedReferenceUsage
+  | AnalyzedAlternativeGroup;
 type AnalyzedShoppingListItem = ShoppingListItem & AnalyzedMentionFields;
 type AnalyzedCompositeItem = CompositeItem & AnalyzedMentionFields & {
   usage: Partial<AnalyzedUsage>[];

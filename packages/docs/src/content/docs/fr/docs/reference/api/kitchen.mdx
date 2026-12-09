@@ -38,8 +38,8 @@ interface CompilerOptions {
 ```typescript
 interface CompilationResult {
   generator: string;                 // "@gram-lang/kitchen@<version>" : version du compilateur ayant généré ce JSON
-  title: string | null;
-  slug: string | null;
+  title?: string | null;             // absent quand la recette n'a pas de titre
+  slug?: string | null;              // absent quand la recette n'a pas de titre
   meta: Meta;                        // métadonnées du frontmatter parsé
   scaleFactor?: number;              // présent dès qu'un ajustement de proportions a été appliqué
   registry: {
@@ -56,9 +56,9 @@ interface CompilationResult {
     // Dépréciés depuis la 1.4.0, retirés en 2.0.0 (voir ci-dessous) :
     totalTime: number;
     idleTime: number;
-    activeBreakdown: TimeBreakdownItem[];
-    prepBreakdown: TimeBreakdownItem[];
-    totalBreakdown: TimeBreakdownItem[];
+    activeBreakdown?: TimeBreakdownItem[];   // absent quand vide
+    prepBreakdown?: TimeBreakdownItem[];
+    totalBreakdown?: TimeBreakdownItem[];
   };
   miseEnPlace: SectionMiseEnPlace[]; // opérations et durées de préparation requises par section
   tasks: TaskGraph;                  // graphe de tâches agnostique avec durées et dépendances
