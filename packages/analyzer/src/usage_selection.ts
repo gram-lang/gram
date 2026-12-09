@@ -1,3 +1,4 @@
+import { isUsage } from "@gram-lang/kitchen";
 import type { AnalyzedUsage } from "./types";
 
 /**
@@ -30,13 +31,7 @@ export function resolveContributingUsage(
 		// practice, never a bare string or other StepToken variant — but this
 		// is reached with data straight off the shopping list, so it checks
 		// rather than asserts.
-		if (
-			!firstOption ||
-			typeof firstOption !== "object" ||
-			!("id" in firstOption)
-		) {
-			return null;
-		}
+		if (!isUsage(firstOption)) return null;
 		target = firstOption as AnalyzedUsage;
 		if (target.modifiers?.includes("optional")) return null;
 	}

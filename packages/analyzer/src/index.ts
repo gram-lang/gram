@@ -40,6 +40,7 @@ import {
 	roundQuantity,
 	isPurchasableReference,
 	isUsage,
+	tokenKind,
 	pushRatioWarnings,
 	pushWarning,
 	cleanObject,
@@ -255,7 +256,7 @@ function relativeEntries(sec: AnalyzedSection): RelativeEntry[] {
 		if (item.type !== "alternative" || !Array.isArray(item.options)) continue;
 		const earlier: AnalyzedUsage[] = [];
 		for (const opt of item.options) {
-			if (typeof opt === "string" || !("id" in opt) || !opt.id) continue;
+			if (!isUsage(opt) || !opt.id) continue;
 			const option = opt as AnalyzedUsage;
 			if (option.formula)
 				entries.push({ usage: option, earlier: [...earlier] });
@@ -611,7 +612,7 @@ function syncEnrichedFieldsIntoSteps(sections: AnalyzedSection[]): void {
 			// inline step-text mention can look each option up the same way.
 			if (i.type === "alternative" && Array.isArray(i.options)) {
 				i.options.forEach((opt) => {
-					if (typeof opt !== "string" && "_usageId" in opt && opt._usageId) {
+					if (isUsage(opt) && opt._usageId) {
 						usageMap.set(opt._usageId, opt as AnalyzedUsage);
 					}
 				});
@@ -644,14 +645,14 @@ function syncEnrichedFieldsIntoSteps(sections: AnalyzedSection[]): void {
 				step.content.forEach((contentItem) => {
 					if (!contentItem || typeof contentItem !== "object") return;
 
+					if (!isUsage(contentItem)) return;
+
 					if (
-						"type" in contentItem &&
 						contentItem.type === "alternative" &&
-						"options" in contentItem &&
 						Array.isArray(contentItem.options)
 					) {
 						contentItem.options.forEach((opt) => {
-							if (typeof opt === "string" || !("_usageId" in opt)) return;
+							if (!isUsage(opt)) return;
 							const enriched = opt._usageId
 								? usageMap.get(opt._usageId)
 								: undefined;
@@ -660,7 +661,7 @@ function syncEnrichedFieldsIntoSteps(sections: AnalyzedSection[]): void {
 						return;
 					}
 
-					if ("_usageId" in contentItem && contentItem._usageId) {
+					if (contentItem._usageId) {
 						const enriched = usageMap.get(contentItem._usageId);
 						if (enriched) syncEnrichedFields(contentItem, enriched);
 					}
@@ -724,7 +725,7 @@ function shareOfEntry(
 function entryKey(entry: CompilationResult["shopping_list"][number]): string {
 	if (entry.type === "alternative" && "options" in entry) {
 		const ids = (entry.options ?? []).map((o) =>
-			typeof o === "object" && "_usageId" in o ? o._usageId : "",
+			isUsage(o) ? (o._usageId ?? "") : "",
 		);
 		return `alternative:${ids.join(",")}`;
 	}
@@ -738,9 +739,7 @@ function usageIdsOf(
 ): string[] {
 	if (entry.type === "alternative" && "options" in entry) {
 		return (entry.options ?? []).flatMap((o) =>
-			typeof o === "object" && "_usageId" in o && o._usageId
-				? [o._usageId]
-				: [],
+			isUsage(o) && o._usageId ? [o._usageId] : [],
 		);
 	}
 	if ("_usageIds" in entry && entry._usageIds) return entry._usageIds;
@@ -1007,20 +1006,13 @@ function applyBakersMath(
 						section.steps.forEach((step) => {
 							if (step && step.type === "step" && Array.isArray(step.content)) {
 								step.content.forEach((node) => {
-									// kitchen's createCleanUsage never sets `.type` on a
-									// plain ingredient token, so `node.type ===
-									// "ingredient"` was always false here — Baker's
-									// Percentage never reached an ingredient's inline
-									// step-text mention, only its section/shopping-list
-									// entries. `id` present with no `type` is the same
-									// "plain ingredient usage" signal kitchen itself
-									// relies on elsewhere (e.g. scale/engine.ts).
+									// An ingredient's inline mention carries its baker's
+									// percentage too, not only its section and shopping
+									// list entries.
 									if (
 										node &&
-										typeof node !== "string" &&
-										"id" in node &&
-										node.id &&
-										!node.type &&
+										tokenKind(node, section) === "ingredient" &&
+										isUsage(node) &&
 										"normalizedMass" in node
 									) {
 										const bp = computeBakers(node.normalizedMass);
