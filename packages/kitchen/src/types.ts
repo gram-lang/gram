@@ -183,6 +183,7 @@ export interface MentionFields {
  * absence of `type` (deprecated, `json-mention-without-type`). Since 1.7.0.
  */
 export interface IngredientUsage extends MentionFields {
+	// @remove-in: 2.0.0 [json-mention-without-type] becomes `type: "ingredient"`
 	type?: undefined;
 	options?: undefined;
 	name?: string;
@@ -193,6 +194,7 @@ export interface IngredientUsage extends MentionFields {
  * see `IngredientUsage`. Since 1.7.0.
  */
 export interface CookwareUsage extends MentionFields {
+	// @remove-in: 2.0.0 [json-mention-without-type] becomes `type: "cookware"`
 	type?: undefined;
 	options?: undefined;
 	name?: string;

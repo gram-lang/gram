@@ -302,3 +302,14 @@ deprecations:
       - "packages/renderer/src/shared/utils.ts"
       - "packages/renderer/src/shared/element.ts"
       - "packages/analyzer/src/shopping_aggregation.ts"
+
+  - id: json-mention-without-type
+    layer: compiled-json
+    deprecatedIn: "1.7.0"
+    targetRemoval: "2.0.0"
+    status: active
+    description: "Telling an ingredient mention from a cookware mention of the compiled JSON by its missing type, or by a lookup of its id in registry.cookware: the lookup is wrong when an ingredient and a piece of cookware share an id (@pan{1} and #pan). From 2.0.0 every mention carries its type"
+    replacement: "tokenKind(token, section) from @gram-lang/kitchen, which reads where the mention was found (in the renderer, the section of RenderContext); from 2.0.0, the mention's own type, 'ingredient' or 'cookware'"
+    files:
+      - "packages/kitchen/src/types.ts"
+      - "packages/renderer/src/shared/element.ts"
