@@ -12,6 +12,70 @@ const schedulesOf = (c: Parameters<typeof scheduleFor>[0]) => ({
 
 const compileRecipe = (src: string) => compile(getAST(src));
 
+describe("diffRecipes: temperatures compared in Celsius (1.7)", () => {
+	const step = (temp: string) =>
+		compileRecipe(`## Section\n\nBake at ${temp}.\n`);
+	const deltas = (a: string, b: string) =>
+		diffRecipes(step(a), step(b)).temperatures;
+
+	it.each([
+		["^{180°C}", "^{356°F}"],
+		["^{31°C}", "^{87.8°F}"],
+		["^{180-200°C}", "^{356-392°F}"],
+		["^oven{180°C}(fan)", "^oven{356°F}(fan)"],
+	])("%s and %s are the same temperature", (a, b) => {
+		expect(deltas(a, b)).toEqual([]);
+	});
+
+	it("reports a real change with the values as written", () => {
+		const [delta, ...rest] = deltas("^{350°F}", "^{180°C}");
+		expect(rest).toEqual([]);
+		expect(delta?.change).toBe("changed");
+		expect(delta?.from).toMatchObject({ value: 350, unit: "°F" });
+		expect(delta?.to).toMatchObject({ value: 180, unit: "°C" });
+	});
+
+	it("sees the 1-decimal rewrite of a refactor as a change (176.67 vs 176.7)", () => {
+		expect(deltas("^{350°F}", "^{176.7°C}")).toHaveLength(1);
+	});
+
+	it("still sees a change of note", () => {
+		expect(deltas("^{180°C}(fan)", "^{356°F}(grill)")).toHaveLength(1);
+	});
+
+	it("pairs named temperatures by name: a rename is removed + added", () => {
+		const changes = deltas("^oven{180°C}", "^grill{356°F}").map(
+			(d) => d.change,
+		);
+		expect(changes.sort()).toEqual(["added", "removed"]);
+	});
+
+	it("tells apart two ranges with the same middle", () => {
+		expect(deltas("^{170-190°C}", "^{320-392°F}")).toHaveLength(1);
+	});
+
+	it("tells a temperature in degrees from one in words", () => {
+		expect(deltas("^{180°C}", "^{vif}")).toHaveLength(1);
+	});
+
+	it("reads a result compiled before 1.7, without celsius", () => {
+		const a = step("^{180°C}");
+		const b = step("^{356°F}");
+		for (const section of b.sections)
+			for (const s of section.steps)
+				for (const c of s.content)
+					if (
+						typeof c === "object" &&
+						c !== null &&
+						"type" in c &&
+						c.type === "temperature"
+					) {
+						delete (c as { celsius?: number }).celsius;
+					}
+		expect(diffRecipes(a, b).temperatures).toEqual([]);
+	});
+});
+
 describe("diffRecipes — temperature ranges", () => {
 	it("detects a range change even when the average stays the same ({2-3} -> {1-4})", () => {
 		const a = compileRecipe("## Section\nBake at ^{200-300C}.\n");

@@ -133,6 +133,25 @@ exercising the database. Cases that need real mass/nutrition standardization
 (mass conversion via density, yields, aliases, nutrition coverage) opt in via
 `database.json` — see the `db-*` cases.
 
+## Temperatures in Celsius
+
+Every numeric temperature with a known unit (`°C` or `°F`) carries its
+canonical value in degrees Celsius: `celsius` (the middle of a range) and,
+on a range, `celsiusRange` (`{ min, max }`, in the order written). A port
+must produce the same numbers bit for bit, so the rule is fixed:
+
+1. Convert without rounding: `(f - 32) × 5 / 9` from Fahrenheit, identity
+   from Celsius, in IEEE-754 double precision.
+2. Round to 2 decimals, **halves away from zero**, symmetric:
+   `sign(v) × round(|v| × 100) / 100`, then turn `-0` into `0`. In Rust,
+   `(v * 100.0).round() / 100.0` (`f64::round` already rounds halves away
+   from zero); in TypeScript, `Math.sign(v) * Math.round(Math.abs(v) * 100) / 100`,
+   never `Math.round(v * 100) / 100`, which rounds halves toward +∞.
+3. Omit both fields when the value or the result is not finite.
+
+`064-temperature-conversion` pins the rule: `^{0.149°F}` is `-17.695` °C
+before rounding, so `-17.7`, where the naive rule would give `-17.69`.
+
 ## Running
 
 ```sh

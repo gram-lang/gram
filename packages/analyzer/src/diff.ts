@@ -15,6 +15,7 @@ import {
 	numericTotal,
 	scheduleFor,
 	scheduleTimes,
+	temperatureCelsius,
 	termsOfUsage,
 	termsToBuy,
 } from "@gram-lang/kitchen";
@@ -681,13 +682,16 @@ type StepTokenDelta<V> = {
  * states), section by section: named tokens are paired by name, the others
  * by position (`matchTokenPairs`), and a pair is a change when its name or
  * its value differs. A token whose value is `null` (a temperature in words)
- * is never reported as added or removed.
+ * is never reported as added or removed. `comparedOn`, when given, is what two
+ * paired tokens are compared on (a temperature's value in Celsius), the
+ * reported `from` / `to` staying the value as written.
  */
 function diffStepTokens<T extends StepToken & { name?: string }, V>(
 	aSections: ProcessedSection[],
 	bSections: ProcessedSection[],
 	isMatch: (token: StepToken) => token is T,
 	compared: (token: T) => V | null,
+	comparedOn: (token: T) => unknown = compared,
 ): StepTokenDelta<V>[] {
 	const aMap = extractTokensByType(aSections, isMatch);
 	const bMap = extractTokensByType(bSections, isMatch);
@@ -709,7 +713,10 @@ function diffStepTokens<T extends StepToken & { name?: string }, V>(
 				deltas.push({ section, ...named, change: "removed", from });
 			} else if (a && b) {
 				const nameChanged = (a.name ?? null) !== (b.name ?? null);
-				if (nameChanged || JSON.stringify(from) !== JSON.stringify(to)) {
+				if (
+					nameChanged ||
+					JSON.stringify(comparedOn(a)) !== JSON.stringify(comparedOn(b))
+				) {
 					deltas.push({
 						section,
 						...named,
@@ -734,7 +741,19 @@ function diffTemperatures(
 		bSections,
 		isProcessedTemperature,
 		getTempValue,
+		temperatureKey,
 	);
+}
+
+/**
+ * What two temperatures are compared on: their value in Celsius, strictly,
+ * so `^{180°C}` and `^{356°F}` are the same (1.7). A temperature Gram cannot
+ * convert (in words, no or an unknown unit) is compared as written.
+ */
+function temperatureKey(token: ProcessedTemperature): unknown {
+	const canonical = temperatureCelsius(token);
+	if (!canonical) return getTempValue(token);
+	return { ...canonical, note: token.note ?? null };
 }
 
 function diffTimers(
