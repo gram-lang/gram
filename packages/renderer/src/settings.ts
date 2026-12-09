@@ -7,7 +7,12 @@ import {
 	REST_CHOICES,
 	type RestChoice,
 } from "@gram-lang/kitchen";
-import type { CommentsMode, NutritionBasis, RendererOptions } from "./types";
+import type {
+	CommentsMode,
+	NutritionBasis,
+	RendererOptions,
+	TemperatureUnit,
+} from "./types";
 
 /**
  * The settings a user chooses about a recipe, described once so that every
@@ -121,6 +126,13 @@ export type ClockMode = "auto" | "12h" | "24h";
 
 export const CLOCK_MODES: readonly ClockMode[] = ["auto", "12h", "24h"];
 
+/** The units the temperatures can be shown in (see `TemperatureUnit`). Since 1.7.0. */
+export const TEMPERATURE_UNITS: readonly TemperatureUnit[] = [
+	"source",
+	"celsius",
+	"fahrenheit",
+];
+
 /** What the views show of a recipe. */
 export interface ViewSettings {
 	miseEnPlace: MiseEnPlaceMode;
@@ -130,6 +142,7 @@ export interface ViewSettings {
 	bakersMathOnly: boolean;
 	stepQuantities: StepQuantitiesMode;
 	clock: ClockMode;
+	temperatureUnit: TemperatureUnit;
 }
 
 /** What the analyzer computes of a recipe. */
@@ -190,6 +203,13 @@ export const VIEW_SETTINGS: Descriptors<ViewSettings> = {
 		CLOCK_MODES,
 		"auto",
 		"How the times of day are written: in 12 hours (1:00 PM), in 24 hours (13:00), or as the reader's region writes them.",
+	),
+	temperatureUnit: choice(
+		"temperatureUnit",
+		"view",
+		TEMPERATURE_UNITS,
+		"source",
+		"Which unit the temperatures are shown in: as written in the recipe, or converted to Celsius or Fahrenheit.",
 	),
 };
 
@@ -275,6 +295,7 @@ export function viewSettingsToRendererOptions(
 	| "nutritionBasis"
 	| "bakersMathOnly"
 	| "hideStepQty"
+	| "temperatureUnit"
 > {
 	return {
 		miseEnPlace: settings.miseEnPlace,
@@ -285,6 +306,7 @@ export function viewSettingsToRendererOptions(
 		}),
 		bakersMathOnly: settings.bakersMathOnly,
 		hideStepQty: settings.stepQuantities === "hide",
+		temperatureUnit: settings.temperatureUnit,
 	};
 }
 

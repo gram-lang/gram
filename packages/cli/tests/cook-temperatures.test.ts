@@ -25,4 +25,12 @@ describe("gram cook temperatures", () => {
 			"160 °C (fan)",
 		);
 	});
+
+	it("shows the temperature in the unit asked for (1.7)", () => {
+		const temp = temperatureOf("Bake at ^{350°F}(fan).");
+		expect(getTempDisplay(temp, "celsius")).toBe("176.7 °C (fan)");
+		expect(getTempDisplay(temp, "celsius", "fr")).toBe("176,7 °C (fan)");
+		expect(getTempDisplay(temp, "fahrenheit")).toBe("350 °F (fan)");
+		expect(getTempDisplay(temp, "source")).toBe("350 °F (fan)");
+	});
 });

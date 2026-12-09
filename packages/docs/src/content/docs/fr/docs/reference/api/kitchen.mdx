@@ -244,6 +244,30 @@ for (const section of compiled.sections) {
 }
 ```
 
+## Températures
+
+<Since v="1.7.0" />
+
+```typescript
+type TemperatureScale = "°C" | "°F"
+
+function normalizeTemperatureUnit(unit: string | null | undefined): TemperatureScale | null // "f", "°c" -> "°F", "°C"
+function fahrenheitToCelsius(f: number): number                      // sans arrondi
+function celsiusToFahrenheit(c: number): number                      // sans arrondi
+function convertTemperature(value: number, from: TemperatureScale, to: TemperatureScale): number
+function roundTemperature(value: number, decimals: number): number   // demi à l'écart de zéro, jamais -0
+function toCelsius(value: number, unit: string | null | undefined): number | null // la valeur de `celsius`
+function temperatureCelsius(token): { celsius: number; celsiusRange?: { min: number; max: number } } | null
+```
+
+Les conversions n'arrondissent jamais : l'arrondi est toujours un appel distinct à `roundTemperature`, qui arrondit les demis à l'écart de zéro des deux côtés (`sign(v) × round(|v| × 10^d) / 10^d`, la règle de `f64::round` en Rust ; `Math.round(v * 100) / 100` diffère sur les demis négatifs). `toCelsius` donne ce que le compilateur écrit dans `celsius` : la valeur arrondie à 2 décimales, `null` pour une unité inconnue ou une valeur non finie. `temperatureCelsius` lit `celsius` et `celsiusRange` d'une température compilée, et les recalcule depuis `quantity` et `unit` pour un résultat compilé avant la 1.7.
+
+```typescript
+toCelsius(350, "°F");            // 176.67
+roundTemperature(-17.695, 2);    // -17.7
+temperatureCelsius({ quantity: { type: "single", value: 356 }, unit: "°F" }); // { celsius: 180 }
+```
+
 ## Copies d'une mention
 
 <Since v="1.7.0" />

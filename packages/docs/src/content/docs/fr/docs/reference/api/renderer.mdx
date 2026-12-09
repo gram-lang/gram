@@ -56,6 +56,7 @@ Ces quatre formateurs partagent la même architecture de traversée (`RenderBack
 | `miseEnPlace` | `'perSection' \| 'upfront' \| 'perDay'` | Stratégie d'ordonnancement suivie par le document : préparation immédiatement avant chaque section (`'perSection'`, par défaut), regroupée tout au début de la recette (`'upfront'`) ou au début de chaque journée de travail (`'perDay'`). Détermine le temps total affiché en en-tête. Le texte de la recette n'expose aucun ordonnancement temporel : la planification détaillée et la liste des éléments à mobiliser figurent dans le plan de marche (`runSheet`). La chronologie est déduite à la volée depuis le graphe `tasks`. |
 | `rests` | `'shortest' \| 'balanced' \| 'longest'` | Élasticité appliquée aux minuteurs passifs définis par un intervalle (`~_{12-24h}`) : borne la plus courte (`'shortest'`, par défaut), médiane (`'balanced'`) ou borne la plus longue (`'longest'`). Les minuteurs passifs à durée fixe et les minuteurs actifs ne sont pas affectés. Pilote les mêmes durées que `miseEnPlace`. |
 | `comments` | `'show' \| 'hide'` | Affiche (`'show'`, par défaut) ou masque (`'hide'`) les commentaires de la recette (`// comme ceci`) : les notes isolées sur leur propre ligne comme celles en fin de ligne (qui deviennent des notes de bas de page dans les vues Recette). Cette option s'applique de façon uniforme à toutes les vues, plan de marche compris. |
+| `temperatureUnit` | `'source' \| 'celsius' \| 'fahrenheit'` | <Since v="1.7.0" /> Affiche les températures telles qu'écrites (`'source'`, par défaut) ou converties, avec une décimale au plus (voir plus bas). |
 | `bakersMathOnly` | `boolean` | N'affiche que les pourcentages du boulanger, en masquant les quantités absolues. |
 | `interactiveScaling` | `boolean` | <Since type="deprecated" v="1.4.0" /> Ajoute un sélecteur de portions dans l'en-tête de la recette HTML, dont les boutons ne marchent que si la page qui l'accueille les prend en charge. Mettez plutôt la recette à l'échelle avant de l'afficher : la vue montre d'elle-même les portions obtenues et le facteur (`×1,5`). Retiré en 2.0.0. |
 | `nutritionBasis` | `'auto' \| 'total' \| 'perPortion' \| 'per100g'` | Référentiel nutritionnel affiché. `'auto'` (par défaut) montre pour 100 g et par portion côte à côte (par portion seulement si la recette déclare des portions), la recette entière en dessous, en HTML, en Markdown comme en texte. |
@@ -87,7 +88,7 @@ const html = toHTML(analyzed.result, viewSettingsToRendererOptions(view));
 
 | Export | Description |
 |---|---|
-| `VIEW_SETTINGS` | Réglages d'affichage : `miseEnPlace`, `rests`, `comments`, `nutritionBasis`, `bakersMathOnly`, `stepQuantities`, `clock`. |
+| `VIEW_SETTINGS` | Réglages d'affichage : `miseEnPlace`, `rests`, `comments`, `nutritionBasis`, `bakersMathOnly`, `stepQuantities`, `clock`, `temperatureUnit`. |
 | `RECIPE_SETTINGS` | Calculs de l'analyseur (tous activés par défaut) : `bakersMath`, `massStandardization`, `yieldCalculation`, `nutritionEstimation`. |
 | `SETTINGS` | Combinaison des réglages de vue et de recette dans une seule liste. |
 | `parseViewSettings(raw)`, `parseRecipeSettings(raw)` | Analysent les réglages depuis un objet de configuration quelconque ; chaque valeur absente ou inconnue prend sa valeur par défaut. |
@@ -171,6 +172,7 @@ Le plan de marche d'une recette sans heure de service cible s'obtient via `runSh
 | `formatDuration` | `(minutes: number) => string` | Formateur de durée personnalisé. |
 | `hourCycle` | `'h23' \| 'h12'` | La façon d'écrire l'heure : `'h23'` (par défaut, `13:00`) ou `'h12'` (`1:00 PM`, avec les marques de la langue de `lang`). Lue aussi par `describeServeTimes()` et `describeEarliestServe()`. `prepareViews()` la déduit du réglage `clock`. |
 | `comments` | `'show' \| 'hide'` | Affiche (par défaut) ou masque les commentaires de la recette dans les étapes. Lorsqu'ils sont affichés, une note isolée sur une ligne se place sous son étape et une note en fin de ligne reste intégrée à la phrase, entre parenthèses ; le rendu HTML les distingue discrètement en petits caractères grisés. |
+| `temperatureUnit` | `'source' \| 'celsius' \| 'fahrenheit'` | <Since v="1.7.0" /> L'unité des températures des étapes (voir [Les températures dans l'unité du lecteur](#les-températures-dans-lunité-du-lecteur)). `runSheetOptionsOf(input)` construit `comments`, `hourCycle` et `temperatureUnit` depuis un `ViewInput`, pour une surface qui décrit elle-même le plan de marche (un export `.ics`). |
 
 ### `RunSheetModel`
 
@@ -195,7 +197,7 @@ visitKit(compiled, sections: number[], { lang?, madeBefore? }): KitItem[]
 sectionProgram(compiled, section: number, stepIndexes: number[], { lang? }): SectionProgram | undefined
 // { section, title, origin?, from, to }
 
-sectionSteps(compiled, section: number, stepIndexes: number[], { lang?, comments?, formatDuration? }): ProgramStep[]
+sectionSteps(compiled, section: number, stepIndexes: number[], { lang?, comments?, formatDuration?, temperatureUnit? }): ProgramStep[]
 // { number?, action?, comment?, html, md, text } : une étape numérotée comme dans la vue Recette, ou une note isolée
 ```
 
@@ -220,6 +222,24 @@ systemLocale({ LANG: 'en_US.UTF-8' });        // "en_US.UTF-8"
 | `chooseClock(...choices)` | La première horloge réellement choisie, `'auto'` valant absence de choix : `chooseClock(option, reglageDuProjet)`. |
 | `formatClock(hhmm, hourCycle, lang?)` | `"13:05"` écrit sur une horloge : tel quel en 24 heures, `"1:05 PM"` en 12. |
 | `clockFormatOptions(hourCycle)` | Les options `Intl.DateTimeFormat` d'une heure sur cette horloge, pour un format qui écrit aussi la date. |
+
+### Les températures dans l'unité du lecteur
+
+<Since v="1.7.0" /> Le réglage de vue `temperatureUnit` (`'source'`, `'celsius'`, `'fahrenheit'`, `'source'` par défaut) indique dans quelle unité la recette et le plan de marche affichent les températures. Une température déjà dans cette unité, en mots ou sans unité connue s'affiche telle qu'écrite. Une température convertie est calculée depuis la valeur écrite (jamais depuis `celsius` déjà arrondi, ce qui arrondirait deux fois), avec une décimale au plus ; en HTML, elle reçoit une infobulle qui donne la température telle que la recette l'écrit (absente sur papier et dans le plan de marche), et ses `data-value` / `data-unit` restent telles qu'écrites, à côté de `data-celsius`. Toute plage, convertie ou non, est jointe par un tiret demi-cadratin (`350–375 °F`).
+
+```typescript
+import { describeTemperature, formatTemperature } from '@gram-lang/renderer';
+
+formatTemperature(token, 'fr', { unit: 'celsius' }); // "176,7 °C" pour ^{350°F}
+describeTemperature(token, 'en', 'celsius');         // { value: "176.7 °C", original: "350 °F" }
+```
+
+| Export | Description |
+|---|---|
+| `describeTemperature(item, lang?, unit?)` | `{ value, original? }` : le texte affiché, et la température telle qu'écrite quand elle a été convertie. |
+| `formatTemperature(item, lang?, { unit? })` | Le texte affiché seul. |
+| `formatTemperatureRange(min, max, unit, lang?, decimals?)` | Deux bornes jointes par `–`. |
+| `TEMPERATURE_UNITS` | Les valeurs du réglage. |
 
 Rien n'est inventé : noms et quantités sont ceux du fichier `.gram`, et le plan de marche restitue fidèlement les étapes telles qu'elles figurent dans la recette. Le mode du kit (`perSection`, `perDay`, `upfront`) se lit dans `RunSheet.recipes[].miseEnPlace` (repris par `RunSheetModel.miseEnPlace`) : le moteur de rendu ne propose pas d'option dédiée pour ce réglage. `describeServeTimes()` et `describeEarliestServe()` formulent de la même façon en clair le résultat de `findServeTimes()` et `earliestServe()`.
 

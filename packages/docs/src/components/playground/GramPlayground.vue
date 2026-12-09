@@ -62,10 +62,13 @@ import "@gram-lang/renderer/gram.css";
 import { DATABASE_TAB, EXAMPLE_DATABASE } from "./db";
 import { parseDatabaseYaml } from "./database";
 import {
-	type OPTION_SETTING_KEYS,
+	isBakersModified,
+	isDisplayModified,
+	isPhysicsModified,
+} from "./optionSections";
+import {
 	type PlaygroundOptions,
 	defaultOptions,
-	isOptionModified,
 	loadOptions,
 	loadSetting,
 	saveOptions,
@@ -343,25 +346,14 @@ const activeModifiersCount = computed(() => {
 	if (scaleFactorString.value !== "100" || scaleTargetId.value !== null) {
 		count++;
 	}
-	const modified = (...keys: (typeof OPTION_SETTING_KEYS)[number][]) =>
-		keys.some((key) => isOptionModified(options.value, key));
-	if (
-		modified("bakersMath", "bakersMathOnly") ||
-		options.value.bakersReference
-	) {
+	// One per section, as its own dot says it (`optionSections.ts`).
+	if (isBakersModified(options.value)) {
 		count++;
 	}
-	if (modified("comments", "stepQuantities", "clock")) {
+	if (isDisplayModified(options.value)) {
 		count++;
 	}
-	if (
-		modified(
-			"massStandardization",
-			"yieldCalculation",
-			"nutritionEstimation",
-			"nutritionBasis",
-		)
-	) {
+	if (isPhysicsModified(options.value)) {
 		count++;
 	}
 	if (stockedUris.value.size > 0) {
@@ -703,8 +695,14 @@ async function updateGram() {
 
 /** The view settings of the studio: the same for every view. */
 function viewSettings(): ViewSettings {
-	const { comments, nutritionBasis, bakersMathOnly, stepQuantities, clock } =
-		options.value;
+	const {
+		comments,
+		nutritionBasis,
+		bakersMathOnly,
+		stepQuantities,
+		clock,
+		temperatureUnit,
+	} = options.value;
 	return {
 		miseEnPlace: schedule.value,
 		rests: rests.value,
@@ -713,6 +711,7 @@ function viewSettings(): ViewSettings {
 		bakersMathOnly,
 		stepQuantities,
 		clock,
+		temperatureUnit,
 	};
 }
 

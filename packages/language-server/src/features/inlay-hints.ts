@@ -2,21 +2,77 @@ import { type InlayHint, InlayHintKind, Position } from "vscode-languageserver";
 import {
 	type MiseEnPlaceMode,
 	type RestChoice,
+	type TemperatureScale,
 	scheduleTimes,
 } from "@gram-lang/kitchen";
+import { collectTemperatures } from "@gram-lang/modules/lint";
 import { getDictionary } from "@gram-lang/i18n";
-import { formatDuration } from "@gram-lang/renderer";
+import { type TemperatureUnit, formatDuration } from "@gram-lang/renderer";
 import type { DocumentState } from "../document-state";
 import { offsetToPosition } from "../utils/position";
-import { compiledRatios } from "../utils/ratios";
+import { compiledRatios, recipeLang } from "../utils/ratios";
+import {
+	convertibleTemperature,
+	formatTemperatureForDisplay,
+} from "../utils/temperatures";
 
+/**
+ * The inlay hints of a recipe: its total time after the title, what each
+ * ratio came to, and, when `temperatureUnit` asks for a unit, each
+ * temperature written in the other one (`^{350°F}` → `= 176,7 °C`).
+ */
 export function provideInlayHints(
+	state: DocumentState,
+	schedule?: MiseEnPlaceMode,
+	rests?: RestChoice,
+	temperatureUnit?: TemperatureUnit,
+): InlayHint[] {
+	if (!state.ast) return [];
+	return [
+		...timeAndRatioHints(state, schedule, rests),
+		...temperatureHints(state, temperatureUnit),
+	];
+}
+
+const TARGET_SCALE: Partial<Record<TemperatureUnit, TemperatureScale>> = {
+	celsius: "°C",
+	fahrenheit: "°F",
+};
+
+/**
+ * A temperature in the unit the reader asked for (1.7), after its note:
+ * nothing as written (`source`, the default), nothing on a temperature
+ * already in that unit, so a recipe in the reader's unit stays bare. Needs
+ * no compiled metrics, only the AST.
+ */
+function temperatureHints(
+	state: DocumentState,
+	temperatureUnit?: TemperatureUnit,
+): InlayHint[] {
+	const target = temperatureUnit ? TARGET_SCALE[temperatureUnit] : undefined;
+	if (!state.ast || !target) return [];
+	const lang = recipeLang(state);
+	const hints: InlayHint[] = [];
+	for (const temp of collectTemperatures(state.ast)) {
+		const conv = convertibleTemperature(temp);
+		if (!conv || !temp.loc || conv.sourceScale === target) continue;
+		hints.push({
+			position: offsetToPosition(state.lineStarts, temp.loc.end),
+			label: `= ${formatTemperatureForDisplay(conv, target, lang)}`,
+			kind: InlayHintKind.Type,
+			paddingLeft: true,
+		});
+	}
+	return hints;
+}
+
+function timeAndRatioHints(
 	state: DocumentState,
 	schedule?: MiseEnPlaceMode,
 	rests?: RestChoice,
 ): InlayHint[] {
 	const hints: InlayHint[] = [];
-	if (!state.ast || !state.compilation?.metrics) return hints;
+	if (!state.compilation?.metrics) return hints;
 
 	// The total follows the chosen timeline (`gram.miseEnPlace`, `gram.rests`).
 	const { totalTime } = scheduleTimes(state.compilation, schedule, rests);

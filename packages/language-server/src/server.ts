@@ -455,8 +455,9 @@ async function afterInitialized(): Promise<void> {
 				invalidateDependents(change.uri);
 			} else if (change.uri.endsWith(".gram/config.yaml")) {
 				// The project's settings changed: its `paths:` aliases (the graph),
-				// `timezone`, `availability` and `clock` (the views), `lint` (the
-				// diagnostics). Every cached project context is dropped and every open
+				// `timezone`, `availability`, `clock` and `temperatureUnit` (the
+				// views and the hints), `lint` (the diagnostics). Every cached
+				// project context is dropped and every open
 				// document refreshed now, rather than at its next edit. Its `database:`
 				// may name another ingredient database: it is read again too.
 				configChanged = true;
@@ -469,6 +470,12 @@ async function afterInitialized(): Promise<void> {
 			projectContextCache.clear();
 			for (const doc of documents.all()) {
 				scheduleRefresh(doc.uri, doc.getText(), doc.version);
+			}
+			// Its `temperatureUnit` decides the hints of the temperatures.
+			if (profile.inlayHintRefresh) {
+				connection.languages.inlayHint.refresh().catch(() => {
+					// Declared but failed: the hints update on the next edit.
+				});
 			}
 		}
 		if (dbChanged) {
@@ -602,13 +609,25 @@ const READER_LOCALE = systemLocale(process.env, process.platform);
 
 /**
  * The view settings for `uri`: the editor's, with the project's `clock` when
- * the editor leaves it on `auto`.
+ * the editor leaves it on `auto`, and the project's `temperatureUnit` when
+ * the editor leaves it on `source`. An editor cannot force `source` over a
+ * project that sets a unit: it always sends its default.
  */
 function viewSettingsOf(uri: string): ViewSettings {
-	if (settings.clock !== "auto" || !uri.startsWith("file:")) return settings;
+	const followsClock = settings.clock === "auto";
+	const followsUnit = settings.temperatureUnit === "source";
+	if (!(followsClock || followsUnit) || !uri.startsWith("file:"))
+		return settings;
 	try {
-		const clock = chooseClock(projectContextOf(uri).clock);
-		return clock === "auto" ? settings : { ...settings, clock };
+		const project = projectContextOf(uri);
+		return {
+			...settings,
+			...(followsClock && { clock: chooseClock(project.clock) }),
+			...(followsUnit &&
+				project.temperatureUnit && {
+					temperatureUnit: project.temperatureUnit,
+				}),
+		};
 	} catch {
 		return settings;
 	}
@@ -1006,7 +1025,14 @@ connection.languages.semanticTokens.on(({ textDocument: { uri } }) => {
 
 connection.languages.inlayHint.on(({ textDocument: { uri } }) => {
 	const s = states.get(uri);
-	return s ? provideInlayHints(s, settings.miseEnPlace, settings.rests) : [];
+	if (!s) return [];
+	const view = viewSettingsOf(uri);
+	return provideInlayHints(
+		s,
+		view.miseEnPlace,
+		view.rests,
+		view.temperatureUnit,
+	);
 });
 
 // Only announced to a client of the views protocol (`capabilities.ts`): the

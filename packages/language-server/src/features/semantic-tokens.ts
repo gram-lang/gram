@@ -30,7 +30,8 @@ import {
 	type RelativeQuantityAST,
 } from "@gram-lang/parser";
 import type { DocumentState } from "../document-state";
-import { offsetToPosition } from "../utils/position";
+import { offsetToPosition, skipFormat } from "../utils/position";
+import { temperatureBraceSpan } from "../utils/temperatures";
 
 export const SEMANTIC_TOKEN_TYPES = [
 	"namespace", // 0 — ## section title
@@ -244,12 +245,6 @@ function walkReference(out: RawToken[], ref: ReferenceAST, text: string): void {
  * those at the edges of a name out of it (`~\u200Frest{10 min}` is named
  * `rest`), so a name's length no longer tells where it starts or ends.
  */
-function skipFormat(text: string, pos: number): number {
-	let at = pos;
-	while (/\p{Cf}/u.test(text[at] ?? "")) at++;
-	return at;
-}
-
 function walkTimer(out: RawToken[], timer: TimerAST, text: string): void {
 	if (!timer.loc) return;
 	let pos = timer.loc.start;
@@ -304,20 +299,10 @@ function walkTemperature(
 	// Emit only { and } as operators — leave the number/unit content to the TextMate grammar
 	// (constant.numeric.gram for the value, string.unquoted.unit.gram for the unit).
 	// Emitting a single span here would override TextMate and collapse both to one colour.
-	const bodyStart = temp.name
-		? nameStart + temp.name.length
-		: temp.loc.start + 1;
-	const body = text.slice(bodyStart, temp.loc.end);
-	const braceOpen = body.indexOf("{");
-	if (braceOpen >= 0) {
-		// The first `}` after `{`, not the last one: a note glued to the
-		// brace (`^{180°C}(mode } spécial)`) may hold one. A quantity cannot.
-		const braceClose = body.indexOf("}", braceOpen + 1);
-		const absOpen = bodyStart + braceOpen;
-		const absClose =
-			bodyStart + (braceClose >= 0 ? braceClose : body.length - 1);
-		emit(out, absOpen, 1, T.operator);
-		emit(out, absClose, 1, T.operator);
+	const span = temperatureBraceSpan(text, temp);
+	if (span) {
+		emit(out, span.open, 1, T.operator);
+		emit(out, span.close, 1, T.operator);
 	}
 }
 

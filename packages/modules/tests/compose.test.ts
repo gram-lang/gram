@@ -52,6 +52,34 @@ describe("composeRecipe end-to-end", () => {
 		expect(flour?.qty).toBe(200);
 	});
 
+	it("keeps an imported temperature's canonical Celsius value (1.7)", async () => {
+		const { result } = await build({
+			"/recipe.gram": `@use "./pate.gram" as &pate
+
+## Montage
+
+[Foncer] avec &pate{400g}.
+`,
+			"/pate.gram":
+				"## Pastry ->&paton\n\nMix @flour{200g}, then bake at ^oven{350-375°F}(fan).\n",
+		});
+
+		const temp = result.sections[0]?.steps[0]?.content.find(
+			(c) =>
+				typeof c === "object" &&
+				c !== null &&
+				"type" in c &&
+				c.type === "temperature",
+		);
+		expect(temp).toMatchObject({
+			name: "oven",
+			unit: "°F",
+			note: "fan",
+			celsius: 183.61,
+			celsiusRange: { min: 176.67, max: 190.56 },
+		});
+	});
+
 	it("scales an imported module's ingredients by the derived factor", async () => {
 		const { result } = await build({
 			"/recipe.gram": `@use "./pate.gram" as &pate

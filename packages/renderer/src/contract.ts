@@ -56,6 +56,7 @@ export type SurfaceOptions = Omit<
 	| "nutritionBasis"
 	| "bakersMathOnly"
 	| "hideStepQty"
+	| "temperatureUnit"
 >;
 
 /** What every output has, a view of the recipe or an inspector of the pipeline. */

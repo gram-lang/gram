@@ -1947,7 +1947,7 @@
 	}
 
 	/* Underlined, except on the elements that already look like a badge. */
-	[data-tooltip]:not(.timer):not(.mass-badge):not(.gross-mass):not(
+	[data-tooltip]:not(.timer):not(.temp):not(.mass-badge):not(.gross-mass):not(
 		.section-meta-badge
 	):not(.section-declaration-badge):not(.est-badge):not(.timing-pill):not(
 		.scale-factor-badge

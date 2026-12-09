@@ -302,6 +302,14 @@ A timer token carries `raw` (the duration as written inside the braces) and `min
 { "type": "timer", "raw": "1:30" }
 ```
 
+<Since v="1.7.0" /> A temperature token with a number and a unit Gram reads (`°C` or `°F`) carries `celsius`, its value in degrees Celsius (the middle of a range, like a timer's `minutes`), and on a range `celsiusRange` (`{ min, max }`, in the order written). Both are rounded to 0.01 °C, halves away from zero, never to a "round" oven setting. They are left out for a temperature in words, without a unit, with an unknown unit, or below zero (`^{-18°C}` is read as words). `quantity` and `unit` stay as written: compare two temperatures on `celsius`, show them from `quantity` and `unit`.
+
+```json
+{ "type": "temperature", "quantity": { "type": "single", "value": 350, "text": "350" }, "unit": "°F", "celsius": 176.67 }
+{ "type": "temperature", "quantity": { "type": "range", "value": 362.5, "range": { "min": 350, "max": 375 }, "text": "350-375" }, "unit": "°F", "celsius": 183.61, "celsiusRange": { "min": 176.67, "max": 190.56 } }
+{ "type": "temperature", "text": "high heat" }
+```
+
 A [sum of quantities](/docs/reference/syntax/ingredients/#sums-of-quantities) (`@flour{1 cup + 1 tbsp}`) adds `parts` to its `Usage`: each written term with `qty` (a number or `QuantityValue`), `unit`, and `minus: true` for subtracted terms. **`parts` is the source of truth**; `qty` and `unit` retain a compatibility summary:
 
 - **Single unit family**: `qty` and `unit` hold the total, in the smallest written unit when terms share a scale (`{1 cup + 1 tbsp}` → `17` `tbsp`), or in `ml` / `g` otherwise. Any range term makes the total a range.

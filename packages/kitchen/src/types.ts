@@ -321,6 +321,19 @@ export interface ProcessedTemperature {
 	 * cook, never read by Gram. Omitted when there is none. Since 1.5.0.
 	 */
 	note?: string;
+	/**
+	 * The canonical value in degrees Celsius (the middle of a range, like
+	 * `ProcessedTimer.minutes`), rounded to 0.01 °C, halves away from zero.
+	 * Omitted for a temperature in words, without a number, or without a
+	 * recognized unit (`°C` or `°F`). Since 1.7.0.
+	 */
+	celsius?: number;
+	/**
+	 * The bounds of a range (`^{350-375°F}`) in degrees Celsius, in the order
+	 * written, rounded like `celsius`. Omitted for anything but a range.
+	 * Since 1.7.0.
+	 */
+	celsiusRange?: { min: number; max: number };
 }
 
 /**

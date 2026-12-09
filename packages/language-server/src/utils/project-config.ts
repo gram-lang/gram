@@ -7,7 +7,11 @@ import {
 	parseAvailability,
 	parseMealTimes,
 } from "@gram-lang/scheduler";
-import { type ClockMode, VIEW_SETTINGS } from "@gram-lang/renderer";
+import {
+	type ClockMode,
+	type TemperatureUnit,
+	VIEW_SETTINGS,
+} from "@gram-lang/renderer";
 import { type LintConfig, parseLintConfig } from "@gram-lang/modules/lint";
 import { parse } from "yaml";
 
@@ -23,6 +27,8 @@ export interface ProjectConfig {
 	mealTimes?: string[];
 	/** How the times of day are written, when the editor's `gram.clock` is `auto`. */
 	clock?: ClockMode;
+	/** The unit of the temperatures, when the editor's `gram.temperatureUnit` is `source`. Since 1.7.0. */
+	temperatureUnit?: TemperatureUnit;
 	/** The `lint:` block: which checks are off, or shown at another severity. */
 	lint?: LintConfig;
 	/** The `database:` path of the ingredient database, relative to the project root (the CLI's `resolveDbPath`). */
@@ -74,6 +80,9 @@ export function readProjectConfigSync(projectRoot: string): ProjectConfig {
 		if (meals?.ok) config.mealTimes = meals.times;
 	}
 	if (VIEW_SETTINGS.clock.accepts(raw.clock)) config.clock = raw.clock;
+	if (VIEW_SETTINGS.temperatureUnit.accepts(raw.temperatureUnit)) {
+		config.temperatureUnit = raw.temperatureUnit;
+	}
 	const lint = parseLintConfig(raw);
 	if (Object.keys(lint.rules).length > 0) config.lint = lint;
 	if (typeof raw.database === "string" && raw.database.trim() !== "") {

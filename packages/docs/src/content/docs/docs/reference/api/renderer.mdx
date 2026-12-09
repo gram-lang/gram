@@ -56,6 +56,7 @@ All four formatters use the same underlying traversal (`RenderBackend`). This gu
 | `miseEnPlace` | `'perSection' \| 'upfront' \| 'perDay'` | Scheduling strategy followed by the document: preparation immediately before each section (`'perSection'`, default), grouped upfront at recipe start (`'upfront'`), or at the start of each working day (`'perDay'`). Determines the total time displayed in the header. The recipe instructions show no temporal schedule: the detailed timeline and required equipment list reside in the run sheet (`runSheet`). The timeline is computed on the fly from the `tasks` graph. |
 | `rests` | `'shortest' \| 'balanced' \| 'longest'` | Controls resolution for passive timers defined as ranges (`~_{12-24h}`): minimum duration (`'shortest'`, default), midpoint (`'balanced'`), or maximum duration (`'longest'`). Exact passive timers and active timers are unaffected. Governs the same computed times as `miseEnPlace`. |
 | `comments` | `'show' \| 'hide'` | Shows (`'show'`, default) or leaves out (`'hide'`) the comments of the recipe (`// like this`): both standalone notes on their own line and inline comments at the end of a line (rendered as footnotes in recipe views). Applies uniformly across all views, including the run sheet. |
+| `temperatureUnit` | `'source' \| 'celsius' \| 'fahrenheit'` | <Since v="1.7.0" /> Shows the temperatures as written (`'source'`, default) or converted, with at most one decimal (see below). |
 | `bakersMathOnly` | `boolean` | Shows only baker's percentages, hiding absolute ingredient quantities. |
 | `interactiveScaling` | `boolean` | <Since type="deprecated" v="1.4.0" /> Draws a portions stepper in the hero bar of the HTML recipe, whose buttons work only if the page around it handles them. Scale the recipe before rendering it instead: the view shows the scaled portions and the factor (`×1.5`) by itself. Removed in 2.0.0. |
 | `nutritionBasis` | `'auto' \| 'total' \| 'perPortion' \| 'per100g'` | Selects the nutrition calculation basis. `'auto'` (default) shows per 100 g and per portion side by side (per portion only when portions are declared), with the whole recipe under them, in the HTML, Markdown and text formats alike. |
@@ -87,7 +88,7 @@ const html = toHTML(analyzed.result, viewSettingsToRendererOptions(view));
 
 | Export | Description |
 |---|---|
-| `VIEW_SETTINGS` | View presentation settings: `miseEnPlace`, `rests`, `comments`, `nutritionBasis`, `bakersMathOnly`, `stepQuantities`, `clock`. |
+| `VIEW_SETTINGS` | View presentation settings: `miseEnPlace`, `rests`, `comments`, `nutritionBasis`, `bakersMathOnly`, `stepQuantities`, `clock`, `temperatureUnit`. |
 | `RECIPE_SETTINGS` | Analyzer computation settings (all enabled by default): `bakersMath`, `massStandardization`, `yieldCalculation`, `nutritionEstimation`. |
 | `SETTINGS` | Both view and recipe settings combined in a single list. |
 | `parseViewSettings(raw)`, `parseRecipeSettings(raw)` | Parse settings from an arbitrary object, falling back to defaults for any missing or unknown key. |
@@ -171,6 +172,7 @@ The run sheet for a recipe without an explicit target serving time is obtained v
 | `formatDuration` | `(minutes: number) => string` | Custom duration formatter. |
 | `hourCycle` | `'h23' \| 'h12'` | How times of day are written: `'h23'` (default, `13:00`) or `'h12'` (`1:00 PM`, its marks in the language of `lang`). Also read by `describeServeTimes()` and `describeEarliestServe()`. `prepareViews()` resolves it from the `clock` setting. |
 | `comments` | `'show' \| 'hide'` | Shows (default) or leaves out the comments of the recipe in the steps. When enabled, a standalone note sits beneath its step and an end-of-line note remains within the sentence in parentheses; HTML formatting styles both in small, muted text. |
+| `temperatureUnit` | `'source' \| 'celsius' \| 'fahrenheit'` | <Since v="1.7.0" /> The unit the temperatures of the steps are shown in (see [Temperatures in the reader's unit](#temperatures-in-the-readers-unit)). `runSheetOptionsOf(input)` builds `comments`, `hourCycle` and `temperatureUnit` from a `ViewInput`, for a surface that describes the run sheet itself (an `.ics` export). |
 
 ### `RunSheetModel`
 
@@ -195,7 +197,7 @@ visitKit(compiled, sections: number[], { lang?, madeBefore? }): KitItem[]
 sectionProgram(compiled, section: number, stepIndexes: number[], { lang? }): SectionProgram | undefined
 // { section, title, origin?, from, to }
 
-sectionSteps(compiled, section: number, stepIndexes: number[], { lang?, comments?, formatDuration? }): ProgramStep[]
+sectionSteps(compiled, section: number, stepIndexes: number[], { lang?, comments?, formatDuration?, temperatureUnit? }): ProgramStep[]
 // { number?, action?, comment?, html, md, text }: a step as the recipe view numbers it, or a standalone note
 ```
 
@@ -220,6 +222,24 @@ systemLocale({ LANG: 'en_US.UTF-8' });        // "en_US.UTF-8"
 | `chooseClock(...choices)` | The first clock actually chosen, `'auto'` meaning not chosen: `chooseClock(flag, projectSetting)`. |
 | `formatClock(hhmm, hourCycle, lang?)` | `"13:05"` written on a clock: as it is in 24 hours, `"1:05 PM"` in 12. |
 | `clockFormatOptions(hourCycle)` | The `Intl.DateTimeFormat` options of a time of day on that clock, for a format that also writes a date. |
+
+### Temperatures in the reader's unit
+
+<Since v="1.7.0" /> The `temperatureUnit` view setting (`'source'`, `'celsius'`, `'fahrenheit'`, default `'source'`) says which unit the recipe and the run sheet show the temperatures in. A temperature already in that unit, in words or without a known unit is shown as written. A converted one is computed from the value as written (never from the rounded `celsius`, which would round twice), with at most one decimal; in HTML it gets a tooltip with the temperature as the recipe writes it (left out on paper and in the run sheet), and its `data-value` / `data-unit` stay as written, next to `data-celsius`. Every range, converted or not, is joined with an en dash (`350–375 °F`).
+
+```typescript
+import { describeTemperature, formatTemperature } from '@gram-lang/renderer';
+
+formatTemperature(token, 'fr', { unit: 'celsius' }); // "176,7 °C" for ^{350°F}
+describeTemperature(token, 'en', 'celsius');         // { value: "176.7 °C", original: "350 °F" }
+```
+
+| Export | Description |
+|---|---|
+| `describeTemperature(item, lang?, unit?)` | `{ value, original? }`: the text shown, and the temperature as written when it was converted. |
+| `formatTemperature(item, lang?, { unit? })` | The text shown alone. |
+| `formatTemperatureRange(min, max, unit, lang?, decimals?)` | Two bounds joined with `–`. |
+| `TEMPERATURE_UNITS` | The values of the setting. |
 
 Nothing is invented: names and quantities are those of the `.gram` file, and the run sheet writes the steps out as the recipe has them. The mode of the kit (`perSection`, `perDay`, `upfront`) is read from `RunSheet.recipes[].miseEnPlace` (also carried by `RunSheetModel.miseEnPlace`): the renderer has no option for it. `describeServeTimes()` and `describeEarliestServe()` put the result of `findServeTimes()` and `earliestServe()` in words the same way.
 

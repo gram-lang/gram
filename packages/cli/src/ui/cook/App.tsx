@@ -249,6 +249,7 @@ export default function App({ recipe }: Props) {
 				massMap={recipe.massMap}
 				width={width}
 				lang={recipe.lang}
+				temperatureUnit={recipe.temperatureUnit}
 			/>
 		);
 	}

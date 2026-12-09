@@ -26,6 +26,7 @@ export const recipeView = {
 		"nutritionBasis",
 		"bakersMathOnly",
 		"stepQuantities",
+		"temperatureUnit",
 	],
 	needs: ["schedule"],
 	render(input: ViewInput, format: Format, surface: SurfaceOptions = {}) {

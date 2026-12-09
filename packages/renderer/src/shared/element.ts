@@ -1,10 +1,14 @@
-import { type StepToken, tokenKind } from "@gram-lang/kitchen";
+import {
+	type StepToken,
+	temperatureCelsius,
+	tokenKind,
+} from "@gram-lang/kitchen";
 import type { RenderContext, TextStyle } from "../types";
 import {
 	escapeHtml,
 	escapeMarkdownHtml,
 	getQty,
-	formatTemperature,
+	describeTemperature,
 	formatTimerDuration,
 	largerAmount,
 	isWrittenInMetricMass,
@@ -542,7 +546,11 @@ const strategies: Record<
 			(format === "html"
 				? DEFAULT_ICONS.html.thermometer
 				: DEFAULT_ICONS.md.thermometer);
-		const value = formatTemperature(item, context.lang);
+		const { value, original } = describeTemperature(
+			item,
+			context.lang,
+			context.temperatureUnit,
+		);
 		// The note (`^{160°C}(fan)`, 1.5) is an instruction: always in the
 		// sentence, on paper too, never only in a tooltip.
 		const note = item.note ? String(item.note) : "";
@@ -553,11 +561,26 @@ const strategies: Record<
 			return `${termIcon}${escapeMarkdownHtml(value)}${noteSuffix(note, format)}`;
 		}
 		const className = context.classes?.temperature || "temp";
+		// The data stay the temperature as written, for a stable machine
+		// reading; `data-celsius` gives its canonical value (1.7).
+		const celsius = item.text ? null : temperatureCelsius(item);
 		const data = item.text
 			? `data-semantic="${escapeHtml(item.text)}"`
-			: `data-value="${escapeHtml((item.quantity || { value: "" }).value)}" data-unit="${escapeHtml(item.unit || "")}"`;
+			: `data-value="${escapeHtml((item.quantity || { value: "" }).value)}" data-unit="${escapeHtml(item.unit || "")}"${celsius ? ` data-celsius="${celsius.celsius}"` : ""}`;
+		// Converted: a tooltip gives the temperature the recipe writes.
+		const t = getDictionary(context.lang);
+		const tip =
+			original !== undefined
+				? tooltipCardAttrs(
+						{
+							title: value,
+							rows: [{ label: t.renderer.recipeTemperature, value: original }],
+						},
+						t.renderer.colon,
+					)
+				: "";
 		return withNote(
-			`<span class="${className}" ${data}>${termIcon} ${escapeHtml(value)}</span>`,
+			`<span class="${className}" ${data}${tip}>${termIcon} ${escapeHtml(value)}</span>`,
 			note,
 			context,
 		);

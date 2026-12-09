@@ -78,6 +78,11 @@ import { type DurationProblem, readAnchor, readTimer } from "./durations";
 import { detectIntermediateCycles } from "./graph";
 import { calculatePreparationTime } from "./metrics";
 import { analyzeMiseEnPlace } from "./mise-en-place";
+import {
+	type TemperatureScale,
+	normalizeTemperatureUnit,
+	toCelsius,
+} from "./temperature";
 
 export interface ProcessorContext extends Context {
 	options?: CompilerOptions;
@@ -1246,16 +1251,21 @@ function pushDurationProblem(
 	}
 }
 
-/**
- * Only Celsius and Fahrenheit are supported. Accepts the unit with or
- * without the leading degree sign, case-insensitively, and normalizes to
- * the canonical `°C`/`°F` spelling regardless of how it was written.
- */
-const TEMPERATURE_UNIT_PATTERN = /^°?([cf])$/i;
-
-function normalizeTemperatureUnit(unit: string): string | null {
-	const letter = TEMPERATURE_UNIT_PATTERN.exec(unit.trim())?.[1];
-	return letter ? `°${letter.toUpperCase()}` : null;
+// Celsius and Fahrenheit only; the canonical value is precise, never
+// rounded for the kitchen (see `toCelsius`).
+function setCanonicalCelsius(
+	obj: ProcessedTemperature,
+	value: QuantityValueAST,
+	unit: TemperatureScale,
+): void {
+	const celsius = toCelsius(value.value, unit);
+	if (celsius === null) return;
+	obj.celsius = celsius;
+	if (value.type === "range") {
+		const min = toCelsius(value.range.min, unit);
+		const max = toCelsius(value.range.max, unit);
+		if (min !== null && max !== null) obj.celsiusRange = { min, max };
+	}
 }
 
 function processTemperature(
@@ -1272,6 +1282,7 @@ function processTemperature(
 			const normalized = normalizeTemperatureUnit(item.unit);
 			if (normalized) {
 				obj.unit = normalized;
+				if (item.value) setCanonicalCelsius(obj, item.value, normalized);
 			} else {
 				pushWarning(ctx, WarningCode.INVALID_UNIT, {
 					type: "Temperature",

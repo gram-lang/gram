@@ -85,7 +85,8 @@
                 "value": 180,
                 "text": "180"
               },
-              "unit": "°C"
+              "unit": "°C",
+              "celsius": 180
             },
             ", then use ",
             {

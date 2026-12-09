@@ -22,7 +22,7 @@ import type { PipelineResult } from "../core/pipeline";
 import { resolveStockFromConfig } from "../core/stock";
 import { ExitCode, GramCLIError, getErrorMessage } from "../errors";
 import { exportRecipe, NothingToShowError } from "./exporter";
-import { resolveClock } from "./plan-flags";
+import { resolveClock, withConfiguredTemperatureUnit } from "./plan-flags";
 import { type ExportView, resolveKitchenContext } from "./plan-options";
 import type { PreviewRenderResult, PreviewStrings } from "./preview-server";
 import { resolveScaleFactor } from "./scaler";
@@ -225,7 +225,12 @@ export function createPreviewRender(options: PreviewRenderOptions) {
 			let html: string | null;
 			try {
 				html = await exportRecipe(file, format, db, scaleFactor, {
-					settings: { ...DEFAULT_VIEW_SETTINGS, ...options.settings },
+					settings: {
+						...DEFAULT_VIEW_SETTINGS,
+						// The config is read again on every render, so a change of
+						// `temperatureUnit` in it shows at once.
+						...withConfiguredTemperatureUnit(options.settings, config),
+					},
 					view: exportView,
 					bakersReference: options.bakersReference,
 					recipe: options.recipe,

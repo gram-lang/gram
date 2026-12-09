@@ -249,7 +249,8 @@
                 "value": 240,
                 "text": "240"
               },
-              "unit": "°C"
+              "unit": "°C",
+              "celsius": 240
             },
             "for ",
             {

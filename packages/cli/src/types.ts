@@ -325,6 +325,12 @@ export const GramConfigFileSchema = z.object({
 	 * `timezone`, only checked by the commands that write a run sheet.
 	 */
 	clock: z.unknown().optional(),
+	/**
+	 * The unit the temperatures are shown in: `source` (as written),
+	 * `celsius` or `fahrenheit`, the default of `--temperature-unit`. Like
+	 * `clock`, only checked by the commands that show a recipe. Since 1.7.0.
+	 */
+	temperatureUnit: z.unknown().optional(),
 	/** Set to `false` to disable the passive "update available" notice printed after a command finishes. */
 	updateCheck: z.boolean().optional(),
 	/**

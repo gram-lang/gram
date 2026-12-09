@@ -28,6 +28,7 @@
                 "text": "160"
               },
               "unit": "°C",
+              "celsius": 160,
               "note": "chaleur tournante"
             },
             "."
@@ -51,6 +52,7 @@
                 "text": "180"
               },
               "unit": "°C",
+              "celsius": 180,
               "note": "gril"
             },
             "."
@@ -89,7 +91,8 @@
                 "value": 180,
                 "text": "180"
               },
-              "unit": "°C"
+              "unit": "°C",
+              "celsius": 180
             },
             "(four préchauffé)."
           ],
@@ -110,7 +113,8 @@
                 "value": 20,
                 "text": "20"
               },
-              "unit": "°C"
+              "unit": "°C",
+              "celsius": 20
             },
             "."
           ],
@@ -131,7 +135,8 @@
                 "value": 200,
                 "text": "200"
               },
-              "unit": "°C"
+              "unit": "°C",
+              "celsius": 200
             },
             "(about 20 min"
           ],

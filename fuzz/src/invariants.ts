@@ -7,7 +7,10 @@ import {
 import {
 	type CompilationResult,
 	mentionCopies,
+	normalizeTemperatureUnit,
 	type ProcessedSection,
+	type ProcessedTemperature,
+	toCelsius,
 } from "@gram-lang/kitchen";
 import { GramParseError } from "@gram-lang/parser";
 import {
@@ -272,6 +275,49 @@ const DIFF_LISTS = [
 	"checkpoints",
 	"modules",
 ] as const;
+
+/**
+ * The first temperature of `sections` whose canonical Celsius value is not
+ * what `toCelsius` gives from its quantity and unit (present exactly when
+ * the number is finite and the unit `°C` or `°F`, finite, and on a range
+ * its bounds too), described; `undefined` when every one is right.
+ */
+function wrongCelsius(sections: ProcessedSection[]): string | undefined {
+	for (const section of sections) {
+		for (const step of section.steps) {
+			if (step.type !== "step") continue;
+			for (const token of step.content) {
+				if (typeof token !== "object" || token?.type !== "temperature")
+					continue;
+				const temp = token as ProcessedTemperature;
+				const q = temp.quantity;
+				const numeric = q && Number.isFinite(q.value) ? q : undefined;
+				const known = normalizeTemperatureUnit(temp.unit) !== null;
+				const expected =
+					numeric && known ? toCelsius(numeric.value, temp.unit) : null;
+				const written = `^{${q?.text ?? temp.text ?? ""}${temp.unit ?? ""}}`;
+				if ((temp.celsius ?? null) !== expected)
+					return `${written} has celsius ${temp.celsius}, expected ${expected ?? "none"}`;
+				if (temp.celsius !== undefined && !Number.isFinite(temp.celsius))
+					return `${written} has a celsius that is not finite`;
+				const bounds =
+					expected !== null && numeric?.type === "range"
+						? [
+								toCelsius(numeric.range.min, temp.unit),
+								toCelsius(numeric.range.max, temp.unit),
+							]
+						: null;
+				const range =
+					bounds && bounds[0] !== null && bounds[1] !== null
+						? { min: bounds[0], max: bounds[1] }
+						: undefined;
+				if (canonical(temp.celsiusRange) !== canonical(range))
+					return `${written} has celsiusRange ${JSON.stringify(temp.celsiusRange)}, expected ${JSON.stringify(range) ?? "none"}`;
+			}
+		}
+	}
+	return undefined;
+}
 
 export const INVARIANTS: readonly Invariant[] = [
 	{
@@ -558,6 +604,26 @@ export const INVARIANTS: readonly Invariant[] = [
 						"mention-copies",
 						`after ${stage}, a copy of ${stray} differs from its section entry`,
 					);
+			}
+			return null;
+		},
+	},
+	{
+		id: "temperature-canonical",
+		check: (p) => {
+			const stages: [string, CompilationResult | undefined][] = [
+				["compile", p.compile?.ok ? p.compile.value : undefined],
+				[
+					"analyze",
+					p.analyze?.ok
+						? (p.analyze.value as { result: CompilationResult }).result
+						: undefined,
+				],
+			];
+			for (const [stage, result] of stages) {
+				const wrong = result && wrongCelsius(result.sections);
+				if (wrong)
+					return violation("temperature-canonical", `after ${stage}, ${wrong}`);
 			}
 			return null;
 		},

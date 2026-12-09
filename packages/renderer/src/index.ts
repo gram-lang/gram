@@ -26,6 +26,7 @@ export type {
 	ViewDefinition,
 } from "./contract";
 export { getView, render, views } from "./views/registry";
+export { runSheetOptionsOf } from "./views/run-sheet/view";
 export type { ViewId } from "./views/registry";
 export {
 	astInspector,
@@ -53,6 +54,7 @@ export type {
 } from "./prepare-views";
 export {
 	CLOCK_MODES,
+	TEMPERATURE_UNITS,
 	COMMENTS_MODES,
 	DEFAULT_RECIPE_SETTINGS,
 	DEFAULT_VIEW_SETTINGS,
@@ -104,7 +106,7 @@ export {
 	PRINT_ICONS,
 } from "./shared/icons";
 export { toMarkdown } from "./views/recipe/markdown";
-export type { CommentsMode } from "./types";
+export type { CommentsMode, TemperatureUnit } from "./types";
 export { toHTML } from "./views/recipe/html";
 export { attachTooltips, TOOLTIP_SCRIPT } from "./shared/tooltip";
 export { toPrintHTML } from "./views/recipe/print";
@@ -156,13 +158,19 @@ export {
 	formatTimer,
 	formatTimerDuration,
 	formatTemperature,
+	formatTemperatureRange,
+	describeTemperature,
 	formatDurationRange,
 	toCommonFraction,
 	escapeHtml,
 	escapeMarkdownHtml,
 	joinStepTokens,
 } from "./shared/utils";
-export type { DurationFormatOptions } from "./shared/utils";
+export type {
+	DurationFormatOptions,
+	TemperatureFormatOptions,
+	TemperatureItem,
+} from "./shared/utils";
 export {
 	toGanttHTML,
 	attachGanttInteractivity,

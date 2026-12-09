@@ -9,7 +9,9 @@ import {
 	parseNow,
 	parseServe,
 	parseTimeZone,
+	configuredViewSetting,
 	resolveClock,
+	resolveTemperatureUnit,
 } from "../src/services/plan-flags";
 
 const messageOf = (fn: () => unknown) => {
@@ -416,5 +418,37 @@ describe("resolveClock", () => {
 		expect(message).toContain('"AM/PM"');
 		expect(message).toContain("auto, 12h, 24h");
 		expect(message).toContain("gram config set clock");
+	});
+});
+
+describe("resolveTemperatureUnit (1.7)", () => {
+	it("takes the flag, else the setting, else source", () => {
+		expect(resolveTemperatureUnit("celsius", "fahrenheit")).toBe("celsius");
+		expect(resolveTemperatureUnit(undefined, "fahrenheit")).toBe("fahrenheit");
+		expect(resolveTemperatureUnit(undefined, undefined)).toBe("source");
+		expect(resolveTemperatureUnit(undefined, null)).toBe("source");
+	});
+
+	it("lets an explicit --temperature-unit source win over the setting", () => {
+		expect(resolveTemperatureUnit("source", "celsius")).toBe("source");
+	});
+
+	it("refuses a setting it does not know, with the fix", () => {
+		expect(messageOf(() => resolveTemperatureUnit(undefined, "kelvin"))).toBe(
+			'Unknown `temperatureUnit` setting "kelvin" in .gram/config.yaml: use source, celsius, fahrenheit, or fix it with `gram config set temperatureUnit <value>`.',
+		);
+	});
+});
+
+describe("configuredViewSetting", () => {
+	it("checks clock and temperatureUnit with the same message", () => {
+		expect(configuredViewSetting("clock", "12h")).toBe("12h");
+		expect(configuredViewSetting("clock", undefined)).toBeUndefined();
+		expect(messageOf(() => configuredViewSetting("clock", "13h"))).toBe(
+			'Unknown `clock` setting "13h" in .gram/config.yaml: use auto, 12h, 24h, or fix it with `gram config set clock <value>`.',
+		);
+		expect(messageOf(() => resolveClock(undefined, "13h"))).toContain(
+			"Unknown `clock` setting",
+		);
 	});
 });

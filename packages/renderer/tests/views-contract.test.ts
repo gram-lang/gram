@@ -54,7 +54,7 @@ portions: 2
 
 [Shape] Shape &dough{} on a #tray{} and leave it ~_{1-2h}.
 
-[Bake] Bake for ~{30min}.
+[Bake] Bake at ^oven{230°C}(fan) for ~{30min}.
 `;
 
 const PAYLOAD = `---
@@ -99,6 +99,7 @@ const PROBES: { [K in SettingKey]: ViewSettings[K] } = {
 	bakersMathOnly: true,
 	stepQuantities: "hide",
 	clock: "12h",
+	temperatureUnit: "fahrenheit",
 };
 
 /**

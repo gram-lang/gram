@@ -15,6 +15,7 @@ import {
 } from "../utils/position";
 import {
 	collectIngredients,
+	collectTemperatures,
 	type LintConfig,
 	type LintDiagnostic,
 	type LintFix,
@@ -22,10 +23,23 @@ import {
 } from "@gram-lang/modules/lint";
 import type { IngredientDB } from "../ingredient-loader";
 import { normalizeUnit } from "@gram-lang/i18n";
-import { ASTNodeType, type QuantityAST } from "@gram-lang/parser";
+import {
+	ASTNodeType,
+	type QuantityAST,
+	type TemperatureAST,
+} from "@gram-lang/parser";
 import { getIngredientData, standardizeMass } from "@gram-lang/analyzer";
-import { numericTotal, termsOfAst } from "@gram-lang/kitchen";
+import {
+	type TemperatureScale,
+	numericTotal,
+	termsOfAst,
+} from "@gram-lang/kitchen";
 import { lintState, rangeOf } from "./diagnostics";
+import {
+	convertibleTemperature,
+	formatTemperatureForSource,
+	temperatureBraceSpan,
+} from "../utils/temperatures";
 
 const sameRange = (a: Range, b: Range) =>
 	a.start.line === b.start.line &&
@@ -83,11 +97,101 @@ function toWorkspaceEdit(
 }
 
 /**
+ * Edits of this document alone as a workspace edit, as `documentChanges`
+ * for a client that applies them (the convention of `toWorkspaceEdit`),
+ * else as `changes`.
+ */
+function singleFileEdit(
+	uri: string,
+	edits: TextEdit[],
+	context: CodeActionContext,
+): WorkspaceEdit {
+	if (!context.documentChanges) return { changes: { [uri]: edits } };
+	return {
+		documentChanges: [TextDocumentEdit.create({ uri, version: null }, edits)],
+	};
+}
+
+/** A temperature's braces rewritten in `target`, when Gram can convert it. */
+interface TemperatureRewrite {
+	loc: { start: number; end: number };
+	edit: TextEdit;
+	newText: string;
+	sourceScale: TemperatureScale;
+}
+
+function temperatureRewrite(
+	state: DocumentState,
+	temp: TemperatureAST,
+): TemperatureRewrite | null {
+	const conv = convertibleTemperature(temp);
+	const span = temperatureBraceSpan(state.text, temp);
+	if (!conv || !temp.loc || !span || state.text[span.close] !== "}")
+		return null;
+	const inside = formatTemperatureForSource(conv, conv.oppositeScale);
+	if (inside === null) return null;
+	// Between the braces only: the name (`^oven`) and the note (`(fan)`) stay.
+	const range = locToRange(state.lineStarts, {
+		start: span.open + 1,
+		end: span.close,
+	});
+	return {
+		loc: temp.loc,
+		edit: { range, newText: inside },
+		newText: inside,
+		sourceScale: conv.sourceScale,
+	};
+}
+
+/**
+ * The refactors of the temperatures (1.7): the one under the cursor in the
+ * other scale (`Convert to °C (176.7°C)`), and every temperature of the file
+ * written in the same scale, when there are at least two. The modules a
+ * `@use` imports are left alone. No ingredient database is needed.
+ */
+function temperatureActions(
+	state: DocumentState,
+	cursorOffset: number,
+	uri: string,
+	context: CodeActionContext,
+): CodeAction[] {
+	if (!state.ast) return [];
+	const rewrites = collectTemperatures(state.ast)
+		.map((t) => temperatureRewrite(state, t))
+		.filter((r): r is TemperatureRewrite => r !== null);
+	const here = rewrites.find(
+		(r) => r.loc.start <= cursorOffset && cursorOffset <= r.loc.end,
+	);
+	if (!here) return [];
+	const target = here.sourceScale === "°C" ? "°F" : "°C";
+	const actions: CodeAction[] = [
+		{
+			title: `Convert to ${target} (${here.newText})`,
+			kind: CodeActionKind.RefactorRewrite,
+			edit: singleFileEdit(uri, [here.edit], context),
+		},
+	];
+	const same = rewrites.filter((r) => r.sourceScale === here.sourceScale);
+	if (same.length >= 2) {
+		actions.push({
+			title: `Convert all temperatures in file to ${target} (${same.length})`,
+			kind: CodeActionKind.RefactorRewrite,
+			edit: singleFileEdit(
+				uri,
+				same.map((r) => r.edit),
+				context,
+			),
+		});
+	}
+	return actions;
+}
+
+/**
  * The Quick Fixes of the client's diagnostics, as `@gram-lang/modules/lint`
  * gives them: the document is linted again on its fresh state and each
  * diagnostic is found back by its code and range, so a fix never acts on
  * offsets of an older version of the text. Then the refactors of the
- * ingredient under the cursor.
+ * temperature and of the ingredient under the cursor.
  */
 export function provideCodeActions(
 	state: DocumentState,
@@ -121,9 +225,11 @@ export function provideCodeActions(
 		}
 	}
 
+	const cursorOffset = positionToOffset(state.lineStarts, range.start);
+	actions.push(...temperatureActions(state, cursorOffset, uri, context));
+
 	// Refactor: convert volume unit → grams (only when ingredient has density in DB)
 	if (state.ast && Object.keys(db).length > 0) {
-		const cursorOffset = positionToOffset(state.lineStarts, range.start);
 		const ingredients = collectIngredients(state.ast);
 		const ingredient = ingredients.find(
 			(i) => i.loc && i.loc.start <= cursorOffset && cursorOffset <= i.loc.end,
@@ -146,13 +252,11 @@ export function provideCodeActions(
 						actions.push({
 							title: `Convert to grams (≈ ${Math.round(norm.mass)} g)`,
 							kind: CodeActionKind.RefactorRewrite,
-							edit: {
-								changes: {
-									[uri]: [
-										{ range: qtyRange, newText: `${Math.round(norm.mass)} g` },
-									],
-								},
-							},
+							edit: singleFileEdit(
+								uri,
+								[{ range: qtyRange, newText: `${Math.round(norm.mass)} g` }],
+								context,
+							),
 						});
 					}
 				}

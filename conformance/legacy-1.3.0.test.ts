@@ -49,8 +49,14 @@ const TIMER_ADDED_SINCE_1_3_0 = new Set(["raw", "minutes", "ratio"]);
 
 // Added after 1.3.0 inside a step's temperature token (1.5): the note glued
 // to its brace (`^{160°C}(fan)`). Left out when absent, so no case of the tag
-// moves; listed so a note never moves a digest.
-const TEMPERATURE_ADDED_SINCE_1_3_0 = new Set(["note"]);
+// moves; listed so a note never moves a digest. And the canonical value in
+// Celsius (1.7), `celsius` and `celsiusRange`, set on every numeric
+// temperature with a known unit.
+const TEMPERATURE_ADDED_SINCE_1_3_0 = new Set([
+	"note",
+	"celsius",
+	"celsiusRange",
+]);
 
 // Added after 1.3.0 on any ingredient, reference or composite parent (1.5):
 // the terms of a sum of quantities (`{1 cup + 1 tbsp}`). A sum did not parse

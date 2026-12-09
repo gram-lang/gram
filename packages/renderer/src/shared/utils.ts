@@ -1,5 +1,13 @@
 import { ASTNodeType } from "@gram-lang/parser";
-import { type QuantityHolder, termsOfUsage } from "@gram-lang/kitchen";
+import {
+	type QuantityHolder,
+	type TemperatureScale,
+	convertTemperature,
+	normalizeTemperatureUnit,
+	roundTemperature,
+	temperatureCelsius,
+	termsOfUsage,
+} from "@gram-lang/kitchen";
 import type { AggregatedIngredient, StepToken } from "@gram-lang/kitchen";
 import {
 	commonFraction,
@@ -18,6 +26,7 @@ import {
 	type TermValue,
 	termValueNumber,
 } from "@gram-lang/i18n";
+import type { TemperatureUnit } from "../types";
 
 /**
  * How a view writes the numbers it shows: in the reader's language (`1,5` in
@@ -387,19 +396,134 @@ export function joinDurationRange(
 	return `${format(min)}${NBSP}– ${format(max)}`;
 }
 
+/** A compiled temperature, the fields the views read. */
+export interface TemperatureItem {
+	text?: string | null;
+	quantity?: unknown;
+	unit?: string | null;
+	celsius?: number;
+	celsiusRange?: { min: number; max: number };
+}
+
+/** How `formatTemperature` shows a temperature. Since 1.7.0. */
+export interface TemperatureFormatOptions {
+	/** The unit to show it in (`"source"`, the default, keeps it as written). */
+	unit?: TemperatureUnit;
+}
+
+const TARGET_SCALE: Record<TemperatureUnit, TemperatureScale | null> = {
+	source: null,
+	celsius: "°C",
+	fahrenheit: "°F",
+};
+
+/** At most one decimal for a converted temperature (`87,8 °F`). */
+const CONVERTED_DECIMALS = 1;
+
 /**
- * Displays a compiled temperature the way the views do: its value and unit
- * (`160 °C`, `180–200 °C`), or its words when it has no number (`vif`). The
- * note (`^{160°C}(fan)`) is left to the caller, which shows it its own way.
- * Since 1.5.0.
+ * The one place two bounds of a temperature are joined: with an en dash, as
+ * every range Gram shows (`180–200 °C`, `176,7–190,6 °C`). Since 1.7.0.
  */
-export function formatTemperature(
-	item: { text?: string | null; quantity?: unknown; unit?: string | null },
+export function formatTemperatureRange(
+	min: number,
+	max: number,
+	unit: string | null | undefined,
 	lang?: string,
+	decimals = 2,
 ): string {
-	if (item.text) return String(item.text);
+	const value = `${formatNumber(min, lang, decimals)}–${formatNumber(max, lang, decimals)}`;
+	return unit ? `${value} ${unit}` : value;
+}
+
+function rangeOf(quantity: unknown): { min: number; max: number } | undefined {
+	if (typeof quantity !== "object" || quantity === null) return undefined;
+	const q = quantity as { type?: string; range?: { min: number; max: number } };
+	return q.type === "range" && q.range ? q.range : undefined;
+}
+
+function numberOf(quantity: unknown): number | undefined {
+	if (typeof quantity !== "object" || quantity === null) return undefined;
+	const value = (quantity as { value?: unknown }).value;
+	return typeof value === "number" && Number.isFinite(value)
+		? value
+		: undefined;
+}
+
+// A temperature as written: its number as the author wrote it (`180,5`,
+// `1 1/2`), a range joined with an en dash.
+function writtenTemperature(item: TemperatureItem, lang?: string): string {
+	const range = rangeOf(item.quantity);
+	if (range)
+		return formatTemperatureRange(range.min, range.max, item.unit, lang);
 	const value = formatQuantityValue(item.quantity, lang);
 	return item.unit ? `${value} ${item.unit}` : value;
+}
+
+const shownConverted = (value: number) =>
+	roundTemperature(value, CONVERTED_DECIMALS);
+
+// A temperature in `target`, from the value as written (never from the
+// rounded `celsius`, which would round twice), or from `celsius` when the
+// quantity is missing.
+function convertedTemperature(
+	item: TemperatureItem,
+	source: TemperatureScale,
+	target: TemperatureScale,
+	lang?: string,
+): string | undefined {
+	const range = rangeOf(item.quantity);
+	const value = numberOf(item.quantity);
+	const fallback = value === undefined ? temperatureCelsius(item) : null;
+	const from = fallback ? "°C" : source;
+	const bounds = range ?? fallback?.celsiusRange;
+	if (bounds) {
+		const min = shownConverted(convertTemperature(bounds.min, from, target));
+		const max = shownConverted(convertTemperature(bounds.max, from, target));
+		if (!Number.isFinite(min) || !Number.isFinite(max)) return undefined;
+		return formatTemperatureRange(min, max, target, lang, CONVERTED_DECIMALS);
+	}
+	const single = value ?? fallback?.celsius;
+	if (single === undefined) return undefined;
+	const converted = shownConverted(convertTemperature(single, from, target));
+	if (!Number.isFinite(converted)) return undefined;
+	return `${formatNumber(converted, lang, CONVERTED_DECIMALS)} ${target}`;
+}
+
+/**
+ * How a view shows a compiled temperature, decided once: `value` is the text
+ * shown, `original` the temperature as written, present only when it was
+ * converted (for a tooltip). A temperature in words, without a known unit,
+ * or already in the chosen unit is shown as written. Since 1.7.0.
+ */
+export function describeTemperature(
+	item: TemperatureItem,
+	lang?: string,
+	unit: TemperatureUnit = "source",
+): { value: string; original?: string } {
+	if (item.text) return { value: String(item.text) };
+	const written = writtenTemperature(item, lang);
+	const target = TARGET_SCALE[unit] ?? null;
+	const source = normalizeTemperatureUnit(item.unit);
+	if (!target || !source || target === source) return { value: written };
+	const converted = convertedTemperature(item, source, target, lang);
+	return converted === undefined
+		? { value: written }
+		: { value: converted, original: written };
+}
+
+/**
+ * Displays a compiled temperature the way the views do: its value and unit
+ * (`160 °C`, `180–200 °C`), or its words when it has no number (`vif`),
+ * converted when `options.unit` asks for another unit (`356 °F`). The note
+ * (`^{160°C}(fan)`) is left to the caller, which shows it its own way.
+ * Since 1.5.0; `options` since 1.7.0.
+ */
+export function formatTemperature(
+	item: TemperatureItem,
+	lang?: string,
+	options: TemperatureFormatOptions = {},
+): string {
+	return describeTemperature(item, lang, options.unit).value;
 }
 
 /**

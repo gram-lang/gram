@@ -10,7 +10,8 @@ export type ChoiceSettingKey =
 	| "miseEnPlace"
 	| "rests"
 	| "nutritionBasis"
-	| "clock";
+	| "clock"
+	| "temperatureUnit";
 
 /**
  * The words of each value of a choice setting, in the reader's language. The
@@ -40,6 +41,11 @@ const LABELS: {
 		auto: (t) => t.playground.options.clockAuto,
 		"12h": (t) => t.playground.options.clock12h,
 		"24h": (t) => t.playground.options.clock24h,
+	},
+	temperatureUnit: {
+		source: (t) => t.playground.options.temperatureUnitSource,
+		celsius: (t) => t.playground.options.temperatureUnitCelsius,
+		fahrenheit: (t) => t.playground.options.temperatureUnitFahrenheit,
 	},
 };
 

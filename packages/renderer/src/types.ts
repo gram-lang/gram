@@ -151,6 +151,14 @@ export type { MiseEnPlaceMode, RestChoice };
 export type CommentsMode = "show" | "hide";
 
 /**
+ * Which unit the temperatures are shown in: as written in the recipe
+ * (`"source"`, the default), or converted to Celsius or Fahrenheit, with at
+ * most one decimal. A temperature already in the chosen unit, or in words,
+ * is shown as written. Since 1.7.0.
+ */
+export type TemperatureUnit = "source" | "celsius" | "fahrenheit";
+
+/**
  * How the `text` format sets parts of the recipe apart, for a surface that can
  * (a terminal's colors, for instance). Each entry wraps a piece of text and
  * returns it, and must not change its visible width: the renderer measures the
@@ -191,6 +199,8 @@ export interface RendererOptions {
 	comments?: CommentsMode;
 	/** When true, ingredient quantities are omitted from step text (not from shopping list or section mise en place). */
 	hideStepQty?: boolean;
+	/** The unit the temperatures are shown in (see `TemperatureUnit`). Since 1.7.0. */
+	temperatureUnit?: TemperatureUnit;
 	/**
 	 * Which timeline to follow: mise en place right before each section
 	 * (`"perSection"`, the default), all of it at the start (`"upfront"`), or at
@@ -263,6 +273,8 @@ export interface RenderContext {
 	formatDuration?: (minutes: number) => string;
 	/** Set to true when formatting step tokens to suppress quantity display. */
 	hideIngredientQty?: boolean;
+	/** The unit the temperatures are shown in (see `TemperatureUnit`). Since 1.7.0. */
+	temperatureUnit?: TemperatureUnit;
 	/** `text` format only: how to set parts apart (see `TextStyle`). */
 	textStyle?: TextStyle;
 	/**
