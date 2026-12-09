@@ -114,6 +114,19 @@ export type NutrientDef = (typeof NUTRIENTS)[number];
 export type NutrientKey = NutrientDef["key"];
 export type NutrientUnit = NutrientDef["unit"];
 
+type RequiredNutrientKey = Extract<NutrientDef, { required: true }>["key"];
+type OptionalNutrientKey = Exclude<NutrientKey, RequiredNutrientKey>;
+
+/**
+ * One nutrient profile: per 100 g for a database entry, per whole recipe /
+ * portion / 100 g for an analyzed one. A plain type over NUTRIENTS, without
+ * zod, so the JSON Schema generator can read it; `schemas.ts` checks that
+ * `NutritionSchema` validates exactly this shape. Re-exported by `./schemas`.
+ */
+export type Macros = { [K in RequiredNutrientKey]: number } & {
+	[K in OptionalNutrientKey]?: number;
+};
+
 /**
  * Salt, in grams, from sodium in milligrams (salt = sodium × 2.5), rounded to
  * two decimals: a pinch would read 0 at one.

@@ -1,14 +1,14 @@
 import type { z } from "zod";
-import type {
-	AnalyzerOptionsSchema,
-	IngredientDataSchema,
-	Macros,
-} from "./schemas";
+import type { Macros } from "./nutrients";
+import type { AnalyzerOptionsSchema, IngredientDataSchema } from "./schemas";
 
 export type AnalyzerOptions = z.infer<typeof AnalyzerOptionsSchema>;
 
 import type {
-	Usage,
+	IngredientUsage,
+	CookwareUsage,
+	ReferenceUsage,
+	AlternativeGroup,
 	ProcessedSection,
 	CompilationResult,
 	Warning,
@@ -58,8 +58,8 @@ export type IngredientData = z.infer<typeof IngredientDataSchema>;
 
 /**
  * The fields `analyze()` adds to a mention. Since 1.7.0, `AnalyzedUsage` is
- * `Usage & AnalyzedMentionFields` (a type, no longer an interface), because
- * `Usage` became a union of its kinds.
+ * a union of one analyzed type per kind of `Usage` (a type, no longer an
+ * interface), because `Usage` became a union of its kinds.
  */
 export interface AnalyzedMentionFields {
 	normalizedMass?: number;
@@ -69,19 +69,42 @@ export interface AnalyzedMentionFields {
 	bakersPercentage?: number;
 }
 
-export type AnalyzedUsage = Usage & AnalyzedMentionFields;
+type AnalyzerKey = keyof AnalyzedMentionFields;
+
+/**
+ * A kitchen type with the analyzer's fields taken from `AnalyzedMentionFields`
+ * alone: kitchen declares them too, deprecated, and an intersection would
+ * carry that deprecation into the analyzed types (in the editor and in the
+ * JSON Schema). One kind at a time, so the union stays discriminated.
+ */
+type Analyzed<T> = Omit<T, AnalyzerKey> & AnalyzedMentionFields;
+
+/** An analyzed ingredient mention. Since 1.7.0. */
+export type AnalyzedIngredientUsage = Analyzed<IngredientUsage>;
+/** An analyzed cookware mention. Since 1.7.0. */
+export type AnalyzedCookwareUsage = Analyzed<CookwareUsage>;
+/** An analyzed reference to an intermediate preparation. Since 1.7.0. */
+export type AnalyzedReferenceUsage = Analyzed<ReferenceUsage>;
+/** An analyzed alternative (`@a|@b`). Since 1.7.0. */
+export type AnalyzedAlternativeGroup = Analyzed<AlternativeGroup>;
+
+export type AnalyzedUsage =
+	| AnalyzedIngredientUsage
+	| AnalyzedCookwareUsage
+	| AnalyzedReferenceUsage
+	| AnalyzedAlternativeGroup;
 
 /**
  * A plain entry of the analyzed shopping list: one ingredient in one unit
  * ladder, with the mass of the mentions it gathers. Since 1.7.0.
  */
-export type AnalyzedShoppingListItem = ShoppingListItem & AnalyzedMentionFields;
+export type AnalyzedShoppingListItem = Analyzed<ShoppingListItem>;
 
 /**
  * A composite entry of the analyzed shopping list (`@jaune<@oeuf`): the
  * parent's mass is the sum of its children's, each weighed. Since 1.7.0.
  */
-export type AnalyzedCompositeItem = CompositeItem &
+export type AnalyzedCompositeItem = Omit<CompositeItem, AnalyzerKey | "usage"> &
 	AnalyzedMentionFields & {
 		usage: Partial<AnalyzedUsage>[];
 	};
