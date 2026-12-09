@@ -37,6 +37,44 @@ const { result: analyzed, missingIngredients } = analyze(compiled, myIngredientD
 
 `analyze()` is a pure function that never mutates its `result` argument. `AnalyzedCompilationResult` extends `CompilationResult`: same shape, plus per-usage `normalizedMass`, `conversionMethod`, `isEstimate`, `purchasingMass`, and `bakersPercentage` fields, along with a `metrics.nutrition` block. See [Data formats](/docs/reference/api/data-formats) for a fully annotated example.
 
+### Analyzed types
+
+<Since v="1.7.0" /> The fields `analyze()` adds are declared on the analyzer's own types, for mentions and for every entry of the shopping list:
+
+```typescript
+// ConversionMethod is exported by @gram-lang/kitchen
+type ConversionMethod =
+  | "physical" | "density" | "unit_weight" | "default"
+  | "explicit" | "estimate" | "relative";
+
+interface AnalyzedMentionFields {
+  normalizedMass?: number;          // grams
+  conversionMethod?: ConversionMethod;
+  isEstimate?: boolean;
+  purchasingMass?: number;          // grams bought, waste included
+  bakersPercentage?: number;
+}
+
+type AnalyzedUsage = Usage & AnalyzedMentionFields;
+type AnalyzedShoppingListItem = ShoppingListItem & AnalyzedMentionFields;
+type AnalyzedCompositeItem = CompositeItem & AnalyzedMentionFields & {
+  usage: Partial<AnalyzedUsage>[];
+};
+type AnalyzedShoppingEntry =
+  | AnalyzedUsage
+  | AnalyzedShoppingListItem
+  | AnalyzedCompositeItem;
+
+interface AnalyzedCompilationResult
+  extends Omit<CompilationResult, "sections" | "metrics"> {
+  sections: AnalyzedSection[];      // ingredients and cookware: AnalyzedUsage[]
+  shopping_list: AnalyzedShoppingEntry[];
+  metrics: CompilationResult["metrics"] & MassMetrics & { nutrition?: NutritionMetrics };
+}
+```
+
+Read these fields on the result of `analyze()`, through these types. Kitchen's `Usage`, `ShoppingListItem` and `CompositeItem` still declare them until 2.0.0, deprecated: `compile()` never sets them (see [`CompilationResult`](/docs/reference/api/kitchen#compilationresult)).
+
 ### `AnalyzerOptions`
 
 All enrichment flags default to enabled (via internal `!== false` checks): pass explicit `false` to opt out of a given enrichment pass.
@@ -101,7 +139,7 @@ The default base conversion factors used by `standardizeMass` and `convertUnit` 
 
 ```typescript
 function calculateNutrition(
-  ingredients: AnalyzedUsage[],
+  ingredients: NutritionItem[],     // AnalyzedShoppingEntry, or a composite with its children
   database: Record<string, IngredientData>,
   portions?: number,
   massStatus?: 'precise' | 'estimated' | 'incomplete',
