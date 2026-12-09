@@ -81,7 +81,8 @@ export interface TimingDelta {
 
 export interface SectionDelta {
 	change: "added" | "removed" | "changed";
-	title: string | null;
+	/** Absent when the section has no title. */
+	title?: string | null;
 	fromStepCount?: number;
 	toStepCount?: number;
 }
@@ -136,8 +137,8 @@ export interface ModuleDelta {
 export interface DiffResult {
 	hasChanges: boolean;
 	titleChanged: boolean;
-	fromTitle: string | null;
-	toTitle: string | null;
+	fromTitle?: string | null;
+	toTitle?: string | null;
 	meta: MetaDelta[];
 	ingredients: IngredientDelta[];
 	preparations: PrepDelta[];
@@ -184,7 +185,7 @@ function groupBy<T>(items: T[], keyOf: (item: T) => string): Map<string, T[]> {
 	return result;
 }
 
-function groupSectionsByKey<T extends { title: string | null }>(
+function groupSectionsByKey<T extends { title?: string | null }>(
 	sections: T[],
 ): Map<string, T[]> {
 	const result = new Map<string, T[]>();
