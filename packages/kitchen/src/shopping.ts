@@ -28,7 +28,12 @@ import {
 	termsTotal,
 	termValueNumber,
 } from "@gram-lang/i18n/units";
-import type { ProcessedSection, Registry, Usage } from "./types";
+import type {
+	ConversionMethod,
+	ProcessedSection,
+	Registry,
+	Usage,
+} from "./types";
 import type { CompilerOptions } from "./core";
 import { isPurchasableReference } from "./registry";
 import { usageIdOf } from "./usage-id";
@@ -86,7 +91,7 @@ export interface ShoppingListItem {
 	// Usage's own (see that type's comment), declared here too since
 	// analyze() enriches shopping-list items of every shape in place.
 	normalizedMass?: number;
-	conversionMethod?: string;
+	conversionMethod?: ConversionMethod;
 	isEstimate?: boolean;
 	purchasingMass?: number;
 	bakersPercentage?: number;
@@ -123,7 +128,7 @@ export interface CompositeItem {
 	// its children's own normalizedMass, not read off unit_weight) — see
 	// ShoppingListItem's identical fields for why they're declared here.
 	normalizedMass?: number;
-	conversionMethod?: string;
+	conversionMethod?: ConversionMethod;
 	isEstimate?: boolean;
 	purchasingMass?: number;
 }

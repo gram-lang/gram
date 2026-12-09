@@ -15,7 +15,6 @@ export * from "./shopping_aggregation";
 import type {
 	CompilationResult,
 	Usage,
-	ShoppingListItem,
 	RegistryEntry,
 	PercentFormula,
 	RatioFailure,
@@ -52,6 +51,7 @@ import {
 } from "@gram-lang/kitchen";
 import type {
 	AnalyzedCompilationResult,
+	AnalyzedShoppingEntry,
 	AnalyzedUsage,
 	AnalyzedSection,
 	IngredientData,
@@ -61,7 +61,7 @@ import type {
 	MassMetrics,
 } from "./types";
 import { calculateMassMetrics } from "./metrics";
-import { calculateNutrition, type NutritionItem } from "./nutrition";
+import { calculateNutrition } from "./nutrition";
 import {
 	analyzerConverter,
 	parseDensityOverrides,
@@ -82,15 +82,16 @@ import { usageIdOf, usageIdsOfItem } from "./usage_id";
  * across the section-level and shopping-list enrichment passes.
  */
 function standardizeUsageMass(
-	usage: Partial<Usage> & Pick<Usage, "id">,
+	usage: Partial<AnalyzedUsage>,
 	database: Record<string, IngredientData>,
 	overrides: Record<string, number>,
 	enableYieldCalculation: boolean,
 	lang?: string,
 ): void {
+	if (!usage.id) return;
 	const weighed = weighUsage(
 		termsOfUsage(usage),
-		usage,
+		{ id: usage.id, name: usage.name },
 		database,
 		overrides,
 		enableYieldCalculation,
@@ -113,7 +114,7 @@ function standardizeUsageMass(
  */
 function weighUsage(
 	terms: readonly Term[],
-	usage: Partial<Usage> & Pick<Usage, "id">,
+	usage: { id: string; name?: string },
 	database: Record<string, IngredientData>,
 	overrides: Record<string, number>,
 	enableYieldCalculation: boolean,
@@ -186,7 +187,7 @@ function standardizeSectionMasses(
 					);
 					if (opts.enableMassStandardization !== false) {
 						standardizeUsageMass(
-							opt as Partial<Usage> & Pick<Usage, "id">,
+							opt,
 							database,
 							overrides,
 							opts.enableYieldCalculation !== false,
@@ -259,10 +260,8 @@ function relativeEntries(sec: AnalyzedSection): RelativeEntry[] {
 		const earlier: AnalyzedUsage[] = [];
 		for (const opt of item.options) {
 			if (!isUsage(opt) || !opt.id) continue;
-			const option = opt as AnalyzedUsage;
-			if (option.formula)
-				entries.push({ usage: option, earlier: [...earlier] });
-			earlier.push(option);
+			if (opt.formula) entries.push({ usage: opt, earlier: [...earlier] });
+			earlier.push(opt);
 		}
 	}
 	return entries;
@@ -607,7 +606,7 @@ function resolveShare(
  */
 function shareOfEntry(
 	usage: AnalyzedUsage,
-	entry: ShoppingListItem,
+	entry: { unit?: string | null },
 	database: Record<string, IngredientData>,
 	overrides: Record<string, number>,
 	enableYieldCalculation: boolean,
@@ -649,7 +648,7 @@ function shareOfEntry(
  * ingredient (all its entries, one per unit, together), a composite parent,
  * or an alternative group, known by its options.
  */
-function entryKey(entry: CompilationResult["shopping_list"][number]): string {
+function entryKey(entry: AnalyzedShoppingEntry): string {
 	if (entry.type === "alternative" && "options" in entry) {
 		const ids = (entry.options ?? []).map((o) =>
 			isUsage(o) ? (usageIdOf(o) ?? "") : "",
@@ -661,9 +660,7 @@ function entryKey(entry: CompilationResult["shopping_list"][number]): string {
 }
 
 /** The `usageId`s an entry adds up: its usages, or its options. */
-function entryUsageIds(
-	entry: CompilationResult["shopping_list"][number],
-): string[] {
+function entryUsageIds(entry: AnalyzedShoppingEntry): string[] {
 	if (entry.type === "alternative" && "options" in entry) {
 		return (entry.options ?? []).flatMap((o) => {
 			const id = isUsage(o) ? usageIdOf(o) : undefined;
@@ -690,19 +687,20 @@ function entryUsageIds(
  * it again from the sections would lose that.
  */
 function withResolvedEntries(
-	list: CompilationResult["shopping_list"],
+	list: AnalyzedShoppingEntry[],
 	sections: AnalyzedSection[],
 	registry: CompilationResult["registry"],
 	resolved: Set<string>,
-): CompilationResult["shopping_list"] {
+): AnalyzedShoppingEntry[] {
 	if (resolved.size === 0) return list;
+	// `cleanObject` returns `unknown` (AUD-26): the list keeps its shape.
 	const rebuilt = cleanObject(
 		generateShoppingList(sections, {
 			ingredients: new Map(Object.entries(registry.ingredients)),
 			cookware: new Map(),
 			warnings: [],
 		}),
-	) as CompilationResult["shopping_list"];
+	) as AnalyzedShoppingEntry[];
 	const affected = new Set(
 		rebuilt
 			.filter((entry) => entryUsageIds(entry).some((id) => resolved.has(id)))
@@ -726,12 +724,12 @@ function withResolvedEntries(
  * "beurre"/"butter", or "100g" + "1 cup" of flour).
  */
 function enrichShoppingList(
-	shoppingList: CompilationResult["shopping_list"],
+	shoppingList: AnalyzedShoppingEntry[],
 	allRawIngredients: AnalyzedUsage[],
 	database: Record<string, IngredientData>,
 	overrides: Record<string, number>,
 	opts: AnalyzerOptions,
-): CompilationResult["shopping_list"] {
+): AnalyzedShoppingEntry[] {
 	shoppingList.forEach((item) => {
 		if (opts.enableMassStandardization !== false) {
 			if (
@@ -750,7 +748,7 @@ function enrichShoppingList(
 				for (const child of item.usage) {
 					if (!child.id) continue;
 					standardizeUsageMass(
-						child as Partial<Usage> & Pick<Usage, "id">,
+						child,
 						database,
 						overrides,
 						opts.enableYieldCalculation !== false,
@@ -789,7 +787,7 @@ function enrichShoppingList(
 					// A share resolved by pass 1.5 already carries its mass,
 					// copied from the section by `withResolvedEntries`: weighed
 					// again, it would lose its `relative` provenance.
-					if ((opt as AnalyzedUsage).conversionMethod === "relative") return;
+					if (opt.conversionMethod === "relative") return;
 					standardizeUsageMass(
 						opt,
 						database,
@@ -803,7 +801,7 @@ function enrichShoppingList(
 				// ingredient shape (ShoppingListItem), though the original code
 				// also defensively read Usage's singular `usageId` here, so
 				// this keeps accepting both rather than assuming which one.
-				const stdItem = item as ShoppingListItem & Partial<Usage>;
+				const stdItem = item;
 				const ownId = usageIdOf(stdItem);
 				const usageIds = usageIdsOfItem(stdItem) ?? (ownId ? [ownId] : []);
 				const usages = allRawIngredients.filter((u) => {
@@ -870,7 +868,7 @@ function enrichShoppingList(
  * after `enrichShoppingList` — it needs every item's final `normalizedMass`.
  */
 function applyBakersMath(
-	shoppingList: CompilationResult["shopping_list"],
+	shoppingList: AnalyzedShoppingEntry[],
 	sections: AnalyzedSection[],
 	opts: AnalyzerOptions,
 	warnings: CompilationResult["warnings"],
@@ -879,8 +877,7 @@ function applyBakersMath(
 
 	if (opts.enableBakersMath !== false) {
 		// Find reference by explicit option or by the `*` modifier
-		let bakersReferenceItem: CompilationResult["shopping_list"][number] | null =
-			null;
+		let bakersReferenceItem: AnalyzedShoppingEntry | null = null;
 		for (const item of shoppingList) {
 			if (
 				(opts.bakersReference && item.id === opts.bakersReference) ||
@@ -972,21 +969,15 @@ function resolvePortions(
  * fully-enriched shopping list, on every basis the recipe supports.
  */
 function estimateNutrition(
-	shoppingList: CompilationResult["shopping_list"],
+	shoppingList: AnalyzedShoppingEntry[],
 	database: Record<string, IngredientData>,
 	meta: CompilationResult["meta"],
 	massStatus: MassMetrics["massStatus"],
 	opts: AnalyzerOptions,
 ): NutritionMetrics | undefined {
 	if (opts.enableNutritionalEstimation === false) return undefined;
-	// shopping_list's declared type is kitchen's general
-	// (CompositeItem | ShoppingListItem | Usage)[] — wider than
-	// NutritionItem's AnalyzedUsage-based shape (e.g. `conversionMethod`
-	// is a specific literal union there, plain `string` in kitchen's
-	// type), but this analyzer-internal call always receives exactly the
-	// analyzer-populated values calculateNutrition expects.
 	return calculateNutrition(
-		shoppingList as NutritionItem[],
+		shoppingList,
 		database,
 		resolvePortions(meta, opts),
 		massStatus,
@@ -1046,7 +1037,7 @@ export function analyze(
 		sec.metrics = calculateMassMetrics(sec.ingredients);
 	});
 
-	let shopping_list = withResolvedEntries(
+	let shopping_list: AnalyzedShoppingEntry[] = withResolvedEntries(
 		result.shopping_list ? structuredClone(result.shopping_list) : [],
 		sections,
 		result.registry,
@@ -1082,10 +1073,9 @@ export function analyze(
 	// A proportional time resolved here (`~{4 min / @&cutlet}` with a unit
 	// weight) changes the schedule: laid out again on a copy, through the
 	// same functions as `compile`. The compiled result stays untouched.
-	const planned: Pick<
-		CompilationResult,
-		"sections" | "tasks" | "schedule" | "metrics"
-	> = {
+	const planned: Pick<CompilationResult, "tasks" | "schedule" | "metrics"> & {
+		sections: AnalyzedSection[];
+	} = {
 		sections,
 		tasks: result.tasks,
 		schedule: result.schedule,
@@ -1107,15 +1097,10 @@ export function analyze(
 	const analyzedResult: AnalyzedCompilationResult = {
 		...result,
 		warnings: allWarnings,
-		sections: planned.sections as AnalyzedSection[],
+		sections: planned.sections,
 		tasks: planned.tasks,
 		schedule: planned.schedule,
-		// shopping_list's working type is kitchen's general
-		// (CompositeItem | ShoppingListItem | Usage)[] throughout this
-		// function, but by this point every entry has actually been enriched
-		// with analyzer's fields (conversionMethod's specific literal values,
-		// etc.) — the same gap as the calculateNutrition() call above.
-		shopping_list: shopping_list as AnalyzedCompilationResult["shopping_list"],
+		shopping_list,
 		metrics: {
 			...planned.metrics,
 			...globalMassMetrics,

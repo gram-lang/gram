@@ -1,12 +1,15 @@
-import type { IngredientData } from "./types";
+import type {
+	AnalyzedShoppingEntry,
+	AnalyzedShoppingListItem,
+	IngredientData,
+} from "./types";
 import { resolveCanonicalId } from "./ingredient_db";
 import { roundQuantity, slugify } from "@gram-lang/kitchen";
-import type { CompilationResult, ShoppingListItem } from "@gram-lang/kitchen";
 import { usageIdsOfItem } from "./usage_id";
 
-type ShoppingListEntry = CompilationResult["shopping_list"][number];
-
-function isStandardItem(item: ShoppingListEntry): item is ShoppingListItem {
+function isStandardItem(
+	item: AnalyzedShoppingEntry,
+): item is AnalyzedShoppingListItem {
 	return (
 		!!item &&
 		item.type !== "composite" &&
@@ -42,7 +45,7 @@ function resolveDisplayName(
  * over the middle. `undefined` when no entry is a range.
  */
 function massRange(
-	items: ShoppingListItem[],
+	items: AnalyzedShoppingListItem[],
 ): { min: number; max: number } | undefined {
 	if (!items.some((i) => i.range)) return undefined;
 	let min = 0;
@@ -76,11 +79,11 @@ function massRange(
  * `@gram-lang/kitchen`.
  */
 export function aggregateShoppingList(
-	shoppingList: ShoppingListEntry[],
+	shoppingList: AnalyzedShoppingEntry[],
 	database: Record<string, IngredientData>,
-): ShoppingListEntry[] {
-	const passthrough: ShoppingListEntry[] = [];
-	const standard: ShoppingListItem[] = [];
+): AnalyzedShoppingEntry[] {
+	const passthrough: AnalyzedShoppingEntry[] = [];
+	const standard: AnalyzedShoppingListItem[] = [];
 
 	shoppingList.forEach((item) => {
 		if (isStandardItem(item)) standard.push(item);
@@ -88,7 +91,7 @@ export function aggregateShoppingList(
 	});
 
 	const order: string[] = [];
-	const groups = new Map<string, ShoppingListItem[]>();
+	const groups = new Map<string, AnalyzedShoppingListItem[]>();
 	standard.forEach((item) => {
 		// Trust the compiler-assigned id first when it's already a real
 		// database key — needed for a stocked import's synthetic leaf, whose
@@ -108,7 +111,7 @@ export function aggregateShoppingList(
 		groups.get(canonicalId)!.push(item);
 	});
 
-	const result: ShoppingListEntry[] = [];
+	const result: AnalyzedShoppingEntry[] = [];
 	order.forEach((canonicalId) => {
 		const items = groups.get(canonicalId)!;
 		const canonicalName = database[canonicalId]?.name;
@@ -136,7 +139,7 @@ export function aggregateShoppingList(
 				0,
 			);
 
-			const merged: ShoppingListItem = {
+			const merged: AnalyzedShoppingListItem = {
 				id: canonicalId,
 				name: resolveDisplayName(
 					items[0]!.name ?? items[0]!.id,

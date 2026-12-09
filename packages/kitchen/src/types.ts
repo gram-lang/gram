@@ -131,6 +131,19 @@ export interface Context {
 }
 
 /**
+ * How `analyze()` (`@gram-lang/analyzer`) weighed a mention or a shopping
+ * entry: `compile` never sets it. Since 1.7.0.
+ */
+export type ConversionMethod =
+	| "physical"
+	| "density"
+	| "unit_weight"
+	| "default"
+	| "explicit"
+	| "estimate"
+	| "relative";
+
+/**
  * The fields every mention can carry, whatever it is. The four kinds below
  * all extend it, so reading `usage.qty` or `usage.options` on a `Usage`
  * still type-checks; the kinds only narrow `type`, `id`, `name` and
@@ -176,7 +189,7 @@ export interface MentionFields {
 	// @remove-in: 2.0.0 [json-internal-usage-ids]
 	_usageId?: string;
 	normalizedMass?: number;
-	conversionMethod?: string;
+	conversionMethod?: ConversionMethod;
 	isEstimate?: boolean;
 	purchasingMass?: number;
 	// Set by @gram-lang/analyzer, not by kitchen itself — declared here like
