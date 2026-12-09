@@ -45,12 +45,18 @@
       "_usageIds": [
         "1"
       ],
+      "usageIds": [
+        "1"
+      ],
       "qty": 6
     },
     {
       "id": "sugar",
       "name": "sugar",
       "_usageIds": [
+        "2"
+      ],
+      "usageIds": [
         "2"
       ],
       "qty": 100,
@@ -62,6 +68,9 @@
       "_usageIds": [
         "3"
       ],
+      "usageIds": [
+        "3"
+      ],
       "qty": 500,
       "unit": "ml"
     },
@@ -69,6 +78,9 @@
       "id": "almond-flour",
       "name": "almond flour",
       "_usageIds": [
+        "5"
+      ],
+      "usageIds": [
         "5"
       ],
       "qty": 100,
@@ -79,6 +91,7 @@
     {
       "id": "tart",
       "_usageId": "6",
+      "usageId": "6",
       "fixed": false
     }
   ],
@@ -89,17 +102,20 @@
         {
           "id": "egg-yolks",
           "_usageId": "1",
+          "usageId": "1",
           "qty": 6
         },
         {
           "id": "sugar",
           "_usageId": "2",
+          "usageId": "2",
           "qty": 100,
           "unit": "g"
         },
         {
           "id": "milk",
           "_usageId": "3",
+          "usageId": "3",
           "qty": 500,
           "unit": "ml"
         }
@@ -113,12 +129,14 @@
             {
               "id": "egg-yolks",
               "_usageId": "1",
+              "usageId": "1",
               "qty": 6
             },
             "with ",
             {
               "id": "sugar",
               "_usageId": "2",
+              "usageId": "2",
               "qty": 100,
               "unit": "g"
             },
@@ -126,6 +144,7 @@
             {
               "id": "milk",
               "_usageId": "3",
+              "usageId": "3",
               "qty": 500,
               "unit": "ml"
             },
@@ -187,12 +206,14 @@
           "id": "cream",
           "name": "cream",
           "_usageId": "4",
+          "usageId": "4",
           "qty": 300,
           "unit": "g"
         },
         {
           "id": "almond-flour",
           "_usageId": "5",
+          "usageId": "5",
           "qty": 100,
           "unit": "g"
         }
@@ -208,6 +229,7 @@
               "id": "cream",
               "name": "cream",
               "_usageId": "4",
+              "usageId": "4",
               "qty": 300,
               "unit": "g"
             },
@@ -215,6 +237,7 @@
             {
               "id": "almond-flour",
               "_usageId": "5",
+              "usageId": "5",
               "qty": 100,
               "unit": "g"
             },
@@ -236,6 +259,7 @@
         {
           "id": "tart",
           "_usageId": "6",
+          "usageId": "6",
           "fixed": false
         }
       ],
@@ -247,6 +271,7 @@
             {
               "id": "tart",
               "_usageId": "6",
+              "usageId": "6",
               "fixed": false
             },
             "tin and bake ",

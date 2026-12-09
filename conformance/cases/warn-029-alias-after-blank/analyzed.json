@@ -29,6 +29,9 @@
       "name": "salt",
       "_usageIds": [
         "1"
+      ],
+      "usageIds": [
+        "1"
       ]
     },
     {
@@ -36,12 +39,18 @@
       "name": "dry",
       "_usageIds": [
         "2"
+      ],
+      "usageIds": [
+        "2"
       ]
     },
     {
       "id": "pepper",
       "name": "pepper",
       "_usageIds": [
+        "4"
+      ],
+      "usageIds": [
         "4"
       ],
       "qty": 1,
@@ -55,6 +64,7 @@
     {
       "id": "big",
       "_usageId": "3",
+      "usageId": "3",
       "fixed": false
     }
   ],
@@ -64,15 +74,18 @@
       "ingredients": [
         {
           "id": "salt",
-          "_usageId": "1"
+          "_usageId": "1",
+          "usageId": "1"
         },
         {
           "id": "dry",
-          "_usageId": "2"
+          "_usageId": "2",
+          "usageId": "2"
         },
         {
           "id": "pepper",
           "_usageId": "4",
+          "usageId": "4",
           "qty": 1,
           "unit": "g",
           "alias": "black",
@@ -85,6 +98,7 @@
         {
           "id": "big",
           "_usageId": "3",
+          "usageId": "3",
           "fixed": false
         }
       ],
@@ -95,12 +109,14 @@
             "Add ",
             {
               "id": "salt",
-              "_usageId": "1"
+              "_usageId": "1",
+              "usageId": "1"
             },
             ": fine{2 g} and ",
             {
               "id": "dry",
-              "_usageId": "2"
+              "_usageId": "2",
+              "usageId": "2"
             },
             "white wine: wine{10 ml}."
           ],
@@ -117,12 +133,14 @@
             {
               "id": "big",
               "_usageId": "3",
+              "usageId": "3",
               "fixed": false
             },
             "pan: hot{}, then add ",
             {
               "id": "pepper",
               "_usageId": "4",
+              "usageId": "4",
               "qty": 1,
               "unit": "g",
               "alias": "black",

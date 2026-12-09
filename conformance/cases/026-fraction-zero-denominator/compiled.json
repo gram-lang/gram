@@ -21,6 +21,9 @@
       "_usageIds": [
         "1"
       ],
+      "usageIds": [
+        "1"
+      ],
       "variable_entries": [
         "cups"
       ]
@@ -34,6 +37,7 @@
         {
           "id": "flour",
           "_usageId": "1",
+          "usageId": "1",
           "unit": "cups"
         }
       ],
@@ -46,6 +50,7 @@
             {
               "id": "flour",
               "_usageId": "1",
+              "usageId": "1",
               "unit": "cups"
             },
             "."

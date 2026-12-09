@@ -51,6 +51,9 @@
       "_usageIds": [
         "1"
       ],
+      "usageIds": [
+        "1"
+      ],
       "qty": 1.5,
       "unit": "kg",
       "normalizedMass": 1500,
@@ -61,6 +64,9 @@
       "id": "salt",
       "name": "salt",
       "_usageIds": [
+        "2"
+      ],
+      "usageIds": [
         "2"
       ],
       "qty": 0.13,
@@ -75,6 +81,9 @@
       "_usageIds": [
         "3"
       ],
+      "usageIds": [
+        "3"
+      ],
       "qty": 1,
       "unit": "kg",
       "normalizedMass": 1000,
@@ -85,6 +94,9 @@
       "id": "milk",
       "name": "milk",
       "_usageIds": [
+        "4"
+      ],
+      "usageIds": [
         "4"
       ],
       "qty": 0.63,
@@ -100,6 +112,9 @@
       "_usageIds": [
         "5"
       ],
+      "usageIds": [
+        "5"
+      ],
       "relative": true,
       "qty": 187.5,
       "unit": "g",
@@ -112,6 +127,7 @@
     {
       "id": "board",
       "_usageId": "6",
+      "usageId": "6",
       "qty": 1,
       "fixed": false
     }
@@ -123,6 +139,7 @@
         {
           "id": "flour",
           "_usageId": "1",
+          "usageId": "1",
           "qty": 1.5,
           "unit": "kg",
           "conversionMethod": "physical",
@@ -132,6 +149,7 @@
         {
           "id": "salt",
           "_usageId": "2",
+          "usageId": "2",
           "qty": 0.125,
           "unit": "kg",
           "conversionMethod": "physical",
@@ -141,6 +159,7 @@
         {
           "id": "butter",
           "_usageId": "3",
+          "usageId": "3",
           "qty": 1,
           "unit": "kg",
           "conversionMethod": "physical",
@@ -150,6 +169,7 @@
         {
           "id": "milk",
           "_usageId": "4",
+          "usageId": "4",
           "qty": {
             "type": "range",
             "value": 0.625,
@@ -164,6 +184,7 @@
         {
           "id": "water",
           "_usageId": "5",
+          "usageId": "5",
           "qty": {
             "type": "single",
             "value": 187.5
@@ -186,6 +207,7 @@
         {
           "id": "board",
           "_usageId": "6",
+          "usageId": "6",
           "qty": 1,
           "fixed": false
         }
@@ -198,6 +220,7 @@
             {
               "id": "flour",
               "_usageId": "1",
+              "usageId": "1",
               "qty": 1.5,
               "unit": "kg",
               "normalizedMass": 1500,
@@ -208,6 +231,7 @@
             {
               "id": "salt",
               "_usageId": "2",
+              "usageId": "2",
               "qty": 0.125,
               "unit": "kg",
               "normalizedMass": 125,
@@ -218,6 +242,7 @@
             {
               "id": "butter",
               "_usageId": "3",
+              "usageId": "3",
               "qty": 1,
               "unit": "kg",
               "normalizedMass": 1000,
@@ -228,6 +253,7 @@
             {
               "id": "milk",
               "_usageId": "4",
+              "usageId": "4",
               "qty": {
                 "type": "range",
                 "value": 0.625,
@@ -243,6 +269,7 @@
             {
               "id": "water",
               "_usageId": "5",
+              "usageId": "5",
               "qty": {
                 "type": "single",
                 "value": 187.5
@@ -275,6 +302,7 @@
             {
               "id": "board",
               "_usageId": "6",
+              "usageId": "6",
               "qty": 1,
               "fixed": false
             },
@@ -322,7 +350,8 @@
           "type": "reference",
           "id": "dough",
           "name": "dough",
-          "_usageId": "7"
+          "_usageId": "7",
+          "usageId": "7"
         }
       ],
       "cookware": [],
@@ -335,7 +364,8 @@
               "type": "reference",
               "id": "dough",
               "name": "dough",
-              "_usageId": "7"
+              "_usageId": "7",
+              "usageId": "7"
             },
             "at ",
             {

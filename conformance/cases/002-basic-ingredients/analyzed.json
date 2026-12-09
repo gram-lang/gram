@@ -39,6 +39,9 @@
       "_usageIds": [
         "2"
       ],
+      "usageIds": [
+        "2"
+      ],
       "qty": 200,
       "unit": "g",
       "normalizedMass": 200,
@@ -51,6 +54,9 @@
       "_usageIds": [
         "3"
       ],
+      "usageIds": [
+        "3"
+      ],
       "qty": 200,
       "unit": "ml"
     },
@@ -60,12 +66,18 @@
       "_usageIds": [
         "4"
       ],
+      "usageIds": [
+        "4"
+      ],
       "qty": 2
     },
     {
       "id": "salt",
       "name": "salt",
       "_usageIds": [
+        "5"
+      ],
+      "usageIds": [
         "5"
       ]
     }
@@ -74,6 +86,7 @@
     {
       "id": "bowl",
       "_usageId": "1",
+      "usageId": "1",
       "fixed": false
     }
   ],
@@ -84,6 +97,7 @@
         {
           "id": "flour",
           "_usageId": "2",
+          "usageId": "2",
           "qty": 200,
           "unit": "g",
           "conversionMethod": "physical",
@@ -93,23 +107,27 @@
         {
           "id": "milk",
           "_usageId": "3",
+          "usageId": "3",
           "qty": 200,
           "unit": "ml"
         },
         {
           "id": "egg",
           "_usageId": "4",
+          "usageId": "4",
           "qty": 2
         },
         {
           "id": "salt",
-          "_usageId": "5"
+          "_usageId": "5",
+          "usageId": "5"
         }
       ],
       "cookware": [
         {
           "id": "bowl",
           "_usageId": "1",
+          "usageId": "1",
           "fixed": false
         }
       ],
@@ -121,12 +139,14 @@
             {
               "id": "bowl",
               "_usageId": "1",
+              "usageId": "1",
               "fixed": false
             },
             ", mix ",
             {
               "id": "flour",
               "_usageId": "2",
+              "usageId": "2",
               "qty": 200,
               "unit": "g",
               "normalizedMass": 200,
@@ -137,6 +157,7 @@
             {
               "id": "milk",
               "_usageId": "3",
+              "usageId": "3",
               "qty": 200,
               "unit": "ml"
             },
@@ -144,12 +165,14 @@
             {
               "id": "egg",
               "_usageId": "4",
+              "usageId": "4",
               "qty": 2
             },
             "and a pinch of ",
             {
               "id": "salt",
-              "_usageId": "5"
+              "_usageId": "5",
+              "usageId": "5"
             },
             "."
           ],

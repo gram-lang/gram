@@ -36,6 +36,9 @@
       "_usageIds": [
         "1"
       ],
+      "usageIds": [
+        "1"
+      ],
       "qty": 100,
       "unit": "g",
       "normalizedMass": 100,
@@ -46,6 +49,9 @@
       "id": "butter",
       "name": "butter",
       "_usageIds": [
+        "2"
+      ],
+      "usageIds": [
         "2"
       ],
       "qty": 25,
@@ -63,6 +69,7 @@
         {
           "id": "flour",
           "_usageId": "1",
+          "usageId": "1",
           "qty": 100,
           "unit": "g",
           "conversionMethod": "physical",
@@ -72,6 +79,7 @@
         {
           "id": "butter",
           "_usageId": "2",
+          "usageId": "2",
           "qty": 25,
           "unit": "g",
           "conversionMethod": "physical",
@@ -88,6 +96,7 @@
             {
               "id": "flour",
               "_usageId": "1",
+              "usageId": "1",
               "qty": 100,
               "unit": "g",
               "normalizedMass": 100,
@@ -98,6 +107,7 @@
             {
               "id": "butter",
               "_usageId": "2",
+              "usageId": "2",
               "qty": 25,
               "unit": "g",
               "normalizedMass": 25,
@@ -134,6 +144,7 @@
           "id": "mid-pate",
           "name": "mid$pate",
           "_usageId": "3",
+          "usageId": "3",
           "qty": 250,
           "unit": "g",
           "conversionMethod": "physical",
@@ -152,6 +163,7 @@
               "id": "mid-pate",
               "name": "mid$pate",
               "_usageId": "3",
+              "usageId": "3",
               "qty": 250,
               "unit": "g",
               "normalizedMass": 250,
@@ -189,6 +201,7 @@
           "id": "mid",
           "name": "mid",
           "_usageId": "4",
+          "usageId": "4",
           "qty": 250,
           "unit": "g",
           "conversionMethod": "physical",
@@ -207,6 +220,7 @@
               "id": "mid",
               "name": "mid",
               "_usageId": "4",
+              "usageId": "4",
               "qty": 250,
               "unit": "g",
               "normalizedMass": 250,

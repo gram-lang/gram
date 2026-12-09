@@ -37,6 +37,7 @@
         {
           "id": "juice",
           "_usageId": "1",
+          "usageId": "1",
           "composite": {
             "parent": "lemon",
             "quantity": {
@@ -58,6 +59,7 @@
             {
               "id": "juice",
               "_usageId": "1",
+              "usageId": "1",
               "composite": {
                 "parent": "lemon",
                 "quantity": {

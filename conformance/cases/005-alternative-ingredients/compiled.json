@@ -25,11 +25,13 @@
         {
           "id": "egg",
           "_usageId": "1",
+          "usageId": "1",
           "qty": 2
         },
         {
           "id": "egg-substitute",
           "_usageId": "2",
+          "usageId": "2",
           "qty": 2
         }
       ]
@@ -47,11 +49,13 @@
             {
               "id": "egg",
               "_usageId": "1",
+              "usageId": "1",
               "qty": 2
             },
             {
               "id": "egg-substitute",
               "_usageId": "2",
+              "usageId": "2",
               "qty": 2
             }
           ]
@@ -70,11 +74,13 @@
                 {
                   "id": "egg",
                   "_usageId": "1",
+                  "usageId": "1",
                   "qty": 2
                 },
                 {
                   "id": "egg-substitute",
                   "_usageId": "2",
+                  "usageId": "2",
                   "qty": 2
                 }
               ]

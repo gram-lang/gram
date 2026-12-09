@@ -31,6 +31,7 @@ import {
 import type { ProcessedSection, Registry, Usage } from "./types";
 import type { CompilerOptions } from "./core";
 import { isPurchasableReference } from "./registry";
+import { usageIdOf } from "./usage-id";
 
 export interface ShoppingListItem {
 	// Never actually set at construction — a plain aggregated ingredient has
@@ -64,6 +65,12 @@ export interface ShoppingListItem {
 	// so code that read it keeps type-checking.
 	otherUnits?: Record<string, number>;
 	variableParts?: string[];
+	/**
+	 * The `usageId` of every mention this entry gathers. Since 1.7.0.
+	 */
+	usageIds?: string[];
+	/** @deprecated Since 1.7.0, will be removed in 2.0.0. Read `usageIds` instead (same value). (Ref: json-internal-usage-ids) */
+	// @remove-in: 2.0.0 [json-internal-usage-ids]
 	_usageIds?: string[];
 	allFixed?: boolean;
 	isRelative?: boolean;
@@ -305,8 +312,9 @@ export function generateShoppingList(
 
 			const subId = item.id;
 			// A child split by ladder (`byLadder`) draws on its parent once.
-			if (!item._usageId || !sharedParent.has(item._usageId)) {
-				if (item._usageId) sharedParent.add(item._usageId);
+			const usageId = usageIdOf(item);
+			if (!usageId || !sharedParent.has(usageId)) {
+				if (usageId) sharedParent.add(usageId);
 				const drawn = comp.subTerms.get(subId);
 				if (drawn) drawn.push(...draw);
 				else comp.subTerms.set(subId, [...draw]);
@@ -363,13 +371,14 @@ export function generateShoppingList(
 				name: name,
 				unit: unit,
 				variableParts: [],
-				_usageIds: [],
+				usageIds: [],
 			});
 		}
 
 		const existing = listMap.get(key)!;
-		if (item._usageId) {
-			existing._usageIds!.push(item._usageId);
+		const usageId = usageIdOf(item);
+		if (usageId) {
+			existing.usageIds!.push(usageId);
 		}
 
 		// Track whether every contributing usage is protected (@= or a
@@ -415,8 +424,9 @@ export function generateShoppingList(
 			id: item.id,
 			name: item.name,
 		};
-		if (item._usageIds && item._usageIds.length > 0) {
-			res._usageIds = item._usageIds;
+		if (item.usageIds && item.usageIds.length > 0) {
+			res._usageIds = [...item.usageIds]; // @remove-in: 2.0.0 [json-internal-usage-ids]
+			res.usageIds = item.usageIds;
 		}
 		if (item.allFixed) res.fixed = true;
 		if (item.isRelative) res.relative = true;

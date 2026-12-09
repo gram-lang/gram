@@ -70,6 +70,7 @@ import {
 import { getIngredientData } from "./ingredient_db";
 import { aggregateShoppingList } from "./shopping_aggregation";
 import { checkAnalyzerOptions } from "./options";
+import { usageIdOf, usageIdsOfItem } from "./usage_id";
 
 /**
  * Standardizes a single ingredient-shaped usage's mass in place (qty/unit/
@@ -358,7 +359,7 @@ function wholeUseMass(
  * @&butter}`), which then wins over the section's own mentions.
  *
  * Returns whether a proportional time changed (the schedule is laid out
- * again) and the `_usageId` of each usage it resolved that kitchen had
+ * again) and the `usageId` of each usage it resolved that kitchen had
  * left waiting (`withResolvedEntries` builds their shopping entries again).
  */
 function resolveRelativeQuantities(
@@ -451,8 +452,8 @@ function resolveRelativeQuantities(
 		);
 
 		for (const { usage } of pending) {
-			if (usage._usageId && !isPendingUsage(usage))
-				resolved.add(usage._usageId);
+			const id = usageIdOf(usage);
+			if (id && !isPendingUsage(usage)) resolved.add(id);
 		}
 		sec.metrics = calculateMassMetrics(sec.ingredients);
 	}
@@ -598,7 +599,7 @@ function resolveShare(
 
 /**
  * Pass 1.8: syncs analyzed values back into step content objects using
- * `_usageId` (because cleanObject deep clones during compilation,
+ * `usageId` (because cleanObject deep clones during compilation,
  * referential integrity between a section's ingredient list and its steps'
  * inline mentions is lost, so this re-links them by id).
  */
@@ -606,21 +607,22 @@ function syncEnrichedFieldsIntoSteps(sections: AnalyzedSection[]): void {
 	sections.forEach((sec) => {
 		const usageMap = new Map<string, AnalyzedUsage>();
 		sec.ingredients.forEach((i) => {
-			if (i._usageId) usageMap.set(i._usageId, i);
+			const id = usageIdOf(i);
+			if (id) usageMap.set(id, i);
 			// An alternative's own options carry the analyzed data (the group
 			// itself has no single mass) — register them too, so the group's
 			// inline step-text mention can look each option up the same way.
 			if (i.type === "alternative" && Array.isArray(i.options)) {
 				i.options.forEach((opt) => {
-					if (isUsage(opt) && opt._usageId) {
-						usageMap.set(opt._usageId, opt as AnalyzedUsage);
-					}
+					const optId = isUsage(opt) ? usageIdOf(opt) : undefined;
+					if (optId) usageMap.set(optId, opt as AnalyzedUsage);
 				});
 			}
 		});
 		if (sec.cookware) {
 			sec.cookware.forEach((c) => {
-				if (c._usageId) usageMap.set(c._usageId, c);
+				const id = usageIdOf(c);
+				if (id) usageMap.set(id, c);
 			});
 		}
 
@@ -653,16 +655,16 @@ function syncEnrichedFieldsIntoSteps(sections: AnalyzedSection[]): void {
 					) {
 						contentItem.options.forEach((opt) => {
 							if (!isUsage(opt)) return;
-							const enriched = opt._usageId
-								? usageMap.get(opt._usageId)
-								: undefined;
+							const optId = usageIdOf(opt);
+							const enriched = optId ? usageMap.get(optId) : undefined;
 							if (enriched) syncEnrichedFields(opt, enriched);
 						});
 						return;
 					}
 
-					if (contentItem._usageId) {
-						const enriched = usageMap.get(contentItem._usageId);
+					const itemId = usageIdOf(contentItem);
+					if (itemId) {
+						const enriched = usageMap.get(itemId);
 						if (enriched) syncEnrichedFields(contentItem, enriched);
 					}
 				});
@@ -725,7 +727,7 @@ function shareOfEntry(
 function entryKey(entry: CompilationResult["shopping_list"][number]): string {
 	if (entry.type === "alternative" && "options" in entry) {
 		const ids = (entry.options ?? []).map((o) =>
-			isUsage(o) ? (o._usageId ?? "") : "",
+			isUsage(o) ? (usageIdOf(o) ?? "") : "",
 		);
 		return `alternative:${ids.join(",")}`;
 	}
@@ -733,17 +735,20 @@ function entryKey(entry: CompilationResult["shopping_list"][number]): string {
 	return `ingredient:${entry.id}`;
 }
 
-/** The `_usageId`s an entry adds up: its usages, or its options. */
-function usageIdsOf(
+/** The `usageId`s an entry adds up: its usages, or its options. */
+function entryUsageIds(
 	entry: CompilationResult["shopping_list"][number],
 ): string[] {
 	if (entry.type === "alternative" && "options" in entry) {
-		return (entry.options ?? []).flatMap((o) =>
-			isUsage(o) && o._usageId ? [o._usageId] : [],
-		);
+		return (entry.options ?? []).flatMap((o) => {
+			const id = isUsage(o) ? usageIdOf(o) : undefined;
+			return id ? [id] : [];
+		});
 	}
-	if ("_usageIds" in entry && entry._usageIds) return entry._usageIds;
-	return "_usageId" in entry && entry._usageId ? [entry._usageId] : [];
+	const ids = usageIdsOfItem(entry);
+	if (ids) return ids;
+	const id = usageIdOf(entry);
+	return id ? [id] : [];
 }
 
 /**
@@ -775,7 +780,7 @@ function withResolvedEntries(
 	) as CompilationResult["shopping_list"];
 	const affected = new Set(
 		rebuilt
-			.filter((entry) => usageIdsOf(entry).some((id) => resolved.has(id)))
+			.filter((entry) => entryUsageIds(entry).some((id) => resolved.has(id)))
 			.map(entryKey),
 	);
 	const placed = new Set<string>();
@@ -871,14 +876,15 @@ function enrichShoppingList(
 			} else {
 				// Neither composite nor alternative — the plain aggregated-
 				// ingredient shape (ShoppingListItem), though the original code
-				// also defensively read Usage's singular `_usageId` here, so
+				// also defensively read Usage's singular `usageId` here, so
 				// this keeps accepting both rather than assuming which one.
 				const stdItem = item as ShoppingListItem & Partial<Usage>;
-				const usageIds =
-					stdItem._usageIds || (stdItem._usageId ? [stdItem._usageId] : []);
-				const usages = allRawIngredients.filter(
-					(u) => u._usageId && usageIds.includes(u._usageId),
-				);
+				const ownId = usageIdOf(stdItem);
+				const usageIds = usageIdsOfItem(stdItem) ?? (ownId ? [ownId] : []);
+				const usages = allRawIngredients.filter((u) => {
+					const id = usageIdOf(u);
+					return id !== undefined && usageIds.includes(id);
+				});
 				let totalMass = 0;
 				let totalPurchasing = 0;
 				let hasEstimate = false;

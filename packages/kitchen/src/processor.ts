@@ -935,8 +935,10 @@ function processReference(
 		type: "reference",
 		id,
 		name: cleanName,
-		_usageId: nextUsageId(ctx.usageCounter),
 	};
+	const usageId = nextUsageId(ctx.usageCounter);
+	obj._usageId = usageId; // @remove-in: 2.0.0 [json-internal-usage-ids]
+	obj.usageId = usageId;
 
 	if (item.quantity) {
 		if (item.quantity.type === ASTNodeType.Quantity) {

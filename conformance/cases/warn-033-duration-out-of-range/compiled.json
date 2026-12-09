@@ -17,6 +17,9 @@
       "_usageIds": [
         "1"
       ],
+      "usageIds": [
+        "1"
+      ],
       "qty": 1,
       "unit": "l"
     }
@@ -29,6 +32,7 @@
         {
           "id": "wine",
           "_usageId": "1",
+          "usageId": "1",
           "qty": 1,
           "unit": "l"
         }
@@ -42,6 +46,7 @@
             {
               "id": "wine",
               "_usageId": "1",
+              "usageId": "1",
               "qty": 1,
               "unit": "l"
             },

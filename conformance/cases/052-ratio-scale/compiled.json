@@ -30,6 +30,9 @@
       "_usageIds": [
         "1"
       ],
+      "usageIds": [
+        "1"
+      ],
       "qty": 2,
       "unit": "kg"
     },
@@ -37,6 +40,9 @@
       "id": "salt",
       "name": "salt",
       "_usageIds": [
+        "2"
+      ],
+      "usageIds": [
         "2"
       ],
       "relative": true,
@@ -49,6 +55,9 @@
       "_usageIds": [
         "3"
       ],
+      "usageIds": [
+        "3"
+      ],
       "fixed": true,
       "qty": 2,
       "unit": "g"
@@ -57,6 +66,9 @@
       "id": "chili",
       "name": "chili",
       "_usageIds": [
+        "4"
+      ],
+      "usageIds": [
         "4"
       ],
       "relative": true,
@@ -71,12 +83,14 @@
         {
           "id": "roast",
           "_usageId": "1",
+          "usageId": "1",
           "qty": 2,
           "unit": "kg"
         },
         {
           "id": "salt",
           "_usageId": "2",
+          "usageId": "2",
           "qty": {
             "type": "single",
             "value": 30
@@ -116,6 +130,7 @@
         {
           "id": "pepper",
           "_usageId": "3",
+          "usageId": "3",
           "qty": 2,
           "unit": "g",
           "fixed": true
@@ -123,6 +138,7 @@
         {
           "id": "chili",
           "_usageId": "4",
+          "usageId": "4",
           "qty": {
             "type": "single",
             "value": 2
@@ -167,6 +183,7 @@
             {
               "id": "roast",
               "_usageId": "1",
+              "usageId": "1",
               "qty": 2,
               "unit": "kg"
             },
@@ -174,6 +191,7 @@
             {
               "id": "salt",
               "_usageId": "2",
+              "usageId": "2",
               "qty": {
                 "type": "single",
                 "value": 30
@@ -214,6 +232,7 @@
             {
               "id": "pepper",
               "_usageId": "3",
+              "usageId": "3",
               "qty": 2,
               "unit": "g",
               "fixed": true
@@ -222,6 +241,7 @@
             {
               "id": "chili",
               "_usageId": "4",
+              "usageId": "4",
               "qty": {
                 "type": "single",
                 "value": 2

@@ -18,7 +18,8 @@
           "type": "reference",
           "id": "ghost",
           "name": "ghost",
-          "_usageId": "1"
+          "_usageId": "1",
+          "usageId": "1"
         }
       ],
       "cookware": [],
@@ -31,7 +32,8 @@
               "type": "reference",
               "id": "ghost",
               "name": "ghost",
-              "_usageId": "1"
+              "_usageId": "1",
+              "usageId": "1"
             },
             "."
           ],

@@ -27,6 +27,9 @@
       "_usageIds": [
         "1"
       ],
+      "usageIds": [
+        "1"
+      ],
       "qty": 100,
       "unit": "g",
       "multiUnit": true
@@ -35,6 +38,9 @@
       "id": "eau",
       "name": "eau",
       "_usageIds": [
+        "2"
+      ],
+      "usageIds": [
         "2"
       ],
       "relative": true,
@@ -49,6 +55,9 @@
       "_usageIds": [
         "3"
       ],
+      "usageIds": [
+        "3"
+      ],
       "qty": 200,
       "unit": "g",
       "multiUnit": true
@@ -57,6 +66,9 @@
       "id": "farine",
       "name": "farine",
       "_usageIds": [
+        "4"
+      ],
+      "usageIds": [
         "4"
       ],
       "relative": true,
@@ -74,12 +86,14 @@
         {
           "id": "farine",
           "_usageId": "1",
+          "usageId": "1",
           "qty": 100,
           "unit": "g"
         },
         {
           "id": "eau",
           "_usageId": "2",
+          "usageId": "2",
           "qty": {
             "type": "RelativeQuantity",
             "percent": 70,
@@ -109,6 +123,7 @@
             {
               "id": "farine",
               "_usageId": "1",
+              "usageId": "1",
               "qty": 100,
               "unit": "g"
             },
@@ -126,6 +141,7 @@
             {
               "id": "eau",
               "_usageId": "2",
+              "usageId": "2",
               "qty": {
                 "type": "RelativeQuantity",
                 "percent": 70,
@@ -169,12 +185,14 @@
         {
           "id": "eau",
           "_usageId": "3",
+          "usageId": "3",
           "qty": 200,
           "unit": "g"
         },
         {
           "id": "farine",
           "_usageId": "4",
+          "usageId": "4",
           "qty": {
             "type": "RelativeQuantity",
             "percent": 50,
@@ -200,6 +218,7 @@
           "id": "base",
           "name": "base",
           "_usageId": "5",
+          "usageId": "5",
           "qty": 1
         }
       ],
@@ -211,6 +230,7 @@
             {
               "id": "eau",
               "_usageId": "3",
+              "usageId": "3",
               "qty": 200,
               "unit": "g"
             },
@@ -228,6 +248,7 @@
             {
               "id": "farine",
               "_usageId": "4",
+              "usageId": "4",
               "qty": {
                 "type": "RelativeQuantity",
                 "percent": 50,
@@ -265,6 +286,7 @@
               "id": "base",
               "name": "base",
               "_usageId": "5",
+              "usageId": "5",
               "qty": 1
             },
             "."

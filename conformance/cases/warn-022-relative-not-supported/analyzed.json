@@ -32,6 +32,9 @@
       "_usageIds": [
         "1"
       ],
+      "usageIds": [
+        "1"
+      ],
       "qty": 100,
       "unit": "g",
       "normalizedMass": 100,
@@ -59,6 +62,7 @@
         {
           "id": "flour",
           "_usageId": "1",
+          "usageId": "1",
           "qty": 100,
           "unit": "g",
           "conversionMethod": "physical",
@@ -68,6 +72,7 @@
         {
           "id": "eggs",
           "_usageId": "2",
+          "usageId": "2",
           "qty": 3,
           "composite": {
             "parent": "box"
@@ -83,6 +88,7 @@
             {
               "id": "flour",
               "_usageId": "1",
+              "usageId": "1",
               "qty": 100,
               "unit": "g",
               "normalizedMass": 100,
@@ -93,6 +99,7 @@
             {
               "id": "eggs",
               "_usageId": "2",
+              "usageId": "2",
               "qty": 3,
               "composite": {
                 "parent": "box"

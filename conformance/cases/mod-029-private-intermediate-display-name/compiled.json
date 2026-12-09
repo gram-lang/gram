@@ -32,6 +32,9 @@
       "_usageIds": [
         "1"
       ],
+      "usageIds": [
+        "1"
+      ],
       "qty": 200,
       "unit": "g"
     }
@@ -44,6 +47,7 @@
         {
           "id": "tofu",
           "_usageId": "1",
+          "usageId": "1",
           "qty": 200,
           "unit": "g"
         }
@@ -57,6 +61,7 @@
             {
               "id": "tofu",
               "_usageId": "1",
+              "usageId": "1",
               "qty": 200,
               "unit": "g"
             },
@@ -89,7 +94,8 @@
           "type": "reference",
           "id": "tofu-marinated-pressed",
           "name": "tofu$marinated$pressed",
-          "_usageId": "2"
+          "_usageId": "2",
+          "usageId": "2"
         }
       ],
       "cookware": [],
@@ -102,7 +108,8 @@
               "type": "reference",
               "id": "tofu-marinated-pressed",
               "name": "tofu$marinated$pressed",
-              "_usageId": "2"
+              "_usageId": "2",
+              "usageId": "2"
             },
             "and coat it."
           ],
@@ -135,7 +142,8 @@
           "type": "reference",
           "id": "tofu-marinated",
           "name": "tofu$marinated",
-          "_usageId": "3"
+          "_usageId": "3",
+          "usageId": "3"
         }
       ],
       "cookware": [],
@@ -148,7 +156,8 @@
               "type": "reference",
               "id": "tofu-marinated",
               "name": "tofu$marinated",
-              "_usageId": "3"
+              "_usageId": "3",
+              "usageId": "3"
             },
             "."
           ],
@@ -174,7 +183,8 @@
           "type": "reference",
           "id": "tofu",
           "name": "tofu",
-          "_usageId": "4"
+          "_usageId": "4",
+          "usageId": "4"
         }
       ],
       "cookware": [],
@@ -187,7 +197,8 @@
               "type": "reference",
               "id": "tofu",
               "name": "tofu",
-              "_usageId": "4"
+              "_usageId": "4",
+              "usageId": "4"
             },
             "."
           ],

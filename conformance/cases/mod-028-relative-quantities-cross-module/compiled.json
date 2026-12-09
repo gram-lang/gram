@@ -30,6 +30,9 @@
       "_usageIds": [
         "1"
       ],
+      "usageIds": [
+        "1"
+      ],
       "qty": 200,
       "unit": "g"
     },
@@ -37,6 +40,9 @@
       "id": "sugar",
       "name": "sugar",
       "_usageIds": [
+        "3"
+      ],
+      "usageIds": [
         "3"
       ],
       "relative": true,
@@ -53,6 +59,7 @@
         {
           "id": "flour",
           "_usageId": "1",
+          "usageId": "1",
           "qty": 200,
           "unit": "g"
         }
@@ -66,6 +73,7 @@
             {
               "id": "flour",
               "_usageId": "1",
+              "usageId": "1",
               "qty": 200,
               "unit": "g"
             },
@@ -94,12 +102,14 @@
           "id": "pate",
           "name": "pate",
           "_usageId": "2",
+          "usageId": "2",
           "qty": 200,
           "unit": "g"
         },
         {
           "id": "sugar",
           "_usageId": "3",
+          "usageId": "3",
           "qty": {
             "type": "RelativeQuantity",
             "percent": 50,
@@ -132,6 +142,7 @@
               "id": "pate",
               "name": "pate",
               "_usageId": "2",
+              "usageId": "2",
               "qty": 200,
               "unit": "g"
             },
@@ -149,6 +160,7 @@
             {
               "id": "sugar",
               "_usageId": "3",
+              "usageId": "3",
               "qty": {
                 "type": "RelativeQuantity",
                 "percent": 50,

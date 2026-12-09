@@ -34,6 +34,9 @@
       "_usageIds": [
         "1"
       ],
+      "usageIds": [
+        "1"
+      ],
       "qty": 500,
       "unit": "g"
     },
@@ -41,6 +44,9 @@
       "id": "water",
       "name": "water",
       "_usageIds": [
+        "2"
+      ],
+      "usageIds": [
         "2"
       ],
       "relative": true,
@@ -54,6 +60,9 @@
       "_usageIds": [
         "4"
       ],
+      "usageIds": [
+        "4"
+      ],
       "relative": true,
       "variable_entries": [
         "2 g / 100 g &dough"
@@ -63,6 +72,9 @@
       "id": "sugar",
       "name": "sugar",
       "_usageIds": [
+        "5"
+      ],
+      "usageIds": [
         "5"
       ],
       "relative": true,
@@ -79,12 +91,14 @@
         {
           "id": "flour",
           "_usageId": "1",
+          "usageId": "1",
           "qty": 500,
           "unit": "g"
         },
         {
           "id": "water",
           "_usageId": "2",
+          "usageId": "2",
           "qty": {
             "type": "RelativeQuantity",
             "percent": 60,
@@ -115,6 +129,7 @@
             {
               "id": "flour",
               "_usageId": "1",
+              "usageId": "1",
               "qty": 500,
               "unit": "g"
             },
@@ -122,6 +137,7 @@
             {
               "id": "water",
               "_usageId": "2",
+              "usageId": "2",
               "qty": {
                 "type": "RelativeQuantity",
                 "percent": 60,
@@ -160,11 +176,13 @@
           "type": "reference",
           "id": "dough",
           "name": "dough",
-          "_usageId": "3"
+          "_usageId": "3",
+          "usageId": "3"
         },
         {
           "id": "salt",
           "_usageId": "4",
+          "usageId": "4",
           "qty": {
             "type": "RatioQuantity",
             "numerator": {
@@ -220,6 +238,7 @@
         {
           "id": "sugar",
           "_usageId": "5",
+          "usageId": "5",
           "qty": {
             "type": "RelativeQuantity",
             "percent": 5,
@@ -251,12 +270,14 @@
               "type": "reference",
               "id": "dough",
               "name": "dough",
-              "_usageId": "3"
+              "_usageId": "3",
+              "usageId": "3"
             },
             ", sprinkle ",
             {
               "id": "salt",
               "_usageId": "4",
+              "usageId": "4",
               "qty": {
                 "type": "RatioQuantity",
                 "numerator": {
@@ -313,6 +334,7 @@
             {
               "id": "sugar",
               "_usageId": "5",
+              "usageId": "5",
               "qty": {
                 "type": "RelativeQuantity",
                 "percent": 5,

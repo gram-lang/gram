@@ -2,6 +2,7 @@ import type { IngredientData } from "./types";
 import { resolveCanonicalId } from "./ingredient_db";
 import { roundQuantity, slugify } from "@gram-lang/kitchen";
 import type { CompilationResult, ShoppingListItem } from "@gram-lang/kitchen";
+import { usageIdsOfItem } from "./usage_id";
 
 type ShoppingListEntry = CompilationResult["shopping_list"][number];
 
@@ -156,11 +157,14 @@ export function aggregateShoppingList(
 			if (items.every((i) => i.fixed)) merged.fixed = true;
 			if (items.some((i) => i.relative)) merged.relative = true;
 
-			// ShoppingListItem only ever carries `_usageIds` (plural, set by
-			// kitchen's generateShoppingList) — the singular `_usageId` this
-			// used to also check for is Usage's own field, never present here.
-			const usageIds = items.flatMap((i) => i._usageIds ?? []);
-			if (usageIds.length > 0) merged._usageIds = usageIds;
+			// ShoppingListItem only ever carries `usageIds` (plural, set by
+			// kitchen's generateShoppingList); the singular `usageId` is
+			// Usage's own field, never present here.
+			const usageIds = items.flatMap((i) => usageIdsOfItem(i) ?? []);
+			if (usageIds.length > 0) {
+				merged._usageIds = [...usageIds]; // @remove-in: 2.0.0 [json-internal-usage-ids]
+				merged.usageIds = usageIds;
+			}
 
 			const modifierUnion = new Set<string>();
 			items.forEach((i) => {

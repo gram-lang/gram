@@ -1,4 +1,5 @@
 import type { StepToken, Usage } from "./types";
+import { usageIdOf } from "./usage-id";
 
 /**
  * What a token of `step.content`, `section.ingredients` or `section.cookware`
@@ -38,15 +39,15 @@ export function isUsage(token: StepToken | null | undefined): token is Usage {
 }
 
 // A mention written in this cookware list: the very object (inside kitchen,
-// before the result is cloned) or a copy sharing its `_usageId` (a step
+// before the result is cloned) or a copy sharing its `usageId` (a step
 // token and its section entry). Alternative options count: a group is
 // never mixed, so a cookware group's options are all cookware.
 function inCookware(usage: Usage, list: readonly StepToken[]): boolean {
 	for (const item of list) {
 		if (!isUsage(item)) continue;
 		if (item === usage) return true;
-		if (usage._usageId !== undefined && item._usageId === usage._usageId)
-			return true;
+		const id = usageIdOf(usage);
+		if (id !== undefined && usageIdOf(item) === id) return true;
 		if (item.type === "alternative" && inCookware(usage, item.options))
 			return true;
 	}

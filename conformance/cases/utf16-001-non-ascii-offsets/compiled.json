@@ -50,12 +50,18 @@
       "_usageIds": [
         "1"
       ],
+      "usageIds": [
+        "1"
+      ],
       "qty": 4
     },
     {
       "id": "4lyx1",
       "name": "🧂",
       "_usageIds": [
+        "2"
+      ],
+      "usageIds": [
         "2"
       ],
       "qty": 1,
@@ -67,6 +73,9 @@
       "_usageIds": [
         "3"
       ],
+      "usageIds": [
+        "3"
+      ],
       "qty": 100,
       "unit": "g"
     },
@@ -74,6 +83,9 @@
       "id": "cafe-moulu",
       "name": "café moulu",
       "_usageIds": [
+        "4"
+      ],
+      "usageIds": [
         "4"
       ],
       "qty": 2,
@@ -85,6 +97,9 @@
       "_usageIds": [
         "5"
       ],
+      "usageIds": [
+        "5"
+      ],
       "qty": 80,
       "unit": "g"
     }
@@ -93,6 +108,7 @@
     {
       "id": "ramequin",
       "_usageId": "7",
+      "usageId": "7",
       "qty": 4,
       "fixed": false
     }
@@ -104,29 +120,34 @@
         {
           "id": "jaunes-d-oeuf",
           "_usageId": "1",
+          "usageId": "1",
           "qty": 4
         },
         {
           "id": "4lyx1",
           "_usageId": "2",
+          "usageId": "2",
           "qty": 1,
           "unit": "g"
         },
         {
           "id": "farine-de-ble",
           "_usageId": "3",
+          "usageId": "3",
           "qty": 100,
           "unit": "g"
         },
         {
           "id": "cafe-moulu",
           "_usageId": "4",
+          "usageId": "4",
           "qty": 2,
           "unit": "g"
         },
         {
           "id": "sucre",
           "_usageId": "5",
+          "usageId": "5",
           "qty": 80,
           "unit": "g"
         }
@@ -140,12 +161,14 @@
             {
               "id": "jaunes-d-oeuf",
               "_usageId": "1",
+              "usageId": "1",
               "qty": 4
             },
             "avec le ",
             {
               "id": "4lyx1",
               "_usageId": "2",
+              "usageId": "2",
               "qty": 1,
               "unit": "g"
             },
@@ -153,6 +176,7 @@
             {
               "id": "farine-de-ble",
               "_usageId": "3",
+              "usageId": "3",
               "qty": 100,
               "unit": "g"
             },
@@ -171,6 +195,7 @@
             {
               "id": "cafe-moulu",
               "_usageId": "4",
+              "usageId": "4",
               "qty": 2,
               "unit": "g"
             },
@@ -178,6 +203,7 @@
             {
               "id": "sucre",
               "_usageId": "5",
+              "usageId": "5",
               "qty": 80,
               "unit": "g"
             },
@@ -211,13 +237,15 @@
           "type": "reference",
           "id": "base",
           "name": "base",
-          "_usageId": "6"
+          "_usageId": "6",
+          "usageId": "6"
         }
       ],
       "cookware": [
         {
           "id": "ramequin",
           "_usageId": "7",
+          "usageId": "7",
           "qty": 4,
           "fixed": false
         }
@@ -231,12 +259,14 @@
               "type": "reference",
               "id": "base",
               "name": "base",
-              "_usageId": "6"
+              "_usageId": "6",
+              "usageId": "6"
             },
             "dans un ",
             {
               "id": "ramequin",
               "_usageId": "7",
+              "usageId": "7",
               "qty": 4,
               "fixed": false
             },

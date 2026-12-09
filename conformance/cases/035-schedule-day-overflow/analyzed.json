@@ -31,6 +31,9 @@
       "_usageIds": [
         "1"
       ],
+      "usageIds": [
+        "1"
+      ],
       "qty": 500,
       "unit": "g",
       "normalizedMass": 500,
@@ -41,6 +44,9 @@
       "id": "water",
       "name": "water",
       "_usageIds": [
+        "2"
+      ],
+      "usageIds": [
         "2"
       ],
       "qty": 350,
@@ -55,6 +61,7 @@
         {
           "id": "flour",
           "_usageId": "1",
+          "usageId": "1",
           "qty": 500,
           "unit": "g",
           "conversionMethod": "physical",
@@ -64,6 +71,7 @@
         {
           "id": "water",
           "_usageId": "2",
+          "usageId": "2",
           "qty": 350,
           "unit": "ml"
         }
@@ -77,6 +85,7 @@
             {
               "id": "flour",
               "_usageId": "1",
+              "usageId": "1",
               "qty": 500,
               "unit": "g",
               "normalizedMass": 500,
@@ -87,6 +96,7 @@
             {
               "id": "water",
               "_usageId": "2",
+              "usageId": "2",
               "qty": 350,
               "unit": "ml"
             },
@@ -155,6 +165,7 @@
           "id": "dough",
           "name": "dough",
           "_usageId": "3",
+          "usageId": "3",
           "qty": 850,
           "unit": "g",
           "conversionMethod": "physical",
@@ -173,6 +184,7 @@
               "id": "dough",
               "name": "dough",
               "_usageId": "3",
+              "usageId": "3",
               "qty": 850,
               "unit": "g",
               "normalizedMass": 850,

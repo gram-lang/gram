@@ -51,6 +51,9 @@
       "_usageIds": [
         "1"
       ],
+      "usageIds": [
+        "1"
+      ],
       "qty": 200,
       "unit": "g",
       "normalizedMass": 200,
@@ -63,6 +66,9 @@
       "_usageIds": [
         "2"
       ],
+      "usageIds": [
+        "2"
+      ],
       "qty": 120,
       "unit": "ml"
     },
@@ -70,6 +76,9 @@
       "id": "butter",
       "name": "butter",
       "_usageIds": [
+        "4"
+      ],
+      "usageIds": [
         "4"
       ],
       "qty": 20,
@@ -82,6 +91,9 @@
       "id": "salt",
       "name": "salt",
       "_usageIds": [
+        "5"
+      ],
+      "usageIds": [
         "5"
       ]
     },
@@ -102,6 +114,7 @@
     {
       "id": "pan",
       "_usageId": "3",
+      "usageId": "3",
       "qty": 1,
       "fixed": false
     }
@@ -113,6 +126,7 @@
         {
           "id": "flour",
           "_usageId": "1",
+          "usageId": "1",
           "qty": 200,
           "unit": "g",
           "conversionMethod": "physical",
@@ -122,12 +136,14 @@
         {
           "id": "water",
           "_usageId": "2",
+          "usageId": "2",
           "qty": 120,
           "unit": "ml"
         },
         {
           "id": "butter",
           "_usageId": "4",
+          "usageId": "4",
           "qty": 20,
           "unit": "g",
           "preparation": "soft, cubed",
@@ -140,6 +156,7 @@
         {
           "id": "pan",
           "_usageId": "3",
+          "usageId": "3",
           "qty": 1,
           "fixed": false
         }
@@ -152,6 +169,7 @@
             {
               "id": "flour",
               "_usageId": "1",
+              "usageId": "1",
               "qty": 200,
               "unit": "g",
               "normalizedMass": 200,
@@ -162,6 +180,7 @@
             {
               "id": "water",
               "_usageId": "2",
+              "usageId": "2",
               "qty": 120,
               "unit": "ml"
             },
@@ -180,6 +199,7 @@
             {
               "id": "pan",
               "_usageId": "3",
+              "usageId": "3",
               "qty": 1,
               "fixed": false
             },
@@ -208,6 +228,7 @@
             {
               "id": "butter",
               "_usageId": "4",
+              "usageId": "4",
               "qty": 20,
               "unit": "g",
               "preparation": "soft, cubed",
@@ -237,11 +258,13 @@
       "ingredients": [
         {
           "id": "salt",
-          "_usageId": "5"
+          "_usageId": "5",
+          "usageId": "5"
         },
         {
           "id": "zest",
           "_usageId": "6",
+          "usageId": "6",
           "qty": 1,
           "composite": {
             "parent": "lemon",
@@ -257,12 +280,14 @@
             "Serve with ",
             {
               "id": "salt",
-              "_usageId": "5"
+              "_usageId": "5",
+              "usageId": "5"
             },
             "(flaky and ",
             {
               "id": "zest",
               "_usageId": "6",
+              "usageId": "6",
               "qty": 1,
               "composite": {
                 "parent": "lemon",

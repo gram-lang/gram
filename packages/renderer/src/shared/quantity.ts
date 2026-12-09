@@ -95,7 +95,7 @@ export function formatUsageQuantity(
 		// from the terms its author wrote (it keeps both since 1.7.0, #440):
 		// `1/2 cup - 2 tbsp` of sugar is bought as `6 tbsp`. An alternative's
 		// option, a usage, keeps its own terms.
-		terms = termsToBuy(item as QuantityHolder & { _usageId?: unknown });
+		terms = termsToBuy(item as QuantityHolder & { usageId?: unknown });
 	} else if (parts?.length) {
 		refused = isRefusedSum(item);
 		terms = termsOfParts(parts);

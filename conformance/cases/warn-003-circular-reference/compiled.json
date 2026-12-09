@@ -21,6 +21,9 @@
       "_usageIds": [
         "1"
       ],
+      "usageIds": [
+        "1"
+      ],
       "qty": 200,
       "unit": "g",
       "variable_entries": [
@@ -32,6 +35,9 @@
       "id": "flour",
       "name": "flour",
       "_usageIds": [
+        "2"
+      ],
+      "usageIds": [
         "2"
       ],
       "relative": true,
@@ -50,6 +56,7 @@
         {
           "id": "flour",
           "_usageId": "1",
+          "usageId": "1",
           "qty": 200,
           "unit": "g",
           "isCircular": true
@@ -57,6 +64,7 @@
         {
           "id": "flour",
           "_usageId": "2",
+          "usageId": "2",
           "qty": {
             "type": "RelativeQuantity",
             "percent": 10,
@@ -88,6 +96,7 @@
             {
               "id": "flour",
               "_usageId": "1",
+              "usageId": "1",
               "qty": 200,
               "unit": "g",
               "isCircular": true
@@ -96,6 +105,7 @@
             {
               "id": "flour",
               "_usageId": "2",
+              "usageId": "2",
               "qty": {
                 "type": "RelativeQuantity",
                 "percent": 10,

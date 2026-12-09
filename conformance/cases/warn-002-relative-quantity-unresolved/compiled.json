@@ -20,6 +20,9 @@
       "_usageIds": [
         "1"
       ],
+      "usageIds": [
+        "1"
+      ],
       "relative": true,
       "variable_entries": [
         "(50% of flour ❓)"
@@ -34,6 +37,7 @@
         {
           "id": "sugar",
           "_usageId": "1",
+          "usageId": "1",
           "qty": {
             "type": "RelativeQuantity",
             "percent": 50,
@@ -64,6 +68,7 @@
             {
               "id": "sugar",
               "_usageId": "1",
+              "usageId": "1",
               "qty": {
                 "type": "RelativeQuantity",
                 "percent": 50,

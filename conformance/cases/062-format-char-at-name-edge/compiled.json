@@ -27,6 +27,9 @@
       "_usageIds": [
         "1"
       ],
+      "usageIds": [
+        "1"
+      ],
       "qty": 500,
       "unit": "g"
     }
@@ -35,6 +38,7 @@
     {
       "id": "bowl",
       "_usageId": "2",
+      "usageId": "2",
       "fixed": false
     }
   ],
@@ -61,6 +65,7 @@
         {
           "id": "flour",
           "_usageId": "1",
+          "usageId": "1",
           "qty": 500,
           "unit": "g"
         }
@@ -69,6 +74,7 @@
         {
           "id": "bowl",
           "_usageId": "2",
+          "usageId": "2",
           "fixed": false
         }
       ],
@@ -80,6 +86,7 @@
             {
               "id": "flour",
               "_usageId": "1",
+              "usageId": "1",
               "qty": 500,
               "unit": "g"
             },
@@ -87,6 +94,7 @@
             {
               "id": "bowl",
               "_usageId": "2",
+              "usageId": "2",
               "fixed": false
             },
             "."
@@ -107,7 +115,8 @@
           "type": "reference",
           "id": "dough",
           "name": "dough",
-          "_usageId": "3"
+          "_usageId": "3",
+          "usageId": "3"
         }
       ],
       "cookware": [],
@@ -120,7 +129,8 @@
               "type": "reference",
               "id": "dough",
               "name": "dough",
-              "_usageId": "3"
+              "_usageId": "3",
+              "usageId": "3"
             },
             {
               "type": "timer",

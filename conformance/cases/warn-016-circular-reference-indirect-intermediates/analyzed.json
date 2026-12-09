@@ -36,6 +36,9 @@
       "_usageIds": [
         "1"
       ],
+      "usageIds": [
+        "1"
+      ],
       "qty": 200,
       "unit": "g",
       "normalizedMass": 200,
@@ -46,6 +49,9 @@
       "id": "sugar",
       "name": "sugar",
       "_usageIds": [
+        "3"
+      ],
+      "usageIds": [
         "3"
       ],
       "qty": 100,
@@ -63,6 +69,7 @@
         {
           "id": "flour",
           "_usageId": "1",
+          "usageId": "1",
           "qty": 200,
           "unit": "g",
           "conversionMethod": "physical",
@@ -73,7 +80,8 @@
           "type": "reference",
           "id": "glaze",
           "name": "glaze",
-          "_usageId": "2"
+          "_usageId": "2",
+          "usageId": "2"
         }
       ],
       "cookware": [],
@@ -85,6 +93,7 @@
             {
               "id": "flour",
               "_usageId": "1",
+              "usageId": "1",
               "qty": 200,
               "unit": "g",
               "normalizedMass": 200,
@@ -96,7 +105,8 @@
               "type": "reference",
               "id": "glaze",
               "name": "glaze",
-              "_usageId": "2"
+              "_usageId": "2",
+              "usageId": "2"
             },
             "to finish."
           ],
@@ -120,6 +130,7 @@
         {
           "id": "sugar",
           "_usageId": "3",
+          "usageId": "3",
           "qty": 100,
           "unit": "g",
           "conversionMethod": "physical",
@@ -130,7 +141,8 @@
           "type": "reference",
           "id": "batter",
           "name": "batter",
-          "_usageId": "4"
+          "_usageId": "4",
+          "usageId": "4"
         }
       ],
       "cookware": [],
@@ -142,6 +154,7 @@
             {
               "id": "sugar",
               "_usageId": "3",
+              "usageId": "3",
               "qty": 100,
               "unit": "g",
               "normalizedMass": 100,
@@ -153,7 +166,8 @@
               "type": "reference",
               "id": "batter",
               "name": "batter",
-              "_usageId": "4"
+              "_usageId": "4",
+              "usageId": "4"
             },
             "to finish."
           ],

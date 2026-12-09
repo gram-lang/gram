@@ -22,11 +22,13 @@
     {
       "id": "pan",
       "_usageId": "1",
+      "usageId": "1",
       "fixed": false
     },
     {
       "id": "big-pot",
       "_usageId": "2",
+      "usageId": "2",
       "qty": 1,
       "alias": "pot",
       "preparation": "5L"
@@ -40,11 +42,13 @@
         {
           "id": "pan",
           "_usageId": "1",
+          "usageId": "1",
           "fixed": false
         },
         {
           "id": "big-pot",
           "_usageId": "2",
+          "usageId": "2",
           "qty": 1,
           "alias": "pot",
           "preparation": "5L"
@@ -58,6 +62,7 @@
             {
               "id": "pan",
               "_usageId": "1",
+              "usageId": "1",
               "fixed": false
             },
             "for ",
@@ -86,6 +91,7 @@
             {
               "id": "big-pot",
               "_usageId": "2",
+              "usageId": "2",
               "qty": 1,
               "alias": "pot",
               "preparation": "5L"
