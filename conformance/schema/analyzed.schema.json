@@ -1,0 +1,3420 @@
+{
+	"$schema": "https://json-schema.org/draft/2020-12/schema",
+	"title": "Gram analyzed recipe",
+	"description": "What analyze() returns for a compiled recipe, as conformance/cases/*/analyzed.json holds it. Generated from the TypeScript types by conformance/schema/generate.ts: do not edit.",
+	"$ref": "#/$defs/AnalyzedResult",
+	"$defs": {
+		"AnalyzedResult": {
+			"$ref": "#/$defs/ComposedAnalyzedCompilationResult",
+			"description": "What `analyze()` returns for that result: `analyzed.json`."
+		},
+		"ComposedAnalyzedCompilationResult": {
+			"type": "object",
+			"properties": {
+				"shopping_list": {
+					"type": "array",
+					"items": {
+						"$ref": "#/$defs/AnalyzedShoppingEntry"
+					}
+				},
+				"metrics": {
+					"type": "object",
+					"additionalProperties": false,
+					"properties": {
+						"nutrition": {
+							"$ref": "#/$defs/NutritionMetrics"
+						},
+						"totalMass": {
+							"type": "number"
+						},
+						"massStatus": {
+							"type": "string",
+							"enum": [
+								"precise",
+								"estimated",
+								"incomplete"
+							]
+						},
+						"missingMassIngredients": {
+							"type": "array",
+							"items": {
+								"type": "string"
+							}
+						},
+						"preparationTime": {
+							"type": "number"
+						},
+						"activeTime": {
+							"type": "number",
+							"deprecated": true,
+							"description": "Deprecated: Since 1.4.0, will be removed in 2.0.0. Use `schedule.activeTime`, which plans a range on its longest figure. (Ref: kitchen-metrics-active-time)"
+						},
+						"idleTime": {
+							"type": "number",
+							"deprecated": true,
+							"description": "Deprecated: Since 1.4.0, will be removed in 2.0.0. Use `schedule.totalTime` / `schedule.idleTime`. (Ref: kitchen-metrics-times)"
+						},
+						"totalTime": {
+							"type": "number",
+							"deprecated": true,
+							"description": "Deprecated: Since 1.4.0, will be removed in 2.0.0. Use `schedule.totalTime` / `schedule.idleTime`. (Ref: kitchen-metrics-times)"
+						},
+						"activeBreakdown": {
+							"type": "array",
+							"items": {
+								"$ref": "#/$defs/TimeBreakdownItem"
+							},
+							"deprecated": true,
+							"description": "Deprecated: Since 1.4.0, will be removed in 2.0.0. Use `miseEnPlace[].items` and `schedule.blocks`. (Ref: kitchen-metrics-breakdowns)"
+						},
+						"prepBreakdown": {
+							"type": "array",
+							"items": {
+								"$ref": "#/$defs/TimeBreakdownItem"
+							},
+							"deprecated": true,
+							"description": "Deprecated: Since 1.4.0, will be removed in 2.0.0. Use `miseEnPlace[].items` and `schedule.blocks`. (Ref: kitchen-metrics-breakdowns)"
+						},
+						"totalBreakdown": {
+							"type": "array",
+							"items": {
+								"$ref": "#/$defs/TimeBreakdownItem"
+							},
+							"deprecated": true,
+							"description": "Deprecated: Since 1.4.0, will be removed in 2.0.0. Use `miseEnPlace[].items` and `schedule.blocks`. (Ref: kitchen-metrics-breakdowns)"
+						}
+					},
+					"required": [
+						"activeTime",
+						"idleTime",
+						"massStatus",
+						"missingMassIngredients",
+						"preparationTime",
+						"totalMass",
+						"totalTime"
+					]
+				},
+				"generator": {
+					"type": "string",
+					"description": "Version of the compiler that produced this JSON: \"@gram-lang/kitchen@<version>\"."
+				},
+				"title": {
+					"type": [
+						"string",
+						"null"
+					],
+					"description": "Absent when the recipe has no title."
+				},
+				"slug": {
+					"type": [
+						"string",
+						"null"
+					],
+					"description": "Absent when the recipe has no title."
+				},
+				"meta": {
+					"$ref": "#/$defs/Meta"
+				},
+				"scaleFactor": {
+					"type": "number"
+				},
+				"registry": {
+					"type": "object",
+					"properties": {
+						"ingredients": {
+							"type": "object",
+							"additionalProperties": {
+								"$ref": "#/$defs/RegistryEntry"
+							}
+						},
+						"cookware": {
+							"type": "object",
+							"additionalProperties": {
+								"type": "object",
+								"properties": {
+									"id": {
+										"type": "string"
+									},
+									"name": {
+										"type": "string"
+									}
+								},
+								"required": [
+									"id",
+									"name"
+								],
+								"additionalProperties": false
+							}
+						}
+					},
+					"required": [
+						"ingredients",
+						"cookware"
+					],
+					"additionalProperties": false
+				},
+				"cookware": {
+					"type": "array",
+					"items": {
+						"$ref": "#/$defs/Usage"
+					}
+				},
+				"warnings": {
+					"type": "array",
+					"items": {
+						"$ref": "#/$defs/Warning"
+					}
+				},
+				"miseEnPlace": {
+					"type": "array",
+					"items": {
+						"$ref": "#/$defs/SectionMiseEnPlace"
+					},
+					"description": "What preparing each section costs — independent of the chosen schedule."
+				},
+				"tasks": {
+					"$ref": "#/$defs/TaskGraph",
+					"description": "Every task of the recipe and what it waits for: the source of truth the scheduler lays out, independent of any option."
+				},
+				"schedule": {
+					"$ref": "#/$defs/Schedule",
+					"description": "The default timeline (mise en place right before each section, shortest rests), laid out from `tasks`. Any other combination comes from `layout(tasks, options)`, with no need to compile again."
+				},
+				"sections": {
+					"type": "array",
+					"items": {
+						"$ref": "#/$defs/ComposedAnalyzedSection"
+					}
+				},
+				"modules": {
+					"type": "array",
+					"items": {
+						"$ref": "#/$defs/ModuleInfo"
+					}
+				}
+			},
+			"required": [
+				"cookware",
+				"generator",
+				"meta",
+				"metrics",
+				"miseEnPlace",
+				"registry",
+				"schedule",
+				"sections",
+				"shopping_list",
+				"tasks",
+				"warnings"
+			],
+			"additionalProperties": false
+		},
+		"AnalyzedShoppingEntry": {
+			"anyOf": [
+				{
+					"$ref": "#/$defs/AnalyzedUsage"
+				},
+				{
+					"$ref": "#/$defs/AnalyzedShoppingListItem"
+				},
+				{
+					"$ref": "#/$defs/AnalyzedCompositeItem"
+				}
+			],
+			"description": "Any entry of the analyzed shopping list. Since 1.7.0."
+		},
+		"AnalyzedUsage": {
+			"anyOf": [
+				{
+					"$ref": "#/$defs/AnalyzedIngredientUsage"
+				},
+				{
+					"$ref": "#/$defs/AnalyzedCookwareUsage"
+				},
+				{
+					"$ref": "#/$defs/AnalyzedReferenceUsage"
+				},
+				{
+					"$ref": "#/$defs/AnalyzedAlternativeGroup"
+				}
+			]
+		},
+		"AnalyzedIngredientUsage": {
+			"type": "object",
+			"additionalProperties": false,
+			"properties": {
+				"normalizedMass": {
+					"type": "number"
+				},
+				"conversionMethod": {
+					"$ref": "#/$defs/ConversionMethod"
+				},
+				"isEstimate": {
+					"type": "boolean"
+				},
+				"purchasingMass": {
+					"type": "number"
+				},
+				"bakersPercentage": {
+					"type": "number"
+				},
+				"type": {
+					"not": {}
+				},
+				"options": {
+					"not": {}
+				},
+				"name": {
+					"type": "string"
+				},
+				"id": {
+					"type": "string"
+				},
+				"qty": {
+					"anyOf": [
+						{
+							"type": "number"
+						},
+						{
+							"type": "string"
+						},
+						{
+							"$ref": "#/$defs/QuantityValueAST"
+						},
+						{
+							"$ref": "#/$defs/RelativeQuantityAST"
+						},
+						{
+							"$ref": "#/$defs/PendingRatio"
+						},
+						{
+							"$ref": "#/$defs/TextQuantityAST"
+						}
+					]
+				},
+				"unit": {
+					"type": [
+						"string",
+						"null"
+					]
+				},
+				"parts": {
+					"type": "array",
+					"items": {
+						"$ref": "#/$defs/QuantityPart"
+					},
+					"description": "The terms of a sum (`{1 cup - 2 tbsp}`), as written, `qty` / `unit` being what they amount to (`14 tbsp`). A sum of several families (`{1 cup + 20 g}`) has no `qty` and keeps its text in `unit`; a sum Gram refused (`INVALID_QUANTITY`) has `parts` only. Absent for a single quantity. Since 1.5.0."
+				},
+				"modifiers": {
+					"type": "array",
+					"items": {
+						"type": "string"
+					}
+				},
+				"fixed": {
+					"type": "boolean"
+				},
+				"alias": {
+					"type": [
+						"string",
+						"null"
+					]
+				},
+				"preparation": {
+					"type": [
+						"string",
+						"null"
+					]
+				},
+				"composite": {
+					"anyOf": [
+						{
+							"$ref": "#/$defs/UsageComposite"
+						},
+						{
+							"type": "null"
+						}
+					]
+				},
+				"isCircular": {
+					"type": "boolean"
+				},
+				"dependencies": {
+					"type": "array",
+					"items": {
+						"type": "string"
+					}
+				},
+				"formula": {
+					"anyOf": [
+						{
+							"$ref": "#/$defs/PercentFormula"
+						},
+						{
+							"$ref": "#/$defs/RatioFormula"
+						}
+					],
+					"description": "The amount comes from another ingredient: a share (`percent`), or since 1.5.0 a ratio (`ratio`). Tell them apart with `\"percent\" in formula`."
+				},
+				"usageId": {
+					"type": "string",
+					"description": "Identifies this mention within one compilation: the token in a step's `content` and its entry in the section's `ingredients` or `cookware` share it. Not stable across compilations: never store it. Since 1.7.0."
+				},
+				"_usageId": {
+					"type": "string",
+					"deprecated": true,
+					"description": "Deprecated: Since 1.7.0, will be removed in 2.0.0. Read `usageId` instead (same value). (Ref: json-internal-usage-ids)"
+				}
+			},
+			"required": [
+				"id"
+			],
+			"description": "An analyzed ingredient mention. Since 1.7.0."
+		},
+		"ConversionMethod": {
+			"type": "string",
+			"enum": [
+				"physical",
+				"density",
+				"unit_weight",
+				"default",
+				"explicit",
+				"estimate",
+				"relative"
+			],
+			"description": "How `analyze()` (`@gram-lang/analyzer`) weighed a mention or a shopping entry: `compile` never sets it. Since 1.7.0."
+		},
+		"QuantityValueAST": {
+			"anyOf": [
+				{
+					"type": "object",
+					"properties": {
+						"type": {
+							"type": "string",
+							"const": "single"
+						},
+						"value": {
+							"type": "number"
+						},
+						"text": {
+							"type": "string"
+						}
+					},
+					"required": [
+						"type",
+						"value"
+					],
+					"additionalProperties": false
+				},
+				{
+					"type": "object",
+					"properties": {
+						"type": {
+							"type": "string",
+							"const": "fraction"
+						},
+						"value": {
+							"type": "number"
+						},
+						"numerator": {
+							"type": "number"
+						},
+						"denominator": {
+							"type": "number"
+						},
+						"text": {
+							"type": "string"
+						}
+					},
+					"required": [
+						"type",
+						"value",
+						"numerator",
+						"denominator"
+					],
+					"additionalProperties": false
+				},
+				{
+					"type": "object",
+					"properties": {
+						"type": {
+							"type": "string",
+							"const": "range"
+						},
+						"value": {
+							"type": "number"
+						},
+						"range": {
+							"type": "object",
+							"properties": {
+								"min": {
+									"type": "number"
+								},
+								"max": {
+									"type": "number"
+								}
+							},
+							"required": [
+								"min",
+								"max"
+							],
+							"additionalProperties": false
+						},
+						"text": {
+							"type": "string"
+						}
+					},
+					"required": [
+						"type",
+						"value",
+						"range"
+					],
+					"additionalProperties": false
+				}
+			]
+		},
+		"RelativeQuantityAST": {
+			"type": "object",
+			"properties": {
+				"type": {
+					"type": "string",
+					"const": "RelativeQuantity"
+				},
+				"loc": {
+					"$ref": "#/$defs/Location"
+				},
+				"percent": {
+					"type": "number"
+				},
+				"text": {
+					"type": "string",
+					"description": "The percentage as written, e.g. `12,5` (so a comma can be told from a point)."
+				},
+				"target": {
+					"type": "string"
+				},
+				"targetDisplayName": {
+					"type": "string",
+					"description": "The target as its author wrote it (`pate`), when module composition renamed `target` to an internal name (`dough$pate`): for what a reader sees, never for finding the target. Omitted otherwise. Since 1.5.0."
+				},
+				"referenceType": {
+					"type": "string",
+					"enum": [
+						"variable",
+						"ingredient"
+					]
+				},
+				"invalidNumber": {
+					"type": "string",
+					"description": "A number Gram refused, as written: a fraction over zero (`1/0`, `1 1/0`). It has no value, so the element reads as if it had no number; the compiler says so. Omitted otherwise. Since 1.5.0."
+				}
+			},
+			"required": [
+				"percent",
+				"referenceType",
+				"target",
+				"type"
+			],
+			"additionalProperties": false
+		},
+		"Location": {
+			"type": "object",
+			"properties": {
+				"start": {
+					"type": "number"
+				},
+				"end": {
+					"type": "number"
+				},
+				"uri": {
+					"type": "string"
+				}
+			},
+			"required": [
+				"start",
+				"end"
+			],
+			"additionalProperties": false
+		},
+		"PendingRatio": {
+			"type": "object",
+			"properties": {
+				"type": {
+					"type": "string",
+					"const": "RatioQuantity",
+					"description": "A ratio with units, `{1 / 100 g"
+				},
+				"durationRaw": {
+					"type": "string",
+					"description": "A timer's numerator as written (`15 min`, `1:30 h`), read by `parseDuration`. Timers only."
+				},
+				"target": {
+					"type": "string"
+				},
+				"targetDisplayName": {
+					"type": "string",
+					"description": "The target as its author wrote it (`pate`), when module composition renamed `target` to an internal name (`dough$pate`): for what a reader sees, never for finding the target. Omitted otherwise. Since 1.5.0."
+				},
+				"referenceType": {
+					"type": "string",
+					"enum": [
+						"variable",
+						"ingredient"
+					]
+				},
+				"raw": {
+					"type": "string",
+					"description": "The ratio as written between the braces, trimmed (`1 / 100 g"
+				},
+				"numerator": {
+					"$ref": "#/$defs/PendingRatioTerm"
+				},
+				"denominator": {
+					"$ref": "#/$defs/PendingRatioTerm"
+				}
+			},
+			"required": [
+				"denominator",
+				"numerator",
+				"raw",
+				"referenceType",
+				"target",
+				"type"
+			],
+			"additionalProperties": false,
+			"description": "A ratio not resolved yet, as `qty` keeps it: the parser's node without its `loc`. It waits for the analyzer (a density, a unit weight), or never resolves (a warning says why). Since 1.5.0; its terms are `PendingRatioTerm` since 1.7.0."
+		},
+		"PendingRatioTerm": {
+			"type": "object",
+			"properties": {
+				"invalidNumber": {
+					"type": "string",
+					"description": "A number Gram refused, as written: a fraction over zero (`1/0`). Same convention as `QuantityAST.invalidNumber`. Omitted otherwise."
+				},
+				"value": {
+					"anyOf": [
+						{
+							"$ref": "#/$defs/QuantityValueAST"
+						},
+						{
+							"type": "null"
+						}
+					]
+				},
+				"unit": {
+					"type": [
+						"string",
+						"null"
+					]
+				}
+			},
+			"additionalProperties": false,
+			"description": "One side of a pending ratio, as the compiled JSON carries it: the parser's term, with `value` and `unit` absent where the parser writes `null` (the compiled result drops `null` fields). Since 1.7.0."
+		},
+		"TextQuantityAST": {
+			"type": "object",
+			"properties": {
+				"type": {
+					"type": "string",
+					"const": "TextQuantity"
+				},
+				"loc": {
+					"$ref": "#/$defs/Location"
+				},
+				"value": {
+					"type": "string"
+				}
+			},
+			"required": [
+				"type",
+				"value"
+			],
+			"additionalProperties": false
+		},
+		"QuantityPart": {
+			"type": "object",
+			"properties": {
+				"qty": {
+					"$ref": "#/$defs/TermValue"
+				},
+				"unit": {
+					"type": [
+						"string",
+						"null"
+					],
+					"description": "Absent when the term has no unit."
+				},
+				"minus": {
+					"type": "boolean",
+					"const": true
+				}
+			},
+			"required": [
+				"qty"
+			],
+			"additionalProperties": false,
+			"description": "One term of a sum as the compiled recipe stores it (`Usage.parts`): its number (a plain number, or a fraction / range object), its unit, and `minus: true` when it is taken away. Since 1.5.0."
+		},
+		"TermValue": {
+			"anyOf": [
+				{
+					"type": "number"
+				},
+				{
+					"$ref": "#/$defs/QuantityValue"
+				}
+			],
+			"description": "The value of one term: kept in the shape it was written in."
+		},
+		"QuantityValue": {
+			"anyOf": [
+				{
+					"type": "object",
+					"properties": {
+						"type": {
+							"type": "string",
+							"const": "single"
+						},
+						"value": {
+							"type": "number"
+						},
+						"text": {
+							"type": "string"
+						}
+					},
+					"required": [
+						"type",
+						"value"
+					],
+					"additionalProperties": false
+				},
+				{
+					"type": "object",
+					"properties": {
+						"type": {
+							"type": "string",
+							"const": "fraction"
+						},
+						"value": {
+							"type": "number"
+						},
+						"numerator": {
+							"type": "number"
+						},
+						"denominator": {
+							"type": "number"
+						},
+						"text": {
+							"type": "string"
+						}
+					},
+					"required": [
+						"type",
+						"value",
+						"numerator",
+						"denominator"
+					],
+					"additionalProperties": false
+				},
+				{
+					"type": "object",
+					"properties": {
+						"type": {
+							"type": "string",
+							"const": "range"
+						},
+						"value": {
+							"type": "number"
+						},
+						"range": {
+							"type": "object",
+							"properties": {
+								"min": {
+									"type": "number"
+								},
+								"max": {
+									"type": "number"
+								}
+							},
+							"required": [
+								"min",
+								"max"
+							],
+							"additionalProperties": false
+						},
+						"text": {
+							"type": "string"
+						}
+					},
+					"required": [
+						"type",
+						"value",
+						"range"
+					],
+					"additionalProperties": false
+				}
+			],
+			"description": "A numeric value as the compiled recipe stores it: a plain number, or the parser's single / fraction / range shape (structurally the parser's `QuantityValueAST`, redeclared here so this module stays free of it)."
+		},
+		"UsageComposite": {
+			"type": "object",
+			"properties": {
+				"parent": {
+					"type": "string"
+				},
+				"quantity": {
+					"anyOf": [
+						{
+							"type": "number"
+						},
+						{
+							"$ref": "#/$defs/QuantityValueAST"
+						}
+					]
+				},
+				"unit": {
+					"type": "string"
+				},
+				"parts": {
+					"type": "array",
+					"items": {
+						"$ref": "#/$defs/QuantityPart"
+					},
+					"description": "The terms of a sum (`<@eggs{1 lb + 4 oz}`), like `Usage.parts`. Since 1.5.0."
+				},
+				"preparation": {
+					"type": "string"
+				}
+			},
+			"required": [
+				"parent"
+			],
+			"additionalProperties": false
+		},
+		"PercentFormula": {
+			"type": "object",
+			"properties": {
+				"raw": {
+					"type": "string"
+				},
+				"target": {
+					"type": "string"
+				},
+				"percent": {
+					"type": "number"
+				},
+				"isGhost": {
+					"type": "boolean"
+				}
+			},
+			"required": [
+				"raw",
+				"target",
+				"percent"
+			],
+			"additionalProperties": false,
+			"description": "A share of another ingredient (`70%"
+		},
+		"RatioFormula": {
+			"type": "object",
+			"properties": {
+				"raw": {
+					"type": "string",
+					"description": "As written between the braces."
+				},
+				"target": {
+					"type": "string"
+				},
+				"ratio": {
+					"$ref": "#/$defs/RatioSpec"
+				},
+				"isGhost": {
+					"type": "boolean"
+				}
+			},
+			"required": [
+				"raw",
+				"target",
+				"ratio"
+			],
+			"additionalProperties": false,
+			"description": "An amount per amount of another ingredient (`1 / 100 g"
+		},
+		"RatioSpec": {
+			"type": "object",
+			"properties": {
+				"numerator": {
+					"type": "object",
+					"properties": {
+						"value": {
+							"$ref": "#/$defs/QuantityValueAST"
+						},
+						"unit": {
+							"type": [
+								"string",
+								"null"
+							]
+						}
+					},
+					"required": [
+						"value"
+					],
+					"additionalProperties": false,
+					"description": "The amount per target amount, in the unit written (`1`, `15 g`). On a timer, its duration as read (`15 min`, `1:30 h` as `90 min`)."
+				},
+				"denominator": {
+					"type": "object",
+					"properties": {
+						"value": {
+							"type": "number"
+						},
+						"unit": {
+							"type": [
+								"string",
+								"null"
+							]
+						}
+					},
+					"required": [
+						"value"
+					],
+					"additionalProperties": false,
+					"description": "The target amount: `value` 1 when no number is written (`/ L`, `/"
+				},
+				"target": {
+					"type": "string",
+					"description": "The target as written (`flour`, `dough`)."
+				},
+				"targetId": {
+					"type": "string",
+					"description": "The target's id: an ingredient's, or an intermediate's."
+				},
+				"referenceType": {
+					"type": "string",
+					"enum": [
+						"variable",
+						"ingredient"
+					]
+				},
+				"raw": {
+					"type": "string",
+					"description": "As written between the braces (`1 / 100 g"
+				},
+				"loc": {
+					"$ref": "#/$defs/Location",
+					"description": "Where it is written, so a warning raised later (analyzer) points at it."
+				},
+				"isGhost": {
+					"type": "boolean",
+					"description": "The target was not found where it should be: never resolved."
+				}
+			},
+			"required": [
+				"numerator",
+				"denominator",
+				"target",
+				"targetId",
+				"referenceType",
+				"raw"
+			],
+			"additionalProperties": false,
+			"description": "A ratio as written (`1 / 100 g"
+		},
+		"AnalyzedCookwareUsage": {
+			"type": "object",
+			"additionalProperties": false,
+			"properties": {
+				"normalizedMass": {
+					"type": "number"
+				},
+				"conversionMethod": {
+					"$ref": "#/$defs/ConversionMethod"
+				},
+				"isEstimate": {
+					"type": "boolean"
+				},
+				"purchasingMass": {
+					"type": "number"
+				},
+				"bakersPercentage": {
+					"type": "number"
+				},
+				"type": {
+					"not": {}
+				},
+				"options": {
+					"not": {}
+				},
+				"name": {
+					"type": "string"
+				},
+				"id": {
+					"type": "string"
+				},
+				"qty": {
+					"anyOf": [
+						{
+							"type": "number"
+						},
+						{
+							"type": "string"
+						},
+						{
+							"$ref": "#/$defs/QuantityValueAST"
+						},
+						{
+							"$ref": "#/$defs/RelativeQuantityAST"
+						},
+						{
+							"$ref": "#/$defs/PendingRatio"
+						},
+						{
+							"$ref": "#/$defs/TextQuantityAST"
+						}
+					]
+				},
+				"unit": {
+					"type": [
+						"string",
+						"null"
+					]
+				},
+				"parts": {
+					"type": "array",
+					"items": {
+						"$ref": "#/$defs/QuantityPart"
+					},
+					"description": "The terms of a sum (`{1 cup - 2 tbsp}`), as written, `qty` / `unit` being what they amount to (`14 tbsp`). A sum of several families (`{1 cup + 20 g}`) has no `qty` and keeps its text in `unit`; a sum Gram refused (`INVALID_QUANTITY`) has `parts` only. Absent for a single quantity. Since 1.5.0."
+				},
+				"modifiers": {
+					"type": "array",
+					"items": {
+						"type": "string"
+					}
+				},
+				"fixed": {
+					"type": "boolean"
+				},
+				"alias": {
+					"type": [
+						"string",
+						"null"
+					]
+				},
+				"preparation": {
+					"type": [
+						"string",
+						"null"
+					]
+				},
+				"composite": {
+					"anyOf": [
+						{
+							"$ref": "#/$defs/UsageComposite"
+						},
+						{
+							"type": "null"
+						}
+					]
+				},
+				"isCircular": {
+					"type": "boolean"
+				},
+				"dependencies": {
+					"type": "array",
+					"items": {
+						"type": "string"
+					}
+				},
+				"formula": {
+					"anyOf": [
+						{
+							"$ref": "#/$defs/PercentFormula"
+						},
+						{
+							"$ref": "#/$defs/RatioFormula"
+						}
+					],
+					"description": "The amount comes from another ingredient: a share (`percent`), or since 1.5.0 a ratio (`ratio`). Tell them apart with `\"percent\" in formula`."
+				},
+				"usageId": {
+					"type": "string",
+					"description": "Identifies this mention within one compilation: the token in a step's `content` and its entry in the section's `ingredients` or `cookware` share it. Not stable across compilations: never store it. Since 1.7.0."
+				},
+				"_usageId": {
+					"type": "string",
+					"deprecated": true,
+					"description": "Deprecated: Since 1.7.0, will be removed in 2.0.0. Read `usageId` instead (same value). (Ref: json-internal-usage-ids)"
+				}
+			},
+			"required": [
+				"id"
+			],
+			"description": "An analyzed cookware mention. Since 1.7.0."
+		},
+		"AnalyzedReferenceUsage": {
+			"type": "object",
+			"additionalProperties": false,
+			"properties": {
+				"normalizedMass": {
+					"type": "number"
+				},
+				"conversionMethod": {
+					"$ref": "#/$defs/ConversionMethod"
+				},
+				"isEstimate": {
+					"type": "boolean"
+				},
+				"purchasingMass": {
+					"type": "number"
+				},
+				"bakersPercentage": {
+					"type": "number"
+				},
+				"type": {
+					"type": "string",
+					"const": "reference"
+				},
+				"name": {
+					"type": "string",
+					"description": "The name as written, trailing punctuation removed."
+				},
+				"options": {
+					"not": {}
+				},
+				"id": {
+					"type": "string"
+				},
+				"qty": {
+					"anyOf": [
+						{
+							"type": "number"
+						},
+						{
+							"type": "string"
+						},
+						{
+							"$ref": "#/$defs/QuantityValueAST"
+						},
+						{
+							"$ref": "#/$defs/RelativeQuantityAST"
+						},
+						{
+							"$ref": "#/$defs/PendingRatio"
+						},
+						{
+							"$ref": "#/$defs/TextQuantityAST"
+						}
+					]
+				},
+				"unit": {
+					"type": [
+						"string",
+						"null"
+					]
+				},
+				"parts": {
+					"type": "array",
+					"items": {
+						"$ref": "#/$defs/QuantityPart"
+					},
+					"description": "The terms of a sum (`{1 cup - 2 tbsp}`), as written, `qty` / `unit` being what they amount to (`14 tbsp`). A sum of several families (`{1 cup + 20 g}`) has no `qty` and keeps its text in `unit`; a sum Gram refused (`INVALID_QUANTITY`) has `parts` only. Absent for a single quantity. Since 1.5.0."
+				},
+				"modifiers": {
+					"type": "array",
+					"items": {
+						"type": "string"
+					}
+				},
+				"fixed": {
+					"type": "boolean"
+				},
+				"alias": {
+					"type": [
+						"string",
+						"null"
+					]
+				},
+				"preparation": {
+					"type": [
+						"string",
+						"null"
+					]
+				},
+				"composite": {
+					"anyOf": [
+						{
+							"$ref": "#/$defs/UsageComposite"
+						},
+						{
+							"type": "null"
+						}
+					]
+				},
+				"isCircular": {
+					"type": "boolean"
+				},
+				"dependencies": {
+					"type": "array",
+					"items": {
+						"type": "string"
+					}
+				},
+				"formula": {
+					"anyOf": [
+						{
+							"$ref": "#/$defs/PercentFormula"
+						},
+						{
+							"$ref": "#/$defs/RatioFormula"
+						}
+					],
+					"description": "The amount comes from another ingredient: a share (`percent`), or since 1.5.0 a ratio (`ratio`). Tell them apart with `\"percent\" in formula`."
+				},
+				"usageId": {
+					"type": "string",
+					"description": "Identifies this mention within one compilation: the token in a step's `content` and its entry in the section's `ingredients` or `cookware` share it. Not stable across compilations: never store it. Since 1.7.0."
+				},
+				"_usageId": {
+					"type": "string",
+					"deprecated": true,
+					"description": "Deprecated: Since 1.7.0, will be removed in 2.0.0. Read `usageId` instead (same value). (Ref: json-internal-usage-ids)"
+				}
+			},
+			"required": [
+				"id",
+				"name",
+				"type"
+			],
+			"description": "An analyzed reference to an intermediate preparation. Since 1.7.0."
+		},
+		"AnalyzedAlternativeGroup": {
+			"type": "object",
+			"additionalProperties": false,
+			"properties": {
+				"normalizedMass": {
+					"type": "number"
+				},
+				"conversionMethod": {
+					"$ref": "#/$defs/ConversionMethod"
+				},
+				"isEstimate": {
+					"type": "boolean"
+				},
+				"purchasingMass": {
+					"type": "number"
+				},
+				"bakersPercentage": {
+					"type": "number"
+				},
+				"id": {
+					"type": "string",
+					"const": "alternative"
+				},
+				"type": {
+					"type": "string",
+					"const": "alternative"
+				},
+				"options": {
+					"type": "array",
+					"items": {
+						"$ref": "#/$defs/StepToken"
+					}
+				},
+				"name": {
+					"type": "string"
+				},
+				"qty": {
+					"anyOf": [
+						{
+							"type": "number"
+						},
+						{
+							"type": "string"
+						},
+						{
+							"$ref": "#/$defs/QuantityValueAST"
+						},
+						{
+							"$ref": "#/$defs/RelativeQuantityAST"
+						},
+						{
+							"$ref": "#/$defs/PendingRatio"
+						},
+						{
+							"$ref": "#/$defs/TextQuantityAST"
+						}
+					]
+				},
+				"unit": {
+					"type": [
+						"string",
+						"null"
+					]
+				},
+				"parts": {
+					"type": "array",
+					"items": {
+						"$ref": "#/$defs/QuantityPart"
+					},
+					"description": "The terms of a sum (`{1 cup - 2 tbsp}`), as written, `qty` / `unit` being what they amount to (`14 tbsp`). A sum of several families (`{1 cup + 20 g}`) has no `qty` and keeps its text in `unit`; a sum Gram refused (`INVALID_QUANTITY`) has `parts` only. Absent for a single quantity. Since 1.5.0."
+				},
+				"modifiers": {
+					"type": "array",
+					"items": {
+						"type": "string"
+					}
+				},
+				"fixed": {
+					"type": "boolean"
+				},
+				"alias": {
+					"type": [
+						"string",
+						"null"
+					]
+				},
+				"preparation": {
+					"type": [
+						"string",
+						"null"
+					]
+				},
+				"composite": {
+					"anyOf": [
+						{
+							"$ref": "#/$defs/UsageComposite"
+						},
+						{
+							"type": "null"
+						}
+					]
+				},
+				"isCircular": {
+					"type": "boolean"
+				},
+				"dependencies": {
+					"type": "array",
+					"items": {
+						"type": "string"
+					}
+				},
+				"formula": {
+					"anyOf": [
+						{
+							"$ref": "#/$defs/PercentFormula"
+						},
+						{
+							"$ref": "#/$defs/RatioFormula"
+						}
+					],
+					"description": "The amount comes from another ingredient: a share (`percent`), or since 1.5.0 a ratio (`ratio`). Tell them apart with `\"percent\" in formula`."
+				},
+				"usageId": {
+					"type": "string",
+					"description": "Identifies this mention within one compilation: the token in a step's `content` and its entry in the section's `ingredients` or `cookware` share it. Not stable across compilations: never store it. Since 1.7.0."
+				},
+				"_usageId": {
+					"type": "string",
+					"deprecated": true,
+					"description": "Deprecated: Since 1.7.0, will be removed in 2.0.0. Read `usageId` instead (same value). (Ref: json-internal-usage-ids)"
+				}
+			},
+			"required": [
+				"id",
+				"options",
+				"type"
+			],
+			"description": "An analyzed alternative (`@a|@b`). Since 1.7.0."
+		},
+		"StepToken": {
+			"anyOf": [
+				{
+					"type": "string"
+				},
+				{
+					"$ref": "#/$defs/Usage"
+				},
+				{
+					"$ref": "#/$defs/ProcessedDeclaration"
+				},
+				{
+					"$ref": "#/$defs/ProcessedTimer"
+				},
+				{
+					"$ref": "#/$defs/ProcessedTemperature"
+				},
+				{
+					"$ref": "#/$defs/ProcessedCheckpoint"
+				},
+				{
+					"$ref": "#/$defs/ProcessedComment"
+				}
+			],
+			"description": "A single element inside a processed step's `content` array. Plain narrative text is a bare `string`; ingredients/cookware/references/alternatives are the `Usage` union; everything else carries its own `type` discriminant. Read the kind of any token with `tokenKind(token, section)`. These are the compiler's actual output tokens — a deliberately separate, lowercase vocabulary from the parser's PascalCase `ASTNodeType` (which only describes the input AST)."
+		},
+		"Usage": {
+			"anyOf": [
+				{
+					"$ref": "#/$defs/IngredientUsage"
+				},
+				{
+					"$ref": "#/$defs/CookwareUsage"
+				},
+				{
+					"$ref": "#/$defs/ReferenceUsage"
+				},
+				{
+					"$ref": "#/$defs/AlternativeGroup"
+				}
+			],
+			"description": "Any mention: ingredient, cookware, reference or alternative group. Narrow it with `tokenKind(token, section)`."
+		},
+		"IngredientUsage": {
+			"type": "object",
+			"properties": {
+				"id": {
+					"type": "string"
+				},
+				"qty": {
+					"anyOf": [
+						{
+							"type": "number"
+						},
+						{
+							"type": "string"
+						},
+						{
+							"$ref": "#/$defs/QuantityValueAST"
+						},
+						{
+							"$ref": "#/$defs/RelativeQuantityAST"
+						},
+						{
+							"$ref": "#/$defs/PendingRatio"
+						},
+						{
+							"$ref": "#/$defs/TextQuantityAST"
+						}
+					]
+				},
+				"unit": {
+					"type": [
+						"string",
+						"null"
+					]
+				},
+				"parts": {
+					"type": "array",
+					"items": {
+						"$ref": "#/$defs/QuantityPart"
+					},
+					"description": "The terms of a sum (`{1 cup - 2 tbsp}`), as written, `qty` / `unit` being what they amount to (`14 tbsp`). A sum of several families (`{1 cup + 20 g}`) has no `qty` and keeps its text in `unit`; a sum Gram refused (`INVALID_QUANTITY`) has `parts` only. Absent for a single quantity. Since 1.5.0."
+				},
+				"modifiers": {
+					"type": "array",
+					"items": {
+						"type": "string"
+					}
+				},
+				"fixed": {
+					"type": "boolean"
+				},
+				"alias": {
+					"type": [
+						"string",
+						"null"
+					]
+				},
+				"preparation": {
+					"type": [
+						"string",
+						"null"
+					]
+				},
+				"composite": {
+					"anyOf": [
+						{
+							"$ref": "#/$defs/UsageComposite"
+						},
+						{
+							"type": "null"
+						}
+					]
+				},
+				"isCircular": {
+					"type": "boolean"
+				},
+				"dependencies": {
+					"type": "array",
+					"items": {
+						"type": "string"
+					}
+				},
+				"formula": {
+					"anyOf": [
+						{
+							"$ref": "#/$defs/PercentFormula"
+						},
+						{
+							"$ref": "#/$defs/RatioFormula"
+						}
+					],
+					"description": "The amount comes from another ingredient: a share (`percent`), or since 1.5.0 a ratio (`ratio`). Tell them apart with `\"percent\" in formula`."
+				},
+				"usageId": {
+					"type": "string",
+					"description": "Identifies this mention within one compilation: the token in a step's `content` and its entry in the section's `ingredients` or `cookware` share it. Not stable across compilations: never store it. Since 1.7.0."
+				},
+				"_usageId": {
+					"type": "string",
+					"deprecated": true,
+					"description": "Deprecated: Since 1.7.0, will be removed in 2.0.0. Read `usageId` instead (same value). (Ref: json-internal-usage-ids)"
+				},
+				"normalizedMass": {
+					"type": "number",
+					"deprecated": true,
+					"description": "Deprecated: Since 1.7.0, will be removed in 2.0.0. Set by analyze(): read it on the analyzer's types (AnalyzedUsage). (Ref: api-analyzed-fields-on-kitchen-types)"
+				},
+				"conversionMethod": {
+					"$ref": "#/$defs/ConversionMethod",
+					"deprecated": true,
+					"description": "Deprecated: Since 1.7.0, will be removed in 2.0.0. Set by analyze(): read it on the analyzer's types (AnalyzedUsage). (Ref: api-analyzed-fields-on-kitchen-types)"
+				},
+				"isEstimate": {
+					"type": "boolean",
+					"deprecated": true,
+					"description": "Deprecated: Since 1.7.0, will be removed in 2.0.0. Set by analyze(): read it on the analyzer's types (AnalyzedUsage). (Ref: api-analyzed-fields-on-kitchen-types)"
+				},
+				"purchasingMass": {
+					"type": "number",
+					"deprecated": true,
+					"description": "Deprecated: Since 1.7.0, will be removed in 2.0.0. Set by analyze(): read it on the analyzer's types (AnalyzedUsage). (Ref: api-analyzed-fields-on-kitchen-types)"
+				},
+				"bakersPercentage": {
+					"type": "number",
+					"deprecated": true,
+					"description": "Deprecated: Since 1.7.0, will be removed in 2.0.0. Set by analyze(): read it on the analyzer's types (AnalyzedUsage). (Ref: api-analyzed-fields-on-kitchen-types)"
+				},
+				"type": {
+					"not": {}
+				},
+				"options": {
+					"not": {}
+				},
+				"name": {
+					"type": "string"
+				}
+			},
+			"additionalProperties": false,
+			"required": [
+				"id"
+			],
+			"description": "An ingredient mention (`@flour{500g}`). It has no `type` in 1.7: tell it from a cookware mention with `tokenKind(token, section)`, never from the absence of `type` (deprecated, `json-mention-without-type`). Since 1.7.0."
+		},
+		"CookwareUsage": {
+			"type": "object",
+			"properties": {
+				"id": {
+					"type": "string"
+				},
+				"qty": {
+					"anyOf": [
+						{
+							"type": "number"
+						},
+						{
+							"type": "string"
+						},
+						{
+							"$ref": "#/$defs/QuantityValueAST"
+						},
+						{
+							"$ref": "#/$defs/RelativeQuantityAST"
+						},
+						{
+							"$ref": "#/$defs/PendingRatio"
+						},
+						{
+							"$ref": "#/$defs/TextQuantityAST"
+						}
+					]
+				},
+				"unit": {
+					"type": [
+						"string",
+						"null"
+					]
+				},
+				"parts": {
+					"type": "array",
+					"items": {
+						"$ref": "#/$defs/QuantityPart"
+					},
+					"description": "The terms of a sum (`{1 cup - 2 tbsp}`), as written, `qty` / `unit` being what they amount to (`14 tbsp`). A sum of several families (`{1 cup + 20 g}`) has no `qty` and keeps its text in `unit`; a sum Gram refused (`INVALID_QUANTITY`) has `parts` only. Absent for a single quantity. Since 1.5.0."
+				},
+				"modifiers": {
+					"type": "array",
+					"items": {
+						"type": "string"
+					}
+				},
+				"fixed": {
+					"type": "boolean"
+				},
+				"alias": {
+					"type": [
+						"string",
+						"null"
+					]
+				},
+				"preparation": {
+					"type": [
+						"string",
+						"null"
+					]
+				},
+				"composite": {
+					"anyOf": [
+						{
+							"$ref": "#/$defs/UsageComposite"
+						},
+						{
+							"type": "null"
+						}
+					]
+				},
+				"isCircular": {
+					"type": "boolean"
+				},
+				"dependencies": {
+					"type": "array",
+					"items": {
+						"type": "string"
+					}
+				},
+				"formula": {
+					"anyOf": [
+						{
+							"$ref": "#/$defs/PercentFormula"
+						},
+						{
+							"$ref": "#/$defs/RatioFormula"
+						}
+					],
+					"description": "The amount comes from another ingredient: a share (`percent`), or since 1.5.0 a ratio (`ratio`). Tell them apart with `\"percent\" in formula`."
+				},
+				"usageId": {
+					"type": "string",
+					"description": "Identifies this mention within one compilation: the token in a step's `content` and its entry in the section's `ingredients` or `cookware` share it. Not stable across compilations: never store it. Since 1.7.0."
+				},
+				"_usageId": {
+					"type": "string",
+					"deprecated": true,
+					"description": "Deprecated: Since 1.7.0, will be removed in 2.0.0. Read `usageId` instead (same value). (Ref: json-internal-usage-ids)"
+				},
+				"normalizedMass": {
+					"type": "number",
+					"deprecated": true,
+					"description": "Deprecated: Since 1.7.0, will be removed in 2.0.0. Set by analyze(): read it on the analyzer's types (AnalyzedUsage). (Ref: api-analyzed-fields-on-kitchen-types)"
+				},
+				"conversionMethod": {
+					"$ref": "#/$defs/ConversionMethod",
+					"deprecated": true,
+					"description": "Deprecated: Since 1.7.0, will be removed in 2.0.0. Set by analyze(): read it on the analyzer's types (AnalyzedUsage). (Ref: api-analyzed-fields-on-kitchen-types)"
+				},
+				"isEstimate": {
+					"type": "boolean",
+					"deprecated": true,
+					"description": "Deprecated: Since 1.7.0, will be removed in 2.0.0. Set by analyze(): read it on the analyzer's types (AnalyzedUsage). (Ref: api-analyzed-fields-on-kitchen-types)"
+				},
+				"purchasingMass": {
+					"type": "number",
+					"deprecated": true,
+					"description": "Deprecated: Since 1.7.0, will be removed in 2.0.0. Set by analyze(): read it on the analyzer's types (AnalyzedUsage). (Ref: api-analyzed-fields-on-kitchen-types)"
+				},
+				"bakersPercentage": {
+					"type": "number",
+					"deprecated": true,
+					"description": "Deprecated: Since 1.7.0, will be removed in 2.0.0. Set by analyze(): read it on the analyzer's types (AnalyzedUsage). (Ref: api-analyzed-fields-on-kitchen-types)"
+				},
+				"type": {
+					"not": {}
+				},
+				"options": {
+					"not": {}
+				},
+				"name": {
+					"type": "string"
+				}
+			},
+			"additionalProperties": false,
+			"required": [
+				"id"
+			],
+			"description": "A cookware mention (`#bowl`). Same shape as an ingredient mention in 1.7; see `IngredientUsage`. Since 1.7.0."
+		},
+		"ReferenceUsage": {
+			"type": "object",
+			"properties": {
+				"id": {
+					"type": "string"
+				},
+				"qty": {
+					"anyOf": [
+						{
+							"type": "number"
+						},
+						{
+							"type": "string"
+						},
+						{
+							"$ref": "#/$defs/QuantityValueAST"
+						},
+						{
+							"$ref": "#/$defs/RelativeQuantityAST"
+						},
+						{
+							"$ref": "#/$defs/PendingRatio"
+						},
+						{
+							"$ref": "#/$defs/TextQuantityAST"
+						}
+					]
+				},
+				"unit": {
+					"type": [
+						"string",
+						"null"
+					]
+				},
+				"parts": {
+					"type": "array",
+					"items": {
+						"$ref": "#/$defs/QuantityPart"
+					},
+					"description": "The terms of a sum (`{1 cup - 2 tbsp}`), as written, `qty` / `unit` being what they amount to (`14 tbsp`). A sum of several families (`{1 cup + 20 g}`) has no `qty` and keeps its text in `unit`; a sum Gram refused (`INVALID_QUANTITY`) has `parts` only. Absent for a single quantity. Since 1.5.0."
+				},
+				"modifiers": {
+					"type": "array",
+					"items": {
+						"type": "string"
+					}
+				},
+				"fixed": {
+					"type": "boolean"
+				},
+				"alias": {
+					"type": [
+						"string",
+						"null"
+					]
+				},
+				"preparation": {
+					"type": [
+						"string",
+						"null"
+					]
+				},
+				"composite": {
+					"anyOf": [
+						{
+							"$ref": "#/$defs/UsageComposite"
+						},
+						{
+							"type": "null"
+						}
+					]
+				},
+				"isCircular": {
+					"type": "boolean"
+				},
+				"dependencies": {
+					"type": "array",
+					"items": {
+						"type": "string"
+					}
+				},
+				"formula": {
+					"anyOf": [
+						{
+							"$ref": "#/$defs/PercentFormula"
+						},
+						{
+							"$ref": "#/$defs/RatioFormula"
+						}
+					],
+					"description": "The amount comes from another ingredient: a share (`percent`), or since 1.5.0 a ratio (`ratio`). Tell them apart with `\"percent\" in formula`."
+				},
+				"usageId": {
+					"type": "string",
+					"description": "Identifies this mention within one compilation: the token in a step's `content` and its entry in the section's `ingredients` or `cookware` share it. Not stable across compilations: never store it. Since 1.7.0."
+				},
+				"_usageId": {
+					"type": "string",
+					"deprecated": true,
+					"description": "Deprecated: Since 1.7.0, will be removed in 2.0.0. Read `usageId` instead (same value). (Ref: json-internal-usage-ids)"
+				},
+				"normalizedMass": {
+					"type": "number",
+					"deprecated": true,
+					"description": "Deprecated: Since 1.7.0, will be removed in 2.0.0. Set by analyze(): read it on the analyzer's types (AnalyzedUsage). (Ref: api-analyzed-fields-on-kitchen-types)"
+				},
+				"conversionMethod": {
+					"$ref": "#/$defs/ConversionMethod",
+					"deprecated": true,
+					"description": "Deprecated: Since 1.7.0, will be removed in 2.0.0. Set by analyze(): read it on the analyzer's types (AnalyzedUsage). (Ref: api-analyzed-fields-on-kitchen-types)"
+				},
+				"isEstimate": {
+					"type": "boolean",
+					"deprecated": true,
+					"description": "Deprecated: Since 1.7.0, will be removed in 2.0.0. Set by analyze(): read it on the analyzer's types (AnalyzedUsage). (Ref: api-analyzed-fields-on-kitchen-types)"
+				},
+				"purchasingMass": {
+					"type": "number",
+					"deprecated": true,
+					"description": "Deprecated: Since 1.7.0, will be removed in 2.0.0. Set by analyze(): read it on the analyzer's types (AnalyzedUsage). (Ref: api-analyzed-fields-on-kitchen-types)"
+				},
+				"bakersPercentage": {
+					"type": "number",
+					"deprecated": true,
+					"description": "Deprecated: Since 1.7.0, will be removed in 2.0.0. Set by analyze(): read it on the analyzer's types (AnalyzedUsage). (Ref: api-analyzed-fields-on-kitchen-types)"
+				},
+				"type": {
+					"type": "string",
+					"const": "reference"
+				},
+				"name": {
+					"type": "string",
+					"description": "The name as written, trailing punctuation removed."
+				},
+				"options": {
+					"not": {}
+				}
+			},
+			"required": [
+				"id",
+				"name",
+				"type"
+			],
+			"additionalProperties": false,
+			"description": "A reference to an intermediate (`&dough{200g}`). Since 1.7.0."
+		},
+		"AlternativeGroup": {
+			"type": "object",
+			"properties": {
+				"id": {
+					"type": "string",
+					"const": "alternative"
+				},
+				"qty": {
+					"anyOf": [
+						{
+							"type": "number"
+						},
+						{
+							"type": "string"
+						},
+						{
+							"$ref": "#/$defs/QuantityValueAST"
+						},
+						{
+							"$ref": "#/$defs/RelativeQuantityAST"
+						},
+						{
+							"$ref": "#/$defs/PendingRatio"
+						},
+						{
+							"$ref": "#/$defs/TextQuantityAST"
+						}
+					]
+				},
+				"unit": {
+					"type": [
+						"string",
+						"null"
+					]
+				},
+				"parts": {
+					"type": "array",
+					"items": {
+						"$ref": "#/$defs/QuantityPart"
+					},
+					"description": "The terms of a sum (`{1 cup - 2 tbsp}`), as written, `qty` / `unit` being what they amount to (`14 tbsp`). A sum of several families (`{1 cup + 20 g}`) has no `qty` and keeps its text in `unit`; a sum Gram refused (`INVALID_QUANTITY`) has `parts` only. Absent for a single quantity. Since 1.5.0."
+				},
+				"modifiers": {
+					"type": "array",
+					"items": {
+						"type": "string"
+					}
+				},
+				"fixed": {
+					"type": "boolean"
+				},
+				"alias": {
+					"type": [
+						"string",
+						"null"
+					]
+				},
+				"preparation": {
+					"type": [
+						"string",
+						"null"
+					]
+				},
+				"composite": {
+					"anyOf": [
+						{
+							"$ref": "#/$defs/UsageComposite"
+						},
+						{
+							"type": "null"
+						}
+					]
+				},
+				"isCircular": {
+					"type": "boolean"
+				},
+				"dependencies": {
+					"type": "array",
+					"items": {
+						"type": "string"
+					}
+				},
+				"formula": {
+					"anyOf": [
+						{
+							"$ref": "#/$defs/PercentFormula"
+						},
+						{
+							"$ref": "#/$defs/RatioFormula"
+						}
+					],
+					"description": "The amount comes from another ingredient: a share (`percent`), or since 1.5.0 a ratio (`ratio`). Tell them apart with `\"percent\" in formula`."
+				},
+				"usageId": {
+					"type": "string",
+					"description": "Identifies this mention within one compilation: the token in a step's `content` and its entry in the section's `ingredients` or `cookware` share it. Not stable across compilations: never store it. Since 1.7.0."
+				},
+				"_usageId": {
+					"type": "string",
+					"deprecated": true,
+					"description": "Deprecated: Since 1.7.0, will be removed in 2.0.0. Read `usageId` instead (same value). (Ref: json-internal-usage-ids)"
+				},
+				"normalizedMass": {
+					"type": "number",
+					"deprecated": true,
+					"description": "Deprecated: Since 1.7.0, will be removed in 2.0.0. Set by analyze(): read it on the analyzer's types (AnalyzedUsage). (Ref: api-analyzed-fields-on-kitchen-types)"
+				},
+				"conversionMethod": {
+					"$ref": "#/$defs/ConversionMethod",
+					"deprecated": true,
+					"description": "Deprecated: Since 1.7.0, will be removed in 2.0.0. Set by analyze(): read it on the analyzer's types (AnalyzedUsage). (Ref: api-analyzed-fields-on-kitchen-types)"
+				},
+				"isEstimate": {
+					"type": "boolean",
+					"deprecated": true,
+					"description": "Deprecated: Since 1.7.0, will be removed in 2.0.0. Set by analyze(): read it on the analyzer's types (AnalyzedUsage). (Ref: api-analyzed-fields-on-kitchen-types)"
+				},
+				"purchasingMass": {
+					"type": "number",
+					"deprecated": true,
+					"description": "Deprecated: Since 1.7.0, will be removed in 2.0.0. Set by analyze(): read it on the analyzer's types (AnalyzedUsage). (Ref: api-analyzed-fields-on-kitchen-types)"
+				},
+				"bakersPercentage": {
+					"type": "number",
+					"deprecated": true,
+					"description": "Deprecated: Since 1.7.0, will be removed in 2.0.0. Set by analyze(): read it on the analyzer's types (AnalyzedUsage). (Ref: api-analyzed-fields-on-kitchen-types)"
+				},
+				"type": {
+					"type": "string",
+					"const": "alternative"
+				},
+				"options": {
+					"type": "array",
+					"items": {
+						"$ref": "#/$defs/StepToken"
+					}
+				},
+				"name": {
+					"type": "string"
+				}
+			},
+			"required": [
+				"id",
+				"options",
+				"type"
+			],
+			"additionalProperties": false,
+			"description": "Interchangeable options (`@butter|@margarine`, `#whisk|#fork`): all ingredients or all cookware, never mixed. Every group shares the id `\"alternative\"` and has no `usageId`; its options are mentions with their own. Since 1.7.0."
+		},
+		"ProcessedDeclaration": {
+			"type": "object",
+			"properties": {
+				"type": {
+					"type": "string",
+					"const": "declaration"
+				},
+				"name": {
+					"type": "string"
+				},
+				"id": {
+					"type": "string"
+				}
+			},
+			"required": [
+				"type",
+				"name",
+				"id"
+			],
+			"additionalProperties": false
+		},
+		"ProcessedTimer": {
+			"type": "object",
+			"properties": {
+				"type": {
+					"type": "string",
+					"const": "timer"
+				},
+				"name": {
+					"type": "string"
+				},
+				"isPassive": {
+					"type": "boolean"
+				},
+				"raw": {
+					"type": "string",
+					"description": "The duration as written between the braces (`1h30`, `1:30 h`, `5'30\"`)."
+				},
+				"quantity": {
+					"anyOf": [
+						{
+							"type": "number"
+						},
+						{
+							"type": "string"
+						},
+						{
+							"$ref": "#/$defs/QuantityValueAST"
+						}
+					],
+					"description": "The duration in `unit`: as written for a single unit (`1.5 h`), in the smallest unit written otherwise (`1h20` is `80 min`). Absent when the duration is refused (only `raw` is kept, with a warning)."
+				},
+				"unit": {
+					"type": "string"
+				},
+				"minutes": {
+					"type": "number",
+					"description": "The duration the schedule uses, in minutes (the middle of a range)."
+				},
+				"ratio": {
+					"$ref": "#/$defs/RatioSpec",
+					"description": "A proportional time (`~{15 min / 500 g"
+				}
+			},
+			"required": [
+				"type"
+			],
+			"additionalProperties": false
+		},
+		"ProcessedTemperature": {
+			"type": "object",
+			"properties": {
+				"type": {
+					"type": "string",
+					"const": "temperature"
+				},
+				"name": {
+					"type": "string"
+				},
+				"text": {
+					"type": "string"
+				},
+				"quantity": {
+					"$ref": "#/$defs/QuantityValueAST"
+				},
+				"unit": {
+					"type": "string"
+				},
+				"note": {
+					"type": "string",
+					"description": "The note glued to the temperature (`^{160°C}(fan)`): words for the cook, never read by Gram. Omitted when there is none. Since 1.5.0."
+				}
+			},
+			"required": [
+				"type"
+			],
+			"additionalProperties": false
+		},
+		"ProcessedCheckpoint": {
+			"type": "object",
+			"properties": {
+				"type": {
+					"type": "string",
+					"const": "checkpoint"
+				},
+				"state": {
+					"type": "string",
+					"description": "The state to reach, as written (`ribbon stage`)."
+				},
+				"note": {
+					"type": "string",
+					"description": "How to check it (`={coats the spoon}(a finger leaves a clean line)`). Omitted when there is none."
+				}
+			},
+			"required": [
+				"type",
+				"state"
+			],
+			"additionalProperties": false,
+			"description": "A target state (`until ={ribbon stage}`), the one technical name of which is \"checkpoint\": the state that ends a step, in the cook's words, never read by Gram. It stays in `content` where it was written, so the sentence reads whole. Since 1.5.0."
+		},
+		"ProcessedComment": {
+			"type": "object",
+			"properties": {
+				"type": {
+					"type": "string",
+					"const": "comment"
+				},
+				"value": {
+					"type": "string"
+				},
+				"kind": {
+					"type": "string",
+					"enum": [
+						"line",
+						"block"
+					]
+				}
+			},
+			"required": [
+				"type",
+				"value",
+				"kind"
+			],
+			"additionalProperties": false
+		},
+		"AnalyzedShoppingListItem": {
+			"type": "object",
+			"additionalProperties": false,
+			"properties": {
+				"normalizedMass": {
+					"type": "number"
+				},
+				"conversionMethod": {
+					"$ref": "#/$defs/ConversionMethod"
+				},
+				"isEstimate": {
+					"type": "boolean"
+				},
+				"purchasingMass": {
+					"type": "number"
+				},
+				"bakersPercentage": {
+					"type": "number"
+				},
+				"type": {
+					"type": "string"
+				},
+				"id": {
+					"type": "string"
+				},
+				"name": {
+					"type": "string"
+				},
+				"qty": {
+					"type": "number",
+					"description": "The total; for a range, its middle (the bounds are in `range`)."
+				},
+				"range": {
+					"type": "object",
+					"properties": {
+						"min": {
+							"type": "number"
+						},
+						"max": {
+							"type": "number"
+						}
+					},
+					"required": [
+						"min",
+						"max"
+					],
+					"additionalProperties": false,
+					"description": "The bounds of a total with a range in it, added up by their bounds (`2-3 g` and `200 g` give `202-203 g`, `qty` 202.5). Since 1.5.0."
+				},
+				"unit": {
+					"type": [
+						"string",
+						"null"
+					]
+				},
+				"variable_entries": {
+					"type": "array",
+					"items": {
+						"type": "string"
+					}
+				},
+				"fixed": {
+					"type": "boolean"
+				},
+				"relative": {
+					"type": "boolean"
+				},
+				"multiUnit": {
+					"type": "boolean"
+				},
+				"modifiers": {
+					"type": "array",
+					"items": {
+						"type": "string"
+					}
+				},
+				"parts": {
+					"type": "array",
+					"items": {
+						"$ref": "#/$defs/QuantityPart"
+					},
+					"description": "The terms of a total made of several, added up unit by unit, as the author wrote them (`1 cup + 2 tbsp` next to `qty` 18 `tbsp`). Absent when the total is a single term. Since 1.7.0."
+				},
+				"usageIds": {
+					"type": "array",
+					"items": {
+						"type": "string"
+					},
+					"description": "The `usageId` of every mention this entry gathers. Since 1.7.0."
+				},
+				"_usageIds": {
+					"type": "array",
+					"items": {
+						"type": "string"
+					},
+					"deprecated": true,
+					"description": "Deprecated: Since 1.7.0, will be removed in 2.0.0. Read `usageIds` instead (same value). (Ref: json-internal-usage-ids)"
+				}
+			},
+			"required": [
+				"id"
+			],
+			"description": "A plain entry of the analyzed shopping list: one ingredient in one unit ladder, with the mass of the mentions it gathers. Since 1.7.0."
+		},
+		"AnalyzedCompositeItem": {
+			"type": "object",
+			"additionalProperties": false,
+			"properties": {
+				"usage": {
+					"type": "array",
+					"items": {
+						"type": "object",
+						"properties": {
+							"type": {
+								"type": "string",
+								"enum": [
+									"reference",
+									"alternative"
+								]
+							},
+							"options": {
+								"type": "array",
+								"items": {
+									"$ref": "#/$defs/StepToken"
+								}
+							},
+							"name": {
+								"anyOf": [
+									{
+										"type": "string"
+									},
+									{
+										"type": "string",
+										"description": "The name as written, trailing punctuation removed."
+									}
+								]
+							},
+							"id": {
+								"type": "string"
+							},
+							"qty": {
+								"anyOf": [
+									{
+										"type": "number"
+									},
+									{
+										"type": "string"
+									},
+									{
+										"$ref": "#/$defs/QuantityValueAST"
+									},
+									{
+										"$ref": "#/$defs/RelativeQuantityAST"
+									},
+									{
+										"$ref": "#/$defs/PendingRatio"
+									},
+									{
+										"$ref": "#/$defs/TextQuantityAST"
+									}
+								]
+							},
+							"unit": {
+								"type": [
+									"string",
+									"null"
+								]
+							},
+							"parts": {
+								"type": "array",
+								"items": {
+									"$ref": "#/$defs/QuantityPart"
+								},
+								"description": "The terms of a sum (`{1 cup - 2 tbsp}`), as written, `qty` / `unit` being what they amount to (`14 tbsp`). A sum of several families (`{1 cup + 20 g}`) has no `qty` and keeps its text in `unit`; a sum Gram refused (`INVALID_QUANTITY`) has `parts` only. Absent for a single quantity. Since 1.5.0."
+							},
+							"modifiers": {
+								"type": "array",
+								"items": {
+									"type": "string"
+								}
+							},
+							"fixed": {
+								"type": "boolean"
+							},
+							"alias": {
+								"type": [
+									"string",
+									"null"
+								]
+							},
+							"preparation": {
+								"type": [
+									"string",
+									"null"
+								]
+							},
+							"composite": {
+								"anyOf": [
+									{
+										"$ref": "#/$defs/UsageComposite"
+									},
+									{
+										"type": "null"
+									}
+								]
+							},
+							"isCircular": {
+								"type": "boolean"
+							},
+							"dependencies": {
+								"type": "array",
+								"items": {
+									"type": "string"
+								}
+							},
+							"formula": {
+								"anyOf": [
+									{
+										"$ref": "#/$defs/PercentFormula"
+									},
+									{
+										"$ref": "#/$defs/RatioFormula"
+									}
+								],
+								"description": "The amount comes from another ingredient: a share (`percent`), or since 1.5.0 a ratio (`ratio`). Tell them apart with `\"percent\" in formula`."
+							},
+							"usageId": {
+								"type": "string",
+								"description": "Identifies this mention within one compilation: the token in a step's `content` and its entry in the section's `ingredients` or `cookware` share it. Not stable across compilations: never store it. Since 1.7.0."
+							},
+							"_usageId": {
+								"type": "string",
+								"deprecated": true,
+								"description": "Deprecated: Since 1.7.0, will be removed in 2.0.0. Read `usageId` instead (same value). (Ref: json-internal-usage-ids)"
+							},
+							"normalizedMass": {
+								"type": "number"
+							},
+							"conversionMethod": {
+								"$ref": "#/$defs/ConversionMethod"
+							},
+							"isEstimate": {
+								"type": "boolean"
+							},
+							"purchasingMass": {
+								"type": "number"
+							},
+							"bakersPercentage": {
+								"type": "number"
+							}
+						},
+						"additionalProperties": false
+					}
+				},
+				"normalizedMass": {
+					"type": "number"
+				},
+				"conversionMethod": {
+					"$ref": "#/$defs/ConversionMethod"
+				},
+				"isEstimate": {
+					"type": "boolean"
+				},
+				"purchasingMass": {
+					"type": "number"
+				},
+				"bakersPercentage": {
+					"type": "number"
+				},
+				"type": {
+					"type": "string",
+					"const": "composite"
+				},
+				"id": {
+					"type": "string"
+				},
+				"name": {
+					"type": "string"
+				},
+				"qty": {
+					"type": "number"
+				},
+				"unit": {
+					"type": [
+						"string",
+						"null"
+					],
+					"description": "The unit of `qty`, when the parent is drawn in one (absent: pieces). Since 1.5.2."
+				},
+				"multiUnit": {
+					"type": "boolean",
+					"description": "Set when the parent is used in several units that do not add up (`100 g` and `2`): one composite entry per unit, each with the children drawn in that unit, like a plain ingredient's entries. Since 1.5.2."
+				},
+				"fixed": {
+					"type": "boolean"
+				},
+				"relative": {
+					"type": "boolean"
+				},
+				"modifiers": {
+					"type": "array",
+					"items": {
+						"type": "string"
+					}
+				}
+			},
+			"required": [
+				"id",
+				"qty",
+				"type",
+				"usage"
+			],
+			"description": "A composite entry of the analyzed shopping list (`@jaune<@oeuf`): the parent's mass is the sum of its children's, each weighed. Since 1.7.0."
+		},
+		"NutritionMetrics": {
+			"type": "object",
+			"properties": {
+				"total": {
+					"$ref": "#/$defs/Macros",
+					"description": "The whole recipe, at the quantities it was compiled/scaled to."
+				},
+				"perPortion": {
+					"$ref": "#/$defs/Macros",
+					"description": "Present whenever the portion count is known — see NutritionMetrics.portions."
+				},
+				"per100g": {
+					"$ref": "#/$defs/Macros",
+					"description": "Per 100 g of the ingredients that contributed macros (see `basis`). Independent of `portions`, so an unportioned recipe still gets a standardized basis.\n\nGram models no cooking loss — no evaporation, no bake loss — so this is per 100 g of the *raw assembled* mixture, which understates a reduced stew or a baked loaf against a finished-product label."
+				},
+				"portions": {
+					"type": "number",
+					"description": "The divisor `perPortion` was derived with, once resolved."
+				},
+				"basis": {
+					"type": "object",
+					"properties": {
+						"mass": {
+							"type": "number"
+						},
+						"massStatus": {
+							"type": "string",
+							"enum": [
+								"precise",
+								"estimated",
+								"incomplete"
+							]
+						}
+					},
+					"required": [
+						"mass"
+					],
+					"additionalProperties": false,
+					"description": "The denominator behind `per100g`, exposed so a UI can caveat the figure without recomputing it: `massStatus: \"incomplete\"` means the mass is a lower bound, and the density therefore an over-estimate."
+				},
+				"isEstimate": {
+					"type": "boolean"
+				},
+				"coverage": {
+					"type": "number"
+				},
+				"warnings": {
+					"type": "array",
+					"items": {
+						"$ref": "#/$defs/Warning"
+					}
+				}
+			},
+			"required": [
+				"total",
+				"isEstimate",
+				"coverage"
+			],
+			"additionalProperties": false
+		},
+		"Macros": {
+			"type": "object",
+			"additionalProperties": false,
+			"properties": {
+				"sat_fat": {
+					"type": "number"
+				},
+				"mono_fat": {
+					"type": "number"
+				},
+				"poly_fat": {
+					"type": "number"
+				},
+				"sugar": {
+					"type": "number"
+				},
+				"fiber": {
+					"type": "number"
+				},
+				"sodium": {
+					"type": "number"
+				},
+				"alcohol": {
+					"type": "number"
+				},
+				"calories": {
+					"type": "number"
+				},
+				"fat": {
+					"type": "number"
+				},
+				"carbs": {
+					"type": "number"
+				},
+				"protein": {
+					"type": "number"
+				}
+			},
+			"required": [
+				"calories",
+				"carbs",
+				"fat",
+				"protein"
+			],
+			"description": "One nutrient profile: per 100 g for a database entry, per whole recipe / portion / 100 g for an analyzed one. A plain type over NUTRIENTS, without zod, so the JSON Schema generator can read it; `schemas.ts` checks that `NutritionSchema` validates exactly this shape. Re-exported by `./schemas`."
+		},
+		"Warning": {
+			"type": "object",
+			"properties": {
+				"code": {
+					"type": "string"
+				},
+				"message": {
+					"type": "string"
+				},
+				"item": {
+					"type": "string"
+				},
+				"loc": {
+					"$ref": "#/$defs/Location"
+				},
+				"section": {
+					"type": [
+						"string",
+						"null"
+					]
+				},
+				"uri": {
+					"type": "string"
+				},
+				"data": {
+					"type": "object",
+					"additionalProperties": {},
+					"description": "What a tool needs to act on the warning (a Quick Fix): the reason and the suggestion of an `INVALID_QUANTITY`, say. Only set for the codes listed in `warningData`. Since 1.5.0."
+				}
+			},
+			"required": [
+				"code",
+				"message"
+			],
+			"additionalProperties": false,
+			"description": "A single structured compiler/analyzer warning. This is the only shape that ever flows through `Context.warnings` / `Registry.warnings` / `CompilationResult.warnings` — never a bare string. Consumers (CLI, language server, renderer) can rely on `.message` always being present."
+		},
+		"TimeBreakdownItem": {
+			"type": "object",
+			"properties": {
+				"label": {
+					"type": "string"
+				},
+				"duration": {
+					"type": "number"
+				}
+			},
+			"required": [
+				"label",
+				"duration"
+			],
+			"additionalProperties": false
+		},
+		"Meta": {
+			"type": "object",
+			"additionalProperties": {
+				"anyOf": [
+					{
+						"type": "string"
+					},
+					{
+						"type": "array",
+						"items": {
+							"type": "string"
+						}
+					}
+				]
+			}
+		},
+		"RegistryEntry": {
+			"type": "object",
+			"properties": {
+				"id": {
+					"type": "string"
+				},
+				"name": {
+					"type": "string"
+				},
+				"default_unit": {
+					"type": [
+						"string",
+						"null"
+					]
+				},
+				"is_composite": {
+					"type": "boolean"
+				},
+				"parent": {
+					"type": "string"
+				},
+				"is_intermediate": {
+					"type": "boolean"
+				},
+				"is_module_synthetic": {
+					"type": "boolean"
+				}
+			},
+			"required": [
+				"id",
+				"name"
+			],
+			"additionalProperties": false
+		},
+		"SectionMiseEnPlace": {
+			"type": "object",
+			"properties": {
+				"section": {
+					"type": "number"
+				},
+				"duration": {
+					"type": "number"
+				},
+				"items": {
+					"type": "array",
+					"items": {
+						"$ref": "#/$defs/MiseEnPlaceItem"
+					}
+				}
+			},
+			"required": [
+				"section",
+				"duration",
+				"items"
+			],
+			"additionalProperties": false,
+			"description": "Mode-independent fact: what preparing section `section` costs. Present only when the cost is above zero."
+		},
+		"MiseEnPlaceItem": {
+			"anyOf": [
+				{
+					"type": "object",
+					"properties": {
+						"kind": {
+							"type": "string",
+							"const": "gather"
+						},
+						"target": {
+							"type": "string",
+							"enum": [
+								"ingredient",
+								"cookware"
+							]
+						},
+						"count": {
+							"type": "number"
+						},
+						"duration": {
+							"type": "number"
+						},
+						"intermediates": {
+							"type": "number",
+							"description": "How many of `count` are intermediates (`&dough`), present only when above zero. They are made during the recipe, so they can't be gathered before it starts."
+						}
+					},
+					"required": [
+						"kind",
+						"target",
+						"count",
+						"duration"
+					],
+					"additionalProperties": false
+				},
+				{
+					"type": "object",
+					"properties": {
+						"kind": {
+							"type": "string",
+							"const": "prepare"
+						},
+						"ref": {
+							"type": "object",
+							"properties": {
+								"type": {
+									"type": "string",
+									"enum": [
+										"ingredient",
+										"cookware"
+									]
+								},
+								"id": {
+									"type": "string"
+								}
+							},
+							"required": [
+								"type",
+								"id"
+							],
+							"additionalProperties": false
+						},
+						"duration": {
+							"type": "number"
+						},
+						"intermediate": {
+							"type": "boolean",
+							"const": true,
+							"description": "The ingredient is an intermediate (`&dough`); present only when true."
+						}
+					},
+					"required": [
+						"kind",
+						"ref",
+						"duration"
+					],
+					"additionalProperties": false
+				}
+			],
+			"description": "One line of a section's mise en place cost."
+		},
+		"TaskGraph": {
+			"type": "object",
+			"properties": {
+				"tasks": {
+					"type": "array",
+					"items": {
+						"$ref": "#/$defs/Task"
+					},
+					"description": "Sections in order, then steps, `prep` first in each section."
+				},
+				"sections": {
+					"type": "array",
+					"items": {
+						"$ref": "#/$defs/TaskGraphSection"
+					},
+					"description": "Parallel to the recipe's sections."
+				}
+			},
+			"required": [
+				"tasks",
+				"sections"
+			],
+			"additionalProperties": false,
+			"description": "What the scheduler needs to lay a recipe out, and nothing else: independent of any option (mise en place mode, choice of rests) so every combination is computed from it, without compiling again."
+		},
+		"Task": {
+			"anyOf": [
+				{
+					"$ref": "#/$defs/PrepTask"
+				},
+				{
+					"$ref": "#/$defs/StepTask"
+				},
+				{
+					"$ref": "#/$defs/TimerTask"
+				}
+			]
+		},
+		"PrepTask": {
+			"type": "object",
+			"properties": {
+				"id": {
+					"type": "string"
+				},
+				"kind": {
+					"type": "string",
+					"const": "prep"
+				},
+				"section": {
+					"type": "number"
+				},
+				"intermediate": {
+					"type": "string",
+					"description": "Id of the intermediate it prepares, absent for the raw part of a section."
+				},
+				"duration": {
+					"$ref": "#/$defs/TaskDuration"
+				},
+				"items": {
+					"type": "array",
+					"items": {
+						"$ref": "#/$defs/MiseEnPlaceItem"
+					}
+				},
+				"after": {
+					"type": "array",
+					"items": {
+						"type": "string"
+					}
+				}
+			},
+			"required": [
+				"id",
+				"kind",
+				"section",
+				"duration",
+				"items",
+				"after"
+			],
+			"additionalProperties": false,
+			"description": "What it takes to get a section (or one intermediate it uses) ready: the gathering and the preparations of its ingredients and cookware.\n\nEvery section has a `prep` task for what is gathered or prepared from raw ingredients, plus one per intermediate it consumes (`&dough`). The latter can't start before the intermediate exists, which is what `after` says: the step that makes it, or nothing when the graph can't tell (planned as late as the section itself)."
+		},
+		"TaskDuration": {
+			"type": "object",
+			"properties": {
+				"nominal": {
+					"type": "number"
+				},
+				"min": {
+					"type": "number"
+				},
+				"max": {
+					"type": "number"
+				}
+			},
+			"required": [
+				"nominal"
+			],
+			"additionalProperties": false,
+			"description": "How long a task lasts, in minutes. `min`/`max` are there only for a passive rest written as a range (`~_{12-24h}`), so a consumer can tell \"ready from 12 h, still good at 24 h\" from a fixed 12 h.\n\n`nominal` is what the default timeline plans with: the shortest figure for a passive rest (the `rests: \"shortest\"` default), the longest for an active timer written as a range (`~{20-25min}` is cooking uncertainty, not slack, so dinner is never late), the value itself otherwise."
+		},
+		"StepTask": {
+			"type": "object",
+			"properties": {
+				"id": {
+					"type": "string"
+				},
+				"kind": {
+					"type": "string",
+					"const": "step"
+				},
+				"section": {
+					"type": "number"
+				},
+				"step": {
+					"type": "number",
+					"description": "Index in the section's steps, comments included."
+				},
+				"duration": {
+					"$ref": "#/$defs/TaskDuration"
+				},
+				"produces": {
+					"type": "array",
+					"items": {
+						"type": "string"
+					},
+					"description": "Intermediates the step finishes, as written in the recipe."
+				},
+				"consumes": {
+					"type": "array",
+					"items": {
+						"type": "string"
+					},
+					"description": "Intermediates the step uses, as written in the recipe."
+				},
+				"after": {
+					"type": "array",
+					"items": {
+						"type": "string"
+					},
+					"description": "The previous step of the section, and the steps that make what it consumes."
+				}
+			},
+			"required": [
+				"id",
+				"kind",
+				"section",
+				"step",
+				"duration",
+				"after"
+			],
+			"additionalProperties": false,
+			"description": "One step of a section: the cook's hands-on time."
+		},
+		"TimerTask": {
+			"type": "object",
+			"properties": {
+				"id": {
+					"type": "string"
+				},
+				"kind": {
+					"type": "string",
+					"const": "passive"
+				},
+				"section": {
+					"type": "number"
+				},
+				"step": {
+					"type": "number"
+				},
+				"track": {
+					"type": "string",
+					"description": "Present only for a named track (`~_oven{}`): two timers on one track can't overlap."
+				},
+				"offset": {
+					"type": "number",
+					"description": "Minutes after the step's start at which the timer starts."
+				},
+				"duration": {
+					"$ref": "#/$defs/TaskDuration"
+				},
+				"after": {
+					"type": "array",
+					"items": {
+						"type": "string"
+					}
+				}
+			},
+			"required": [
+				"id",
+				"kind",
+				"section",
+				"step",
+				"offset",
+				"duration",
+				"after"
+			],
+			"additionalProperties": false,
+			"description": "A passive timer of a step: the cook is free while it runs."
+		},
+		"TaskGraphSection": {
+			"type": "object",
+			"properties": {
+				"day": {
+					"type": "number",
+					"description": "The working day: 0 is the day itself, 1 the day before (`~{-1d}`). Only an anchor in days opens a day; one in hours (`~{-36h}`) never does."
+				},
+				"deadline": {
+					"type": "number",
+					"description": "The anchor, in minutes before the end of the recipe."
+				},
+				"intermediate": {
+					"type": "string",
+					"description": "The intermediate the section as a whole makes (`## Dough ->&dough`)."
+				}
+			},
+			"required": [
+				"day"
+			],
+			"additionalProperties": false
+		},
+		"Schedule": {
+			"type": "object",
+			"properties": {
+				"miseEnPlace": {
+					"$ref": "#/$defs/MiseEnPlaceMode"
+				},
+				"rests": {
+					"$ref": "#/$defs/RestChoice"
+				},
+				"totalTime": {
+					"type": "number"
+				},
+				"activeTime": {
+					"type": "number"
+				},
+				"preparationTime": {
+					"type": "number"
+				},
+				"idleTime": {
+					"type": "number"
+				},
+				"blocks": {
+					"type": "array",
+					"items": {
+						"$ref": "#/$defs/ScheduleBlock"
+					}
+				},
+				"days": {
+					"type": "array",
+					"items": {
+						"$ref": "#/$defs/ScheduleDay"
+					}
+				}
+			},
+			"required": [
+				"miseEnPlace",
+				"rests",
+				"totalTime",
+				"activeTime",
+				"preparationTime",
+				"idleTime",
+				"blocks",
+				"days"
+			],
+			"additionalProperties": false,
+			"description": "A complete timeline, in minutes from T0 = 0, preparation included. It describes itself (`miseEnPlace`, `rests`), so a consumer never has to remember which options produced it."
+		},
+		"MiseEnPlaceMode": {
+			"type": "string",
+			"enum": [
+				"perSection",
+				"upfront",
+				"perDay"
+			]
+		},
+		"RestChoice": {
+			"type": "string",
+			"enum": [
+				"shortest",
+				"balanced",
+				"longest"
+			]
+		},
+		"ScheduleBlock": {
+			"anyOf": [
+				{
+					"type": "object",
+					"properties": {
+						"kind": {
+							"type": "string",
+							"const": "prep"
+						},
+						"task": {
+							"type": "string",
+							"description": "The graph task it lays out; the first one when the block gathers several preparations that start and end together."
+						},
+						"section": {
+							"type": "number"
+						},
+						"start": {
+							"type": "number"
+						},
+						"end": {
+							"type": "number"
+						},
+						"deferred": {
+							"type": "boolean",
+							"const": true,
+							"description": "Preparation of an intermediate, planned later than the rest of the section's."
+						},
+						"items": {
+							"type": "array",
+							"items": {
+								"$ref": "#/$defs/MiseEnPlaceItem"
+							},
+							"description": "The part of the section's mise en place this block carries, present only when it isn't all of it (some of it was deferred or gathered elsewhere)."
+						}
+					},
+					"required": [
+						"kind",
+						"task",
+						"section",
+						"start",
+						"end"
+					],
+					"additionalProperties": false
+				},
+				{
+					"type": "object",
+					"properties": {
+						"kind": {
+							"type": "string",
+							"const": "step"
+						},
+						"task": {
+							"type": "string"
+						},
+						"section": {
+							"type": "number"
+						},
+						"step": {
+							"type": "number"
+						},
+						"start": {
+							"type": "number"
+						},
+						"end": {
+							"type": "number"
+						}
+					},
+					"required": [
+						"kind",
+						"task",
+						"section",
+						"step",
+						"start",
+						"end"
+					],
+					"additionalProperties": false
+				},
+				{
+					"type": "object",
+					"properties": {
+						"kind": {
+							"type": "string",
+							"const": "passive"
+						},
+						"task": {
+							"type": "string"
+						},
+						"section": {
+							"type": "number"
+						},
+						"step": {
+							"type": "number"
+						},
+						"track": {
+							"type": "string"
+						},
+						"start": {
+							"type": "number"
+						},
+						"end": {
+							"type": "number"
+						}
+					},
+					"required": [
+						"kind",
+						"task",
+						"section",
+						"step",
+						"start",
+						"end"
+					],
+					"additionalProperties": false
+				}
+			]
+		},
+		"ScheduleDay": {
+			"type": "object",
+			"properties": {
+				"day": {
+					"type": "number"
+				},
+				"start": {
+					"type": "number"
+				},
+				"end": {
+					"type": "number"
+				},
+				"sections": {
+					"type": "array",
+					"items": {
+						"type": "number"
+					}
+				}
+			},
+			"required": [
+				"day",
+				"start",
+				"end",
+				"sections"
+			],
+			"additionalProperties": false,
+			"description": "One working day of a timeline: `day` is 0 for the day itself, 1 for the day before (`~{-1d}`), and so on. `start`/`end` bound its active work (passive waiting is left out) and `sections` lists the sections prepared that day."
+		},
+		"ComposedAnalyzedSection": {
+			"type": "object",
+			"properties": {
+				"title": {
+					"type": [
+						"string",
+						"null"
+					],
+					"description": "Absent when the section has no title."
+				},
+				"ingredients": {
+					"type": "array",
+					"items": {
+						"$ref": "#/$defs/AnalyzedUsage"
+					}
+				},
+				"cookware": {
+					"type": "array",
+					"items": {
+						"$ref": "#/$defs/AnalyzedUsage"
+					}
+				},
+				"steps": {
+					"type": "array",
+					"items": {
+						"$ref": "#/$defs/ProcessedStepItem"
+					}
+				},
+				"intermediate_preparation": {
+					"type": "string"
+				},
+				"retro_planning": {
+					"anyOf": [
+						{
+							"$ref": "#/$defs/RetroPlanning"
+						},
+						{
+							"type": "null"
+						}
+					]
+				},
+				"metrics": {
+					"$ref": "#/$defs/MassMetrics"
+				},
+				"module": {
+					"type": "object",
+					"properties": {
+						"binding": {
+							"type": "string"
+						},
+						"uri": {
+							"type": "string"
+						},
+						"title": {
+							"type": [
+								"string",
+								"null"
+							]
+						},
+						"mode": {
+							"type": "string",
+							"enum": [
+								"inline",
+								"stocked"
+							]
+						}
+					},
+					"required": [
+						"binding",
+						"uri",
+						"title",
+						"mode"
+					],
+					"additionalProperties": false
+				}
+			},
+			"additionalProperties": false,
+			"required": [
+				"cookware",
+				"ingredients",
+				"steps"
+			]
+		},
+		"ProcessedStepItem": {
+			"anyOf": [
+				{
+					"$ref": "#/$defs/ProcessedStep"
+				},
+				{
+					"$ref": "#/$defs/ProcessedComment"
+				}
+			]
+		},
+		"ProcessedStep": {
+			"type": "object",
+			"properties": {
+				"type": {
+					"type": "string",
+					"const": "step"
+				},
+				"action": {
+					"type": "string"
+				},
+				"timings": {
+					"type": "object",
+					"properties": {
+						"start": {
+							"type": "number"
+						},
+						"end": {
+							"type": "number"
+						},
+						"activeDuration": {
+							"type": "number"
+						}
+					},
+					"required": [
+						"start",
+						"end",
+						"activeDuration"
+					],
+					"additionalProperties": false,
+					"deprecated": true,
+					"description": "Deprecated: Since 1.4.0, will be removed in 2.0.0. Read the `step` blocks of `schedule.blocks` instead. (Ref: kitchen-step-timings)"
+				},
+				"backgroundTasks": {
+					"type": "array",
+					"items": {
+						"type": "object",
+						"properties": {
+							"name": {
+								"type": "string"
+							},
+							"duration": {
+								"type": "number"
+							},
+							"startOffset": {
+								"type": "number"
+							}
+						},
+						"required": [
+							"duration",
+							"startOffset"
+						],
+						"additionalProperties": false
+					},
+					"deprecated": true,
+					"description": "Deprecated: Since 1.4.0, will be removed in 2.0.0. Read the `passive` blocks of `schedule.blocks` instead. (Ref: kitchen-step-background-tasks)"
+				},
+				"content": {
+					"type": "array",
+					"items": {
+						"$ref": "#/$defs/StepToken"
+					}
+				},
+				"intermediate_preparation": {
+					"type": "string"
+				}
+			},
+			"required": [
+				"type",
+				"timings",
+				"content"
+			],
+			"additionalProperties": false
+		},
+		"RetroPlanning": {
+			"type": "object",
+			"properties": {
+				"raw": {
+					"type": "string"
+				},
+				"sign": {
+					"type": "number",
+					"enum": [
+						1,
+						-1
+					]
+				},
+				"value": {
+					"type": "number"
+				},
+				"unit": {
+					"type": "string",
+					"enum": [
+						"d",
+						"h",
+						"min"
+					]
+				},
+				"minutes": {
+					"type": "number"
+				}
+			},
+			"required": [
+				"raw"
+			],
+			"additionalProperties": false,
+			"description": "`unit`/`sign`/`value`/`minutes` are only present when the section's `~{...}` annotation resolved to a valid signed duration; an unrecognized unit or free text degrades to `{ raw }` only (still displayable, but flagged via a MISSING_UNIT/INVALID_UNIT warning — see processRetroPlanning in processor.ts)."
+		},
+		"MassMetrics": {
+			"type": "object",
+			"properties": {
+				"totalMass": {
+					"type": "number"
+				},
+				"massStatus": {
+					"type": "string",
+					"enum": [
+						"precise",
+						"estimated",
+						"incomplete"
+					]
+				},
+				"missingMassIngredients": {
+					"type": "array",
+					"items": {
+						"type": "string"
+					}
+				}
+			},
+			"required": [
+				"totalMass",
+				"massStatus",
+				"missingMassIngredients"
+			],
+			"additionalProperties": false
+		},
+		"ModuleInfo": {
+			"type": "object",
+			"properties": {
+				"binding": {
+					"type": "string"
+				},
+				"uri": {
+					"type": "string"
+				},
+				"title": {
+					"type": [
+						"string",
+						"null"
+					]
+				},
+				"meta": {
+					"$ref": "#/$defs/Meta"
+				},
+				"scaleFactor": {
+					"type": "number"
+				},
+				"mode": {
+					"type": "string",
+					"enum": [
+						"inline",
+						"stocked"
+					]
+				}
+			},
+			"required": [
+				"binding",
+				"uri",
+				"title",
+				"meta",
+				"scaleFactor",
+				"mode"
+			],
+			"additionalProperties": false
+		}
+	}
+}

@@ -65,10 +65,16 @@ export interface ShoppingListItem {
 	 * when the total is a single term. Since 1.7.0.
 	 */
 	parts?: QuantityPart[];
-	/** @deprecated Since 1.7.0, will be removed in 2.0.0. Never set. (Ref: api-shopping-item-working-fields) */
+	/**
+	 * @deprecated Since 1.7.0, will be removed in 2.0.0. Never set. (Ref: api-shopping-item-working-fields)
+	 * @hidden Never in the JSON: left out of the JSON Schema.
+	 */
 	// @remove-in: 2.0.0 [api-shopping-item-working-fields]
 	otherUnits?: Record<string, number>;
-	/** @deprecated Since 1.7.0, will be removed in 2.0.0. Never set on a built entry: read `variable_entries`. (Ref: api-shopping-item-working-fields) */
+	/**
+	 * @deprecated Since 1.7.0, will be removed in 2.0.0. Never set on a built entry: read `variable_entries`. (Ref: api-shopping-item-working-fields)
+	 * @hidden Never in the JSON: left out of the JSON Schema.
+	 */
 	// @remove-in: 2.0.0 [api-shopping-item-working-fields]
 	variableParts?: string[];
 	/**
@@ -78,13 +84,22 @@ export interface ShoppingListItem {
 	/** @deprecated Since 1.7.0, will be removed in 2.0.0. Read `usageIds` instead (same value). (Ref: json-internal-usage-ids) */
 	// @remove-in: 2.0.0 [json-internal-usage-ids]
 	_usageIds?: string[];
-	/** @deprecated Since 1.7.0, will be removed in 2.0.0. Never set on a built entry: read `fixed`. (Ref: api-shopping-item-working-fields) */
+	/**
+	 * @deprecated Since 1.7.0, will be removed in 2.0.0. Never set on a built entry: read `fixed`. (Ref: api-shopping-item-working-fields)
+	 * @hidden Never in the JSON: left out of the JSON Schema.
+	 */
 	// @remove-in: 2.0.0 [api-shopping-item-working-fields]
 	allFixed?: boolean;
-	/** @deprecated Since 1.7.0, will be removed in 2.0.0. Never set on a built entry: read `relative`. (Ref: api-shopping-item-working-fields) */
+	/**
+	 * @deprecated Since 1.7.0, will be removed in 2.0.0. Never set on a built entry: read `relative`. (Ref: api-shopping-item-working-fields)
+	 * @hidden Never in the JSON: left out of the JSON Schema.
+	 */
 	// @remove-in: 2.0.0 [api-shopping-item-working-fields]
 	isRelative?: boolean;
-	/** @deprecated Since 1.7.0, will be removed in 2.0.0. Never set: read `modifiers`. (Ref: api-shopping-item-working-fields) */
+	/**
+	 * @deprecated Since 1.7.0, will be removed in 2.0.0. Never set: read `modifiers`. (Ref: api-shopping-item-working-fields)
+	 * @hidden Never in the JSON: left out of the JSON Schema.
+	 */
 	// @remove-in: 2.0.0 [api-shopping-item-working-fields]
 	modifierSet?: Set<string>;
 	/** @deprecated Since 1.7.0, will be removed in 2.0.0. Set by analyze(): read it on the analyzer's types (AnalyzedShoppingListItem). (Ref: api-analyzed-fields-on-kitchen-types) */
