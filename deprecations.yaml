@@ -320,3 +320,14 @@ deprecations:
     files:
       - "packages/kitchen/src/types.ts"
       - "packages/renderer/src/shared/element.ts"
+
+  - id: api-shopping-item-working-fields
+    layer: api
+    deprecatedIn: "1.7.0"
+    targetRemoval: "2.0.0"
+    status: active
+    internal: true
+    description: "The working fields of ShoppingListItem (otherUnits, variableParts, allFixed, isRelative, modifierSet): generateShoppingList adds up in an internal ShoppingAccumulator and never sets them on an entry it returns"
+    replacement: "The entry's own fields: variable_entries, fixed, relative, modifiers"
+    files:
+      - "packages/kitchen/src/shopping.ts"

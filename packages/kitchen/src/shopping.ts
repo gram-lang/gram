@@ -60,10 +60,11 @@ export interface ShoppingListItem {
 	 * when the total is a single term. Since 1.7.0.
 	 */
 	parts?: QuantityPart[];
-	// Internal fields for calculation
-	// No longer set: the sum is kept as terms, outside the item. Still declared
-	// so code that read it keeps type-checking.
+	/** @deprecated Since 1.7.0, will be removed in 2.0.0. Never set. (Ref: api-shopping-item-working-fields) */
+	// @remove-in: 2.0.0 [api-shopping-item-working-fields]
 	otherUnits?: Record<string, number>;
+	/** @deprecated Since 1.7.0, will be removed in 2.0.0. Never set on a built entry: read `variable_entries`. (Ref: api-shopping-item-working-fields) */
+	// @remove-in: 2.0.0 [api-shopping-item-working-fields]
 	variableParts?: string[];
 	/**
 	 * The `usageId` of every mention this entry gathers. Since 1.7.0.
@@ -72,10 +73,14 @@ export interface ShoppingListItem {
 	/** @deprecated Since 1.7.0, will be removed in 2.0.0. Read `usageIds` instead (same value). (Ref: json-internal-usage-ids) */
 	// @remove-in: 2.0.0 [json-internal-usage-ids]
 	_usageIds?: string[];
+	/** @deprecated Since 1.7.0, will be removed in 2.0.0. Never set on a built entry: read `fixed`. (Ref: api-shopping-item-working-fields) */
+	// @remove-in: 2.0.0 [api-shopping-item-working-fields]
 	allFixed?: boolean;
+	/** @deprecated Since 1.7.0, will be removed in 2.0.0. Never set on a built entry: read `relative`. (Ref: api-shopping-item-working-fields) */
+	// @remove-in: 2.0.0 [api-shopping-item-working-fields]
 	isRelative?: boolean;
-	// No longer set: the modifiers are merged into `modifiers` as they come.
-	// Still declared so code that read it keeps type-checking.
+	/** @deprecated Since 1.7.0, will be removed in 2.0.0. Never set: read `modifiers`. (Ref: api-shopping-item-working-fields) */
+	// @remove-in: 2.0.0 [api-shopping-item-working-fields]
 	modifierSet?: Set<string>;
 	// Set by @gram-lang/analyzer, not by kitchen itself — same fields as
 	// Usage's own (see that type's comment), declared here too since
@@ -201,6 +206,25 @@ interface CompositeAccumulator {
 	directTerms: Term[];
 }
 
+/**
+ * What `generateShoppingList` adds up for one plain entry, by ingredient and
+ * ladder, before `standardItem` builds the entry itself. Its working fields
+ * never reach the list.
+ */
+interface ShoppingAccumulator {
+	id: string;
+	name?: string;
+	unit: string;
+	usageIds: string[];
+	modifiers?: string[];
+	// Quantities that add up to no number (`{une pincée}`), as written.
+	variableParts: string[];
+	// Every contributing usage is protected (`@=` or a quantity in words).
+	allFixed?: boolean;
+	// At least one contributing usage comes from a formula.
+	isRelative?: boolean;
+}
+
 function newCompositeAccumulator(id: string): CompositeAccumulator {
 	return {
 		id,
@@ -242,7 +266,7 @@ export function generateShoppingList(
 	registry: Registry,
 	_options?: CompilerOptions,
 ): (ShoppingListItem | CompositeItem | Usage)[] {
-	const listMap = new Map<string, ShoppingListItem>();
+	const listMap = new Map<string, ShoppingAccumulator>();
 	// The `listMap` key each built standard entry comes from.
 	const keyOfStandard = new Map<ShoppingListItem, string>();
 	// The terms each entry of `listMap` adds up, by the same key: one ladder
@@ -378,7 +402,7 @@ export function generateShoppingList(
 		const existing = listMap.get(key)!;
 		const usageId = usageIdOf(item);
 		if (usageId) {
-			existing.usageIds!.push(usageId);
+			existing.usageIds.push(usageId);
 		}
 
 		// Track whether every contributing usage is protected (@= or a
@@ -401,15 +425,15 @@ export function generateShoppingList(
 			if (entryTerms) entryTerms.push(...terms);
 			else termsByKey.set(key, [...terms]);
 		} else {
-			existing.variableParts!.push(...variablePartsOf(item));
+			existing.variableParts.push(...variablePartsOf(item));
 		}
 		// Said once per entry, however many of its usages are in the cycle.
 		if (
 			!isGhost &&
 			item.isCircular &&
-			!existing.variableParts!.includes(CIRCULAR_MARKER)
+			!existing.variableParts.includes(CIRCULAR_MARKER)
 		) {
-			existing.variableParts!.push(CIRCULAR_MARKER);
+			existing.variableParts.push(CIRCULAR_MARKER);
 		}
 	}
 
@@ -419,12 +443,15 @@ export function generateShoppingList(
 		return res;
 	});
 
-	function standardItem(key: string, item: ShoppingListItem): ShoppingListItem {
+	function standardItem(
+		key: string,
+		item: ShoppingAccumulator,
+	): ShoppingListItem {
 		const res: ShoppingListItem = {
 			id: item.id,
 			name: item.name,
 		};
-		if (item.usageIds && item.usageIds.length > 0) {
+		if (item.usageIds.length > 0) {
 			res._usageIds = [...item.usageIds]; // @remove-in: 2.0.0 [json-internal-usage-ids]
 			res.usageIds = item.usageIds;
 		}
@@ -439,7 +466,7 @@ export function generateShoppingList(
 			if (parts) res.parts = parts;
 		}
 
-		if (item.variableParts && item.variableParts.length > 0) {
+		if (item.variableParts.length > 0) {
 			res.variable_entries = [...item.variableParts];
 		}
 
