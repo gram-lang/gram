@@ -4,7 +4,12 @@ import chalk from "chalk";
 import { formatTemperature, formatTimerDuration } from "@gram-lang/renderer";
 import { fillTemplate, getDictionary } from "@gram-lang/i18n";
 import type { ActiveTimer, FlatStep } from "./types";
-import type { CompilationResult, StepToken, Usage } from "@gram-lang/kitchen";
+import { isUsage, tokenKind } from "@gram-lang/kitchen";
+import type {
+	CompilationResult,
+	TokenKindContext,
+	Usage,
+} from "@gram-lang/kitchen";
 import {
 	fmtQty,
 	fmtMass,
@@ -35,6 +40,7 @@ function visibleEnd(s: string): string {
 function buildInstruction(
 	content: any[],
 	registry: CompilationResult["registry"],
+	section: TokenKindContext,
 ): string {
 	const parts: string[] = [];
 
@@ -70,13 +76,12 @@ function buildInstruction(
 		}
 
 		if (token.id) {
-			parts.push(
-				token.alias ??
-					registry.ingredients[token.id]?.name ??
-					registry.cookware?.[token.id]?.name ??
-					token.name ??
-					token.id,
-			);
+			// `#pan` and `@pan{1}` share an id: name it from its own registry.
+			const entry =
+				tokenKind(token, section) === "cookware"
+					? registry.cookware?.[token.id]
+					: registry.ingredients[token.id];
+			parts.push(token.alias ?? entry?.name ?? token.name ?? token.id);
 			continue;
 		}
 
@@ -114,19 +119,13 @@ interface Props {
 	lang?: string;
 }
 
-// The `_usageId`s of a list of mentions, options of groups included.
-function usageIdsOf(
-	list: readonly StepToken[],
-	out = new Set<string>(),
-): Set<string> {
-	for (const u of list) {
-		if (typeof u !== "object" || !("id" in u) || u.type === "declaration")
-			continue;
-		const usage = u as Usage;
-		if (usage._usageId) out.add(usage._usageId);
-		if (Array.isArray(usage.options)) usageIdsOf(usage.options, out);
-	}
-	return out;
+// Ingredients and cookware carry no `type`, and may share an id (`@pan{1}`
+// and `#pan`): `tokenKind` tells them apart by the section's cookware. A
+// group is never mixed, so its first option says what it holds.
+function isCookware(usage: Usage, section: TokenKindContext): boolean {
+	const mention =
+		usage.type === "alternative" ? usage.options.find(isUsage) : usage;
+	return mention !== undefined && tokenKind(mention, section) === "cookware";
 }
 
 export default function StepView({
@@ -148,21 +147,16 @@ export default function StepView({
 	const { step, timers, sectionTitle } = flatStep;
 	const now = Date.now();
 
-	// Ingredients and cookware carry no `type`, and may share an id (`@pan{1}`
-	// and `#pan`): a mention is cookware when the section lists it as such
-	// (same `_usageId`), a group when one of its options is.
-	const cookwareIds = usageIdsOf(flatStep.sectionCookware ?? []);
-	const isCookware = (t: Usage): boolean =>
-		t.type === "alternative"
-			? [...usageIdsOf(t.options ?? [])].some((id) => cookwareIds.has(id))
-			: t._usageId !== undefined && cookwareIds.has(t._usageId);
+	const section: TokenKindContext = {
+		cookware: flatStep.sectionCookware ?? [],
+	};
 	// Mentions only: a reference is not listed, a declaration (`->&sauce`)
-	// has an id but is no mention.
-	const mentions = (step.content ?? []).filter(
-		(t: any) => t?.id && t.type !== "reference" && t.type !== "declaration",
+	// is no mention.
+	const mentions: Usage[] = (step.content ?? []).filter(
+		(t: any) => isUsage(t) && t.type !== "reference",
 	);
-	const stepIngredients = mentions.filter((t: Usage) => !isCookware(t));
-	const stepCookware = mentions.filter(isCookware);
+	const stepIngredients = mentions.filter((t) => !isCookware(t, section));
+	const stepCookware = mentions.filter((t) => isCookware(t, section));
 	const hasStepContent = stepIngredients.length > 0 || stepCookware.length > 0;
 
 	// Step metadata for the info bar
@@ -196,7 +190,7 @@ export default function StepView({
 	const twoCol = hasStepContent && innerW >= 56;
 	const rightW = Math.max(20, innerW - LEFT_W - 2);
 
-	const instruction = buildInstruction(step.content ?? [], registry);
+	const instruction = buildInstruction(step.content ?? [], registry, section);
 	const targetLines = stepTargetStates(step).map((c, i) => (
 		// biome-ignore lint/suspicious/noArrayIndexKey: target states have no natural id
 		<Text key={i} wrap="wrap">

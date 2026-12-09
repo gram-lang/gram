@@ -1,7 +1,7 @@
 import type {
 	CompilationResult,
 	AggregatedIngredient,
-	Usage,
+	TokenKindContext,
 } from "@gram-lang/kitchen";
 
 export interface CookTimer {
@@ -24,10 +24,11 @@ export interface FlatStep {
 	isFirstOfSection: boolean;
 	sectionIngredients: AggregatedIngredient[];
 	/**
-	 * The section's cookware (`section.cookware`): it tells an ingredient from
-	 * a piece of cookware sharing its id (`@pan{1}` and `#pan`), by `_usageId`.
+	 * The section's cookware (`section.cookware`): the `TokenKindContext` that
+	 * tells an ingredient from a piece of cookware sharing its id (`@pan{1}`
+	 * and `#pan`).
 	 */
-	sectionCookware: Usage[];
+	sectionCookware: TokenKindContext["cookware"];
 	step: any; // ProcessedStep
 	timers: CookTimer[];
 }
