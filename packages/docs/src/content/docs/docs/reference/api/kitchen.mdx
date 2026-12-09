@@ -244,6 +244,30 @@ for (const section of compiled.sections) {
 }
 ```
 
+## Temperatures
+
+<Since v="1.7.0" />
+
+```typescript
+type TemperatureScale = "°C" | "°F"
+
+function normalizeTemperatureUnit(unit: string | null | undefined): TemperatureScale | null // "f", "°c" -> "°F", "°C"
+function fahrenheitToCelsius(f: number): number                      // not rounded
+function celsiusToFahrenheit(c: number): number                      // not rounded
+function convertTemperature(value: number, from: TemperatureScale, to: TemperatureScale): number
+function roundTemperature(value: number, decimals: number): number   // halves away from zero, never -0
+function toCelsius(value: number, unit: string | null | undefined): number | null // the value of `celsius`
+function temperatureCelsius(token): { celsius: number; celsiusRange?: { min: number; max: number } } | null
+```
+
+The conversions never round: rounding is always a separate call to `roundTemperature`, which rounds halves away from zero on both sides (`sign(v) × round(|v| × 10^d) / 10^d`, the rule of Rust's `f64::round`; `Math.round(v * 100) / 100` would differ on negative halves). `toCelsius` is what the compiler writes in `celsius`: the value rounded to 2 decimals, `null` for an unknown unit or a value that is not finite. `temperatureCelsius` reads a compiled temperature's `celsius` and `celsiusRange`, and recomputes them from `quantity` and `unit` for a result compiled before 1.7.
+
+```typescript
+toCelsius(350, "°F");            // 176.67
+roundTemperature(-17.695, 2);    // -17.7
+temperatureCelsius({ quantity: { type: "single", value: 356 }, unit: "°F" }); // { celsius: 180 }
+```
+
 ## Mention copies
 
 <Since v="1.7.0" />

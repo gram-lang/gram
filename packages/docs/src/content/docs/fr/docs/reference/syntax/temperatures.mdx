@@ -4,6 +4,7 @@ description: "Définissez des ^températures exactes ou sémantiques en Celsius 
 ---
 
 import { CardGrid, LinkCard, Tabs, TabItem } from '@astrojs/starlight/components';
+import Since from '../../../../../../components/Since.astro';
 
 Les consignes thermiques de cuisson se déclarent au sein des étapes de recette à l'aide du symbole `^`.
 
@@ -61,6 +62,23 @@ Ajoutez une précision entre parenthèses juste après l'accolade fermante pour 
 La précision s'affiche toujours à côté de la température, à l'écran comme sur papier, et reste telle qu'écrite dans la langue de la recette, sans être interprétée par Gram.
 
 Comme pour les ingrédients et le matériel, gardez la parenthèse ouvrante collée à `}` sur la même ligne : avec un espace (`^{180°C} (four bien chaud)`), elle redevient du texte ordinaire.
+
+## Afficher les températures dans votre unité <Since v="1.7.0" />
+
+Écrivez chaque température dans l'unité de la recette d'origine : c'est le lecteur qui choisit comment la voir. Avec le réglage `temperatureUnit` sur `celsius` ou `fahrenheit`, la recette et le plan de marche affichent toutes les températures exactes dans cette unité, avec une décimale au plus :
+
+| Écrit | Celsius | Fahrenheit |
+| :--- | :--- | :--- |
+| `^{180°C}` | 180 °C | 356 °F |
+| `^{350°F}` | 176,7 °C | 350 °F |
+| `^{350-375°F}` | 176,7–190,6 °C | 350–375 °F |
+| `^{feu vif}` | feu vif | feu vif |
+
+Une température déjà dans l'unité choisie s'affiche telle qu'écrite. À l'écran, survoler une température convertie la montre telle que la recette l'écrit. Par défaut (`source`), toutes les températures restent telles qu'écrites. Voir [Afficher les températures dans votre unité](/fr/docs/how-to/show-temperatures-in-your-unit/) pour la CLI, l'éditeur et le playground.
+
+:::caution[Températures négatives]
+Le signe moins ne fait pas partie du nombre : `^{-18°C}` est une température sémantique, affichée telle qu'écrite quelle que soit l'unité choisie.
+:::
 
 ## Gestion des erreurs
 

@@ -4,6 +4,7 @@ description: "Define exact or semantic ^temperatures in Celsius or Fahrenheit, w
 ---
 
 import { CardGrid, LinkCard, Tabs, TabItem } from '@astrojs/starlight/components';
+import Since from '../../../../../components/Since.astro';
 
 You can declare thermal instructions in your recipes using the `^` symbol.
 
@@ -61,6 +62,23 @@ Add a parenthetical note right after the closing brace to specify the oven mode,
 The note is always shown next to the temperature on screen and in print, and is preserved as written in your recipe's language without being parsed.
 
 As with ingredients and cookware, keep the opening `(` attached to `}` on the same line: with a space (`^{350°F} (preheated)`), the parentheses remain ordinary step text.
+
+## Showing temperatures in your unit <Since v="1.7.0" />
+
+Write each temperature in the unit of the recipe you are copying: readers choose how they see it. With the `temperatureUnit` setting set to `celsius` or `fahrenheit`, the recipe and the run sheet show every exact temperature in that unit, with at most one decimal:
+
+| Written | Celsius | Fahrenheit |
+| :--- | :--- | :--- |
+| `^{180°C}` | 180 °C | 356 °F |
+| `^{350°F}` | 176.7 °C | 350 °F |
+| `^{350-375°F}` | 176.7–190.6 °C | 350–375 °F |
+| `^{high heat}` | high heat | high heat |
+
+A temperature already in the chosen unit is shown exactly as written. On screen, hovering a converted temperature shows it as the recipe writes it. The default, `source`, shows every temperature as written. See [Show temperatures in your unit](/docs/how-to/show-temperatures-in-your-unit/) for the CLI, the editor and the playground.
+
+:::caution[Temperatures below zero]
+A minus sign is not read as part of a number: `^{-18°C}` is a semantic temperature, shown as written whatever the chosen unit.
+:::
 
 ## Error handling
 

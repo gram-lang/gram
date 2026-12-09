@@ -1360,6 +1360,23 @@ The note is always shown next to the temperature on screen and in print, and is 
 
 As with ingredients and cookware, keep the opening `(` attached to `}` on the same line: with a space (`^{350°F} (preheated)`), the parentheses remain ordinary step text.
 
+## Showing temperatures in your unit *(since v1.7.0)*
+
+Write each temperature in the unit of the recipe you are copying: readers choose how they see it. With the `temperatureUnit` setting set to `celsius` or `fahrenheit`, the recipe and the run sheet show every exact temperature in that unit, with at most one decimal:
+
+| Written | Celsius | Fahrenheit |
+| :--- | :--- | :--- |
+| `^{180°C}` | 180 °C | 356 °F |
+| `^{350°F}` | 176.7 °C | 350 °F |
+| `^{350-375°F}` | 176.7–190.6 °C | 350–375 °F |
+| `^{high heat}` | high heat | high heat |
+
+A temperature already in the chosen unit is shown exactly as written. On screen, hovering a converted temperature shows it as the recipe writes it. The default, `source`, shows every temperature as written. See [Show temperatures in your unit](/docs/how-to/show-temperatures-in-your-unit/) for the CLI, the editor and the playground.
+
+:::caution[Temperatures below zero]
+A minus sign is not read as part of a number: `^{-18°C}` is a semantic temperature, shown as written whatever the chosen unit.
+:::
+
 ## Error handling
 
 Only Celsius and Fahrenheit temperature scales are supported. The compiler emits structured warnings when encountering malformed temperature values:
@@ -2363,24 +2380,23 @@ Mix @flour{200g} and @milk{200ml}.
       "name": "flour",
       "qty": 200,
       "unit": "g",
-      "_usageIds": ["1"]
+      "usageIds": ["1"]
     },
     {
       "id": "milk",
       "name": "milk",
       "qty": 200,
       "unit": "ml",
-      "_usageIds": ["2"]
+      "usageIds": ["2"]
     }
   ],
   "cookware": [],
   "sections": [
     {
       "title": "Batter",
-      "retro_planning": null,
       "ingredients": [
-        { "id": "flour", "_usageId": "1", "qty": 200, "unit": "g" },
-        { "id": "milk", "_usageId": "2", "qty": 200, "unit": "ml" }
+        { "id": "flour", "usageId": "1", "qty": 200, "unit": "g" },
+        { "id": "milk", "usageId": "2", "qty": 200, "unit": "ml" }
       ],
       "cookware": [],
       "steps": [
@@ -2388,9 +2404,9 @@ Mix @flour{200g} and @milk{200ml}.
           "type": "step",
           "content": [
             "Mix ",
-            { "id": "flour", "_usageId": "1", "qty": 200, "unit": "g" },
+            { "id": "flour", "usageId": "1", "qty": 200, "unit": "g" },
             " and ",
-            { "id": "milk", "_usageId": "2", "qty": 200, "unit": "ml" },
+            { "id": "milk", "usageId": "2", "qty": 200, "unit": "ml" },
             "."
           ]
         }
@@ -2448,7 +2464,7 @@ Mix @flour{200g} and @milk{200ml}.
       "name": "flour",
       "qty": 200,
       "unit": "g",
-      "_usageIds": ["1"],
+      "usageIds": ["1"],
       "normalizedMass": 200,
       "conversionMethod": "physical",
       "isEstimate": false,
@@ -2459,7 +2475,7 @@ Mix @flour{200g} and @milk{200ml}.
       "name": "milk",
       "qty": 200,
       "unit": "ml",
-      "_usageIds": ["2"],
+      "usageIds": ["2"],
       "normalizedMass": 206,
       "conversionMethod": "density",
       "isEstimate": true
@@ -2469,10 +2485,9 @@ Mix @flour{200g} and @milk{200ml}.
   "sections": [
     {
       "title": "Batter",
-      "retro_planning": null,
       "ingredients": [
-        { "id": "flour", "name": "flour", "qty": 200, "unit": "g", "_usageIds": ["1"], "normalizedMass": 200 },
-        { "id": "milk", "name": "milk", "qty": 200, "unit": "ml", "_usageIds": ["2"], "normalizedMass": 206 }
+        { "id": "flour", "name": "flour", "qty": 200, "unit": "g", "usageId": "1", "normalizedMass": 200 },
+        { "id": "milk", "name": "milk", "qty": 200, "unit": "ml", "usageId": "2", "normalizedMass": 206 }
       ],
       "cookware": [],
       "steps": [
@@ -2480,9 +2495,9 @@ Mix @flour{200g} and @milk{200ml}.
           "type": "step",
           "content": [
             "Mix ",
-            { "id": "flour", "_usageId": "1", "qty": 200, "unit": "g", "normalizedMass": 200 },
+            { "id": "flour", "usageId": "1", "qty": 200, "unit": "g", "normalizedMass": 200 },
             " and ",
-            { "id": "milk", "_usageId": "2", "qty": 200, "unit": "ml", "normalizedMass": 206 },
+            { "id": "milk", "usageId": "2", "qty": 200, "unit": "ml", "normalizedMass": 206 },
             "."
           ]
         }
@@ -2539,10 +2554,16 @@ The compiled recipe exposes `generator` (which compiler generated it), `miseEnPl
 *(since v1.4.0)* Legacy per-step `timings` and `backgroundTasks`, along with `metrics.totalTime`, `metrics.idleTime`, and time breakdowns are deprecated: they remain populated until removed in version 2.0.0, but are omitted from the example above for clarity. The [Kitchen API reference](/docs/reference/api/kitchen) documents each field and its modern counterpart.
 :::
 
-Note the compiler's `StepToken` vocabulary inside `content`: narrative text is a bare `string`; ingredients, cookware, and intermediate references share the `Usage` structure (no `type` field, identified by the presence of an `id`); timers, temperatures, target states (`checkpoint`: `{ type, state, note? }`), comments, and declarations each carry an explicit lowercase `type`. This distinction from the parser's PascalCase `ASTNodeType` is intentional: it describes compiled *output*, not parsed source syntax. See [How to build a custom UI](/docs/how-to/build-custom-ui) for a tutorial on consuming this structure in frontend frameworks.
+Note the compiler's `StepToken` vocabulary inside `content`: narrative text is a bare `string`; ingredients, cookware, intermediate references and alternative groups share the `Usage` structure, with an `id`; timers, temperatures, target states (`checkpoint`: `{ type, state, note? }`), comments, and declarations each carry an explicit lowercase `type`. A reference carries `type: "reference"` and an alternative group `type: "alternative"`, but an ingredient and a piece of cookware carry no `type` yet: what tells them apart is the list of the section where the mention is written, `ingredients` or `cookware`. [`tokenKind(token, section)`](/docs/reference/api/kitchen/#token-kinds) from `@gram-lang/kitchen` gives the kind of any token (`"text"`, `"ingredient"`, `"cookware"`, `"reference"`, `"timer"`...), and `isUsage(token)` tells a mention from the other tokens (a declaration such as `->&dough` has an `id` too). This distinction from the parser's PascalCase `ASTNodeType` is intentional: it describes compiled *output*, not parsed source syntax. See [How to build a custom UI](/docs/how-to/build-custom-ui) for a tutorial on consuming this structure in frontend frameworks.
 
-:::caution[Internal fields: `_usageId` and `_usageIds`]
-`_usageId` identifies one mention of an ingredient or piece of cookware: the token in a step's `content` and its entry in the section's `ingredients` or `cookware` share it. `_usageIds`, on an entry that merges several mentions (the shopping list, the analyzed ingredient lists), lists the mentions it gathers. The leading underscore marks them as internal: they may be renumbered whenever the recipe changes, their shape may change, and an upcoming version replaces them with a public identifier. Don't store them or rely on their values.
+:::caution[Deprecated: a mention's kind read from its missing `type`]
+*(since v1.7.0)* Telling an ingredient mention from a cookware mention by its missing `type`, or by a lookup of its `id` in `registry.cookware`, is deprecated: the lookup is wrong when an ingredient and a piece of cookware share an id (`@pan{1}` and `#pan`). Use `tokenKind(token, section)` instead, which reads where the mention was found. From 2.0.0, every mention carries its own `type`, `"ingredient"` or `"cookware"`.
+:::
+
+*(since v1.7.0)* `usageId` identifies one mention of an ingredient, a piece of cookware or an intermediate: the token in a step's `content` and its entry in the section's `ingredients` or `cookware` share it, which ties a mention in the steps to its entry in the lists. An alternative group has none; each of its options has its own. `usageIds`, on a shopping entry, lists the mentions it gathers. Mentions are numbered in the order they are written, so the values hold within one compilation only: they change whenever the recipe changes. Use `id` to recognize an ingredient, and don't store `usageId`.
+
+:::caution[Deprecated: `_usageId` and `_usageIds`]
+*(since v1.7.0)* `_usageId` and `_usageIds`, the internal names of `usageId` and `usageIds`, are still written next to them with the same value until they are removed in 2.0.0. Read `usageId` and `usageIds` instead.
 :::
 
 A timer token carries `raw` (the duration as written inside the braces) and `minutes` (the scheduled duration, or the midpoint of a range). `quantity` and `unit` remain populated in the smallest written unit (`1h20` produces `80` `min`) for backwards compatibility, while pre-1.5 single-unit formats (`1.5h`) stay unchanged. Unrecognized timers keep only `raw` (plus `name` and `isPassive`) so views can display them as written.
@@ -2553,6 +2574,14 @@ A timer token carries `raw` (the duration as written inside the braces) and `min
 { "type": "timer", "raw": "1:30" }
 ```
 
+*(since v1.7.0)* A temperature token with a number and a unit Gram reads (`°C` or `°F`) carries `celsius`, its value in degrees Celsius (the middle of a range, like a timer's `minutes`), and on a range `celsiusRange` (`{ min, max }`, in the order written). Both are rounded to 0.01 °C, halves away from zero, never to a "round" oven setting. They are left out for a temperature in words, without a unit, with an unknown unit, or below zero (`^{-18°C}` is read as words). `quantity` and `unit` stay as written: compare two temperatures on `celsius`, show them from `quantity` and `unit`.
+
+```json
+{ "type": "temperature", "quantity": { "type": "single", "value": 350, "text": "350" }, "unit": "°F", "celsius": 176.67 }
+{ "type": "temperature", "quantity": { "type": "range", "value": 362.5, "range": { "min": 350, "max": 375 }, "text": "350-375" }, "unit": "°F", "celsius": 183.61, "celsiusRange": { "min": 176.67, "max": 190.56 } }
+{ "type": "temperature", "text": "high heat" }
+```
+
 A [sum of quantities](/docs/reference/syntax/ingredients/#sums-of-quantities) (`@flour{1 cup + 1 tbsp}`) adds `parts` to its `Usage`: each written term with `qty` (a number or `QuantityValue`), `unit`, and `minus: true` for subtracted terms. **`parts` is the source of truth**; `qty` and `unit` retain a compatibility summary:
 
 - **Single unit family**: `qty` and `unit` hold the total, in the smallest written unit when terms share a scale (`{1 cup + 1 tbsp}` → `17` `tbsp`), or in `ml` / `g` otherwise. Any range term makes the total a range.
@@ -2560,13 +2589,27 @@ A [sum of quantities](/docs/reference/syntax/ingredients/#sums-of-quantities) (`
 - **Invalid** (`INVALID_QUANTITY`): `parts` only, with neither `qty` nor `unit`.
 
 ```json
-{ "id": "flour", "_usageId": "1", "qty": 17, "unit": "tbsp", "parts": [ { "qty": 1, "unit": "cup" }, { "qty": 1, "unit": "tbsp" } ] }
-{ "id": "sugar", "_usageId": "2", "qty": 14, "unit": "tbsp", "parts": [ { "qty": 1, "unit": "cup" }, { "qty": 2, "unit": "tbsp", "minus": true } ] }
-{ "id": "rice", "_usageId": "3", "unit": "1 cup + 20 g", "parts": [ { "qty": 1, "unit": "cup" }, { "qty": 20, "unit": "g" } ] }
-{ "id": "oil", "_usageId": "4", "parts": [ { "qty": 1, "unit": "cup" }, { "qty": 20, "unit": "g", "minus": true } ] }
+{ "id": "flour", "usageId": "1", "qty": 17, "unit": "tbsp", "parts": [ { "qty": 1, "unit": "cup" }, { "qty": 1, "unit": "tbsp" } ] }
+{ "id": "sugar", "usageId": "2", "qty": 14, "unit": "tbsp", "parts": [ { "qty": 1, "unit": "cup" }, { "qty": 2, "unit": "tbsp", "minus": true } ] }
+{ "id": "rice", "usageId": "3", "unit": "1 cup + 20 g", "parts": [ { "qty": 1, "unit": "cup" }, { "qty": 20, "unit": "g" } ] }
+{ "id": "oil", "usageId": "4", "parts": [ { "qty": 1, "unit": "cup" }, { "qty": 20, "unit": "g", "minus": true } ] }
 ```
 
 The same fields appear on a reference (`&dough{1 kg + 200 g}`) and a composite parent (`<@oranges{1 lb + 4 oz}`). In the shopping list, a sum counts as separate mentions: its terms join the entries of their unit, and an entry whose amounts include a range keeps `qty` as its middle plus `range: { min, max }`, added bound by bound.
+
+*(since v1.7.0)* A shopping entry whose total is made of several terms also keeps them in `parts`, added up unit by unit, the way the author wrote them: `@butter{1 cup + 2 tbsp}` then `@butter{1 tbsp}` give `qty` `19`, `unit` `tbsp`, and `parts` `[ { "qty": 1, "unit": "cup" }, { "qty": 3, "unit": "tbsp" } ]`. An entry whose total is a single term has no `parts`. `formatUsageQuantity` from `@gram-lang/renderer` writes these terms as they are (`1 cup + 3 tbsp`), and works out its buying form from the total with `{ buying: true }`.
+
+### JSON Schema
+
+*(since v1.7.0)* Two JSON Schemas (draft 2020-12) describe these results, generated from the TypeScript types of the packages: [`compiled.schema.json`](https://git.gram-lang.org/gram-lang/gram/src/branch/main/conformance/schema/compiled.schema.json) for what `compile()` returns, and [`analyzed.schema.json`](https://git.gram-lang.org/gram-lang/gram/src/branch/main/conformance/schema/analyzed.schema.json) for what `analyze()` returns. Both also cover [composed recipes](#3-composed-recipes-gram-langmodules): a recipe without `@use` has no `modules` and no `module` on its sections. Every conformance case of the repository is checked against them.
+
+An absent key means "no value": the compiled JSON leaves out `null` fields, and empty arrays other than the structural ones (`sections`, `ingredients`, `cookware`, `steps`, `shopping_list`, `warnings`, `miseEnPlace`, and the arrays of `tasks` and `schedule`). `null` only appears as the `title` of a module without a title, in `modules[]` and in a section's `module`. Among the fields that may be absent:
+
+- `title` and `slug` of a recipe without a title, and `title` of a section without a header;
+- `unit` of a quantity part or of a ratio term without a unit;
+- the deprecated `backgroundTasks` of a step and `metrics.activeBreakdown`, `prepBreakdown` and `totalBreakdown`, when empty.
+
+The TypeScript types declare these fields optional too (`title?: string | null`): code that reads `result.title` as `string | null` must also handle `undefined`, which the compiler already returned.
 
 ## 3. Composed recipes (`@gram-lang/modules`)
 

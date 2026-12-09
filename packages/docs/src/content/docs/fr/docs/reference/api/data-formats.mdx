@@ -302,6 +302,14 @@ Un jeton minuteur comporte `raw` (la durée telle qu'écrite entre accolades) et
 { "type": "timer", "raw": "1:30" }
 ```
 
+<Since v="1.7.0" /> Un jeton de température qui porte un nombre et une unité que Gram lit (`°C` ou `°F`) porte aussi `celsius`, sa valeur en degrés Celsius (le milieu d'une plage, comme `minutes` pour un minuteur), et sur une plage `celsiusRange` (`{ min, max }`, dans l'ordre écrit). Les deux sont arrondis à 0,01 °C, demi à l'écart de zéro, jamais à un réglage de four « rond ». Ils sont absents pour une température en mots, sans unité, d'unité inconnue ou négative (`^{-18°C}` se lit comme des mots). `quantity` et `unit` restent tels qu'écrits : comparez deux températures sur `celsius`, affichez-les à partir de `quantity` et `unit`.
+
+```json
+{ "type": "temperature", "quantity": { "type": "single", "value": 350, "text": "350" }, "unit": "°F", "celsius": 176.67 }
+{ "type": "temperature", "quantity": { "type": "range", "value": 362.5, "range": { "min": 350, "max": 375 }, "text": "350-375" }, "unit": "°F", "celsius": 183.61, "celsiusRange": { "min": 176.67, "max": 190.56 } }
+{ "type": "temperature", "text": "feu vif" }
+```
+
 Une [somme de quantités](/fr/docs/reference/syntax/ingredients/#sommes-de-quantités) (`@farine{1 cup + 1 tbsp}`) ajoute `parts` à son `Usage` : chaque terme écrit avec `qty` (nombre ou `QuantityValue`), `unit`, et `minus: true` pour les termes soustraits. **`parts` fait foi** ; `qty` et `unit` fournissent un résumé de compatibilité :
 
 - **Une seule nature d'unité** : `qty` et `unit` contiennent le total, dans la plus petite unité écrite quand les termes partagent une échelle (`{1 cup + 1 tbsp}` donne `17` `tbsp`), ou sinon en `ml` / `g`. Une fourchette dans un terme rend le total sous forme de fourchette.

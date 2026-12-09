@@ -46,6 +46,7 @@ Réglages d'affichage :
 | `--bakers-math-only` | activé ou non | non | `view`, `print`, `export` |
 | `--step-quantities` | `show`, `hide` | `show` | `view`, `print`, `export` |
 | `--clock` | `auto`, `12h`, `24h` | `auto` | `view --serve`, `print`, `export`, `plan` |
+| `--temperature-unit` <Since v="1.7.0" /> | `source`, `celsius`, `fahrenheit` | `source` | `view`, `print`, `export`, `plan`, `cook` |
 
 Réglages de l'analyseur (tous activés par défaut ; passez `--no-<option>` pour en désactiver un) :
 
@@ -62,6 +63,7 @@ Réglages de l'analyseur (tous activés par défaut ; passez `--no-<option>` pou
 - **`--nutrition-basis`** (alias `--nutrition`) : choisit la base affichée (`auto` montre pour 100 g et par portion côte à côte ; voir [Estimation nutritionnelle](/fr/docs/explanation/nutrition)).
 - **`--step-quantities`** (alias `--no-step-qty` pour `hide`) : rappelle ou masque les quantités dans le texte des étapes ; les listes d'ingrédients par section les affichent toujours.
 - **`--clock`** : écrit les horaires du plan de marche en `12h` (`1:00 PM`), `24h` (`13:00`) ou `auto` (lit `clock` du projet ou global, sinon la région système via `LC_ALL` / `LC_TIME` / `LANG` ; une locale sans région comme `C` ou `en` donne 24 h). Sans effet sur le JSON ni sur l'iCalendar (en UTC).
+- **`--temperature-unit`** : affiche les températures exactes telles qu'écrites (`source`), ou converties en `celsius` ou `fahrenheit` avec une décimale au plus (`350°F` → `176,7 °C`, plages jointes par `–`). Les températures en mots et négatives (`^{-18°C}`) restent telles qu'écrites. Par défaut : `temperatureUnit` du projet ou global, sinon `source` ; un `--temperature-unit source` explicite l'emporte sur la configuration. Sans effet sur la sortie JSON, qui porte toujours `celsius` ([formats de données](/fr/docs/reference/api/data-formats/)).
 
 ## Commandes principales
 
@@ -256,7 +258,7 @@ Avec `--format json`, chaque article inclut le texte lisible `qty` et des champs
 ```
 
 #### `gram cook <fichier>`
-Guide de cuisine interactif pas à pas dans le terminal. Respecte `--mise-en-place`, `--rests` et les [réglages](#les-réglages-en-ligne-de-commande) de l'analyseur.
+Guide de cuisine interactif pas à pas dans le terminal. Respecte `--mise-en-place`, `--rests`, `--temperature-unit` et les [réglages](#les-réglages-en-ligne-de-commande) de l'analyseur.
 
 ```bash
 gram cook brioche.gram
@@ -361,7 +363,7 @@ gram plan pain.gram --find 2026-10-10/2026-10-14 --available 08:00-22:00
 - **`--format text|md|html|json`** : `json` renvoie `{ plan, runSheet }` (ou `{ runSheet, earliest }` sans `--serve`, ou candidats/rejets avec `--find` ; voir [Formats de données](/fr/docs/reference/api/data-formats/#5-le-plan-de-marche)).
 - **`--ics <fichier>`** : génère un fichier iCalendar (un événement UTC par passage, rappel 10 min avant, listes en description ; requiert `--serve` ; confirmation sur `stderr`).
 - **`--now <instant>`** : instant de référence pour signaler un premier passage déjà dépassé.
-- Accepte aussi `--scale`, `--stock`, `--mise-en-place`, `--rests`, `--comments`, `--clock`.
+- Accepte aussi `--scale`, `--stock`, `--mise-en-place`, `--rests`, `--comments`, `--clock`, `--temperature-unit`.
 
 #### `gram format [motif]`
 Formate vos fichiers `.gram` sur place de façon idempotente selon les 12 règles canoniques de [`@gram-lang/format`](/fr/docs/reference/api/format/).
@@ -478,6 +480,7 @@ timezone: "Europe/Paris"       # Défaut de `gram plan --tz` (aussi `export`/`pr
 availability: ["08:00-22:00", "sat=09:00-23:00"] # Défaut de `--available` (et plan de marche LSP)
 mealTimes: ["12:30", "20:00"]  # Défaut de `gram plan --find` (24 h ou 12 h)
 clock: "auto"                  # auto | 12h | 24h (défaut de `--clock` et LSP `gram.clock: auto`)
+temperatureUnit: "source"      # source | celsius | fahrenheit (défaut de `--temperature-unit` et LSP `gram.temperatureUnit: source`)
 updateCheck: true              # false pour masquer la notification de mise à jour
 
 # Alias `@use` (`@use "@bases/pate.gram"` → `<racine>/partage/bases/pate.gram`)

@@ -1,0 +1,68 @@
+---
+title: "How to show temperatures in your unit"
+description: "Read a recipe written in Fahrenheit in Celsius, or the other way round, in the terminal, the editor and the playground."
+---
+
+import { LinkCard, CardGrid } from '@astrojs/starlight/components';
+
+A recipe keeps the temperatures its author wrote. Each reader picks the unit they see:
+
+```gram
+---
+title: Pound cake
+---
+
+## Bake
+
+[Preheat] The #oven to ^oven{350°F}(fan).
+
+[Bake] For ~{50min}, then rest at ^{100°F}.
+```
+
+With Celsius chosen, the steps read `176.7 °C (fan)` and `37.8 °C`. The file is not changed.
+
+## In the terminal
+
+Add `--temperature-unit` to `gram view`, `gram export`, `gram print`, `gram plan` or `gram cook`:
+
+```bash
+gram view cake.gram --temperature-unit celsius
+gram plan cake.gram --serve "2026-12-24 19:00" --temperature-unit celsius
+```
+
+To choose it once for a whole project, set it in `.gram/config.yaml`:
+
+```bash
+gram config set temperatureUnit celsius
+```
+
+The flag wins over the project setting: `--temperature-unit source` shows the temperatures as written, even in a project set to `celsius`.
+
+## In VS Code and other editors
+
+Set `gram.temperatureUnit` to `celsius` or `fahrenheit`. The previews follow it, and each temperature written in the other unit gets its conversion right after it (`^{350°F}(fan) = 176.7 °C`). Left on `source`, the editor follows the project's `.gram/config.yaml`.
+
+Hovering any temperature shows it in the other unit. To rewrite the file itself, put the cursor on a temperature and use the refactor **Convert to °C** (or **Convert all temperatures in file to °C**).
+
+## In the playground
+
+Open **Display** and choose **Temperatures**: as written, Celsius or Fahrenheit. Hover a converted temperature to see the recipe's value.
+
+## What is not converted
+
+- Temperatures in words (`^{high heat}`) stay as written.
+- A minus sign is not read as part of a number: `^{-18°C}` stays as written.
+- A conversion keeps at most one decimal and is never rounded to a "round" oven setting: `350°F` reads `176.7 °C`, not `180 °C`.
+
+<CardGrid>
+  <LinkCard
+    title="Temperatures"
+    description="The syntax of exact and semantic temperatures."
+    href="/docs/reference/syntax/temperatures/"
+  />
+  <LinkCard
+    title="CLI reference"
+    description="Every flag and the keys of .gram/config.yaml."
+    href="/docs/reference/tooling/cli/"
+  />
+</CardGrid>
