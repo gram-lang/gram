@@ -31,6 +31,9 @@
       "_usageIds": [
         "1"
       ],
+      "usageIds": [
+        "1"
+      ],
       "qty": 0.004,
       "unit": "g",
       "normalizedMass": 0.004,
@@ -43,6 +46,9 @@
       "_usageIds": [
         "2"
       ],
+      "usageIds": [
+        "2"
+      ],
       "qty": 1,
       "unit": "pinch"
     },
@@ -50,6 +56,9 @@
       "id": "salt",
       "name": "salt",
       "_usageIds": [
+        "3"
+      ],
+      "usageIds": [
         "3"
       ],
       "relative": true,
@@ -63,6 +72,9 @@
       "id": "pepper",
       "name": "pepper",
       "_usageIds": [
+        "4"
+      ],
+      "usageIds": [
         "4"
       ],
       "qty": 0.002,
@@ -80,6 +92,7 @@
         {
           "id": "saffron",
           "_usageId": "1",
+          "usageId": "1",
           "qty": 0.004,
           "unit": "g",
           "conversionMethod": "physical",
@@ -89,12 +102,14 @@
         {
           "id": "milk",
           "_usageId": "2",
+          "usageId": "2",
           "qty": 1,
           "unit": "pinch"
         },
         {
           "id": "salt",
           "_usageId": "3",
+          "usageId": "3",
           "qty": {
             "type": "single",
             "value": 0.0047
@@ -137,6 +152,7 @@
         {
           "id": "pepper",
           "_usageId": "4",
+          "usageId": "4",
           "qty": 0.002,
           "unit": "kg",
           "conversionMethod": "physical",
@@ -153,6 +169,7 @@
             {
               "id": "saffron",
               "_usageId": "1",
+              "usageId": "1",
               "qty": 0.004,
               "unit": "g",
               "normalizedMass": 0.004,
@@ -163,6 +180,7 @@
             {
               "id": "milk",
               "_usageId": "2",
+              "usageId": "2",
               "qty": 1,
               "unit": "pinch"
             },
@@ -181,6 +199,7 @@
             {
               "id": "salt",
               "_usageId": "3",
+              "usageId": "3",
               "qty": {
                 "type": "single",
                 "value": 0.0047
@@ -224,6 +243,7 @@
             {
               "id": "pepper",
               "_usageId": "4",
+              "usageId": "4",
               "qty": 0.002,
               "unit": "kg",
               "normalizedMass": 2,

@@ -199,12 +199,19 @@ deprecations:
 
   - id: json-internal-usage-ids
     layer: compiled-json
+    deprecatedIn: "1.7.0"
     targetRemoval: "2.0.0"
-    status: planned
-    description: "_usageId and _usageIds exposed in public JSON without formal API contract"
-    replacement: "Explicit token kind/discriminant on StepToken and public usage references"
+    status: active
+    description: "_usageId on every mention and _usageIds on every shopping entry of the compiled and analyzed JSON, internal names with no contract"
+    replacement: "usageId and usageIds, written next to them since 1.7.0 with the same value: they tie a mention in the steps to its entries in the section and the shopping list, within one compilation only (never store them)"
     files:
       - "packages/kitchen/src/types.ts"
+      - "packages/kitchen/src/shopping.ts"
+      - "packages/kitchen/src/utils.ts"
+      - "packages/kitchen/src/processor.ts"
+      - "packages/kitchen/src/usage-id.ts"
+      - "packages/analyzer/src/usage_id.ts"
+      - "packages/analyzer/src/shopping_aggregation.ts"
 
   - id: renderer-interactive-scaling
     layer: api

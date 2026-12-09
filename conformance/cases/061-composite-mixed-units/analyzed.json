@@ -97,6 +97,7 @@
         {
           "id": "butter",
           "_usageId": "1",
+          "usageId": "1",
           "qty": 100,
           "unit": "g",
           "conversionMethod": "physical",
@@ -106,11 +107,13 @@
         {
           "id": "butter",
           "_usageId": "2",
+          "usageId": "2",
           "qty": 1
         },
         {
           "id": "clarified-butter",
           "_usageId": "3",
+          "usageId": "3",
           "qty": 50,
           "unit": "g",
           "composite": {
@@ -125,6 +128,7 @@
         {
           "id": "clarified-butter",
           "_usageId": "4",
+          "usageId": "4",
           "qty": 20,
           "unit": "g",
           "composite": {
@@ -138,6 +142,7 @@
         {
           "id": "brown-butter",
           "_usageId": "5",
+          "usageId": "5",
           "qty": 1,
           "composite": {
             "parent": "butter",
@@ -155,6 +160,7 @@
             {
               "id": "butter",
               "_usageId": "1",
+              "usageId": "1",
               "qty": 100,
               "unit": "g",
               "normalizedMass": 100,
@@ -165,6 +171,7 @@
             {
               "id": "butter",
               "_usageId": "2",
+              "usageId": "2",
               "qty": 1
             },
             "more."
@@ -182,6 +189,7 @@
             {
               "id": "clarified-butter",
               "_usageId": "3",
+              "usageId": "3",
               "qty": 50,
               "unit": "g",
               "composite": {
@@ -197,6 +205,7 @@
             {
               "id": "clarified-butter",
               "_usageId": "4",
+              "usageId": "4",
               "qty": 20,
               "unit": "g",
               "composite": {
@@ -222,6 +231,7 @@
             {
               "id": "brown-butter",
               "_usageId": "5",
+              "usageId": "5",
               "qty": 1,
               "composite": {
                 "parent": "butter",

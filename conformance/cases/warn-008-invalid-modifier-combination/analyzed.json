@@ -21,6 +21,9 @@
       "_usageIds": [
         "1"
       ],
+      "usageIds": [
+        "1"
+      ],
       "modifiers": [
         "optional",
         "bakers_percentage"
@@ -41,6 +44,7 @@
         {
           "id": "flour",
           "_usageId": "1",
+          "usageId": "1",
           "qty": 200,
           "unit": "g",
           "modifiers": [
@@ -62,6 +66,7 @@
             {
               "id": "flour",
               "_usageId": "1",
+              "usageId": "1",
               "qty": 200,
               "unit": "g",
               "modifiers": [

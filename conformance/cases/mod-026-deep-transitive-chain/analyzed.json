@@ -46,6 +46,9 @@
       "_usageIds": [
         "1"
       ],
+      "usageIds": [
+        "1"
+      ],
       "qty": 216.21,
       "unit": "g",
       "normalizedMass": 216.21,
@@ -58,6 +61,9 @@
       "_usageIds": [
         "3"
       ],
+      "usageIds": [
+        "3"
+      ],
       "qty": 54.06,
       "unit": "g",
       "normalizedMass": 54.06,
@@ -68,6 +74,9 @@
       "id": "egg",
       "name": "egg",
       "_usageIds": [
+        "5"
+      ],
+      "usageIds": [
         "5"
       ],
       "qty": 48.65,
@@ -85,6 +94,7 @@
         {
           "id": "flour",
           "_usageId": "1",
+          "usageId": "1",
           "qty": 216.21,
           "unit": "g",
           "conversionMethod": "physical",
@@ -101,6 +111,7 @@
             {
               "id": "flour",
               "_usageId": "1",
+              "usageId": "1",
               "qty": 216.21,
               "unit": "g",
               "normalizedMass": 216.21,
@@ -149,6 +160,7 @@
           "id": "b-c-d",
           "name": "b$c$d",
           "_usageId": "2",
+          "usageId": "2",
           "qty": 200,
           "unit": "g",
           "conversionMethod": "physical",
@@ -158,6 +170,7 @@
         {
           "id": "sugar",
           "_usageId": "3",
+          "usageId": "3",
           "qty": 54.06,
           "unit": "g",
           "conversionMethod": "physical",
@@ -176,6 +189,7 @@
               "id": "b-c-d",
               "name": "b$c$d",
               "_usageId": "2",
+              "usageId": "2",
               "qty": 200,
               "unit": "g",
               "normalizedMass": 200,
@@ -186,6 +200,7 @@
             {
               "id": "sugar",
               "_usageId": "3",
+              "usageId": "3",
               "qty": 54.06,
               "unit": "g",
               "normalizedMass": 54.06,
@@ -234,6 +249,7 @@
           "id": "b-c",
           "name": "b$c",
           "_usageId": "4",
+          "usageId": "4",
           "qty": 500,
           "unit": "g",
           "conversionMethod": "physical",
@@ -243,6 +259,7 @@
         {
           "id": "egg",
           "_usageId": "5",
+          "usageId": "5",
           "qty": 48.65,
           "unit": "g",
           "conversionMethod": "physical",
@@ -261,6 +278,7 @@
               "id": "b-c",
               "name": "b$c",
               "_usageId": "4",
+              "usageId": "4",
               "qty": 500,
               "unit": "g",
               "normalizedMass": 500,
@@ -271,6 +289,7 @@
             {
               "id": "egg",
               "_usageId": "5",
+              "usageId": "5",
               "qty": 48.65,
               "unit": "g",
               "normalizedMass": 48.65,
@@ -326,6 +345,7 @@
           "id": "b",
           "name": "b",
           "_usageId": "6",
+          "usageId": "6",
           "qty": 1000,
           "unit": "g",
           "conversionMethod": "physical",
@@ -344,6 +364,7 @@
               "id": "b",
               "name": "b",
               "_usageId": "6",
+              "usageId": "6",
               "qty": 1000,
               "unit": "g",
               "normalizedMass": 1000,

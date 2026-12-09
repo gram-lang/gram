@@ -25,6 +25,10 @@
       "_usageIds": [
         "1",
         "2"
+      ],
+      "usageIds": [
+        "1",
+        "2"
       ]
     }
   ],
@@ -36,6 +40,7 @@
         {
           "id": "butter",
           "_usageId": "1",
+          "usageId": "1",
           "qty": 100,
           "unit": "g",
           "conversionMethod": "physical",
@@ -52,6 +57,7 @@
             {
               "id": "butter",
               "_usageId": "1",
+              "usageId": "1",
               "qty": 100,
               "unit": "g",
               "normalizedMass": 100,
@@ -79,6 +85,7 @@
         {
           "id": "butter",
           "_usageId": "2",
+          "usageId": "2",
           "qty": 2,
           "unit": "tbsp",
           "conversionMethod": "density",
@@ -95,6 +102,7 @@
             {
               "id": "butter",
               "_usageId": "2",
+              "usageId": "2",
               "qty": 2,
               "unit": "tbsp",
               "normalizedMass": 26.94,

@@ -36,6 +36,9 @@
       "_usageIds": [
         "1"
       ],
+      "usageIds": [
+        "1"
+      ],
       "qty": 500,
       "unit": "g"
     },
@@ -45,6 +48,9 @@
       "_usageIds": [
         "2"
       ],
+      "usageIds": [
+        "2"
+      ],
       "qty": 350,
       "unit": "ml"
     },
@@ -52,6 +58,9 @@
       "id": "yeast",
       "name": "yeast",
       "_usageIds": [
+        "3"
+      ],
+      "usageIds": [
         "3"
       ],
       "qty": 3,
@@ -66,18 +75,21 @@
         {
           "id": "flour",
           "_usageId": "1",
+          "usageId": "1",
           "qty": 500,
           "unit": "g"
         },
         {
           "id": "water",
           "_usageId": "2",
+          "usageId": "2",
           "qty": 350,
           "unit": "ml"
         },
         {
           "id": "yeast",
           "_usageId": "3",
+          "usageId": "3",
           "qty": 3,
           "unit": "g"
         }
@@ -91,6 +103,7 @@
             {
               "id": "flour",
               "_usageId": "1",
+              "usageId": "1",
               "qty": 500,
               "unit": "g"
             },
@@ -98,6 +111,7 @@
             {
               "id": "water",
               "_usageId": "2",
+              "usageId": "2",
               "qty": 350,
               "unit": "ml"
             },
@@ -105,6 +119,7 @@
             {
               "id": "yeast",
               "_usageId": "3",
+              "usageId": "3",
               "qty": 3,
               "unit": "g"
             },
@@ -175,6 +190,7 @@
           "id": "dough",
           "name": "dough",
           "_usageId": "4",
+          "usageId": "4",
           "qty": 850,
           "unit": "g"
         }
@@ -190,6 +206,7 @@
               "id": "dough",
               "name": "dough",
               "_usageId": "4",
+              "usageId": "4",
               "qty": 850,
               "unit": "g"
             },

@@ -97,12 +97,20 @@
       "_usageIds": [
         "1"
       ],
+      "usageIds": [
+        "1"
+      ],
       "qty": 6
     },
     {
       "id": "sugar",
       "name": "sugar",
       "_usageIds": [
+        "2",
+        "6",
+        "15"
+      ],
+      "usageIds": [
         "2",
         "6",
         "15"
@@ -119,6 +127,9 @@
       "_usageIds": [
         "3"
       ],
+      "usageIds": [
+        "3"
+      ],
       "qty": 500,
       "unit": "ml"
     },
@@ -128,12 +139,18 @@
       "_usageIds": [
         "4"
       ],
+      "usageIds": [
+        "4"
+      ],
       "qty": 2
     },
     {
       "id": "hazelnuts",
       "name": "hazelnuts",
       "_usageIds": [
+        "8"
+      ],
+      "usageIds": [
         "8"
       ],
       "qty": 200,
@@ -148,6 +165,9 @@
       "_usageIds": [
         "10"
       ],
+      "usageIds": [
+        "10"
+      ],
       "qty": 300,
       "unit": "g",
       "normalizedMass": 300,
@@ -158,6 +178,9 @@
       "id": "butter",
       "name": "butter",
       "_usageIds": [
+        "11"
+      ],
+      "usageIds": [
         "11"
       ],
       "qty": 150,
@@ -172,6 +195,9 @@
       "_usageIds": [
         "14"
       ],
+      "usageIds": [
+        "14"
+      ],
       "qty": 200,
       "unit": "ml"
     },
@@ -179,6 +205,9 @@
       "id": "almonds",
       "name": "almonds",
       "_usageIds": [
+        "17"
+      ],
+      "usageIds": [
         "17"
       ],
       "qty": 100,
@@ -192,16 +221,19 @@
     {
       "id": "saucepan",
       "_usageId": "5",
+      "usageId": "5",
       "fixed": false
     },
     {
       "id": "pan",
       "_usageId": "7",
+      "usageId": "7",
       "fixed": false
     },
     {
       "id": "bowl",
       "_usageId": "12",
+      "usageId": "12",
       "fixed": false
     }
   ],
@@ -212,11 +244,13 @@
         {
           "id": "egg-yolks",
           "_usageId": "1",
+          "usageId": "1",
           "qty": 6
         },
         {
           "id": "sugar",
           "_usageId": "2",
+          "usageId": "2",
           "qty": 100,
           "unit": "g",
           "conversionMethod": "physical",
@@ -226,12 +260,14 @@
         {
           "id": "milk",
           "_usageId": "3",
+          "usageId": "3",
           "qty": 500,
           "unit": "ml"
         },
         {
           "id": "vanilla-pod",
           "_usageId": "4",
+          "usageId": "4",
           "qty": 2
         }
       ],
@@ -239,6 +275,7 @@
         {
           "id": "saucepan",
           "_usageId": "5",
+          "usageId": "5",
           "fixed": false
         }
       ],
@@ -250,12 +287,14 @@
             {
               "id": "egg-yolks",
               "_usageId": "1",
+              "usageId": "1",
               "qty": 6
             },
             "with ",
             {
               "id": "sugar",
               "_usageId": "2",
+              "usageId": "2",
               "qty": 100,
               "unit": "g",
               "normalizedMass": 100,
@@ -266,6 +305,7 @@
             {
               "id": "milk",
               "_usageId": "3",
+              "usageId": "3",
               "qty": 500,
               "unit": "ml"
             },
@@ -273,12 +313,14 @@
             {
               "id": "vanilla-pod",
               "_usageId": "4",
+              "usageId": "4",
               "qty": 2
             },
             "in a ",
             {
               "id": "saucepan",
               "_usageId": "5",
+              "usageId": "5",
               "fixed": false
             },
             "."
@@ -346,6 +388,7 @@
         {
           "id": "sugar",
           "_usageId": "6",
+          "usageId": "6",
           "qty": 150,
           "unit": "g",
           "conversionMethod": "physical",
@@ -355,6 +398,7 @@
         {
           "id": "hazelnuts",
           "_usageId": "8",
+          "usageId": "8",
           "qty": 200,
           "unit": "g",
           "conversionMethod": "physical",
@@ -366,6 +410,7 @@
         {
           "id": "pan",
           "_usageId": "7",
+          "usageId": "7",
           "fixed": false
         }
       ],
@@ -377,6 +422,7 @@
             {
               "id": "sugar",
               "_usageId": "6",
+              "usageId": "6",
               "qty": 150,
               "unit": "g",
               "normalizedMass": 150,
@@ -387,12 +433,14 @@
             {
               "id": "pan",
               "_usageId": "7",
+              "usageId": "7",
               "fixed": false
             },
             "until golden, then stir in ",
             {
               "id": "hazelnuts",
               "_usageId": "8",
+              "usageId": "8",
               "qty": 200,
               "unit": "g",
               "normalizedMass": 200,
@@ -462,6 +510,7 @@
           "id": "cream",
           "name": "cream",
           "_usageId": "9",
+          "usageId": "9",
           "qty": 150,
           "unit": "g",
           "conversionMethod": "physical",
@@ -471,6 +520,7 @@
         {
           "id": "flour",
           "_usageId": "10",
+          "usageId": "10",
           "qty": 300,
           "unit": "g",
           "conversionMethod": "physical",
@@ -480,6 +530,7 @@
         {
           "id": "butter",
           "_usageId": "11",
+          "usageId": "11",
           "qty": 150,
           "unit": "g",
           "preparation": "cold, cut into cubes",
@@ -492,6 +543,7 @@
         {
           "id": "bowl",
           "_usageId": "12",
+          "usageId": "12",
           "fixed": false
         }
       ],
@@ -505,6 +557,7 @@
               "id": "cream",
               "name": "cream",
               "_usageId": "9",
+              "usageId": "9",
               "qty": 150,
               "unit": "g",
               "normalizedMass": 150,
@@ -515,6 +568,7 @@
             {
               "id": "flour",
               "_usageId": "10",
+              "usageId": "10",
               "qty": 300,
               "unit": "g",
               "normalizedMass": 300,
@@ -525,6 +579,7 @@
             {
               "id": "butter",
               "_usageId": "11",
+              "usageId": "11",
               "qty": 150,
               "unit": "g",
               "preparation": "cold, cut into cubes",
@@ -536,6 +591,7 @@
             {
               "id": "bowl",
               "_usageId": "12",
+              "usageId": "12",
               "fixed": false
             },
             "."
@@ -570,6 +626,7 @@
           "id": "crust",
           "name": "crust",
           "_usageId": "13",
+          "usageId": "13",
           "qty": 50,
           "unit": "g",
           "conversionMethod": "physical",
@@ -579,12 +636,14 @@
         {
           "id": "water",
           "_usageId": "14",
+          "usageId": "14",
           "qty": 200,
           "unit": "ml"
         },
         {
           "id": "sugar",
           "_usageId": "15",
+          "usageId": "15",
           "qty": 80,
           "unit": "g",
           "conversionMethod": "physical",
@@ -603,6 +662,7 @@
               "id": "crust",
               "name": "crust",
               "_usageId": "13",
+              "usageId": "13",
               "qty": 50,
               "unit": "g",
               "normalizedMass": 50,
@@ -613,6 +673,7 @@
             {
               "id": "water",
               "_usageId": "14",
+              "usageId": "14",
               "qty": 200,
               "unit": "ml"
             },
@@ -620,6 +681,7 @@
             {
               "id": "sugar",
               "_usageId": "15",
+              "usageId": "15",
               "qty": 80,
               "unit": "g",
               "normalizedMass": 80,
@@ -672,6 +734,7 @@
           "id": "syrup",
           "name": "syrup",
           "_usageId": "16",
+          "usageId": "16",
           "qty": 30,
           "unit": "g",
           "conversionMethod": "physical",
@@ -681,6 +744,7 @@
         {
           "id": "almonds",
           "_usageId": "17",
+          "usageId": "17",
           "qty": 100,
           "unit": "g",
           "conversionMethod": "physical",
@@ -699,6 +763,7 @@
               "id": "syrup",
               "name": "syrup",
               "_usageId": "16",
+              "usageId": "16",
               "qty": 30,
               "unit": "g",
               "normalizedMass": 30,
@@ -709,6 +774,7 @@
             {
               "id": "almonds",
               "_usageId": "17",
+              "usageId": "17",
               "qty": 100,
               "unit": "g",
               "normalizedMass": 100,
@@ -747,6 +813,7 @@
           "id": "crust",
           "name": "crust",
           "_usageId": "18",
+          "usageId": "18",
           "qty": 400,
           "unit": "g",
           "conversionMethod": "physical",
@@ -758,6 +825,7 @@
           "id": "praline",
           "name": "praline",
           "_usageId": "19",
+          "usageId": "19",
           "qty": 100,
           "unit": "g",
           "conversionMethod": "physical",
@@ -769,6 +837,7 @@
           "id": "powder",
           "name": "powder",
           "_usageId": "20",
+          "usageId": "20",
           "qty": 50,
           "unit": "g",
           "conversionMethod": "physical",
@@ -787,6 +856,7 @@
               "id": "crust",
               "name": "crust",
               "_usageId": "18",
+              "usageId": "18",
               "qty": 400,
               "unit": "g",
               "normalizedMass": 400,
@@ -833,6 +903,7 @@
               "id": "praline",
               "name": "praline",
               "_usageId": "19",
+              "usageId": "19",
               "qty": 100,
               "unit": "g",
               "normalizedMass": 100,
@@ -845,6 +916,7 @@
               "id": "powder",
               "name": "powder",
               "_usageId": "20",
+              "usageId": "20",
               "qty": 50,
               "unit": "g",
               "normalizedMass": 50,

@@ -29,6 +29,7 @@ import {
 import { InvalidFactorError } from "./scale/types";
 import { partOfTerm } from "./parts";
 import type { Usage } from "./types";
+import { usageIdOf } from "./usage-id";
 
 /** Re-exported for kitchen's callers (the analyzer, the language server). */
 export { familyOf };
@@ -117,15 +118,18 @@ export function termsOfUsage(usage: QuantityHolder | null | undefined): Term[] {
  * author wrote (`parts`, since 1.7.0), its total (`qty`, `unit`, `range`),
  * so that what to buy is worked out from the sum, never from how it was
  * written; otherwise `termsOfUsage`. A usage (an alternative's option, which
- * has its `_usageId`) keeps its own terms. Since 1.7.0.
+ * has its `usageId`) keeps its own terms. Since 1.7.0.
  */
 export function termsToBuy(
-	holder: (QuantityHolder & { _usageId?: unknown }) | null | undefined,
+	holder:
+		| (QuantityHolder & { usageId?: unknown; _usageId?: unknown })
+		| null
+		| undefined,
 ): Term[] {
 	if (
 		holder?.parts?.length &&
 		typeof holder.qty === "number" &&
-		holder._usageId === undefined
+		usageIdOf(holder) === undefined
 	) {
 		return termsOfUsage({
 			qty: holder.qty,

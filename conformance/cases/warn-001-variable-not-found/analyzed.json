@@ -20,6 +20,9 @@
       "_usageIds": [
         "1"
       ],
+      "usageIds": [
+        "1"
+      ],
       "relative": true,
       "variable_entries": [
         "(2% of dough ❓)"
@@ -34,6 +37,7 @@
         {
           "id": "salt",
           "_usageId": "1",
+          "usageId": "1",
           "qty": {
             "type": "RelativeQuantity",
             "percent": 2,
@@ -64,6 +68,7 @@
             {
               "id": "salt",
               "_usageId": "1",
+              "usageId": "1",
               "qty": {
                 "type": "RelativeQuantity",
                 "percent": 2,

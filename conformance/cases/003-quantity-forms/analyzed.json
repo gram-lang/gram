@@ -36,6 +36,9 @@
       "_usageIds": [
         "1"
       ],
+      "usageIds": [
+        "1"
+      ],
       "qty": 1.5,
       "unit": "cups"
     },
@@ -43,6 +46,9 @@
       "id": "sugar",
       "name": "sugar",
       "_usageIds": [
+        "2"
+      ],
+      "usageIds": [
         "2"
       ],
       "qty": 0.5,
@@ -54,6 +60,9 @@
       "_usageIds": [
         "3"
       ],
+      "usageIds": [
+        "3"
+      ],
       "qty": 1.5,
       "unit": "cups"
     },
@@ -61,6 +70,9 @@
       "id": "water",
       "name": "water",
       "_usageIds": [
+        "4"
+      ],
+      "usageIds": [
         "4"
       ],
       "qty": 2,
@@ -79,6 +91,7 @@
         {
           "id": "flour",
           "_usageId": "1",
+          "usageId": "1",
           "qty": {
             "type": "fraction",
             "value": 1.5,
@@ -91,6 +104,7 @@
         {
           "id": "sugar",
           "_usageId": "2",
+          "usageId": "2",
           "qty": {
             "type": "fraction",
             "value": 0.5,
@@ -103,6 +117,7 @@
         {
           "id": "butter",
           "_usageId": "3",
+          "usageId": "3",
           "qty": {
             "type": "fraction",
             "value": 1.5,
@@ -115,6 +130,7 @@
         {
           "id": "water",
           "_usageId": "4",
+          "usageId": "4",
           "qty": {
             "type": "range",
             "value": 2,
@@ -136,6 +152,7 @@
             {
               "id": "flour",
               "_usageId": "1",
+              "usageId": "1",
               "qty": {
                 "type": "fraction",
                 "value": 1.5,
@@ -149,6 +166,7 @@
             {
               "id": "sugar",
               "_usageId": "2",
+              "usageId": "2",
               "qty": {
                 "type": "fraction",
                 "value": 0.5,
@@ -162,6 +180,7 @@
             {
               "id": "butter",
               "_usageId": "3",
+              "usageId": "3",
               "qty": {
                 "type": "fraction",
                 "value": 1.5,
@@ -175,6 +194,7 @@
             {
               "id": "water",
               "_usageId": "4",
+              "usageId": "4",
               "qty": {
                 "type": "range",
                 "value": 2,

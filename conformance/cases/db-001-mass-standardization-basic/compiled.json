@@ -21,6 +21,9 @@
       "_usageIds": [
         "1"
       ],
+      "usageIds": [
+        "1"
+      ],
       "qty": 2,
       "unit": "cups"
     }
@@ -33,6 +36,7 @@
         {
           "id": "flour",
           "_usageId": "1",
+          "usageId": "1",
           "qty": 2,
           "unit": "cups"
         }
@@ -46,6 +50,7 @@
             {
               "id": "flour",
               "_usageId": "1",
+              "usageId": "1",
               "qty": 2,
               "unit": "cups"
             },

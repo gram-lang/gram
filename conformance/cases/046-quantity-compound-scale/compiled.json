@@ -54,6 +54,9 @@
       "_usageIds": [
         "1"
       ],
+      "usageIds": [
+        "1"
+      ],
       "qty": 34,
       "unit": "tbsp",
       "parts": [
@@ -71,6 +74,9 @@
       "id": "sugar",
       "name": "sugar",
       "_usageIds": [
+        "2"
+      ],
+      "usageIds": [
         "2"
       ],
       "qty": 12,
@@ -93,6 +99,9 @@
       "_usageIds": [
         "3"
       ],
+      "usageIds": [
+        "3"
+      ],
       "fixed": true,
       "qty": 1,
       "unit": "tsp",
@@ -104,6 +113,9 @@
       "_usageIds": [
         "3"
       ],
+      "usageIds": [
+        "3"
+      ],
       "fixed": true,
       "qty": 1,
       "unit": "pinch",
@@ -113,6 +125,9 @@
       "id": "milk",
       "name": "milk",
       "_usageIds": [
+        "4"
+      ],
+      "usageIds": [
         "4"
       ],
       "qty": 35,
@@ -145,6 +160,9 @@
       "_usageIds": [
         "5"
       ],
+      "usageIds": [
+        "5"
+      ],
       "qty": 2,
       "unit": "cup",
       "multiUnit": true
@@ -153,6 +171,9 @@
       "id": "butter",
       "name": "butter",
       "_usageIds": [
+        "5"
+      ],
+      "usageIds": [
         "5"
       ],
       "qty": 40,
@@ -182,6 +203,7 @@
         {
           "id": "flour",
           "_usageId": "1",
+          "usageId": "1",
           "qty": 34,
           "unit": "tbsp",
           "parts": [
@@ -198,6 +220,7 @@
         {
           "id": "sugar",
           "_usageId": "2",
+          "usageId": "2",
           "qty": 12,
           "unit": "tbsp",
           "parts": [
@@ -215,6 +238,7 @@
         {
           "id": "salt",
           "_usageId": "3",
+          "usageId": "3",
           "qty": 5.24,
           "unit": "ml",
           "parts": [
@@ -232,6 +256,7 @@
         {
           "id": "milk",
           "_usageId": "4",
+          "usageId": "4",
           "qty": {
             "type": "range",
             "value": 35,
@@ -262,6 +287,7 @@
         {
           "id": "butter",
           "_usageId": "5",
+          "usageId": "5",
           "unit": "2 cup + 40 g",
           "parts": [
             {
@@ -277,6 +303,7 @@
         {
           "id": "juice",
           "_usageId": "6",
+          "usageId": "6",
           "qty": 200,
           "unit": "ml",
           "composite": {
@@ -305,6 +332,7 @@
             {
               "id": "flour",
               "_usageId": "1",
+              "usageId": "1",
               "qty": 34,
               "unit": "tbsp",
               "parts": [
@@ -322,6 +350,7 @@
             {
               "id": "sugar",
               "_usageId": "2",
+              "usageId": "2",
               "qty": 12,
               "unit": "tbsp",
               "parts": [
@@ -340,6 +369,7 @@
             {
               "id": "salt",
               "_usageId": "3",
+              "usageId": "3",
               "qty": 5.24,
               "unit": "ml",
               "parts": [
@@ -369,6 +399,7 @@
             {
               "id": "milk",
               "_usageId": "4",
+              "usageId": "4",
               "qty": {
                 "type": "range",
                 "value": 35,
@@ -400,6 +431,7 @@
             {
               "id": "butter",
               "_usageId": "5",
+              "usageId": "5",
               "unit": "2 cup + 40 g",
               "parts": [
                 {
@@ -427,6 +459,7 @@
             {
               "id": "juice",
               "_usageId": "6",
+              "usageId": "6",
               "qty": 200,
               "unit": "ml",
               "composite": {
@@ -464,6 +497,7 @@
           "id": "dough",
           "name": "dough",
           "_usageId": "7",
+          "usageId": "7",
           "qty": 2400,
           "unit": "g",
           "parts": [
@@ -489,6 +523,7 @@
               "id": "dough",
               "name": "dough",
               "_usageId": "7",
+              "usageId": "7",
               "qty": 2400,
               "unit": "g",
               "parts": [

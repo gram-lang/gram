@@ -30,6 +30,9 @@
       "_usageIds": [
         "1"
       ],
+      "usageIds": [
+        "1"
+      ],
       "qty": 400,
       "unit": "g",
       "normalizedMass": 400,
@@ -42,6 +45,9 @@
       "_usageIds": [
         "2"
       ],
+      "usageIds": [
+        "2"
+      ],
       "qty": 200,
       "unit": "ml"
     },
@@ -49,6 +55,9 @@
       "id": "egg",
       "name": "egg",
       "_usageIds": [
+        "3"
+      ],
+      "usageIds": [
         "3"
       ],
       "qty": 4
@@ -62,6 +71,7 @@
         {
           "id": "flour",
           "_usageId": "1",
+          "usageId": "1",
           "qty": 400,
           "unit": "g",
           "conversionMethod": "physical",
@@ -71,12 +81,14 @@
         {
           "id": "milk",
           "_usageId": "2",
+          "usageId": "2",
           "qty": 200,
           "unit": "ml"
         },
         {
           "id": "egg",
           "_usageId": "3",
+          "usageId": "3",
           "qty": 4
         }
       ],
@@ -89,6 +101,7 @@
             {
               "id": "flour",
               "_usageId": "1",
+              "usageId": "1",
               "qty": 400,
               "unit": "g",
               "normalizedMass": 400,
@@ -99,6 +112,7 @@
             {
               "id": "milk",
               "_usageId": "2",
+              "usageId": "2",
               "qty": 200,
               "unit": "ml"
             },
@@ -106,6 +120,7 @@
             {
               "id": "egg",
               "_usageId": "3",
+              "usageId": "3",
               "qty": 4
             },
             "."

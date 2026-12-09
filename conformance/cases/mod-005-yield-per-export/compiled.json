@@ -28,6 +28,10 @@
         "1",
         "2"
       ],
+      "usageIds": [
+        "1",
+        "2"
+      ],
       "qty": 150,
       "unit": "g"
     }
@@ -40,6 +44,7 @@
         {
           "id": "egg",
           "_usageId": "1",
+          "usageId": "1",
           "qty": 100,
           "unit": "g"
         }
@@ -53,6 +58,7 @@
             {
               "id": "egg",
               "_usageId": "1",
+              "usageId": "1",
               "qty": 100,
               "unit": "g"
             },
@@ -79,6 +85,7 @@
         {
           "id": "egg",
           "_usageId": "2",
+          "usageId": "2",
           "qty": 50,
           "unit": "g"
         }
@@ -92,6 +99,7 @@
             {
               "id": "egg",
               "_usageId": "2",
+              "usageId": "2",
               "qty": 50,
               "unit": "g"
             },
@@ -120,6 +128,7 @@
           "id": "blancs",
           "name": "blancs",
           "_usageId": "3",
+          "usageId": "3",
           "qty": 100,
           "unit": "g"
         }
@@ -135,6 +144,7 @@
               "id": "blancs",
               "name": "blancs",
               "_usageId": "3",
+              "usageId": "3",
               "qty": 100,
               "unit": "g"
             },

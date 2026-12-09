@@ -32,6 +32,9 @@
       "_usageIds": [
         "1"
       ],
+      "usageIds": [
+        "1"
+      ],
       "qty": 100,
       "unit": "g",
       "normalizedMass": 100,
@@ -42,6 +45,9 @@
       "id": "sugar",
       "name": "sugar",
       "_usageIds": [
+        "3"
+      ],
+      "usageIds": [
         "3"
       ],
       "qty": 50,
@@ -59,6 +65,7 @@
         {
           "id": "egg",
           "_usageId": "1",
+          "usageId": "1",
           "qty": 100,
           "unit": "g",
           "conversionMethod": "physical",
@@ -75,6 +82,7 @@
             {
               "id": "egg",
               "_usageId": "1",
+              "usageId": "1",
               "qty": 100,
               "unit": "g",
               "normalizedMass": 100,
@@ -110,11 +118,13 @@
           "type": "reference",
           "id": "meringue-blancs",
           "name": "meringue$blancs",
-          "_usageId": "2"
+          "_usageId": "2",
+          "usageId": "2"
         },
         {
           "id": "sugar",
           "_usageId": "3",
+          "usageId": "3",
           "qty": 50,
           "unit": "g",
           "conversionMethod": "physical",
@@ -132,12 +142,14 @@
               "type": "reference",
               "id": "meringue-blancs",
               "name": "meringue$blancs",
-              "_usageId": "2"
+              "_usageId": "2",
+              "usageId": "2"
             },
             "with ",
             {
               "id": "sugar",
               "_usageId": "3",
+              "usageId": "3",
               "qty": 50,
               "unit": "g",
               "normalizedMass": 50,
@@ -174,6 +186,7 @@
           "id": "meringue",
           "name": "meringue",
           "_usageId": "4",
+          "usageId": "4",
           "qty": 1
         }
       ],
@@ -188,6 +201,7 @@
               "id": "meringue",
               "name": "meringue",
               "_usageId": "4",
+              "usageId": "4",
               "qty": 1
             },
             "."

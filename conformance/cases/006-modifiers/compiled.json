@@ -41,6 +41,10 @@
         "1",
         "5"
       ],
+      "usageIds": [
+        "1",
+        "5"
+      ],
       "modifiers": [
         "bakers_percentage",
         "reference"
@@ -52,6 +56,9 @@
       "id": "secret-spice",
       "name": "secret spice",
       "_usageIds": [
+        "2"
+      ],
+      "usageIds": [
         "2"
       ],
       "modifiers": [
@@ -66,6 +73,9 @@
       "_usageIds": [
         "3"
       ],
+      "usageIds": [
+        "3"
+      ],
       "modifiers": [
         "optional"
       ],
@@ -76,6 +86,9 @@
       "id": "egg",
       "name": "egg",
       "_usageIds": [
+        "4"
+      ],
+      "usageIds": [
         "4"
       ],
       "qty": 2
@@ -89,6 +102,7 @@
         {
           "id": "flour",
           "_usageId": "1",
+          "usageId": "1",
           "qty": 250,
           "unit": "g",
           "modifiers": [
@@ -98,6 +112,7 @@
         {
           "id": "secret-spice",
           "_usageId": "2",
+          "usageId": "2",
           "qty": 1,
           "unit": "pinch",
           "modifiers": [
@@ -107,6 +122,7 @@
         {
           "id": "vanilla",
           "_usageId": "3",
+          "usageId": "3",
           "qty": 1,
           "unit": "tsp",
           "modifiers": [
@@ -116,6 +132,7 @@
         {
           "id": "egg",
           "_usageId": "4",
+          "usageId": "4",
           "qty": 2
         }
       ],
@@ -128,6 +145,7 @@
             {
               "id": "flour",
               "_usageId": "1",
+              "usageId": "1",
               "qty": 250,
               "unit": "g",
               "modifiers": [
@@ -138,6 +156,7 @@
             {
               "id": "secret-spice",
               "_usageId": "2",
+              "usageId": "2",
               "qty": 1,
               "unit": "pinch",
               "modifiers": [
@@ -148,6 +167,7 @@
             {
               "id": "vanilla",
               "_usageId": "3",
+              "usageId": "3",
               "qty": 1,
               "unit": "tsp",
               "modifiers": [
@@ -158,6 +178,7 @@
             {
               "id": "egg",
               "_usageId": "4",
+              "usageId": "4",
               "qty": 2
             },
             "."
@@ -177,6 +198,7 @@
         {
           "id": "flour",
           "_usageId": "5",
+          "usageId": "5",
           "qty": 10,
           "unit": "g",
           "modifiers": [
@@ -187,7 +209,8 @@
           "type": "reference",
           "id": "dough",
           "name": "dough",
-          "_usageId": "6"
+          "_usageId": "6",
+          "usageId": "6"
         }
       ],
       "cookware": [],
@@ -199,6 +222,7 @@
             {
               "id": "flour",
               "_usageId": "5",
+              "usageId": "5",
               "qty": 10,
               "unit": "g",
               "modifiers": [
@@ -210,7 +234,8 @@
               "type": "reference",
               "id": "dough",
               "name": "dough",
-              "_usageId": "6"
+              "_usageId": "6",
+              "usageId": "6"
             },
             "."
           ],

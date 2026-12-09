@@ -25,6 +25,9 @@
       "_usageIds": [
         "1"
       ],
+      "usageIds": [
+        "1"
+      ],
       "qty": 200,
       "unit": "g",
       "normalizedMass": 200,
@@ -35,6 +38,9 @@
       "id": "sugar",
       "name": "sugar",
       "_usageIds": [
+        "2"
+      ],
+      "usageIds": [
         "2"
       ],
       "relative": true,
@@ -56,6 +62,7 @@
         {
           "id": "flour",
           "_usageId": "1",
+          "usageId": "1",
           "qty": 200,
           "unit": "g",
           "conversionMethod": "physical",
@@ -65,6 +72,7 @@
         {
           "id": "sugar",
           "_usageId": "2",
+          "usageId": "2",
           "modifiers": [
             "bakers_percentage"
           ],
@@ -95,6 +103,7 @@
             {
               "id": "flour",
               "_usageId": "1",
+              "usageId": "1",
               "qty": 200,
               "unit": "g",
               "normalizedMass": 200,
@@ -105,6 +114,7 @@
             {
               "id": "sugar",
               "_usageId": "2",
+              "usageId": "2",
               "modifiers": [
                 "bakers_percentage"
               ],

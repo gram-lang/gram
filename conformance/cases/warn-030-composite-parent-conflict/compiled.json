@@ -55,6 +55,7 @@
         {
           "id": "juice",
           "_usageId": "1",
+          "usageId": "1",
           "qty": 1,
           "composite": {
             "parent": "lemon",
@@ -64,6 +65,7 @@
         {
           "id": "juice",
           "_usageId": "2",
+          "usageId": "2",
           "qty": 1,
           "composite": {
             "parent": "orange",
@@ -80,6 +82,7 @@
             {
               "id": "juice",
               "_usageId": "1",
+              "usageId": "1",
               "qty": 1,
               "composite": {
                 "parent": "lemon",
@@ -90,6 +93,7 @@
             {
               "id": "juice",
               "_usageId": "2",
+              "usageId": "2",
               "qty": 1,
               "composite": {
                 "parent": "orange",

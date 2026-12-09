@@ -22,6 +22,9 @@
       "_usageIds": [
         "1"
       ],
+      "usageIds": [
+        "1"
+      ],
       "qty": 1,
       "unit": "cup 5 tbsp"
     },
@@ -29,6 +32,9 @@
       "id": "tomates",
       "name": "tomates",
       "_usageIds": [
+        "2"
+      ],
+      "usageIds": [
         "2"
       ],
       "qty": 1,
@@ -43,12 +49,14 @@
         {
           "id": "farine",
           "_usageId": "1",
+          "usageId": "1",
           "qty": 1,
           "unit": "cup 5 tbsp"
         },
         {
           "id": "tomates",
           "_usageId": "2",
+          "usageId": "2",
           "qty": 1,
           "unit": "boîte de 400 g"
         }
@@ -62,6 +70,7 @@
             {
               "id": "farine",
               "_usageId": "1",
+              "usageId": "1",
               "qty": 1,
               "unit": "cup 5 tbsp"
             },
@@ -69,6 +78,7 @@
             {
               "id": "tomates",
               "_usageId": "2",
+              "usageId": "2",
               "qty": 1,
               "unit": "boîte de 400 g"
             },

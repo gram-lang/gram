@@ -46,6 +46,9 @@
       "_usageIds": [
         "1"
       ],
+      "usageIds": [
+        "1"
+      ],
       "qty": 0.5,
       "unit": "c.à.s"
     },
@@ -53,6 +56,9 @@
       "id": "sucre-b",
       "name": "sucre b",
       "_usageIds": [
+        "2"
+      ],
+      "usageIds": [
         "2"
       ],
       "qty": 1,
@@ -64,6 +70,9 @@
       "_usageIds": [
         "3"
       ],
+      "usageIds": [
+        "3"
+      ],
       "qty": 1,
       "unit": "c. à s."
     },
@@ -71,6 +80,9 @@
       "id": "sucre-d",
       "name": "sucre d",
       "_usageIds": [
+        "4"
+      ],
+      "usageIds": [
         "4"
       ],
       "qty": 1,
@@ -82,6 +94,9 @@
       "_usageIds": [
         "5"
       ],
+      "usageIds": [
+        "5"
+      ],
       "qty": 1,
       "unit": "c.a.s"
     },
@@ -89,6 +104,9 @@
       "id": "sucre-f",
       "name": "sucre f",
       "_usageIds": [
+        "6"
+      ],
+      "usageIds": [
         "6"
       ],
       "qty": 1,
@@ -103,6 +121,7 @@
         {
           "id": "sucre-a",
           "_usageId": "1",
+          "usageId": "1",
           "qty": {
             "type": "fraction",
             "value": 0.5,
@@ -115,30 +134,35 @@
         {
           "id": "sucre-b",
           "_usageId": "2",
+          "usageId": "2",
           "qty": 1,
           "unit": "c.à.c"
         },
         {
           "id": "sucre-c",
           "_usageId": "3",
+          "usageId": "3",
           "qty": 1,
           "unit": "c. à s."
         },
         {
           "id": "sucre-d",
           "_usageId": "4",
+          "usageId": "4",
           "qty": 1,
           "unit": "c.à.s."
         },
         {
           "id": "sucre-e",
           "_usageId": "5",
+          "usageId": "5",
           "qty": 1,
           "unit": "c.a.s"
         },
         {
           "id": "sucre-f",
           "_usageId": "6",
+          "usageId": "6",
           "qty": 1,
           "unit": "càs"
         }
@@ -151,6 +175,7 @@
             {
               "id": "sucre-a",
               "_usageId": "1",
+              "usageId": "1",
               "qty": {
                 "type": "fraction",
                 "value": 0.5,
@@ -164,6 +189,7 @@
             {
               "id": "sucre-b",
               "_usageId": "2",
+              "usageId": "2",
               "qty": 1,
               "unit": "c.à.c"
             },
@@ -181,6 +207,7 @@
             {
               "id": "sucre-c",
               "_usageId": "3",
+              "usageId": "3",
               "qty": 1,
               "unit": "c. à s."
             },
@@ -188,6 +215,7 @@
             {
               "id": "sucre-d",
               "_usageId": "4",
+              "usageId": "4",
               "qty": 1,
               "unit": "c.à.s."
             },
@@ -205,6 +233,7 @@
             {
               "id": "sucre-e",
               "_usageId": "5",
+              "usageId": "5",
               "qty": 1,
               "unit": "c.a.s"
             },
@@ -212,6 +241,7 @@
             {
               "id": "sucre-f",
               "_usageId": "6",
+              "usageId": "6",
               "qty": 1,
               "unit": "càs"
             },

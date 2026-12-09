@@ -106,14 +106,14 @@ Mélanger @farine{200g} et @lait{200ml}.
       "name": "farine",
       "qty": 200,
       "unit": "g",
-      "_usageIds": ["1"]
+      "usageIds": ["1"]
     },
     {
       "id": "lait",
       "name": "lait",
       "qty": 200,
       "unit": "ml",
-      "_usageIds": ["2"]
+      "usageIds": ["2"]
     }
   ],
   "cookware": [],
@@ -122,8 +122,8 @@ Mélanger @farine{200g} et @lait{200ml}.
       "title": "Pâte",
       "retro_planning": null,
       "ingredients": [
-        { "id": "farine", "_usageId": "1", "qty": 200, "unit": "g" },
-        { "id": "lait", "_usageId": "2", "qty": 200, "unit": "ml" }
+        { "id": "farine", "usageId": "1", "qty": 200, "unit": "g" },
+        { "id": "lait", "usageId": "2", "qty": 200, "unit": "ml" }
       ],
       "cookware": [],
       "steps": [
@@ -131,9 +131,9 @@ Mélanger @farine{200g} et @lait{200ml}.
           "type": "step",
           "content": [
             "Mélanger ",
-            { "id": "farine", "_usageId": "1", "qty": 200, "unit": "g" },
+            { "id": "farine", "usageId": "1", "qty": 200, "unit": "g" },
             " et ",
-            { "id": "lait", "_usageId": "2", "qty": 200, "unit": "ml" },
+            { "id": "lait", "usageId": "2", "qty": 200, "unit": "ml" },
             "."
           ]
         }
@@ -191,7 +191,7 @@ Mélanger @farine{200g} et @lait{200ml}.
       "name": "farine",
       "qty": 200,
       "unit": "g",
-      "_usageIds": ["1"],
+      "usageIds": ["1"],
       "normalizedMass": 200,
       "conversionMethod": "physical",
       "isEstimate": false,
@@ -202,7 +202,7 @@ Mélanger @farine{200g} et @lait{200ml}.
       "name": "lait",
       "qty": 200,
       "unit": "ml",
-      "_usageIds": ["2"],
+      "usageIds": ["2"],
       "normalizedMass": 206,
       "conversionMethod": "density",
       "isEstimate": true
@@ -214,8 +214,8 @@ Mélanger @farine{200g} et @lait{200ml}.
       "title": "Pâte",
       "retro_planning": null,
       "ingredients": [
-        { "id": "farine", "name": "farine", "qty": 200, "unit": "g", "_usageIds": ["1"], "normalizedMass": 200 },
-        { "id": "lait", "name": "lait", "qty": 200, "unit": "ml", "_usageIds": ["2"], "normalizedMass": 206 }
+        { "id": "farine", "name": "farine", "qty": 200, "unit": "g", "usageId": "1", "normalizedMass": 200 },
+        { "id": "lait", "name": "lait", "qty": 200, "unit": "ml", "usageId": "2", "normalizedMass": 206 }
       ],
       "cookware": [],
       "steps": [
@@ -223,9 +223,9 @@ Mélanger @farine{200g} et @lait{200ml}.
           "type": "step",
           "content": [
             "Mélanger ",
-            { "id": "farine", "_usageId": "1", "qty": 200, "unit": "g", "normalizedMass": 200 },
+            { "id": "farine", "usageId": "1", "qty": 200, "unit": "g", "normalizedMass": 200 },
             " et ",
-            { "id": "lait", "_usageId": "2", "qty": 200, "unit": "ml", "normalizedMass": 206 },
+            { "id": "lait", "usageId": "2", "qty": 200, "unit": "ml", "normalizedMass": 206 },
             "."
           ]
         }
@@ -290,8 +290,10 @@ Remarquez le vocabulaire `StepToken` généré par le compilateur au sein de `co
 <Since v="1.7.0" type="deprecated" /> Distinguer une mention d'ingrédient d'une mention d'ustensile par l'absence de `type`, ou en cherchant son `id` dans `registry.cookware`, est déprécié : la recherche se trompe dès qu'un ingrédient et un ustensile partagent un identifiant (`@poêle{1}` et `#poêle`). Utilisez plutôt `tokenKind(token, section)`, qui regarde où figure la mention. À partir de la 2.0.0, chaque mention porte son propre `type`, `"ingredient"` ou `"cookware"`.
 :::
 
-:::caution[Champs internes : `_usageId` et `_usageIds`]
-`_usageId` désigne une mention d'un ingrédient ou d'un ustensile : le jeton dans le `content` d'une étape et son entrée dans les `ingredients` ou le `cookware` de la section portent le même. `_usageIds`, sur une entrée qui regroupe plusieurs mentions (la liste de courses, les listes d'ingrédients analysées), donne les mentions qu'elle rassemble. Le tiret bas les signale comme internes : leur numérotation peut changer dès que la recette change, leur forme peut évoluer, et une prochaine version les remplacera par un identifiant public. Ne les stockez pas et ne comptez pas sur leurs valeurs.
+<Since v="1.7.0" /> `usageId` désigne une mention d'un ingrédient, d'un ustensile ou d'un intermédiaire : le jeton dans le `content` d'une étape et son entrée dans les `ingredients` ou le `cookware` de la section portent le même, ce qui relie une mention des étapes à son entrée dans les listes. Un groupe d'alternatives n'en a pas, chacune de ses options a le sien. `usageIds`, sur une entrée de la liste de courses, donne les mentions qu'elle rassemble. Les mentions sont numérotées dans l'ordre où elles sont écrites : ces valeurs ne valent donc que pour une compilation et changent dès que la recette change. Pour reconnaître un ingrédient, utilisez `id`, et ne stockez pas `usageId`.
+
+:::caution[Déprécié : `_usageId` et `_usageIds`]
+<Since v="1.7.0" type="deprecated" /> `_usageId` et `_usageIds`, les noms internes de `usageId` et `usageIds`, sont encore écrits à côté d'eux, avec la même valeur, jusqu'à leur retrait en 2.0.0. Lisez plutôt `usageId` et `usageIds`.
 :::
 
 Un jeton minuteur comporte `raw` (la durée telle qu'écrite entre accolades) et `minutes` (la durée retenue pour l'ordonnancement, ou le milieu d'une fourchette). `quantity` et `unit` restent renseignés dans la plus petite unité écrite (`1h20` donne `80` `min`) pour la compatibilité ascendante, tandis que les formats antérieurs à la 1.5 (`1.5h`) restent inchangés. Un minuteur non reconnu ne conserve que `raw` (ainsi que `name` et `isPassive`) afin de pouvoir s'afficher tel qu'écrit.
@@ -309,10 +311,10 @@ Une [somme de quantités](/fr/docs/reference/syntax/ingredients/#sommes-de-quant
 - **Invalide** (`INVALID_QUANTITY`) : `parts` seul, sans `qty` ni `unit`.
 
 ```json
-{ "id": "farine", "_usageId": "1", "qty": 17, "unit": "tbsp", "parts": [ { "qty": 1, "unit": "cup" }, { "qty": 1, "unit": "tbsp" } ] }
-{ "id": "sucre", "_usageId": "2", "qty": 14, "unit": "tbsp", "parts": [ { "qty": 1, "unit": "cup" }, { "qty": 2, "unit": "tbsp", "minus": true } ] }
-{ "id": "riz", "_usageId": "3", "unit": "1 cup + 20 g", "parts": [ { "qty": 1, "unit": "cup" }, { "qty": 20, "unit": "g" } ] }
-{ "id": "huile", "_usageId": "4", "parts": [ { "qty": 1, "unit": "cup" }, { "qty": 20, "unit": "g", "minus": true } ] }
+{ "id": "farine", "usageId": "1", "qty": 17, "unit": "tbsp", "parts": [ { "qty": 1, "unit": "cup" }, { "qty": 1, "unit": "tbsp" } ] }
+{ "id": "sucre", "usageId": "2", "qty": 14, "unit": "tbsp", "parts": [ { "qty": 1, "unit": "cup" }, { "qty": 2, "unit": "tbsp", "minus": true } ] }
+{ "id": "riz", "usageId": "3", "unit": "1 cup + 20 g", "parts": [ { "qty": 1, "unit": "cup" }, { "qty": 20, "unit": "g" } ] }
+{ "id": "huile", "usageId": "4", "parts": [ { "qty": 1, "unit": "cup" }, { "qty": 20, "unit": "g", "minus": true } ] }
 ```
 
 Les mêmes champs apparaissent sur une référence (`&pâte{1 kg + 200 g}`) et sur un parent composite (`<@oranges{1 lb + 4 oz}`). Dans la liste de courses, une somme compte comme plusieurs mentions : ses termes rejoignent les entrées de leur unité, et une entrée dont les quantités comprennent une fourchette garde son milieu dans `qty`, plus `range: { min, max }`, additionné borne par borne.

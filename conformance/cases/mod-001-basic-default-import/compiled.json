@@ -31,6 +31,9 @@
       "_usageIds": [
         "1"
       ],
+      "usageIds": [
+        "1"
+      ],
       "qty": 400,
       "unit": "g"
     },
@@ -38,6 +41,9 @@
       "id": "butter",
       "name": "butter",
       "_usageIds": [
+        "2"
+      ],
+      "usageIds": [
         "2"
       ],
       "qty": 100,
@@ -52,12 +58,14 @@
         {
           "id": "flour",
           "_usageId": "1",
+          "usageId": "1",
           "qty": 400,
           "unit": "g"
         },
         {
           "id": "butter",
           "_usageId": "2",
+          "usageId": "2",
           "qty": 100,
           "unit": "g"
         }
@@ -71,6 +79,7 @@
             {
               "id": "flour",
               "_usageId": "1",
+              "usageId": "1",
               "qty": 400,
               "unit": "g"
             },
@@ -78,6 +87,7 @@
             {
               "id": "butter",
               "_usageId": "2",
+              "usageId": "2",
               "qty": 100,
               "unit": "g"
             },
@@ -106,6 +116,7 @@
           "id": "pate",
           "name": "pate",
           "_usageId": "3",
+          "usageId": "3",
           "qty": 500,
           "unit": "g"
         }
@@ -121,6 +132,7 @@
               "id": "pate",
               "name": "pate",
               "_usageId": "3",
+              "usageId": "3",
               "qty": 500,
               "unit": "g"
             },

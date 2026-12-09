@@ -88,7 +88,7 @@ While the parser initially produces a raw Abstract Syntax Tree (AST), `@gram-lan
            "The ",
            {
              "id": "flour",
-             "_usageId": "1",
+             "usageId": "1",
              "qty": 500,
              "unit": "g",
              "normalizedMass": 500
@@ -96,7 +96,7 @@ While the parser initially produces a raw Abstract Syntax Tree (AST), `@gram-lan
            " and ",
            {
              "id": "water",
-             "_usageId": "2",
+             "usageId": "2",
              "qty": 350,
              "unit": "ml"
            },
@@ -109,8 +109,8 @@ While the parser initially produces a raw Abstract Syntax Tree (AST), `@gram-lan
 
    Rendering this in your UI consists of mapping over these arrays within your front-end components.
 
-   :::caution[`_usageId` is internal]
-   `_usageId` links a mention in the steps to its entry in the section's lists. The leading underscore marks it as internal: it may be renumbered whenever the recipe changes and an upcoming version replaces it with a public identifier. Use `id` to recognize an ingredient, and don't store `_usageId`. See [Data formats](/docs/reference/api/data-formats).
+   :::note[`usageId` changes with the recipe]
+   `usageId` links a mention in the steps to its entry in the section's lists. Mentions are numbered in the order they are written, so the numbers change whenever the recipe changes. Use `id` to recognize an ingredient, and don't store `usageId`. Before 1.7 the field was named `_usageId`, a name still written next to it until 2.0. See [Data formats](/docs/reference/api/data-formats).
    :::
 
    #### Example: recursive component in React

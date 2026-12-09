@@ -31,6 +31,9 @@
       "_usageIds": [
         "1"
       ],
+      "usageIds": [
+        "1"
+      ],
       "qty": 200,
       "unit": "g"
     },
@@ -40,6 +43,9 @@
       "_usageIds": [
         "2"
       ],
+      "usageIds": [
+        "2"
+      ],
       "qty": 100,
       "unit": "g"
     },
@@ -47,6 +53,9 @@
       "id": "filling",
       "name": "filling",
       "_usageIds": [
+        "3"
+      ],
+      "usageIds": [
         "3"
       ],
       "qty": 300,
@@ -61,12 +70,14 @@
         {
           "id": "flour",
           "_usageId": "1",
+          "usageId": "1",
           "qty": 200,
           "unit": "g"
         },
         {
           "id": "butter",
           "_usageId": "2",
+          "usageId": "2",
           "qty": 100,
           "unit": "g"
         }
@@ -80,6 +91,7 @@
             {
               "id": "flour",
               "_usageId": "1",
+              "usageId": "1",
               "qty": 200,
               "unit": "g"
             },
@@ -87,6 +99,7 @@
             {
               "id": "butter",
               "_usageId": "2",
+              "usageId": "2",
               "qty": 100,
               "unit": "g"
             },
@@ -113,6 +126,7 @@
         {
           "id": "filling",
           "_usageId": "3",
+          "usageId": "3",
           "qty": 300,
           "unit": "g"
         }
@@ -126,6 +140,7 @@
             {
               "id": "filling",
               "_usageId": "3",
+              "usageId": "3",
               "qty": 300,
               "unit": "g"
             },

@@ -8,6 +8,7 @@ import type {
 	Usage,
 } from "./types";
 import { isUsage, type TokenKindContext, tokenKind } from "./token-kind";
+import { usageIdOf } from "./usage-id";
 import { slugify } from "./utils";
 
 // Internal: not re-exported by index.ts. The public entry points are
@@ -52,7 +53,7 @@ const countPrep = (
 
 // Ids a usage touches: itself, every option of an alternative, and the parent
 // of a composite (resolved through the same slugify the registry uses).
-// Usages listed in `skip` (by `_usageId`) are left out. The group of an
+// With `skipCookwareOf`, cookware mentions are left out. The group of an
 // alternative (`a|b`) carries a generic id of its own, which is no registry
 // entry: only its options count.
 const collectUsageIds = (
@@ -219,7 +220,7 @@ export function analyzeMiseEnPlace(
 				// fallback for a usage without an id, and an ingredient and a
 				// piece of cookware sharing a name stay two separate entries.
 				const type =
-					prep.usage?._usageId !== undefined
+					prep.usage && usageIdOf(prep.usage) !== undefined
 						? tokenKind(prep.usage, sec) === "cookware"
 							? "cookware"
 							: "ingredient"

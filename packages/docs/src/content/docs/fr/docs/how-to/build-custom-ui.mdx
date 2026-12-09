@@ -88,7 +88,7 @@ Bien que le parseur produise initialement un arbre syntaxique abstrait (AST) bru
            "La ",
            {
              "id": "farine",
-             "_usageId": "1",
+             "usageId": "1",
              "qty": 500,
              "unit": "g",
              "normalizedMass": 500
@@ -96,7 +96,7 @@ Bien que le parseur produise initialement un arbre syntaxique abstrait (AST) bru
            " et l'",
            {
              "id": "eau",
-             "_usageId": "2",
+             "usageId": "2",
              "qty": 350,
              "unit": "ml"
            },
@@ -109,8 +109,8 @@ Bien que le parseur produise initialement un arbre syntaxique abstrait (AST) bru
 
    La génération de votre vue consiste simplement à itérer sur ces tableaux au sein de vos composants front-end.
 
-   :::caution[`_usageId` est interne]
-   `_usageId` relie une mention dans les étapes à son entrée dans les listes de la section. Le tiret bas le signale comme interne : sa numérotation peut changer dès que la recette change, et une prochaine version le remplacera par un identifiant public. Pour reconnaître un ingrédient, utilisez `id`, et ne stockez pas `_usageId`. Voir [Formats de données](/fr/docs/reference/api/data-formats).
+   :::note[`usageId` change avec la recette]
+   `usageId` relie une mention dans les étapes à son entrée dans les listes de la section. Les mentions sont numérotées dans l'ordre où elles sont écrites : leurs numéros changent donc dès que la recette change. Pour reconnaître un ingrédient, utilisez `id`, et ne stockez pas `usageId`. Avant la 1.7, ce champ s'appelait `_usageId`, un nom encore écrit à côté jusqu'à la 2.0. Voir [Formats de données](/fr/docs/reference/api/data-formats).
    :::
 
    #### Exemple : composant récursif en React

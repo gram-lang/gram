@@ -59,6 +59,9 @@
       "_usageIds": [
         "1"
       ],
+      "usageIds": [
+        "1"
+      ],
       "qty": 800,
       "unit": "g",
       "normalizedMass": 800,
@@ -69,6 +72,9 @@
       "id": "flour",
       "name": "flour",
       "_usageIds": [
+        "2"
+      ],
+      "usageIds": [
         "2"
       ],
       "qty": 100,
@@ -82,12 +88,18 @@
       "name": "a",
       "_usageIds": [
         "3"
+      ],
+      "usageIds": [
+        "3"
       ]
     },
     {
       "id": "b",
       "name": "b",
       "_usageIds": [
+        "4"
+      ],
+      "usageIds": [
         "4"
       ],
       "relative": true,
@@ -97,6 +109,9 @@
       "id": "roast",
       "name": "roast",
       "_usageIds": [
+        "5"
+      ],
+      "usageIds": [
         "5"
       ],
       "qty": 1,
@@ -111,6 +126,9 @@
       "_usageIds": [
         "7"
       ],
+      "usageIds": [
+        "7"
+      ],
       "relative": true,
       "variable_entries": [
         "1 / 100 g de @&flour"
@@ -122,6 +140,9 @@
       "_usageIds": [
         "8"
       ],
+      "usageIds": [
+        "8"
+      ],
       "qty": 3,
       "unit": "cloves"
     },
@@ -129,6 +150,9 @@
       "id": "d",
       "name": "d",
       "_usageIds": [
+        "9"
+      ],
+      "usageIds": [
         "9"
       ],
       "relative": true,
@@ -157,6 +181,7 @@
         {
           "id": "cutlets",
           "_usageId": "1",
+          "usageId": "1",
           "qty": 800,
           "unit": "g",
           "conversionMethod": "physical",
@@ -166,6 +191,7 @@
         {
           "id": "flour",
           "_usageId": "2",
+          "usageId": "2",
           "qty": 100,
           "unit": "g",
           "conversionMethod": "physical",
@@ -174,11 +200,13 @@
         },
         {
           "id": "a",
-          "_usageId": "3"
+          "_usageId": "3",
+          "usageId": "3"
         },
         {
           "id": "b",
           "_usageId": "4",
+          "usageId": "4",
           "qty": {
             "type": "single",
             "value": 1
@@ -216,6 +244,7 @@
         {
           "id": "roast",
           "_usageId": "5",
+          "usageId": "5",
           "qty": 1,
           "unit": "kg",
           "conversionMethod": "physical",
@@ -225,6 +254,7 @@
         {
           "id": "yolks",
           "_usageId": "6",
+          "usageId": "6",
           "qty": 2,
           "composite": {
             "parent": "eggs"
@@ -233,6 +263,7 @@
         {
           "id": "c",
           "_usageId": "7",
+          "usageId": "7",
           "qty": {
             "type": "RatioQuantity",
             "numerator": {
@@ -286,12 +317,14 @@
         {
           "id": "garlic",
           "_usageId": "8",
+          "usageId": "8",
           "qty": 3,
           "unit": "cloves"
         },
         {
           "id": "d",
           "_usageId": "9",
+          "usageId": "9",
           "qty": {
             "type": "RatioQuantity",
             "numerator": {
@@ -352,6 +385,7 @@
             {
               "id": "cutlets",
               "_usageId": "1",
+              "usageId": "1",
               "qty": 800,
               "unit": "g",
               "normalizedMass": 800,
@@ -397,6 +431,7 @@
             {
               "id": "flour",
               "_usageId": "2",
+              "usageId": "2",
               "qty": 100,
               "unit": "g",
               "normalizedMass": 100,
@@ -406,12 +441,14 @@
             ", ",
             {
               "id": "a",
-              "_usageId": "3"
+              "_usageId": "3",
+              "usageId": "3"
             },
             "and ",
             {
               "id": "b",
               "_usageId": "4",
+              "usageId": "4",
               "qty": {
                 "type": "single",
                 "value": 1
@@ -461,6 +498,7 @@
             {
               "id": "roast",
               "_usageId": "5",
+              "usageId": "5",
               "qty": 1,
               "unit": "kg",
               "normalizedMass": 1000,
@@ -486,6 +524,7 @@
             {
               "id": "yolks",
               "_usageId": "6",
+              "usageId": "6",
               "qty": 2,
               "composite": {
                 "parent": "eggs"
@@ -495,6 +534,7 @@
             {
               "id": "c",
               "_usageId": "7",
+              "usageId": "7",
               "qty": {
                 "type": "RatioQuantity",
                 "numerator": {
@@ -560,6 +600,7 @@
             {
               "id": "garlic",
               "_usageId": "8",
+              "usageId": "8",
               "qty": 3,
               "unit": "cloves"
             },
@@ -567,6 +608,7 @@
             {
               "id": "d",
               "_usageId": "9",
+              "usageId": "9",
               "qty": {
                 "type": "RatioQuantity",
                 "numerator": {

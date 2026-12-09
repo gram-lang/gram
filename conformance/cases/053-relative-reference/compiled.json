@@ -32,6 +32,9 @@
       "_usageIds": [
         "1"
       ],
+      "usageIds": [
+        "1"
+      ],
       "qty": 200,
       "unit": "g"
     },
@@ -41,6 +44,9 @@
       "_usageIds": [
         "2"
       ],
+      "usageIds": [
+        "2"
+      ],
       "qty": 2,
       "unit": "l"
     },
@@ -48,6 +54,9 @@
       "id": "butter",
       "name": "butter",
       "_usageIds": [
+        "5"
+      ],
+      "usageIds": [
         "5"
       ],
       "relative": true,
@@ -63,6 +72,7 @@
         {
           "id": "rice",
           "_usageId": "1",
+          "usageId": "1",
           "qty": 200,
           "unit": "g"
         }
@@ -76,6 +86,7 @@
             {
               "id": "rice",
               "_usageId": "1",
+              "usageId": "1",
               "qty": 200,
               "unit": "g"
             },
@@ -96,6 +107,7 @@
         {
           "id": "water",
           "_usageId": "2",
+          "usageId": "2",
           "qty": 2,
           "unit": "l"
         }
@@ -109,6 +121,7 @@
             {
               "id": "water",
               "_usageId": "2",
+              "usageId": "2",
               "qty": 2,
               "unit": "l"
             },
@@ -131,6 +144,7 @@
           "id": "rice",
           "name": "rice",
           "_usageId": "3",
+          "usageId": "3",
           "qty": 200,
           "unit": "g"
         },
@@ -139,6 +153,7 @@
           "id": "stock",
           "name": "stock",
           "_usageId": "4",
+          "usageId": "4",
           "qty": {
             "type": "single",
             "value": 500
@@ -178,6 +193,7 @@
         {
           "id": "butter",
           "_usageId": "5",
+          "usageId": "5",
           "qty": {
             "type": "single",
             "value": 50
@@ -226,6 +242,7 @@
               "id": "rice",
               "name": "rice",
               "_usageId": "3",
+              "usageId": "3",
               "qty": 200,
               "unit": "g"
             },
@@ -235,6 +252,7 @@
               "id": "stock",
               "name": "stock",
               "_usageId": "4",
+              "usageId": "4",
               "qty": {
                 "type": "single",
                 "value": 500
@@ -275,6 +293,7 @@
             {
               "id": "butter",
               "_usageId": "5",
+              "usageId": "5",
               "qty": {
                 "type": "single",
                 "value": 50
@@ -329,6 +348,7 @@
           "id": "rice",
           "name": "rice",
           "_usageId": "6",
+          "usageId": "6",
           "qty": 100,
           "unit": "g"
         },
@@ -337,6 +357,7 @@
           "id": "stock",
           "name": "stock",
           "_usageId": "7",
+          "usageId": "7",
           "qty": {
             "type": "RelativeQuantity",
             "percent": 25,
@@ -369,6 +390,7 @@
               "id": "rice",
               "name": "rice",
               "_usageId": "6",
+              "usageId": "6",
               "qty": 100,
               "unit": "g"
             },
@@ -378,6 +400,7 @@
               "id": "stock",
               "name": "stock",
               "_usageId": "7",
+              "usageId": "7",
               "qty": {
                 "type": "RelativeQuantity",
                 "percent": 25,

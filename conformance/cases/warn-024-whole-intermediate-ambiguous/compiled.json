@@ -36,6 +36,9 @@
       "_usageIds": [
         "1"
       ],
+      "usageIds": [
+        "1"
+      ],
       "qty": 500,
       "unit": "g"
     },
@@ -43,6 +46,9 @@
       "id": "cream",
       "name": "cream",
       "_usageIds": [
+        "2"
+      ],
+      "usageIds": [
         "2"
       ],
       "qty": 200,
@@ -54,6 +60,9 @@
       "_usageIds": [
         "4"
       ],
+      "usageIds": [
+        "4"
+      ],
       "relative": true,
       "variable_entries": [
         "2 g / 100 g &dough"
@@ -63,6 +72,9 @@
       "id": "sugar",
       "name": "sugar",
       "_usageIds": [
+        "6"
+      ],
+      "usageIds": [
         "6"
       ],
       "relative": true,
@@ -79,6 +91,7 @@
         {
           "id": "flour",
           "_usageId": "1",
+          "usageId": "1",
           "qty": 500,
           "unit": "g"
         }
@@ -92,6 +105,7 @@
             {
               "id": "flour",
               "_usageId": "1",
+              "usageId": "1",
               "qty": 500,
               "unit": "g"
             },
@@ -112,6 +126,7 @@
         {
           "id": "cream",
           "_usageId": "2",
+          "usageId": "2",
           "qty": 200,
           "unit": "ml"
         }
@@ -125,6 +140,7 @@
             {
               "id": "cream",
               "_usageId": "2",
+              "usageId": "2",
               "qty": 200,
               "unit": "ml"
             },
@@ -146,11 +162,13 @@
           "type": "reference",
           "id": "dough",
           "name": "dough",
-          "_usageId": "3"
+          "_usageId": "3",
+          "usageId": "3"
         },
         {
           "id": "salt",
           "_usageId": "4",
+          "usageId": "4",
           "qty": {
             "type": "RatioQuantity",
             "numerator": {
@@ -207,11 +225,13 @@
           "type": "reference",
           "id": "cream",
           "name": "cream",
-          "_usageId": "5"
+          "_usageId": "5",
+          "usageId": "5"
         },
         {
           "id": "sugar",
           "_usageId": "6",
+          "usageId": "6",
           "qty": {
             "type": "RelativeQuantity",
             "percent": 10,
@@ -243,12 +263,14 @@
               "type": "reference",
               "id": "dough",
               "name": "dough",
-              "_usageId": "3"
+              "_usageId": "3",
+              "usageId": "3"
             },
             ", sprinkle ",
             {
               "id": "salt",
               "_usageId": "4",
+              "usageId": "4",
               "qty": {
                 "type": "RatioQuantity",
                 "numerator": {
@@ -317,12 +339,14 @@
               "type": "reference",
               "id": "cream",
               "name": "cream",
-              "_usageId": "5"
+              "_usageId": "5",
+              "usageId": "5"
             },
             "with ",
             {
               "id": "sugar",
               "_usageId": "6",
+              "usageId": "6",
               "qty": {
                 "type": "RelativeQuantity",
                 "percent": 10,
@@ -360,7 +384,8 @@
           "type": "reference",
           "id": "dough",
           "name": "dough",
-          "_usageId": "7"
+          "_usageId": "7",
+          "usageId": "7"
         }
       ],
       "cookware": [],
@@ -373,7 +398,8 @@
               "type": "reference",
               "id": "dough",
               "name": "dough",
-              "_usageId": "7"
+              "_usageId": "7",
+              "usageId": "7"
             },
             "."
           ],

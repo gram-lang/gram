@@ -125,7 +125,7 @@ export interface Context {
 	usedIntermediates: Set<string>;
 	currentSectionIntermediates: Set<string>;
 	globalScopes: Map<string, string>;
-	// Per-compilation counter for `_usageId` — must be created fresh for every
+	// Per-compilation counter for `usageId` — must be created fresh for every
 	// compile() call so ids stay deterministic and never leak across compilations.
 	usageCounter: { value: number };
 }
@@ -166,6 +166,14 @@ export interface MentionFields {
 	 * 1.5.0 a ratio (`ratio`). Tell them apart with `"percent" in formula`.
 	 */
 	formula?: PercentFormula | RatioFormula;
+	/**
+	 * Identifies this mention within one compilation: the token in a step's
+	 * `content` and its entry in the section's `ingredients` or `cookware`
+	 * share it. Not stable across compilations: never store it. Since 1.7.0.
+	 */
+	usageId?: string;
+	/** @deprecated Since 1.7.0, will be removed in 2.0.0. Read `usageId` instead (same value). (Ref: json-internal-usage-ids) */
+	// @remove-in: 2.0.0 [json-internal-usage-ids]
 	_usageId?: string;
 	normalizedMass?: number;
 	conversionMethod?: string;
@@ -211,7 +219,7 @@ export interface ReferenceUsage extends MentionFields {
 /**
  * Interchangeable options (`@butter|@margarine`, `#whisk|#fork`): all
  * ingredients or all cookware, never mixed. Every group shares the id
- * `"alternative"` and has no `_usageId`; its options are mentions with
+ * `"alternative"` and has no `usageId`; its options are mentions with
  * their own. Since 1.7.0.
  */
 export interface AlternativeGroup extends MentionFields {

@@ -21,6 +21,7 @@
           "id": "b",
           "name": "b",
           "_usageId": "1",
+          "usageId": "1",
           "qty": 1
         }
       ],
@@ -35,6 +36,7 @@
               "id": "b",
               "name": "b",
               "_usageId": "1",
+              "usageId": "1",
               "qty": 1
             },
             "."

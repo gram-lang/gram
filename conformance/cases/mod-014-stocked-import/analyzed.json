@@ -21,6 +21,9 @@
       "_usageIds": [
         "1"
       ],
+      "usageIds": [
+        "1"
+      ],
       "qty": 250,
       "unit": "g",
       "normalizedMass": 250,
@@ -38,6 +41,7 @@
           "id": "pate",
           "name": "pate",
           "_usageId": "1",
+          "usageId": "1",
           "qty": 250,
           "unit": "g",
           "conversionMethod": "physical",
@@ -56,6 +60,7 @@
               "id": "pate",
               "name": "pate",
               "_usageId": "1",
+              "usageId": "1",
               "qty": 250,
               "unit": "g",
               "normalizedMass": 250,

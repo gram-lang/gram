@@ -55,6 +55,9 @@
       "_usageIds": [
         "1"
       ],
+      "usageIds": [
+        "1"
+      ],
       "qty": 500,
       "unit": "g",
       "normalizedMass": 500,
@@ -67,6 +70,9 @@
       "_usageIds": [
         "2"
       ],
+      "usageIds": [
+        "2"
+      ],
       "qty": 300,
       "unit": "g",
       "normalizedMass": 300,
@@ -77,6 +83,9 @@
       "id": "salt",
       "name": "salt",
       "_usageIds": [
+        "3"
+      ],
+      "usageIds": [
         "3"
       ],
       "relative": true,
@@ -92,6 +101,9 @@
       "_usageIds": [
         "5"
       ],
+      "usageIds": [
+        "5"
+      ],
       "qty": 250,
       "unit": "g",
       "normalizedMass": 250,
@@ -102,6 +114,9 @@
       "id": "spinach",
       "name": "spinach",
       "_usageIds": [
+        "6"
+      ],
+      "usageIds": [
         "6"
       ],
       "qty": 200,
@@ -119,6 +134,7 @@
         {
           "id": "flour",
           "_usageId": "1",
+          "usageId": "1",
           "qty": 500,
           "unit": "g",
           "conversionMethod": "physical",
@@ -128,6 +144,7 @@
         {
           "id": "water",
           "_usageId": "2",
+          "usageId": "2",
           "qty": 300,
           "unit": "g",
           "conversionMethod": "physical",
@@ -144,6 +161,7 @@
             {
               "id": "flour",
               "_usageId": "1",
+              "usageId": "1",
               "qty": 500,
               "unit": "g",
               "normalizedMass": 500,
@@ -154,6 +172,7 @@
             {
               "id": "water",
               "_usageId": "2",
+              "usageId": "2",
               "qty": 300,
               "unit": "g",
               "normalizedMass": 300,
@@ -193,6 +212,7 @@
         {
           "id": "salt",
           "_usageId": "3",
+          "usageId": "3",
           "qty": {
             "type": "single",
             "value": 16
@@ -237,6 +257,7 @@
           "id": "dough-pate",
           "name": "dough$pate",
           "_usageId": "4",
+          "usageId": "4",
           "qty": 800,
           "unit": "g",
           "conversionMethod": "physical",
@@ -253,6 +274,7 @@
             {
               "id": "salt",
               "_usageId": "3",
+              "usageId": "3",
               "qty": {
                 "type": "single",
                 "value": 16
@@ -298,6 +320,7 @@
               "id": "dough-pate",
               "name": "dough$pate",
               "_usageId": "4",
+              "usageId": "4",
               "qty": 800,
               "unit": "g",
               "normalizedMass": 800,
@@ -375,6 +398,7 @@
         {
           "id": "ricotta",
           "_usageId": "5",
+          "usageId": "5",
           "qty": 250,
           "unit": "g",
           "conversionMethod": "physical",
@@ -384,6 +408,7 @@
         {
           "id": "spinach",
           "_usageId": "6",
+          "usageId": "6",
           "qty": 200,
           "unit": "g",
           "conversionMethod": "physical",
@@ -400,6 +425,7 @@
             {
               "id": "ricotta",
               "_usageId": "5",
+              "usageId": "5",
               "qty": 250,
               "unit": "g",
               "normalizedMass": 250,
@@ -410,6 +436,7 @@
             {
               "id": "spinach",
               "_usageId": "6",
+              "usageId": "6",
               "qty": 200,
               "unit": "g",
               "normalizedMass": 200,
@@ -444,13 +471,15 @@
           "type": "reference",
           "id": "dough",
           "name": "dough",
-          "_usageId": "7"
+          "_usageId": "7",
+          "usageId": "7"
         },
         {
           "type": "reference",
           "id": "pate",
           "name": "pate",
-          "_usageId": "8"
+          "_usageId": "8",
+          "usageId": "8"
         }
       ],
       "cookware": [],
@@ -463,14 +492,16 @@
               "type": "reference",
               "id": "dough",
               "name": "dough",
-              "_usageId": "7"
+              "_usageId": "7",
+              "usageId": "7"
             },
             "with the ",
             {
               "type": "reference",
               "id": "pate",
               "name": "pate",
-              "_usageId": "8"
+              "_usageId": "8",
+              "usageId": "8"
             },
             "."
           ],
