@@ -4,7 +4,7 @@ import chalk from "chalk";
 import { formatTemperature, formatTimerDuration } from "@gram-lang/renderer";
 import { fillTemplate, getDictionary } from "@gram-lang/i18n";
 import type { ActiveTimer, FlatStep } from "./types";
-import type { CompilationResult } from "@gram-lang/kitchen";
+import type { CompilationResult, StepToken, Usage } from "@gram-lang/kitchen";
 import {
 	fmtQty,
 	fmtMass,
@@ -114,6 +114,21 @@ interface Props {
 	lang?: string;
 }
 
+// The `_usageId`s of a list of mentions, options of groups included.
+function usageIdsOf(
+	list: readonly StepToken[],
+	out = new Set<string>(),
+): Set<string> {
+	for (const u of list) {
+		if (typeof u !== "object" || !("id" in u) || u.type === "declaration")
+			continue;
+		const usage = u as Usage;
+		if (usage._usageId) out.add(usage._usageId);
+		if (Array.isArray(usage.options)) usageIdsOf(usage.options, out);
+	}
+	return out;
+}
+
 export default function StepView({
 	flatStep,
 	stepIndex,
@@ -133,13 +148,21 @@ export default function StepView({
 	const { step, timers, sectionTitle } = flatStep;
 	const now = Date.now();
 
-	// Distinguish ingredients from cookware via registry (createCleanUsage never sets type:'cookware')
-	const stepIngredients = (step.content ?? []).filter(
-		(t: any) => t?.id && t.type !== "reference" && !registry.cookware?.[t.id],
+	// Ingredients and cookware carry no `type`, and may share an id (`@pan{1}`
+	// and `#pan`): a mention is cookware when the section lists it as such
+	// (same `_usageId`), a group when one of its options is.
+	const cookwareIds = usageIdsOf(flatStep.sectionCookware ?? []);
+	const isCookware = (t: Usage): boolean =>
+		t.type === "alternative"
+			? [...usageIdsOf(t.options ?? [])].some((id) => cookwareIds.has(id))
+			: t._usageId !== undefined && cookwareIds.has(t._usageId);
+	// Mentions only: a reference is not listed, a declaration (`->&sauce`)
+	// has an id but is no mention.
+	const mentions = (step.content ?? []).filter(
+		(t: any) => t?.id && t.type !== "reference" && t.type !== "declaration",
 	);
-	const stepCookware = (step.content ?? []).filter(
-		(t: any) => t?.id && t.type !== "reference" && !!registry.cookware?.[t.id],
-	);
+	const stepIngredients = mentions.filter((t: Usage) => !isCookware(t));
+	const stepCookware = mentions.filter(isCookware);
 	const hasStepContent = stepIngredients.length > 0 || stepCookware.length > 0;
 
 	// Step metadata for the info bar

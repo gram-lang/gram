@@ -443,6 +443,7 @@ export function sectionSteps(
 	const context: RenderContext = {
 		lang: options.lang,
 		registry: data.registry,
+		_cookware: source.cookware ?? [],
 		formatDuration: options.formatDuration,
 		hideIngredientQty: true,
 		icons: {
