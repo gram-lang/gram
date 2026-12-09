@@ -202,6 +202,21 @@
           "default": "auto",
           "description": "%config.clock.description%"
         },
+        "gram.temperatureUnit": {
+          "type": "string",
+          "enum": [
+            "source",
+            "celsius",
+            "fahrenheit"
+          ],
+          "enumDescriptions": [
+            "%config.temperatureUnit.source%",
+            "%config.temperatureUnit.celsius%",
+            "%config.temperatureUnit.fahrenheit%"
+          ],
+          "default": "source",
+          "description": "%config.temperatureUnit.description%"
+        },
         "gram.bakersMath": {
           "type": "boolean",
           "default": true,

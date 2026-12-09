@@ -14,6 +14,7 @@ import {
 import type { IngredientDB } from "../ingredient-loader";
 import { provideNutritionHover } from "./hover-nutrition";
 import { provideAnchorHover, provideTimerHover } from "./hover-durations";
+import { provideTemperatureHover } from "./hover-temperatures";
 import { provideFrontmatterHover } from "./hover-frontmatter";
 
 export function provideHover(
@@ -57,9 +58,12 @@ export function provideHover(
 		return { contents };
 	}
 
-	// 2. Hover on ~timer or a section anchor → the duration as Gram reads it
+	// 2. Hover on ~timer or a section anchor → the duration as Gram reads it;
+	// on ^temperature → the temperature in the other scale (1.7)
 	const durationHover =
-		provideTimerHover(state, offset) ?? provideAnchorHover(state, offset);
+		provideTimerHover(state, offset) ??
+		provideTemperatureHover(state, offset) ??
+		provideAnchorHover(state, offset);
 	if (durationHover) return durationHover;
 
 	// 3. Hover on @ingredient → show nutrition + unit conversion
