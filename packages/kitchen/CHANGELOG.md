@@ -1,5 +1,20 @@
 # @gram-lang/kitchen
 
+## 1.6.4
+
+### Patch Changes
+
+- f057d1f: **Licensing**: Clarified licensing across all packages: generated recipe outputs are covered by a GPLv3 output exception (`LICENSE-EXCEPTIONS.md`), and the default stylesheets (`gram.css`, `print.css`, `gantt.css`) are licensed under MIT.
+- 0f87f7d: **Kitchen**: `INVALID_UNIT` warnings for malformed multi-quantity units no longer offer a quick fix that produces invalid syntax; the warning is kept without a suggestion.
+- 16e98ef: **Kitchen & Renderer**: An ingredient is now marked optional in a list only when every mention of it is optional:
+    - Shopping lists no longer mark an entry optional when at least one mention is required (for example, `@?sugar{10 g}` followed by `@sugar{20 g}` needs 30 g).
+    - Section ingredient lists and the HTML shopping list now preserve and display "(optional)" across HTML, Markdown, and text views (`aggregateSectionIngredients` now returns `modifiers`).
+- Updated dependencies [f057d1f]
+- Updated dependencies
+  - @gram-lang/i18n@1.6.4
+  - @gram-lang/parser@1.6.4
+  - @gram-lang/scheduler@1.6.4
+
 ## 1.6.3
 
 ### Patch Changes

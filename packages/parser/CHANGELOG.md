@@ -1,5 +1,11 @@
 # @gram-lang/parser
 
+## 1.6.4
+
+### Patch Changes
+
+- f057d1f: **Licensing**: Clarified licensing across all packages: generated recipe outputs are covered by a GPLv3 output exception (`LICENSE-EXCEPTIONS.md`), and the default stylesheets (`gram.css`, `print.css`, `gantt.css`) are licensed under MIT.
+
 ## 1.6.3
 
 ### Patch Changes

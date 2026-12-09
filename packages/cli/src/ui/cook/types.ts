@@ -1,6 +1,7 @@
 import type {
 	CompilationResult,
 	AggregatedIngredient,
+	Usage,
 } from "@gram-lang/kitchen";
 
 export interface CookTimer {
@@ -22,6 +23,11 @@ export interface FlatStep {
 	sectionTitle: string | null;
 	isFirstOfSection: boolean;
 	sectionIngredients: AggregatedIngredient[];
+	/**
+	 * The section's cookware (`section.cookware`): it tells an ingredient from
+	 * a piece of cookware sharing its id (`@pan{1}` and `#pan`), by `_usageId`.
+	 */
+	sectionCookware: Usage[];
 	step: any; // ProcessedStep
 	timers: CookTimer[];
 }

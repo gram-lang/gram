@@ -142,6 +142,7 @@ export function prepareRecipeData(
 					name:
 						compiled.registry.ingredients[ing.id]?.name ?? ing.name ?? ing.id,
 				})),
+				sectionCookware: section.cookware ?? [],
 				step,
 				timers: extractTimers(
 					compiled,
