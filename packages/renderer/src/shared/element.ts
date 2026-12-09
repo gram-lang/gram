@@ -1,3 +1,4 @@
+import { type StepToken, tokenKind } from "@gram-lang/kitchen";
 import type { RenderContext, TextStyle } from "../types";
 import {
 	escapeHtml,
@@ -693,17 +694,15 @@ const strategies: Record<
 		const t = getDictionary(context.lang);
 		const registry = context.registry || {};
 		const cookwareList = registry.cookware || {};
+		const withKind = (opt: Record<string, unknown>) => ({
+			...opt,
+			type: opt.type || mentionKind(opt, context),
+		});
 
 		if (format === "html") {
 			const mode = context.formatMode || "inline";
 			if (mode === "inline") {
-				const firstOpt = item.options[0];
-				const isCookware =
-					firstOpt.type === "cookware" || !!cookwareList[firstOpt.id];
-				const resolvedOpt = {
-					...firstOpt,
-					type: firstOpt.type || (isCookware ? "cookware" : "ingredient"),
-				};
+				const resolvedOpt = withKind(item.options[0]);
 
 				// One row per other option, with its own quantity and preparation:
 				// a substitute is rarely used in the same amount.
@@ -731,15 +730,7 @@ const strategies: Record<
 			} else {
 				const separator = ` <span class="keyword">${escapeHtml(t.renderer.or)}</span> `;
 				const joined = item.options
-					.map((opt: any) => {
-						const isCookware =
-							opt.type === "cookware" || !!cookwareList[opt.id];
-						const resolvedOpt = {
-							...opt,
-							type: opt.type || (isCookware ? "cookware" : "ingredient"),
-						};
-						return formatElement(resolvedOpt, format, context);
-					})
+					.map((opt: any) => formatElement(withKind(opt), format, context))
 					.join(separator);
 				// Shopping-list/section-list <li> elements use a "flex row,
 				// justify-content: space-between" layout that expects a single
@@ -757,14 +748,7 @@ const strategies: Record<
 			const optionContext =
 				format === "text" ? { ...context, textColumn: undefined } : context;
 			return item.options
-				.map((opt: any) => {
-					const isCookware = opt.type === "cookware" || !!cookwareList[opt.id];
-					const resolvedOpt = {
-						...opt,
-						type: opt.type || (isCookware ? "cookware" : "ingredient"),
-					};
-					return formatElement(resolvedOpt, format, optionContext);
-				})
+				.map((opt: any) => formatElement(withKind(opt), format, optionContext))
 				.join(separator);
 		}
 	},
@@ -793,6 +777,25 @@ const strategies: Record<
 };
 
 /**
+ * Ingredient or cookware, for a mention that carries no `type`: read from
+ * where it was found (`context.section`), else guessed from the registry.
+ */
+function mentionKind(
+	mention: object,
+	context: RenderContext,
+): "ingredient" | "cookware" {
+	if (context.section)
+		return tokenKind(mention as StepToken, context.section) === "cookware"
+			? "cookware"
+			: "ingredient";
+	// The registry is wrong when an ingredient and a piece of cookware share
+	// an id (`@pan{1}` and `#pan`); from 2.0 every mention carries its `type`.
+	// @remove-in: 2.0.0 [json-mention-without-type]
+	const id = (mention as { id?: string }).id;
+	return id && context.registry?.cookware?.[id] ? "cookware" : "ingredient";
+}
+
+/**
  * Entry point to format an AST element as HTML, Markdown or plain text.
  *
  * `element` is typed `unknown` rather than a union because call sites pass
@@ -819,13 +822,9 @@ export function formatElement(
 
 	const type = (el.type as string) || "";
 
-	// Untyped elements with an id are implicit ingredient/cookware references;
-	// infer which from the registry.
+	// A mention without `type` is an ingredient or a piece of cookware.
 	if (!type && el.id) {
-		const registry = context.registry || {};
-		const id = el.id as string;
-		const isCookware = !!registry.cookware?.[id];
-		const inferredType = isCookware ? "cookware" : "ingredient";
+		const inferredType = mentionKind(el, context);
 		return strategies[inferredType]!(
 			{ ...el, type: inferredType },
 			format,
