@@ -265,7 +265,7 @@
     "build": "node build.cjs",
     "typecheck": "tsc --noEmit",
     "dev": "node build.cjs --watch",
-    "package": "bunx turbo run build --filter=gram-lang && vsce package --no-dependencies"
+    "package": "bunx turbo run build --filter=gram-lang && vsce package --no-dependencies --baseContentUrl https://git.gram-lang.org/gram-lang/gram/src/branch/main/packages/vscode-extension"
   },
   "dependencies": {
     "@gram-lang/language-server": "workspace:*",
