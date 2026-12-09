@@ -1012,12 +1012,13 @@ function applyBakersMath(
 						section.steps.forEach((step) => {
 							if (step && step.type === "step" && Array.isArray(step.content)) {
 								step.content.forEach((node) => {
-									// An ingredient's inline mention carries its baker's
-									// percentage too, not only its section and shopping
-									// list entries.
+									// An inline mention carries its baker's percentage like
+									// its section entry: an ingredient and a reference
+									// (`&pate{200g}`) alike.
+									const kind = node ? tokenKind(node, section) : undefined;
 									if (
 										node &&
-										tokenKind(node, section) === "ingredient" &&
+										(kind === "ingredient" || kind === "reference") &&
 										isUsage(node) &&
 										"normalizedMass" in node
 									) {

@@ -359,12 +359,14 @@ export function applyScale(
 	// mutateUsage's WeakSet guard makes this safe to call again on an object
 	// already scaled via the step-token pass below, whether or not the two
 	// are still the same shared reference.
-	for (const cw of cloned.cookware ?? []) mutateUsage(cw, factor, scaled);
+	for (const cw of cloned.cookware ?? [])
+		mutateUsageOrAlternative(cw, factor, scaled);
 
 	for (const section of cloned.sections ?? []) {
 		for (const ing of section.ingredients ?? [])
 			mutateUsageOrAlternative(ing, factor, scaled);
-		for (const cw of section.cookware ?? []) mutateUsage(cw, factor, scaled);
+		for (const cw of section.cookware ?? [])
+			mutateUsageOrAlternative(cw, factor, scaled);
 		for (const stepItem of section.steps ?? []) {
 			if (!stepItem || stepItem.type === "comment") continue;
 			for (const token of stepItem.content ?? []) {
