@@ -95,6 +95,27 @@ export interface VisitKitOptions {
 const sortedSections = (sections: Iterable<number>) =>
 	[...new Set(sections)].sort((a, b) => a - b);
 
+type UsageRecord = Record<string, unknown>;
+
+/** The options of a group (`@butter|@oil`, `#pan|#skillet`), none for one item. */
+const groupOptions = (usage: UsageRecord): UsageRecord[] =>
+	usage.type === "alternative" && Array.isArray(usage.options)
+		? (usage.options as UsageRecord[])
+		: [];
+
+/** A group named by its options as the recipe view says it: "pan or skillet". */
+const joinOptions = (names: string[], lang?: string) =>
+	names.join(` ${getDictionary(lang).renderer.or} `);
+
+/** An item's name from the registry, else as written. */
+const itemName = (
+	usage: UsageRecord,
+	entries: Record<string, { name?: string }> | undefined,
+) => {
+	const id = String(usage.id ?? "");
+	return entries?.[id]?.name ?? id;
+};
+
 /**
  * The raw ingredients the given sections use, the same one asked twice summed
  * with the detail of the sum. A preparation (`&dough`) is not an ingredient
@@ -110,6 +131,8 @@ export function kitIngredients(
 	const ctx = { lang: options.lang, scaled: isScaled(data.scaleFactor) };
 	interface Line {
 		id: string;
+		/** A group's name, "butter or oil": a group is not summed. */
+		name?: string;
 		/** Each occurrence that adds up: its terms, its weight when it has one. */
 		occurrences: { usage: Record<string, unknown>; terms: Term[] }[];
 		masses: number[];
@@ -126,6 +149,28 @@ export function kitIngredients(
 			unknown
 		>[]) {
 			if (usage.type === "reference") continue;
+			const choices = groupOptions(usage);
+			if (choices.length > 0) {
+				// The amount of each option: "10 g" once when they agree.
+				const amounts = [
+					...new Set(
+						choices.map((o) => formatUsageQuantity(o, ctx)).filter(Boolean),
+					),
+				];
+				lines.push({
+					id: String(usage.id ?? ""),
+					name: joinOptions(
+						choices.map((o) => itemName(o, registry?.ingredients)),
+						options.lang,
+					),
+					occurrences: [],
+					masses: [],
+					...(amounts.length > 0 && {
+						text: joinOptions(amounts, options.lang),
+					}),
+				});
+				continue;
+			}
 			const id = String(usage.id ?? "");
 			const terms = isRefusedSum(usage) ? [] : termsOfUsage(usage);
 			if (terms.length > 0) {
@@ -155,7 +200,7 @@ export function kitIngredients(
 	}
 	return lines.map((line) => {
 		const entry = registry?.ingredients?.[line.id];
-		const name = entry?.name ?? line.id;
+		const name = line.name ?? entry?.name ?? line.id;
 		const { occurrences } = line;
 		const all = occurrences.flatMap((o) => o.terms);
 		const hasTerms = all.length > 0;
@@ -275,30 +320,43 @@ export function kitPrepared(
 export function kitCookware(
 	data: RenderableCompilationResult,
 	sections: number[],
+	options: { lang?: string } = {},
 ): KitItem[] {
 	interface Line {
-		id: string;
+		name: string;
 		preparation: string;
 		quantity?: number;
 	}
+	const entries = data.registry?.cookware;
 	const lines = new Map<string, Line>();
 	for (const index of sortedSections(sections)) {
-		for (const usage of data.sections?.[index]?.cookware ?? []) {
+		for (const usage of (data.sections?.[index]?.cookware ??
+			[]) as unknown as UsageRecord[]) {
+			// A group is one tool, whichever is taken: named by its options, its
+			// count the most any of them asks.
+			const choices = groupOptions(usage);
+			const items = choices.length > 0 ? choices : [usage];
+			const name = joinOptions(
+				items.map((item) => itemName(item, entries)),
+				options.lang,
+			);
 			const preparation = String(usage.preparation ?? "").trim();
-			const key = `${usage.id}|${preparation}`;
+			const key = `${items.map((item) => item.id).join("|")}|${preparation}`;
 			let line = lines.get(key);
 			if (!line) {
-				line = { id: usage.id, preparation };
+				line = { name, preparation };
 				lines.set(key, line);
 			}
-			if (typeof usage.qty === "number" && usage.qty > (line.quantity ?? 0)) {
-				line.quantity = usage.qty;
+			for (const { qty } of items) {
+				if (typeof qty === "number" && qty > (line.quantity ?? 0)) {
+					line.quantity = qty;
+				}
 			}
 		}
 	}
 	return [...lines.values()].map((line) => ({
 		kind: "cookware",
-		name: data.registry?.cookware?.[line.id]?.name ?? line.id,
+		name: line.name,
 		...(line.quantity !== undefined && {
 			quantity: `×${formatDecimalToFraction(line.quantity)}`,
 		}),
@@ -324,7 +382,7 @@ export function visitKit(
 	return [
 		...kitIngredients(data, sections, options),
 		...kitPrepared(data, sections, { ...options, present: sections }),
-		...kitCookware(data, sections),
+		...kitCookware(data, sections, options),
 	];
 }
 
