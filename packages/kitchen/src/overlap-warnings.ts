@@ -14,18 +14,23 @@ interface Passive {
 	end: number;
 }
 
-/** The cookware a step cites: the same `#name`, whatever the section. */
+/**
+ * The cookware a step cites: the same `#name`, whatever the section. An
+ * ingredient may share its id (`@pan{1}` and `#pan`): only the tokens the
+ * section lists as cookware count, matched by `_usageId`.
+ */
 function cookwareOf(
 	section: ProcessedSection | undefined,
 	step: number,
-	known: ReadonlySet<string>,
 ): Set<string> {
 	const item = section?.steps[step];
 	const ids = new Set<string>();
-	if (item?.type !== "step") return ids;
+	if (!section || item?.type !== "step") return ids;
+	const usages = new Set<string>();
+	for (const c of section.cookware) if (c._usageId) usages.add(c._usageId);
 	for (const token of item.content as StepToken[]) {
-		if (typeof token === "string" || !("id" in token)) continue;
-		if (known.has(token.id)) ids.add(token.id);
+		if (typeof token === "string" || !("_usageId" in token)) continue;
+		if (token._usageId && usages.has(token._usageId)) ids.add(token.id);
 	}
 	return ids;
 }
@@ -44,7 +49,6 @@ export function pushPassiveOverlapWarnings(
 	target: Warning[],
 	schedule: Schedule,
 	sections: ProcessedSection[],
-	cookware: ReadonlySet<string>,
 	locationOf: (section: number) => Location | undefined,
 ): void {
 	const timers: Passive[] = [];
@@ -75,8 +79,8 @@ export function pushPassiveOverlapWarnings(
 			if (a.section === b.section && a.step === b.step) continue;
 			if (!(a.start < b.end - EPS && b.start < a.end - EPS)) continue;
 			if (a.track !== undefined && a.track === b.track) continue;
-			const mine = cookwareOf(sections[a.section], a.step, cookware);
-			const shared = [...cookwareOf(sections[b.section], b.step, cookware)]
+			const mine = cookwareOf(sections[a.section], a.step);
+			const shared = [...cookwareOf(sections[b.section], b.step)]
 				.filter((id) => mine.has(id))
 				.sort()[0];
 			if (shared === undefined) continue;

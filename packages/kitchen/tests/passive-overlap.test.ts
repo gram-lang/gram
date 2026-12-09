@@ -66,6 +66,23 @@ describe("PASSIVE_OVERLAP_SAME_COOKWARE", () => {
 		).toHaveLength(0);
 	});
 
+	it("is quiet when an ingredient shares the cookware's id", () => {
+		expect(
+			overlaps(`## Tarts
+
+[Bake] The tarts with @pan{1} for ~_{30min}.
+
+## Bread
+
+[Bake] The loaf in the #pan for ~_{20min}.
+
+## Serve
+
+[Serve] Everything.
+`),
+		).toHaveLength(0);
+	});
+
 	it("is quiet when the timers do not overlap", () => {
 		expect(
 			overlaps(`## Tarts ->&tarts
