@@ -67,13 +67,25 @@ import {
 	isPhysicsModified,
 } from "./optionSections";
 import {
+	OPTION_SETTING_KEYS,
 	type PlaygroundOptions,
 	defaultOptions,
 	loadOptions,
 	loadSetting,
-	saveOptions,
 	saveSetting,
 } from "./settingsStorage";
+import {
+	type DatabasePatch,
+	type DecodedV1State,
+	LONG_URL_THRESHOLD_BYTES,
+	applyDatabasePatch,
+	applyDatabasePatchToYaml,
+	buildExampleShareHash,
+	createShortShare,
+	decodeShareHash,
+	encodeShareHash,
+	fetchShortShare,
+} from "./shareState";
 import { markSettingsHintSeen, shouldShowSettingsHint } from "./settingsHint";
 import { DEFAULT_ENTRY_URI, createPlaygroundHost } from "./vfsHost";
 import { getDictionary } from "@gram-lang/i18n";
@@ -187,9 +199,15 @@ watch(outputId, () => {
 // how long a rest written as a range lasts. Reading choices, shared by the
 // preview, the run sheet and the Markdown views, and remembered in the browser
 // (`settingsStorage.ts`, from the renderer's setting descriptors).
+// Suppresses localStorage writes and analytics while hydrating state from a
+// shared URL hash, so opening someone else's link never overwrites the
+// visitor's saved preferences.
+let suppressLocalPersist = false;
+
 const schedule = ref<MiseEnPlaceMode>(loadSetting("miseEnPlace"));
 
 watch(schedule, (value) => {
+	if (suppressLocalPersist) return;
 	saveSetting("miseEnPlace", value);
 	trackEvent("playground-change-schedule", { schedule: value });
 });
@@ -197,6 +215,7 @@ watch(schedule, (value) => {
 const rests = ref<RestChoice>(loadSetting("rests"));
 
 watch(rests, (value) => {
+	if (suppressLocalPersist) return;
 	saveSetting("rests", value);
 	trackEvent("playground-change-rests", { rests: value });
 });
@@ -257,6 +276,7 @@ const serveSuggestions = shallowRef<ServeSuggestions | null>(null);
 watch(
 	plan,
 	(value) => {
+		if (suppressLocalPersist) return;
 		try {
 			const { serveAt: _serveAt, ...kept } = value;
 			localStorage.setItem(PLAN_STORAGE_KEY, JSON.stringify(kept));
@@ -377,8 +397,24 @@ function resetAllStudioOptions() {
 // default the first time and remembered in the browser afterwards (the baker's
 // reference excepted: it belongs to the recipe at hand).
 const options = ref<PlaygroundOptions>(loadOptions());
+let lastSavedOptions: PlaygroundOptions = { ...options.value };
 
-watch(options, (value) => saveOptions(value), { deep: true });
+watch(
+	options,
+	(value) => {
+		if (suppressLocalPersist) {
+			lastSavedOptions = { ...value };
+			return;
+		}
+		for (const key of OPTION_SETTING_KEYS) {
+			if (value[key] !== lastSavedOptions[key]) {
+				saveSetting(key, value[key] as never);
+			}
+		}
+		lastSavedOptions = { ...value };
+	},
+	{ deep: true },
+);
 
 // URIs (already resolved, matching `ModuleHost.resolve()`'s own output —
 // same shape `composeRecipe`'s `stock` option expects) the user has flagged
@@ -424,14 +460,29 @@ const fullDatabase =
 	shallowRef<Record<string, IngredientData>>(EXAMPLE_DATABASE);
 const defaultDatabaseSource = ref<string | null>(null);
 const databaseSource = ref<string | null>(null);
+const pendingDatabasePatch = ref<DatabasePatch | null>(null);
 const databaseDirty = ref(false);
 const databaseError = ref<string | null>(null);
 const databaseErrorOffset = ref<number | null>(null);
 const databaseMounted = ref(false);
 let databaseParseTimer: ReturnType<typeof setTimeout> | null = null;
 
-watch(databaseOpen, (open) => {
-	if (open) databaseMounted.value = true;
+watch(databaseOpen, async (open) => {
+	if (!open) return;
+	if (pendingDatabasePatch.value && databaseSource.value === null) {
+		const patch = pendingDatabasePatch.value;
+		if (defaultDatabaseSource.value === null) {
+			defaultDatabaseSource.value = (
+				await import("./ingredients.yaml?raw")
+			).default;
+		}
+		databaseSource.value = await applyDatabasePatchToYaml(
+			defaultDatabaseSource.value,
+			patch,
+		);
+		pendingDatabasePatch.value = null;
+	}
+	databaseMounted.value = true;
 });
 
 function handleDatabaseLoaded(raw: string) {
@@ -442,9 +493,10 @@ function handleDatabaseLoaded(raw: string) {
 }
 
 function handleDatabaseChange(raw: string) {
+	pendingDatabasePatch.value = null;
 	databaseSource.value = raw;
 	databaseDirty.value =
-		defaultDatabaseSource.value !== null && raw !== defaultDatabaseSource.value;
+		defaultDatabaseSource.value === null || raw !== defaultDatabaseSource.value;
 	if (databaseParseTimer !== null) clearTimeout(databaseParseTimer);
 	databaseParseTimer = setTimeout(async () => {
 		const parsed = await parseDatabaseYaml(
@@ -463,13 +515,210 @@ function handleDatabaseChange(raw: string) {
 	}, 180);
 }
 
-function handleDatabaseReset() {
+async function handleDatabaseReset() {
 	if (databaseParseTimer !== null) clearTimeout(databaseParseTimer);
+	if (defaultDatabaseSource.value === null) {
+		defaultDatabaseSource.value = (
+			await import("./ingredients.yaml?raw")
+		).default;
+	}
+	pendingDatabasePatch.value = null;
 	databaseSource.value = defaultDatabaseSource.value;
 	databaseDirty.value = false;
 	databaseError.value = null;
 	databaseErrorOffset.value = null;
 	fullDatabase.value = EXAMPLE_DATABASE;
+	updateGram();
+}
+
+// Share state feedback
+const shareCopied = ref(false);
+const isSharing = ref(false);
+const shareNotice = ref<{ text: string; kind: "info" | "warning" } | null>(
+	null,
+);
+let shareCopiedTimer: ReturnType<typeof setTimeout> | null = null;
+const loadedExampleFiles = shallowRef<Map<string, string> | null>(null);
+
+function showShareNotice(text: string, kind: "info" | "warning" = "info") {
+	shareNotice.value = { text, kind };
+}
+
+function dismissShareNotice() {
+	shareNotice.value = null;
+}
+
+async function handleShare() {
+	if (isSharing.value) return;
+	isSharing.value = true;
+	try {
+		const shareState = {
+			files: files.value,
+			entryFile: entryFile.value,
+			activeFile: activeFile.value,
+			outputId: outputId.value,
+			format: format.value,
+			scale: {
+				factorString: scaleFactorString.value,
+				targetId: scaleTargetId.value,
+				targetQty: scaleTargetQty.value,
+				targetUnit: scaleTargetUnit.value,
+			},
+			stockedUris: stockedUris.value,
+			plan: plan.value,
+			options: options.value,
+			schedule: schedule.value,
+			rests: rests.value,
+			databaseDirty: databaseDirty.value,
+			database: fullDatabase.value,
+			databaseSource: databaseSource.value,
+			databaseError: databaseError.value,
+		};
+		const shareOpts = {
+			baseDatabase: EXAMPLE_DATABASE,
+			localTimeZone: defaultTimeZone(),
+		};
+
+		let hash = buildExampleShareHash(
+			selectedExample.value,
+			shareState,
+			loadedExampleFiles.value,
+			shareOpts,
+		);
+		let shareMode: "example" | "short" | "inline" = "example";
+
+		if (!hash) {
+			const v1Hash = await encodeShareHash(shareState, shareOpts);
+			const shortId = await createShortShare(v1Hash.slice("#v1=".length));
+			if (shortId) {
+				hash = `#s=${shortId}`;
+				shareMode = "short";
+			} else {
+				hash = v1Hash;
+				shareMode = "inline";
+			}
+		}
+
+		const url = new URL(window.location.href);
+		url.hash = hash;
+		const fullUrl = url.toString();
+		window.history.replaceState(null, "", hash);
+
+		let copied = false;
+		if (navigator.clipboard?.writeText) {
+			try {
+				await navigator.clipboard.writeText(fullUrl);
+				copied = true;
+			} catch {
+				copied = false;
+			}
+		}
+
+		const byteLength = new TextEncoder().encode(fullUrl).byteLength;
+		if (!copied) {
+			showShareNotice(t.value.playground.share.copyError, "warning");
+		} else if (byteLength > LONG_URL_THRESHOLD_BYTES) {
+			const sizeKb = (byteLength / 1024).toFixed(1);
+			showShareNotice(
+				t.value.playground.share.longUrlNotice.replace("{size}", sizeKb),
+				"warning",
+			);
+		} else {
+			shareNotice.value = null;
+		}
+
+		if (copied) {
+			shareCopied.value = true;
+			if (shareCopiedTimer !== null) clearTimeout(shareCopiedTimer);
+			shareCopiedTimer = setTimeout(() => {
+				shareCopied.value = false;
+			}, 2500);
+		}
+
+		trackEvent("playground-share", {
+			mode: shareMode,
+			length: byteLength,
+			multi_file: files.value.size > 1,
+			has_db: databaseDirty.value,
+		});
+	} catch {
+		showShareNotice(t.value.playground.share.copyError, "warning");
+	} finally {
+		isSharing.value = false;
+	}
+}
+
+async function applySharedState(state: DecodedV1State) {
+	// Restore database before running updateGram() so mass conversion and
+	// nutrition take effect on the very first render, even if the user never
+	// opens the ingredients.yaml tab.
+	if (state.database.kind === "raw") {
+		pendingDatabasePatch.value = null;
+		databaseSource.value = state.database.source;
+		databaseDirty.value = true;
+		const parsed = await parseDatabaseYaml(
+			state.database.source,
+			t.value.playground.database.expectedObject,
+		);
+		if (parsed.ok) {
+			fullDatabase.value = parsed.database;
+			databaseError.value = null;
+			databaseErrorOffset.value = null;
+		} else {
+			fullDatabase.value = EXAMPLE_DATABASE;
+			databaseError.value = parsed.error;
+			databaseErrorOffset.value = parsed.offset ?? null;
+		}
+	} else if (state.database.kind === "patch") {
+		pendingDatabasePatch.value = state.database.patch;
+		databaseSource.value = null;
+		databaseDirty.value = true;
+		databaseError.value = null;
+		databaseErrorOffset.value = null;
+		fullDatabase.value = applyDatabasePatch(
+			EXAMPLE_DATABASE,
+			state.database.patch,
+		);
+	} else {
+		pendingDatabasePatch.value = null;
+		databaseDirty.value = false;
+		databaseError.value = null;
+		databaseErrorOffset.value = null;
+		fullDatabase.value = EXAMPLE_DATABASE;
+		databaseSource.value = defaultDatabaseSource.value;
+	}
+
+	suppressLocalPersist = true;
+	selectedExample.value = "";
+	loadedExampleFiles.value = null;
+	entryFile.value = state.entryFile;
+	activeFile.value = state.activeFile;
+	files.value = new Map(state.files);
+	outputId.value = state.outputId;
+	format.value = state.format;
+	scaleTargetId.value = state.scale.targetId;
+	scaleTargetQty.value = state.scale.targetQty;
+	scaleTargetUnit.value = state.scale.targetUnit;
+	scaleFactorString.value = state.scale.factorString;
+	stockedUris.value = new Set(state.stockedUris);
+	options.value = { ...state.options };
+	schedule.value = state.schedule;
+	rests.value = state.rests;
+	if (state.plan !== null) {
+		plan.value = {
+			serveAt: state.plan.serveAt,
+			timeZone: state.plan.timeZone ?? defaultTimeZone(),
+			from: state.plan.from,
+			to: state.plan.to,
+			customWeekdays: state.plan.customWeekdays,
+			weekdays: state.plan.weekdays,
+		};
+	} else {
+		plan.value = { ...plan.value, serveAt: "" };
+	}
+
+	await nextTick();
+	suppressLocalPersist = false;
 	updateGram();
 }
 
@@ -487,22 +736,7 @@ const examples = computed(() => [
 ]);
 const selectedExample = ref("");
 
-onMounted(() => {
-	// Load Examples
-	const manifestName =
-		currentLang.value === "fr" ? "manifest-fr.json" : "manifest.json";
-	fetch(`${import.meta.env.BASE_URL}examples/${manifestName}`)
-		.then((res) => res.json())
-		.then((manifest) => {
-			manifestData.value = manifest;
-			if (manifestData.value.length > 0 && !files.value.get(entryFile.value)) {
-				const defaultId = manifestData.value[0].id;
-				selectedExample.value = defaultId;
-				loadExample(defaultId);
-			}
-		})
-		.catch((err) => console.error("Manifest Error:", err));
-
+onMounted(async () => {
 	isSettingsHintVisible.value = shouldShowSettingsHint();
 
 	// Track viewport width for docked (>= 1200px) vs overlay drawer (< 1200px)
@@ -512,7 +746,67 @@ onMounted(() => {
 		wideMql.addEventListener("change", handleWideMqlChange);
 	}
 
-	updateGram();
+	// Fetch examples manifest in parallel with decoding the URL hash so the
+	// dropdown always populates while a shared link takes priority over the
+	// default example.
+	const manifestName =
+		currentLang.value === "fr" ? "manifest-fr.json" : "manifest.json";
+	const manifestPromise = fetch(
+		`${import.meta.env.BASE_URL}examples/${manifestName}`,
+	)
+		.then((res) => res.json())
+		.then((manifest) => {
+			manifestData.value = manifest;
+			return manifest as any[];
+		})
+		.catch((err) => {
+			console.error("Manifest Error:", err);
+			return [] as any[];
+		});
+
+	const rawHash = typeof window !== "undefined" ? window.location.hash : "";
+	const decoded = await decodeShareHash(rawHash);
+
+	if (decoded.kind === "v1") {
+		await applySharedState(decoded.state);
+		void manifestPromise;
+		return;
+	}
+
+	if (decoded.kind === "short") {
+		const remoteState = await fetchShortShare(decoded.id);
+		if (remoteState) {
+			await applySharedState(remoteState);
+			void manifestPromise;
+			return;
+		}
+		showShareNotice(t.value.playground.share.invalidLink, "warning");
+	}
+
+	const manifest = await manifestPromise;
+
+	if (decoded.kind === "example") {
+		const match = manifest.find((ex: any) => ex.id === decoded.id);
+		if (match) {
+			selectedExample.value = match.id;
+			if (decoded.view) {
+				outputId.value = decoded.view;
+			}
+			await loadExample(match.id);
+			return;
+		}
+		showShareNotice(t.value.playground.share.invalidLink, "warning");
+	} else if (decoded.kind === "invalid") {
+		showShareNotice(t.value.playground.share.invalidLink, "warning");
+	}
+
+	if (manifest.length > 0 && !files.value.get(entryFile.value)) {
+		const defaultId = manifest[0].id;
+		selectedExample.value = defaultId;
+		await loadExample(defaultId);
+	} else {
+		updateGram();
+	}
 });
 
 async function loadExample(id: string) {
@@ -520,6 +814,7 @@ async function loadExample(id: string) {
 		const blankUri = DEFAULT_ENTRY_URI;
 		entryFile.value = blankUri;
 		activeFile.value = blankUri;
+		loadedExampleFiles.value = null;
 		files.value = new Map([[blankUri, ""]]);
 		await nextTick();
 		fileTabsRef.value?.startRename(blankUri);
@@ -539,6 +834,7 @@ async function loadExample(id: string) {
 		const entryPath = `/${manifestEntry.entry ?? manifestEntry.files[0]}`;
 		entryFile.value = entryPath;
 		activeFile.value = entryPath;
+		loadedExampleFiles.value = new Map(entries);
 		files.value = new Map(entries);
 		trackEvent("playground-load-example", { example: id });
 	} else {
@@ -548,6 +844,7 @@ async function loadExample(id: string) {
 		const singleUri = `/${id}`;
 		entryFile.value = singleUri;
 		activeFile.value = singleUri;
+		loadedExampleFiles.value = new Map([[singleUri, text]]);
 		files.value = new Map([[singleUri, text]]);
 		trackEvent("playground-load-example", { example: id });
 	}
@@ -1073,6 +1370,8 @@ function toggleFullscreen() {
 }
 
 onUnmounted(() => {
+	if (shareCopiedTimer !== null) clearTimeout(shareCopiedTimer);
+	if (databaseParseTimer !== null) clearTimeout(databaseParseTimer);
 	wideMql?.removeEventListener("change", handleWideMqlChange);
 	document.removeEventListener("mousemove", onDrag);
 	document.removeEventListener("mouseup", stopDrag);
@@ -1154,6 +1453,33 @@ onUnmounted(() => {
         </div>
         </div>
         
+        <button
+          type="button"
+          class="toolbar-studio-btn toolbar-share-btn"
+          :class="{ 'is-copied': shareCopied }"
+          :disabled="isSharing"
+          :aria-label="shareCopied ? t.playground.share.copied : t.playground.share.button"
+          :title="t.playground.share.title"
+          @click="handleShare"
+        >
+          <svg v-if="!shareCopied" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16" aria-hidden="true">
+            <circle cx="18" cy="5" r="3"></circle>
+            <circle cx="6" cy="12" r="3"></circle>
+            <circle cx="18" cy="19" r="3"></circle>
+            <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+            <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+          </svg>
+          <svg v-else xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16" aria-hidden="true">
+            <polyline points="20 6 9 17 4 12"></polyline>
+          </svg>
+          <span class="toolbar-studio-label">
+            {{ shareCopied ? t.playground.share.copied : t.playground.share.button }}
+          </span>
+        </button>
+        <span class="sr-only" role="status" aria-live="polite">
+          {{ shareCopied ? t.playground.share.copied : "" }}
+        </span>
+
         <button class="toolbar-icon-btn" @click="toggleFullscreen" :title="isFullscreen ? t.playground.exitFullscreen : t.playground.fullscreen">
           <svg v-if="!isFullscreen" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" width="16" height="16"><path d="M21 3H13.5L16.5429 6.04289L13.2929 9.29289L14.7071 10.7071L17.9571 7.45711L21 10.5V3ZM3 21H10.5L7.45711 17.9571L10.7071 14.7071L9.29289 13.2929L6.04289 16.5429L3 13.5V21Z"></path></svg>
           <svg v-else xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" width="16" height="16"><path d="M20.5 11.0001H13V3.50008L16.0429 6.54297L19.2929 3.29297L20.7071 4.70718L17.4571 7.95718L20.5 11.0001ZM3.50008 13H11.0001V20.5L7.95718 17.4571L4.70718 20.7071L3.29297 19.2929L6.54297 16.0429L3.50008 13Z"></path></svg>
@@ -1161,6 +1487,23 @@ onUnmounted(() => {
       </div>
     </div>
     
+    <div
+      v-if="shareNotice"
+      class="share-notice"
+      :class="`is-${shareNotice.kind}`"
+      role="status"
+      aria-live="polite"
+    >
+      <span>{{ shareNotice.text }}</span>
+      <button
+        type="button"
+        class="share-notice-dismiss"
+        @click="dismissShareNotice"
+      >
+        {{ t.playground.share.dismiss }}
+      </button>
+    </div>
+
     <div class="playground-main-frame">
       <!-- Mobile View Switcher (Editor / Preview Tabs) -->
       <div class="mobile-pane-switcher">
@@ -1374,6 +1717,56 @@ onUnmounted(() => {
 
 .toolbar-studio-btn[aria-expanded="true"] {
   border-color: var(--sl-color-accent);
+  background-color: var(--sl-color-gray-7);
+}
+
+.toolbar-share-btn.is-copied {
+  border-color: var(--sl-color-green-high);
+  color: var(--sl-color-green-high);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.share-notice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 12px;
+  border: 1px solid var(--sl-color-border);
+  background-color: var(--sl-color-bg-sidebar);
+  color: var(--sl-color-text);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.share-notice.is-warning {
+  border-color: var(--sl-color-orange-high);
+}
+
+.share-notice-dismiss {
+  flex-shrink: 0;
+  padding: 3px 10px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--sl-color-text);
+  background: var(--sl-color-bg);
+  border: 1px solid var(--sl-color-border);
+  cursor: pointer;
+}
+
+.share-notice-dismiss:hover {
+  border-color: var(--sl-color-gray-3);
   background-color: var(--sl-color-gray-7);
 }
 

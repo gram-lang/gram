@@ -549,6 +549,17 @@ export const en = {
 			editor: "Editor",
 			preview: "Preview",
 		},
+		share: {
+			button: "Share",
+			title: "Copy a link to this recipe and its settings",
+			copied: "Link copied",
+			copyError: "Could not copy the link. Copy the address from your browser.",
+			longUrlNotice:
+				"This link is long ({size} KB) and may be truncated by some apps.",
+			invalidLink:
+				"The shared link could not be read. Showing the default recipe instead.",
+			dismiss: "Dismiss",
+		},
 		fullscreen: "Fullscreen",
 		exitFullscreen: "Exit fullscreen",
 		analysisOptions: "Analysis Options",
