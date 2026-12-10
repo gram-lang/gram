@@ -13,10 +13,10 @@ Cette page répertorie l'ensemble des éléments dépréciés dans Gram, organis
 | Profil d'utilisation | Actions à prévoir |
 |---|---|
 | Rédaction de recettes `.gram` via la CLI, le moteur de rendu ou le playground | Seulement si votre frontmatter utilise `servings`, `yield` ou `yields` : voir [Clés `servings`, `yield` et `yields` du frontmatter](#clés-servings-yield-et-yields-du-frontmatter). |
-| Consommation du JSON compilé (`gram build`, interface web personnalisée, scripts) | Consultez les sections [Champs du JSON compilé](#champs-du-json-compilé), [Nature d'une mention déduite de l'absence de `type`](#nature-dune-mention-déduite-de-labsence-de-type) et [Compatibilité avec les versions antérieures](#compatibilité-avec-les-versions-antérieures). |
+| Consommation du JSON compilé (`gram build`, interface web personnalisée, scripts) | Consultez les sections [Champs du JSON compilé](#champs-du-json-compilé), [Nature d'une mention déduite de l'absence de `type`](#nature-dune-mention-déduite-de-labsence-de-type), [Les champs `_usageId` et `_usageIds`](#les-champs-_usageid-et-_usageids) et [Compatibilité avec les versions antérieures](#compatibilité-avec-les-versions-antérieures). |
 | Rendu d'un diagramme de Gantt, commande VS Code ou notifications du serveur de langage | Voir [Remplacement du diagramme de Gantt et de ses composants](#remplacement-du-diagramme-de-gantt-et-de-ses-composants). |
 | Développement d'un client d'éditeur pour le serveur de langage | Voir [Notification d'aperçu du serveur de langage](#notification-daperçu-du-serveur-de-langage). |
-| Intégration programmatique de `@gram-lang/kitchen` ou `@gram-lang/analyzer` | Consultez [Champs du JSON compilé](#champs-du-json-compilé), [`calculatePreparationTime`](#la-fonction-calculatepreparationtime) et [Compatibilité avec les versions antérieures](#compatibilité-avec-les-versions-antérieures). |
+| Intégration programmatique de `@gram-lang/kitchen` ou `@gram-lang/analyzer` | Consultez [Champs du JSON compilé](#champs-du-json-compilé), [`calculatePreparationTime`](#la-fonction-calculatepreparationtime), [Champs de l'analyzer lus sur les types de kitchen](#champs-de-lanalyzer-lus-sur-les-types-de-kitchen) et [Compatibilité avec les versions antérieures](#compatibilité-avec-les-versions-antérieures). |
 | Rendu de la recette HTML avec les options de `toHTML()` (`@gram-lang/renderer`) | Consultez [L'option `interactiveNutrition`](#loption-interactivenutrition) et [L'option `interactiveScaling`](#loption-interactivescaling). |
 | Intégration programmatique de `@gram-lang/scheduler` | Voir [L'export `scheduleALAP`](#lexport-schedulealap). |
 | Rédaction de prompts d'IA avec `@gram-lang/i18n` | Voir [L'export `getAiLanguageInstruction`](#lexport-getailanguageinstruction). |
@@ -389,6 +389,48 @@ import { tokenKind } from '@gram-lang/kitchen';
 
 const estUstensile = tokenKind(token, section) === 'cookware'; // la section de l'étape
 ```
+
+### Les champs `_usageId` et `_usageIds`
+
+<Since v="1.7.0" type="deprecated" />
+
+**Déprécié :** `_usageId` sur chaque mention et `_usageIds` sur chaque entrée de la liste de courses, dans le JSON compilé et analysé. **Remplacement recommandé :** `usageId` et `usageIds`.
+
+Le tiret bas désignait ces champs comme internes, alors qu'eux seuls relient une mention dans une étape à son entrée dans les listes de la section et dans la liste de courses. Depuis la 1.7.0, le JSON compilé écrit `usageId` et `usageIds` à côté d'eux, avec la même valeur. Les anciens noms restent jusqu'à la 2.0.0. Les valeurs ne valent que pour une compilation : elles changent dès que la recette change. Ne les stockez donc jamais, et reconnaissez un ingrédient à son `id`.
+
+```ts title="Avant"
+const entree = section.ingredients.find((item) => item._usageId === token._usageId);
+const achats = compiled.shopping_list.filter((item) => item._usageIds?.includes(token._usageId));
+```
+
+```ts title="Après"
+const entree = section.ingredients.find((item) => item.usageId === token.usageId);
+const achats = compiled.shopping_list.filter((item) => item.usageIds?.includes(token.usageId));
+```
+
+### Champs de l'analyzer lus sur les types de kitchen
+
+<Since v="1.7.0" type="deprecated" />
+
+**Déprécié :** lire `normalizedMass`, `conversionMethod`, `isEstimate`, `purchasingMass` ou `bakersPercentage` sur les types `Usage`, `ShoppingListItem` et `CompositeItem` de `@gram-lang/kitchen`. **Remplacement recommandé :** les types de l'analyzer, sur le résultat d'`analyze()` : `AnalyzedUsage`, `AnalyzedShoppingListItem`, `AnalyzedCompositeItem` et `AnalyzedShoppingEntry`, de `@gram-lang/analyzer`.
+
+`compile()` ne remplit jamais ces cinq champs : seul `analyze()` le fait. Déclarés sur les types de kitchen, ils laissent croire qu'une recette compilée les porte, alors qu'ils y valent toujours `undefined`. Le JSON ne change pas, seuls les types TypeScript changent : un éditeur signale désormais une lecture à travers un type de kitchen. Les champs restent déclarés sur les types de kitchen jusqu'à la 2.0.0.
+
+```ts title="Avant"
+import type { ShoppingListItem } from '@gram-lang/kitchen';
+
+const masse = (item: ShoppingListItem) => item.normalizedMass;
+```
+
+```ts title="Après"
+import { analyze, type AnalyzedShoppingEntry } from '@gram-lang/analyzer';
+
+const { result } = analyze(compiled, database);
+const masse = (item: AnalyzedShoppingEntry) => item.normalizedMass;
+result.shopping_list.map(masse);
+```
+
+Voir [Types analysés](/fr/docs/reference/api/analyzer#types-analysés).
 
 ### Compatibilité avec les versions antérieures
 

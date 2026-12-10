@@ -13,10 +13,10 @@ This page documents all features currently deprecated across Gram, categorized b
 | Usage scenario | Recommended action |
 |---|---|
 | Authoring `.gram` recipes via CLI, renderer, or playground | Only if your frontmatter uses `servings`, `yield` or `yields`: see [Frontmatter keys `servings`, `yield` and `yields`](#frontmatter-keys-servings-yield-and-yields). |
-| Consuming compiled JSON (`gram build`, custom UI applications, scripts) | See [Compiled JSON fields](#compiled-json-fields), [A mention's kind read from its missing `type`](#a-mentions-kind-read-from-its-missing-type) and [Backwards compatibility with older JSON](#backwards-compatibility-with-older-json). |
+| Consuming compiled JSON (`gram build`, custom UI applications, scripts) | See [Compiled JSON fields](#compiled-json-fields), [A mention's kind read from its missing `type`](#a-mentions-kind-read-from-its-missing-type), [The `_usageId` and `_usageIds` fields](#the-_usageid-and-_usageids-fields) and [Backwards compatibility with older JSON](#backwards-compatibility-with-older-json). |
 | Rendering a Gantt chart, VS Code command or language server notifications | See [Replacement of the Gantt chart and its components](#replacement-of-the-gantt-chart-and-its-components). |
 | Writing an editor client for the language server | See [Language server preview notification](#language-server-preview-notification). |
-| Programmatic integration of `@gram-lang/kitchen` or `@gram-lang/analyzer` | See [Compiled JSON fields](#compiled-json-fields), [`calculatePreparationTime`](#the-calculatepreparationtime-function), and [Backwards compatibility with older JSON](#backwards-compatibility-with-older-json). |
+| Programmatic integration of `@gram-lang/kitchen` or `@gram-lang/analyzer` | See [Compiled JSON fields](#compiled-json-fields), [`calculatePreparationTime`](#the-calculatepreparationtime-function), [Analyzer fields read on kitchen types](#analyzer-fields-read-on-kitchen-types) and [Backwards compatibility with older JSON](#backwards-compatibility-with-older-json). |
 | Rendering the HTML recipe with `toHTML()` options (`@gram-lang/renderer`) | See [The `interactiveNutrition` option](#the-interactivenutrition-option) and [The `interactiveScaling` option](#the-interactivescaling-option). |
 | Programmatic integration of `@gram-lang/scheduler` | See [The `scheduleALAP` export](#the-schedulealap-export). |
 | Writing AI prompts with `@gram-lang/i18n` | See [The `getAiLanguageInstruction` export](#the-getailanguageinstruction-export). |
@@ -389,6 +389,48 @@ import { tokenKind } from '@gram-lang/kitchen';
 
 const isCookware = tokenKind(token, section) === 'cookware'; // the section the step belongs to
 ```
+
+### The `_usageId` and `_usageIds` fields
+
+<Since v="1.7.0" type="deprecated" />
+
+**Deprecated:** `_usageId` on every mention and `_usageIds` on every shopping entry of the compiled and analyzed JSON. **Recommended replacement:** `usageId` and `usageIds`.
+
+The underscore marked these fields as internal, yet they are the only way to tie a mention in a step to its entry in the section's lists and in the shopping list. Since 1.7.0, the compiled JSON writes `usageId` and `usageIds` next to them, with the same value. The old names stay until 2.0.0. The values hold within one compilation only: they change whenever the recipe changes, so never store them, and use `id` to recognize an ingredient.
+
+```ts title="Before"
+const entry = section.ingredients.find((item) => item._usageId === token._usageId);
+const listed = compiled.shopping_list.filter((item) => item._usageIds?.includes(token._usageId));
+```
+
+```ts title="After"
+const entry = section.ingredients.find((item) => item.usageId === token.usageId);
+const listed = compiled.shopping_list.filter((item) => item.usageIds?.includes(token.usageId));
+```
+
+### Analyzer fields read on kitchen types
+
+<Since v="1.7.0" type="deprecated" />
+
+**Deprecated:** reading `normalizedMass`, `conversionMethod`, `isEstimate`, `purchasingMass` or `bakersPercentage` on the `@gram-lang/kitchen` types `Usage`, `ShoppingListItem` and `CompositeItem`. **Recommended replacement:** the analyzer's types on the result of `analyze()`: `AnalyzedUsage`, `AnalyzedShoppingListItem`, `AnalyzedCompositeItem` and `AnalyzedShoppingEntry`, from `@gram-lang/analyzer`.
+
+`compile()` never sets these five fields: only `analyze()` does. Declared on the kitchen types, they suggest that a compiled recipe carries them, when it is always `undefined` there. The JSON does not change, only the TypeScript types: an editor now flags a read through a kitchen type. The fields stay declared on the kitchen types until 2.0.0.
+
+```ts title="Before"
+import type { ShoppingListItem } from '@gram-lang/kitchen';
+
+const mass = (item: ShoppingListItem) => item.normalizedMass;
+```
+
+```ts title="After"
+import { analyze, type AnalyzedShoppingEntry } from '@gram-lang/analyzer';
+
+const { result } = analyze(compiled, database);
+const mass = (item: AnalyzedShoppingEntry) => item.normalizedMass;
+result.shopping_list.map(mass);
+```
+
+See [Analyzed types](/docs/reference/api/analyzer#analyzed-types).
 
 ### Backwards compatibility with older JSON
 

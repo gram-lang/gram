@@ -475,7 +475,7 @@ Ne versionnez jamais une clé API en clair dans `.gram/config.yaml` ; utilisez d
 ```yaml
 version: 1                     # Réservé aux futures migrations de configuration
 database: ".gram/ingredients.yaml"
-language: "fr"                 # Langue cible pour les contenus IA (en, fr, de, es, it, pt, nl, ja, zh)
+language: "fr"                 # Langue des recettes sans `language:` (CLI, LSP), des vues de la CLI et des contenus IA (en, fr, de, es, it, pt, nl, ja, zh)
 timezone: "Europe/Paris"       # Défaut de `gram plan --tz` (aussi `export`/`print --view run-sheet`)
 availability: ["08:00-22:00", "sat=09:00-23:00"] # Défaut de `--available` (et plan de marche LSP)
 mealTimes: ["12:30", "20:00"]  # Défaut de `gram plan --find` (24 h ou 12 h)
