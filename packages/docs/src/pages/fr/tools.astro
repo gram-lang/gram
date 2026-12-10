@@ -1,0 +1,14 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import ToolsPage from "../../components/ToolsPage.astro";
+import { getToolsOgSlug, ogPathFromSlug } from "../../lib/og/catalog";
+---
+
+<Layout
+	title="Outils"
+	description="CLI, playground navigateur, confort d'édition et bibliothèques JavaScript/TypeScript construits autour de Gram."
+	currentLang="fr"
+	ogImage={ogPathFromSlug(getToolsOgSlug("fr"))}
+>
+	<ToolsPage lang="fr" />
+</Layout>

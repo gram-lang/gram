@@ -74,6 +74,7 @@ export default defineConfig({
             '/en/docs', '/en/docs/',
             '/blog', '/blog/', '/blog/**', '/fr/blog', '/fr/blog/', '/fr/blog/**',
             '/changelog', '/changelog/', '/changelog/**', '/fr/changelog', '/fr/changelog/', '/fr/changelog/**',
+            '/tools', '/tools/', '/fr/tools', '/fr/tools/',
             '/support', '/support/', '/fr/support', '/fr/support/'
           ]
         })
