@@ -493,6 +493,7 @@ function handleDatabaseLoaded(raw: string) {
 }
 
 function handleDatabaseChange(raw: string) {
+	invalidateShareState();
 	pendingDatabasePatch.value = null;
 	databaseSource.value = raw;
 	databaseDirty.value =
@@ -516,6 +517,7 @@ function handleDatabaseChange(raw: string) {
 }
 
 async function handleDatabaseReset() {
+	invalidateShareState();
 	if (databaseParseTimer !== null) clearTimeout(databaseParseTimer);
 	if (defaultDatabaseSource.value === null) {
 		defaultDatabaseSource.value = (
@@ -533,11 +535,20 @@ async function handleDatabaseReset() {
 
 // Share state feedback
 const shareCopied = ref(false);
+const shareCopyFailed = ref(false);
 const isSharing = ref(false);
+const sharePopoverOpen = ref(false);
+const shareUrl = ref("");
+const shareLongUrlWarning = ref("");
+const shareAnchorRef = ref<HTMLElement | null>(null);
+const shareUrlInputRef = ref<HTMLInputElement | null>(null);
 const shareNotice = ref<{ text: string; kind: "info" | "warning" } | null>(
 	null,
 );
 let shareCopiedTimer: ReturnType<typeof setTimeout> | null = null;
+// Stays true during initial URL hydration so loading a shared recipe keeps its
+// hash in the address bar until the user actually edits or switches recipes.
+let suppressShareReset = true;
 const loadedExampleFiles = shallowRef<Map<string, string> | null>(null);
 
 function showShareNotice(text: string, kind: "info" | "warning" = "info") {
@@ -548,8 +559,93 @@ function dismissShareNotice() {
 	shareNotice.value = null;
 }
 
+function closeSharePopover() {
+	sharePopoverOpen.value = false;
+}
+
+function invalidateShareState() {
+	if (suppressShareReset) return;
+	if (sharePopoverOpen.value) {
+		sharePopoverOpen.value = false;
+	}
+	if (
+		typeof window !== "undefined" &&
+		/^#(s|v1|example)=/.test(window.location.hash)
+	) {
+		window.history.replaceState(
+			null,
+			"",
+			window.location.pathname + window.location.search,
+		);
+	}
+}
+
+function handleShareDocumentPointerDown(e: MouseEvent) {
+	if (!sharePopoverOpen.value) return;
+	const target = e.target as Node | null;
+	if (target && shareAnchorRef.value?.contains(target)) return;
+	sharePopoverOpen.value = false;
+}
+
+function handleShareDocumentKeydown(e: KeyboardEvent) {
+	if (e.key === "Escape" && sharePopoverOpen.value) {
+		sharePopoverOpen.value = false;
+	}
+}
+
+watch(sharePopoverOpen, (open) => {
+	if (typeof document === "undefined") return;
+	if (open) {
+		document.addEventListener("mousedown", handleShareDocumentPointerDown);
+		document.addEventListener("keydown", handleShareDocumentKeydown);
+	} else {
+		document.removeEventListener("mousedown", handleShareDocumentPointerDown);
+		document.removeEventListener("keydown", handleShareDocumentKeydown);
+	}
+});
+
+async function copyTextToClipboard(text: string): Promise<boolean> {
+	if (!navigator.clipboard?.writeText) return false;
+	try {
+		await navigator.clipboard.writeText(text);
+		return true;
+	} catch {
+		return false;
+	}
+}
+
+function markShareCopied() {
+	shareCopyFailed.value = false;
+	shareCopied.value = true;
+	if (shareCopiedTimer !== null) clearTimeout(shareCopiedTimer);
+	shareCopiedTimer = setTimeout(() => {
+		shareCopied.value = false;
+	}, 2500);
+}
+
+async function copyShareUrl() {
+	if (!shareUrl.value) return;
+	const ok = await copyTextToClipboard(shareUrl.value);
+	if (ok) {
+		markShareCopied();
+	} else {
+		shareCopyFailed.value = true;
+		shareUrlInputRef.value?.focus();
+		shareUrlInputRef.value?.select();
+	}
+}
+
+function selectShareUrl(e: Event) {
+	const input = e.target as HTMLInputElement | null;
+	input?.select();
+}
+
 async function handleShare() {
 	if (isSharing.value) return;
+	if (sharePopoverOpen.value) {
+		sharePopoverOpen.value = false;
+		return;
+	}
 	isSharing.value = true;
 	try {
 		const shareState = {
@@ -603,36 +699,31 @@ async function handleShare() {
 		url.hash = hash;
 		const fullUrl = url.toString();
 		window.history.replaceState(null, "", hash);
+		shareUrl.value = fullUrl;
+		shareNotice.value = null;
 
-		let copied = false;
-		if (navigator.clipboard?.writeText) {
-			try {
-				await navigator.clipboard.writeText(fullUrl);
-				copied = true;
-			} catch {
-				copied = false;
-			}
-		}
-
+		const copied = await copyTextToClipboard(fullUrl);
 		const byteLength = new TextEncoder().encode(fullUrl).byteLength;
-		if (!copied) {
-			showShareNotice(t.value.playground.share.copyError, "warning");
-		} else if (byteLength > LONG_URL_THRESHOLD_BYTES) {
-			const sizeKb = (byteLength / 1024).toFixed(1);
-			showShareNotice(
-				t.value.playground.share.longUrlNotice.replace("{size}", sizeKb),
-				"warning",
-			);
-		} else {
-			shareNotice.value = null;
-		}
+		shareLongUrlWarning.value =
+			byteLength > LONG_URL_THRESHOLD_BYTES
+				? t.value.playground.share.longUrlNotice.replace(
+						"{size}",
+						(byteLength / 1024).toFixed(1),
+					)
+				: "";
 
 		if (copied) {
-			shareCopied.value = true;
-			if (shareCopiedTimer !== null) clearTimeout(shareCopiedTimer);
-			shareCopiedTimer = setTimeout(() => {
-				shareCopied.value = false;
-			}, 2500);
+			markShareCopied();
+		} else {
+			shareCopied.value = false;
+			shareCopyFailed.value = true;
+		}
+
+		sharePopoverOpen.value = true;
+		if (!copied) {
+			await nextTick();
+			shareUrlInputRef.value?.focus();
+			shareUrlInputRef.value?.select();
 		}
 
 		trackEvent("playground-share", {
@@ -764,48 +855,53 @@ onMounted(async () => {
 			return [] as any[];
 		});
 
-	const rawHash = typeof window !== "undefined" ? window.location.hash : "";
-	const decoded = await decodeShareHash(rawHash);
+	try {
+		const rawHash = typeof window !== "undefined" ? window.location.hash : "";
+		const decoded = await decodeShareHash(rawHash);
 
-	if (decoded.kind === "v1") {
-		await applySharedState(decoded.state);
-		void manifestPromise;
-		return;
-	}
-
-	if (decoded.kind === "short") {
-		const remoteState = await fetchShortShare(decoded.id);
-		if (remoteState) {
-			await applySharedState(remoteState);
+		if (decoded.kind === "v1") {
+			await applySharedState(decoded.state);
 			void manifestPromise;
 			return;
 		}
-		showShareNotice(t.value.playground.share.invalidLink, "warning");
-	}
 
-	const manifest = await manifestPromise;
-
-	if (decoded.kind === "example") {
-		const match = manifest.find((ex: any) => ex.id === decoded.id);
-		if (match) {
-			selectedExample.value = match.id;
-			if (decoded.view) {
-				outputId.value = decoded.view;
+		if (decoded.kind === "short") {
+			const remoteState = await fetchShortShare(decoded.id);
+			if (remoteState) {
+				await applySharedState(remoteState);
+				void manifestPromise;
+				return;
 			}
-			await loadExample(match.id);
-			return;
+			showShareNotice(t.value.playground.share.invalidLink, "warning");
 		}
-		showShareNotice(t.value.playground.share.invalidLink, "warning");
-	} else if (decoded.kind === "invalid") {
-		showShareNotice(t.value.playground.share.invalidLink, "warning");
-	}
 
-	if (manifest.length > 0 && !files.value.get(entryFile.value)) {
-		const defaultId = manifest[0].id;
-		selectedExample.value = defaultId;
-		await loadExample(defaultId);
-	} else {
-		updateGram();
+		const manifest = await manifestPromise;
+
+		if (decoded.kind === "example") {
+			const match = manifest.find((ex: any) => ex.id === decoded.id);
+			if (match) {
+				selectedExample.value = match.id;
+				if (decoded.view) {
+					outputId.value = decoded.view;
+				}
+				await loadExample(match.id);
+				return;
+			}
+			showShareNotice(t.value.playground.share.invalidLink, "warning");
+		} else if (decoded.kind === "invalid") {
+			showShareNotice(t.value.playground.share.invalidLink, "warning");
+		}
+
+		if (manifest.length > 0 && !files.value.get(entryFile.value)) {
+			const defaultId = manifest[0].id;
+			selectedExample.value = defaultId;
+			await loadExample(defaultId);
+		} else {
+			updateGram();
+		}
+	} finally {
+		await nextTick();
+		suppressShareReset = false;
 	}
 });
 
@@ -1206,6 +1302,7 @@ const basePortions = computed<number | null>(() => {
 });
 
 function handleScaleApply() {
+	invalidateShareState();
 	trackEvent("playground-scale", { factor: scaleFactorString.value });
 	updateGram();
 }
@@ -1220,6 +1317,7 @@ function clearTarget() {
 watch(
 	[
 		files,
+		entryFile,
 		options,
 		outputId,
 		format,
@@ -1231,6 +1329,7 @@ watch(
 		plan,
 	],
 	() => {
+		invalidateShareState();
 		updateGram();
 	},
 	{ deep: true },
@@ -1244,6 +1343,7 @@ watch(
 // the percentage did not move.
 watch([scaleFactorString, scaleTargetId], () => {
 	if (!scaleTargetId.value) {
+		invalidateShareState();
 		updateGram();
 	}
 });
@@ -1373,6 +1473,8 @@ onUnmounted(() => {
 	if (shareCopiedTimer !== null) clearTimeout(shareCopiedTimer);
 	if (databaseParseTimer !== null) clearTimeout(databaseParseTimer);
 	wideMql?.removeEventListener("change", handleWideMqlChange);
+	document.removeEventListener("mousedown", handleShareDocumentPointerDown);
+	document.removeEventListener("keydown", handleShareDocumentKeydown);
 	document.removeEventListener("mousemove", onDrag);
 	document.removeEventListener("mouseup", stopDrag);
 	document.body.style.overflow = "";
@@ -1453,29 +1555,87 @@ onUnmounted(() => {
         </div>
         </div>
         
-        <button
-          type="button"
-          class="toolbar-studio-btn toolbar-share-btn"
-          :class="{ 'is-copied': shareCopied }"
-          :disabled="isSharing"
-          :aria-label="shareCopied ? t.playground.share.copied : t.playground.share.button"
-          :title="t.playground.share.title"
-          @click="handleShare"
-        >
-          <svg v-if="!shareCopied" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16" aria-hidden="true">
-            <circle cx="18" cy="5" r="3"></circle>
-            <circle cx="6" cy="12" r="3"></circle>
-            <circle cx="18" cy="19" r="3"></circle>
-            <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
-            <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
-          </svg>
-          <svg v-else xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16" aria-hidden="true">
-            <polyline points="20 6 9 17 4 12"></polyline>
-          </svg>
-          <span class="toolbar-studio-label">
-            {{ shareCopied ? t.playground.share.copied : t.playground.share.button }}
-          </span>
-        </button>
+        <div ref="shareAnchorRef" class="toolbar-share-anchor">
+          <button
+            type="button"
+            class="toolbar-studio-btn toolbar-share-btn"
+            :class="{ 'is-copied': shareCopied }"
+            :disabled="isSharing"
+            :aria-expanded="sharePopoverOpen"
+            aria-controls="gram-share-popover"
+            :aria-label="shareCopied ? t.playground.share.copied : t.playground.share.button"
+            :title="t.playground.share.title"
+            @click="handleShare"
+          >
+            <svg v-if="!shareCopied" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16" aria-hidden="true">
+              <circle cx="18" cy="5" r="3"></circle>
+              <circle cx="6" cy="12" r="3"></circle>
+              <circle cx="18" cy="19" r="3"></circle>
+              <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+              <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+            </svg>
+            <svg v-else xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16" aria-hidden="true">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+            <span class="toolbar-studio-label">
+              {{ shareCopied ? t.playground.share.copied : t.playground.share.button }}
+            </span>
+          </button>
+          <div
+            v-if="sharePopoverOpen"
+            id="gram-share-popover"
+            class="share-popover"
+            role="dialog"
+            :aria-label="t.playground.share.popoverLabel"
+          >
+            <div class="share-popover-header">
+              <span
+                class="share-popover-status"
+                :class="{ 'is-copied': shareCopied, 'is-warning': shareCopyFailed }"
+              >
+                <svg v-if="shareCopied" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" width="14" height="14" aria-hidden="true">
+                  <polyline points="20 6 9 17 4 12"></polyline>
+                </svg>
+                {{ shareCopyFailed ? t.playground.share.copyError : (shareCopied ? t.playground.share.copied : t.playground.share.linkLabel) }}
+              </span>
+              <button
+                type="button"
+                class="share-popover-close"
+                :aria-label="t.playground.share.dismiss"
+                @click="closeSharePopover"
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="14" height="14" aria-hidden="true">
+                  <line x1="18" y1="6" x2="6" y2="18"></line>
+                  <line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
+              </button>
+            </div>
+            <div class="share-popover-url-row">
+              <input
+                ref="shareUrlInputRef"
+                type="text"
+                class="share-popover-input"
+                readonly
+                :value="shareUrl"
+                :aria-label="t.playground.share.linkLabel"
+                @focus="selectShareUrl"
+                @click="selectShareUrl"
+              />
+              <button
+                type="button"
+                class="share-popover-copy"
+                :class="{ 'is-copied': shareCopied }"
+                @click="copyShareUrl"
+              >
+                {{ shareCopied ? t.playground.share.copiedShort : t.playground.share.copyAgain }}
+              </button>
+            </div>
+            <p class="share-popover-note">{{ t.playground.share.snapshotNote }}</p>
+            <p v-if="shareLongUrlWarning" class="share-popover-warning" role="status">
+              {{ shareLongUrlWarning }}
+            </p>
+          </div>
+        </div>
         <span class="sr-only" role="status" aria-live="polite">
           {{ shareCopied ? t.playground.share.copied : "" }}
         </span>
@@ -1780,9 +1940,146 @@ onUnmounted(() => {
   display: inline;
 }
 
-.toolbar-studio-anchor {
+.toolbar-studio-anchor,
+.toolbar-share-anchor {
   position: relative;
   display: flex;
+}
+
+.share-popover {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  z-index: 55;
+  width: min(340px, calc(100vw - 24px));
+  padding: 12px 14px;
+  box-sizing: border-box;
+  background-color: var(--sl-color-bg);
+  border: 1px solid var(--sl-color-border);
+  color: var(--sl-color-text);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.share-popover::before {
+  content: "";
+  position: absolute;
+  top: -6px;
+  right: 16px;
+  width: 10px;
+  height: 10px;
+  background-color: var(--sl-color-bg);
+  border-top: 1px solid var(--sl-color-border);
+  border-left: 1px solid var(--sl-color-border);
+  transform: rotate(45deg);
+}
+
+.share-popover-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.share-popover-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--sl-color-white);
+}
+
+.share-popover-status.is-copied {
+  color: var(--sl-color-green-high);
+}
+
+.share-popover-status.is-warning {
+  color: var(--sl-color-orange-high);
+}
+
+.share-popover-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--sl-color-gray-3);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.share-popover-close:hover {
+  color: var(--sl-color-text);
+  border-color: var(--sl-color-border);
+  background-color: var(--sl-color-gray-7);
+}
+
+.share-popover-url-row {
+  display: flex;
+  align-items: stretch;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.share-popover-input {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 32px;
+  padding: 0 8px;
+  box-sizing: border-box;
+  font-family: var(--sl-font-mono);
+  font-size: 12px;
+  color: var(--sl-color-text);
+  background-color: var(--sl-color-bg-sidebar);
+  border: 1px solid var(--sl-color-border);
+}
+
+.share-popover-input:focus {
+  outline: 2px solid var(--sl-color-accent);
+  outline-offset: -1px;
+}
+
+.share-popover-copy {
+  flex-shrink: 0;
+  height: 32px;
+  padding: 0 10px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--sl-color-text);
+  background-color: var(--sl-color-bg);
+  border: 1px solid var(--sl-color-border);
+  cursor: pointer;
+}
+
+.share-popover-copy:hover {
+  border-color: var(--sl-color-gray-3);
+  background-color: var(--sl-color-gray-7);
+}
+
+.share-popover-copy.is-copied {
+  border-color: var(--sl-color-green-high);
+  color: var(--sl-color-green-high);
+}
+
+.share-popover-note {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--sl-color-gray-2);
+}
+
+.share-popover-warning {
+  margin: 8px 0 0;
+  padding-top: 8px;
+  border-top: 1px solid var(--sl-color-hairline);
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--sl-color-orange-high);
 }
 
 .toolbar-studio-btn.has-hint {
@@ -2205,6 +2502,7 @@ onUnmounted(() => {
   }
 
   .toolbar-right .toolbar-studio-anchor,
+  .toolbar-right .toolbar-share-anchor,
   .toolbar-right .toolbar-studio-btn,
   .toolbar-right .toolbar-icon-btn {
     flex-shrink: 0;

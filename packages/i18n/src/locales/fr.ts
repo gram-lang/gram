@@ -509,10 +509,16 @@ export const fr: GramLocale = {
 		},
 		share: {
 			button: "Partager",
-			title: "Copier un lien vers cette recette et ses réglages",
+			title: "Copier un lien figé vers cette recette et ses réglages",
 			copied: "Lien copié",
+			copiedShort: "Copié",
+			copyAgain: "Copier",
+			popoverLabel: "Partager un instantané de la recette",
+			linkLabel: "Lien figé",
+			snapshotNote:
+				"Instantané figé de vos fichiers, vue et réglages actuels. Vos modifications suivantes ne changeront pas ce lien.",
 			copyError:
-				"Impossible de copier le lien. Copiez l'adresse depuis votre navigateur.",
+				"Impossible de copier automatiquement. Sélectionnez et copiez le lien ci-dessous.",
 			longUrlNotice:
 				"Ce lien est long ({size} Ko) et risque d'être tronqué par certaines applications.",
 			invalidLink:

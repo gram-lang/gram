@@ -551,9 +551,16 @@ export const en = {
 		},
 		share: {
 			button: "Share",
-			title: "Copy a link to this recipe and its settings",
+			title: "Copy a snapshot link to this recipe and its settings",
 			copied: "Link copied",
-			copyError: "Could not copy the link. Copy the address from your browser.",
+			copiedShort: "Copied",
+			copyAgain: "Copy",
+			popoverLabel: "Share recipe snapshot",
+			linkLabel: "Snapshot link",
+			snapshotNote:
+				"Static snapshot of your current files, view, and settings. Later edits will not change this link.",
+			copyError:
+				"Could not copy automatically. Select and copy the link below.",
 			longUrlNotice:
 				"This link is long ({size} KB) and may be truncated by some apps.",
 			invalidLink:
