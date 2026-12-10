@@ -1,5 +1,12 @@
 <script setup lang="ts">
-import { computed, ref, nextTick } from "vue";
+import {
+	computed,
+	ref,
+	nextTick,
+	watch,
+	onMounted,
+	onBeforeUnmount,
+} from "vue";
 import { useI18n } from "./useI18n";
 
 const props = defineProps<{
@@ -43,6 +50,56 @@ const renamingPath = ref<string | null>(null);
 const renameValue = ref("");
 const renameInput = ref<HTMLInputElement | null>(null);
 const tabRefs = ref<Map<string, HTMLElement>>(new Map());
+const tabsListRef = ref<HTMLElement | null>(null);
+const canScrollLeft = ref(false);
+const canScrollRight = ref(false);
+let resizeObserver: ResizeObserver | null = null;
+
+function updateScrollFade() {
+	const el = tabsListRef.value;
+	if (!el) return;
+	const { scrollLeft, scrollWidth, clientWidth } = el;
+	canScrollLeft.value = scrollLeft > 1;
+	canScrollRight.value = scrollLeft + clientWidth < scrollWidth - 1;
+}
+
+// biome-ignore lint/correctness/noUnusedVariables: onTabsWheel is used in the <template> block below, which Biome's Vue support doesn't see.
+function onTabsWheel(e: WheelEvent) {
+	const el = tabsListRef.value;
+	if (!el || el.scrollWidth <= el.clientWidth) return;
+	if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+		e.preventDefault();
+		el.scrollLeft += e.deltaY;
+	}
+}
+
+watch(
+	() => props.activeFile,
+	(active) => {
+		nextTick(() => {
+			tabRefs.value
+				.get(active)
+				?.scrollIntoView?.({ inline: "nearest", block: "nearest" });
+			updateScrollFade();
+		});
+	},
+);
+
+watch(allTabs, () => {
+	nextTick(updateScrollFade);
+});
+
+onMounted(() => {
+	updateScrollFade();
+	if (tabsListRef.value && typeof ResizeObserver !== "undefined") {
+		resizeObserver = new ResizeObserver(updateScrollFade);
+		resizeObserver.observe(tabsListRef.value);
+	}
+});
+
+onBeforeUnmount(() => {
+	resizeObserver?.disconnect();
+});
 
 // biome-ignore lint/correctness/noUnusedVariables: setRenameInputRef is used in the <template> block below, which Biome's Vue support doesn't see.
 function setRenameInputRef(el: any) {
@@ -156,7 +213,15 @@ defineExpose({
 
 <template>
   <div class="gram-file-tabs">
-    <div class="gram-file-tabs-list" role="tablist" :aria-label="t.playground.tabs.openFiles">
+    <div
+      ref="tabsListRef"
+      class="gram-file-tabs-list"
+      :class="{ 'fade-left': canScrollLeft, 'fade-right': canScrollRight }"
+      role="tablist"
+      :aria-label="t.playground.tabs.openFiles"
+      @scroll="updateScrollFade"
+      @wheel="onTabsWheel"
+    >
     <div
       v-for="path in files"
       :key="path"
@@ -242,6 +307,29 @@ defineExpose({
   align-items: stretch;
   overflow-x: auto;
   min-width: 0;
+  scrollbar-width: none;
+}
+
+.gram-file-tabs-list::-webkit-scrollbar {
+  display: none;
+}
+
+.gram-file-tabs-list.fade-left {
+  mask-image: linear-gradient(to right, transparent, black 20px);
+}
+
+.gram-file-tabs-list.fade-right {
+  mask-image: linear-gradient(to left, transparent, black 20px);
+}
+
+.gram-file-tabs-list.fade-left.fade-right {
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    black 20px,
+    black calc(100% - 20px),
+    transparent
+  );
 }
 
 .file-tab {
@@ -250,6 +338,7 @@ defineExpose({
   gap: 6px;
   padding: 0 10px;
   height: 42px;
+  flex-shrink: 0;
   font-size: 12px;
   font-family: var(--sl-font-mono);
   font-variant-ligatures: none;
