@@ -12,6 +12,7 @@
 			"packages/*/tests/**",
 			"conformance/*.ts",
 			"fuzz/**/*.ts",
+			"services/**/*.ts",
 			"!**/*.gram",
 			"!**/grammar-content.ts",
 			"!**/*.svg",

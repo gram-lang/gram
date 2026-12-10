@@ -549,6 +549,24 @@ export const en = {
 			editor: "Editor",
 			preview: "Preview",
 		},
+		share: {
+			button: "Share",
+			title: "Copy a snapshot link to this recipe and its settings",
+			copied: "Link copied",
+			copiedShort: "Copied",
+			copyAgain: "Copy",
+			popoverLabel: "Share recipe snapshot",
+			linkLabel: "Snapshot link",
+			snapshotNote:
+				"Static snapshot of your current files, view, and settings. Later edits will not change this link.",
+			copyError:
+				"Could not copy automatically. Select and copy the link below.",
+			longUrlNotice:
+				"This link is long ({size} KB) and may be truncated by some apps.",
+			invalidLink:
+				"The shared link could not be read. Showing the default recipe instead.",
+			dismiss: "Dismiss",
+		},
 		fullscreen: "Fullscreen",
 		exitFullscreen: "Exit fullscreen",
 		analysisOptions: "Analysis Options",

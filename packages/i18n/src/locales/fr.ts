@@ -507,6 +507,24 @@ export const fr: GramLocale = {
 			editor: "Éditeur",
 			preview: "Aperçu",
 		},
+		share: {
+			button: "Partager",
+			title: "Copier un lien figé vers cette recette et ses réglages",
+			copied: "Lien copié",
+			copiedShort: "Copié",
+			copyAgain: "Copier",
+			popoverLabel: "Partager un instantané de la recette",
+			linkLabel: "Lien figé",
+			snapshotNote:
+				"Instantané figé de vos fichiers, vue et réglages actuels. Vos modifications suivantes ne changeront pas ce lien.",
+			copyError:
+				"Impossible de copier automatiquement. Sélectionnez et copiez le lien ci-dessous.",
+			longUrlNotice:
+				"Ce lien est long ({size} Ko) et risque d'être tronqué par certaines applications.",
+			invalidLink:
+				"Le lien partagé n'a pas pu être lu. Affichage de la recette par défaut.",
+			dismiss: "Fermer",
+		},
 		fullscreen: "Plein écran",
 		exitFullscreen: "Quitter le plein écran",
 		analysisOptions: "Options d'Analyse",
