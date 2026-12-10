@@ -1480,7 +1480,13 @@ onUnmounted(() => {
           {{ shareCopied ? t.playground.share.copied : "" }}
         </span>
 
-        <button class="toolbar-icon-btn" @click="toggleFullscreen" :title="isFullscreen ? t.playground.exitFullscreen : t.playground.fullscreen">
+        <button
+          type="button"
+          class="toolbar-icon-btn toolbar-fullscreen-btn"
+          @click="toggleFullscreen"
+          :aria-label="isFullscreen ? t.playground.exitFullscreen : t.playground.fullscreen"
+          :title="isFullscreen ? t.playground.exitFullscreen : t.playground.fullscreen"
+        >
           <svg v-if="!isFullscreen" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" width="16" height="16"><path d="M21 3H13.5L16.5429 6.04289L13.2929 9.29289L14.7071 10.7071L17.9571 7.45711L21 10.5V3ZM3 21H10.5L7.45711 17.9571L10.7071 14.7071L9.29289 13.2929L6.04289 16.5429L3 13.5V21Z"></path></svg>
           <svg v-else xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" width="16" height="16"><path d="M20.5 11.0001H13V3.50008L16.0429 6.54297L19.2929 3.29297L20.7071 4.70718L17.4571 7.95718L20.5 11.0001ZM3.50008 13H11.0001V20.5L7.95718 17.4571L4.70718 20.7071L3.29297 19.2929L6.54297 16.0429L3.50008 13Z"></path></svg>
         </button>
@@ -2178,7 +2184,7 @@ onUnmounted(() => {
     width: 100%;
     flex-wrap: nowrap;
     align-items: center;
-    gap: 8px;
+    gap: 6px;
   }
 
   .toolbar-right .toolbar-item {
@@ -2186,7 +2192,10 @@ onUnmounted(() => {
     min-width: 0;
     display: flex;
     align-items: center;
-    gap: 6px;
+  }
+
+  .toolbar-right .toolbar-label {
+    display: none;
   }
 
   .toolbar-right .toolbar-item .gram-select {
@@ -2201,10 +2210,39 @@ onUnmounted(() => {
     flex-shrink: 0;
   }
 
-  @media (max-width: 600px) {
-    .toolbar-studio-label {
-      display: none;
-    }
+  .toolbar-studio-label {
+    display: none;
+  }
+
+  .toolbar-studio-btn {
+    position: relative;
+    width: 40px;
+    padding: 0;
+    justify-content: center;
+    gap: 0;
+  }
+
+  .toolbar-studio-btn .active-badge {
+    position: absolute;
+    top: -5px;
+    right: -5px;
+    min-width: 16px;
+    height: 16px;
+    padding: 0 3px;
+    box-sizing: border-box;
+    border: 1.5px solid var(--sl-color-bg);
+  }
+
+  .settings-hint {
+    width: min(280px, calc(100vw - 72px));
+  }
+
+  .toolbar-fullscreen-btn {
+    display: none;
+  }
+
+  .gram-playground.is-fullscreen .toolbar-fullscreen-btn {
+    display: flex;
   }
 
   .playground-workspace {
