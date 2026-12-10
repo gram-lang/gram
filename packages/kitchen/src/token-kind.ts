@@ -38,20 +38,51 @@ export function isUsage(token: StepToken | null | undefined): token is Usage {
 	);
 }
 
+// The mentions of a cookware list, by object and by `usageId`, alternative
+// options included: a group is never mixed, so a cookware group's options
+// are all cookware.
+interface CookwareIndex {
+	length: number;
+	usages: Set<object>;
+	ids: Set<string>;
+}
+
+// One index per list, built on first use: a view asks for the kind of every
+// mention of a recipe against the cookware of the whole recipe, and a scan
+// per mention made that quadratic. A list that grows (kitchen fills its
+// lists while it compiles) is indexed again.
+const cookwareIndexes = new WeakMap<readonly StepToken[], CookwareIndex>();
+
+function cookwareIndexOf(list: readonly StepToken[]): CookwareIndex {
+	const cached = cookwareIndexes.get(list);
+	if (cached && cached.length === list.length) return cached;
+	const index: CookwareIndex = {
+		length: list.length,
+		usages: new Set(),
+		ids: new Set(),
+	};
+	const add = (items: readonly StepToken[]) => {
+		for (const item of items) {
+			if (!isUsage(item)) continue;
+			index.usages.add(item);
+			const id = usageIdOf(item);
+			if (id !== undefined) index.ids.add(id);
+			if (item.type === "alternative") add(item.options);
+		}
+	};
+	add(list);
+	cookwareIndexes.set(list, index);
+	return index;
+}
+
 // A mention written in this cookware list: the very object (inside kitchen,
 // before the result is cloned) or a copy sharing its `usageId` (a step
-// token and its section entry). Alternative options count: a group is
-// never mixed, so a cookware group's options are all cookware.
+// token and its section entry).
 function inCookware(usage: Usage, list: readonly StepToken[]): boolean {
-	for (const item of list) {
-		if (!isUsage(item)) continue;
-		if (item === usage) return true;
-		const id = usageIdOf(usage);
-		if (id !== undefined && usageIdOf(item) === id) return true;
-		if (item.type === "alternative" && inCookware(usage, item.options))
-			return true;
-	}
-	return false;
+	const index = cookwareIndexOf(list);
+	if (index.usages.has(usage)) return true;
+	const id = usageIdOf(usage);
+	return id !== undefined && index.ids.has(id);
 }
 
 /**

@@ -86,6 +86,16 @@ describe("tokenKind", () => {
 			"ingredient",
 		]);
 	});
+
+	it("follows a cookware list that grows after a first read", () => {
+		const section = firstSection("Heat a #pan, then @butter{10g} in a #pot.\n");
+		const [pan, pot] = section.cookware;
+		if (!pan || !pot) throw new Error("expected two pieces of cookware");
+		const cookware = [pan];
+		expect(tokenKind(pot, { cookware })).toBe("ingredient");
+		cookware.push(pot);
+		expect(tokenKind(pot, { cookware })).toBe("cookware");
+	});
 });
 
 describe("isUsage", () => {
