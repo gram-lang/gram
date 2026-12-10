@@ -53,7 +53,9 @@
 // to 989.4 KB), then the TextMate grammar moved to a chunk loaded on demand,
 // the Ohm grammar lost its comments and the print stylesheets were minified
 // (960.2 KB). The budget follows the bundle down, about 3 % above it, or the
-// alarm would no longer ring.
+// alarm would no longer ring. It stays at 990 KB for the release of 1.7.0:
+// the conversion between Celsius and Fahrenheit brought the bundle back up
+// to 966.6 KB, which leaves about 2.4 % of margin.
 
 import { readdirSync, statSync } from "node:fs";
 import { join } from "node:path";

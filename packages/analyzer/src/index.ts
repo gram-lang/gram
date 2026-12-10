@@ -730,6 +730,26 @@ function enrichShoppingList(
 	overrides: Record<string, number>,
 	opts: AnalyzerOptions,
 ): AnalyzedShoppingEntry[] {
+	// The mentions behind each usageId, read once: a filter of every mention
+	// per entry made this pass quadratic. `at` keeps the recipe order, so the
+	// masses add up in the same order as before.
+	const mentionsById = new Map<
+		string,
+		{ at: number; usage: AnalyzedUsage }[]
+	>();
+	allRawIngredients.forEach((usage, at) => {
+		const id = usageIdOf(usage);
+		if (id === undefined) return;
+		const list = mentionsById.get(id);
+		if (list) list.push({ at, usage });
+		else mentionsById.set(id, [{ at, usage }]);
+	});
+	const mentionsOf = (usageIds: readonly string[]): AnalyzedUsage[] =>
+		[...new Set(usageIds)]
+			.flatMap((id) => mentionsById.get(id) ?? [])
+			.sort((a, b) => a.at - b.at)
+			.map((m) => m.usage);
+
 	shoppingList.forEach((item) => {
 		if (opts.enableMassStandardization !== false) {
 			if (
@@ -806,10 +826,7 @@ function enrichShoppingList(
 				const stdItem = item;
 				const ownId = usageIdOf(stdItem);
 				const usageIds = usageIdsOfItem(stdItem) ?? (ownId ? [ownId] : []);
-				const usages = allRawIngredients.filter((u) => {
-					const id = usageIdOf(u);
-					return id !== undefined && usageIds.includes(id);
-				});
+				const usages = mentionsOf(usageIds);
 				let totalMass = 0;
 				let totalPurchasing = 0;
 				let hasEstimate = false;
