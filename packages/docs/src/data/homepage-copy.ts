@@ -75,6 +75,15 @@ export interface HomepageCopy {
 	contributeTitle: string;
 	contributeDesc: string;
 	contributeLink: string;
+	communityNote: {
+		prompt: string;
+		discordLabel: string;
+		discordHref: string;
+		conjunction: string;
+		redditLabel: string;
+		redditHref: string;
+		suffix: string;
+	};
 
 	tryTitle: string;
 	tryDesc: string;
@@ -89,7 +98,7 @@ export const homepageCopy: Record<"en" | "fr", HomepageCopy> = {
 		metaDescription:
 			"Code your recipes. An open-source plain-text recipe DSL that compiles .gram files into structured, deterministic JSON.",
 		heroGetStarted: "Get started",
-		heroPlayground: "Playground",
+		heroPlayground: "Try in browser",
 
 		recipeFileName: "lemon-curd.gram",
 		recipeTitle: "Lemon Curd",
@@ -514,6 +523,16 @@ rosemary:
 		contributeDesc:
 			"Independent open-source software (GPL-3.0), self-hosted on Forgejo. Browse the source, report bugs, or open a pull request.",
 		contributeLink: "View on Forgejo",
+		communityNote: {
+			prompt:
+				"Questions, feedback, or a recipe to share? Join the conversation on",
+			discordLabel: "Discord",
+			discordHref: "https://discord.gg/nsCBkhjuAR",
+			conjunction: "or",
+			redditLabel: "r/gramlang",
+			redditHref: "https://www.reddit.com/r/gramlang/",
+			suffix: ".",
+		},
 
 		tryTitle: "Start a local workspace",
 		tryDesc:
@@ -527,7 +546,7 @@ rosemary:
 		metaDescription:
 			"Codez vos recettes. Un langage de recettes open-source en texte brut qui compile vos fichiers .gram en JSON structuré et déterministe.",
 		heroGetStarted: "Démarrer",
-		heroPlayground: "Playground",
+		heroPlayground: "Essayer en ligne",
 
 		recipeFileName: "cremeux-citron.gram",
 		recipeTitle: "Crémeux Citron",
@@ -951,6 +970,16 @@ romarin:
 		contributeDesc:
 			"Logiciel libre indépendant (GPL-3.0), auto-hébergé sur Forgejo. Le code source, les tickets et les pull requests y sont ouverts.",
 		contributeLink: "Voir sur Forgejo",
+		communityNote: {
+			prompt:
+				"Une question, un retour ou une recette à partager ? Rejoignez la discussion sur",
+			discordLabel: "Discord",
+			discordHref: "https://discord.gg/nsCBkhjuAR",
+			conjunction: "ou",
+			redditLabel: "r/gramlang",
+			redditHref: "https://www.reddit.com/r/gramlang/",
+			suffix: ".",
+		},
 
 		tryTitle: "Démarrer en local",
 		tryDesc:

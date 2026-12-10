@@ -528,6 +528,28 @@ const mockNutrientRows = portionRows
           >
         </div>
       </div>
+      {
+        t.communityNote && (
+          <p class="community-note">
+            <span>{t.communityNote.prompt}</span>{" "}
+            <a
+              href={t.communityNote.discordHref}
+              class="learn-more-link"
+              target="_blank"
+              rel="noopener noreferrer"
+              data-umami-event="click-discord"
+            >{t.communityNote.discordLabel}</a>{" "}
+            <span>{t.communityNote.conjunction}</span>{" "}
+            <a
+              href={t.communityNote.redditHref}
+              class="learn-more-link"
+              target="_blank"
+              rel="noopener noreferrer"
+              data-umami-event="click-reddit"
+            >{t.communityNote.redditLabel}</a>{t.communityNote.suffix}
+          </p>
+        )
+      }
     </div>
   </section>
 
@@ -944,7 +966,8 @@ const mockNutrientRows = portionRows
     border-block-start: 10px solid var(--sl-color-accent);
   }
 
-  .philosophy-note {
+  .philosophy-note,
+  .community-note {
     margin: 3rem 0 0;
     padding-top: 1.5rem;
     border-top: 1px solid var(--sl-color-border);
@@ -957,11 +980,22 @@ const mockNutrientRows = portionRows
     margin-left: 0.35rem;
   }
 
+  .community-note .learn-more-link {
+    font-size: 0.95rem;
+  }
+
   /* Cards for Get Involved */
 
   .section.get-involved h2 {
     margin-top: 0;
     margin-bottom: 2rem;
+  }
+
+  .link-btn:focus-visible,
+  .learn-more-link:focus-visible {
+    outline: 2px solid var(--sl-color-accent);
+    outline-offset: 3px;
+    border-radius: 2px;
   }
 
   .card {
