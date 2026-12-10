@@ -1,6 +1,7 @@
 ---
 import Layout from "../layouts/Layout.astro";
 import GramPlayground from "../components/playground/GramPlayground.vue";
+import PlaygroundEditorNote from "../components/PlaygroundEditorNote.astro";
 import { getPlaygroundOgSlug, ogPathFromSlug } from "../lib/og/catalog";
 ---
 
@@ -10,8 +11,13 @@ import { getPlaygroundOgSlug, ogPathFromSlug } from "../lib/og/catalog";
   currentLang="en"
   ogImage={ogPathFromSlug(getPlaygroundOgSlug("en"))}
 >
+  <PlaygroundEditorNote lang="en" />
   <div class="playground-wrapper">
-    <GramPlayground client:only="vue" lang="en" />
+    <GramPlayground
+      client:only="vue"
+      lang="en"
+      subtitle="Try Gram right in your browser"
+    />
   </div>
 </Layout>
 
