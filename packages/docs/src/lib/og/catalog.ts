@@ -18,6 +18,10 @@ export function getChangelogOgSlug(locale: OgLocale): string {
 	return locale === "fr" ? "fr/changelog" : "changelog";
 }
 
+export function getToolsOgSlug(locale: OgLocale): string {
+	return locale === "fr" ? "fr/tools" : "tools";
+}
+
 export function getBlogIndexOgSlug(locale: OgLocale): string {
 	return locale === "fr" ? "fr/blog/index" : "blog/index";
 }
@@ -210,6 +214,28 @@ export async function getAllOgEntries(): Promise<OgEntry[]> {
 				title: "Changelog",
 				description:
 					"Historique complet des versions de Gram : articles de release, nouveautés, correctifs et dépréciations.",
+				version: GRAM_VERSION,
+			},
+		},
+		{
+			slug: getToolsOgSlug("en"),
+			card: {
+				kind: "tools",
+				locale: "en",
+				title: "Gram Tools",
+				description:
+					"CLI, browser playground, editor support, and modular JavaScript/TypeScript packages.",
+				version: GRAM_VERSION,
+			},
+		},
+		{
+			slug: getToolsOgSlug("fr"),
+			card: {
+				kind: "tools",
+				locale: "fr",
+				title: "Outils Gram",
+				description:
+					"CLI, playground navigateur, confort d'édition et bibliothèques JavaScript/TypeScript.",
 				version: GRAM_VERSION,
 			},
 		},

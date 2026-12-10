@@ -1,0 +1,557 @@
+---
+export interface Props {
+	lang: "en" | "fr";
+}
+
+const { lang } = Astro.props;
+const prefix = lang === "fr" ? "/fr" : "";
+
+interface PackageRow {
+	name: string;
+	role: string;
+	href: string;
+}
+
+const content = {
+	en: {
+		title: "Tools",
+		lead: "Command-line workflows, editor comfort, and modular libraries around the Gram recipe format.",
+		dailyHeading: "Command-line tool",
+		cliTitle: "@gram-lang/cli",
+		cliInstall: "npm install -g @gram-lang/cli",
+		cliSummary:
+			"The recommended entry point for local recipe projects. The gram CLI handles rendering, scaling, meal planning, live browser previews, recipe import, and generating the local ingredient database used for mass, yield, and nutrition.",
+		cliLinkLabel: "CLI reference",
+		cliHref: `${prefix}/docs/reference/tooling/cli/`,
+		cliDbLabel: "Ingredient database",
+		cliDbHref: `${prefix}/docs/how-to/manage-database/`,
+		cliStartLabel: "Getting started",
+		cliStartHref: `${prefix}/docs/tutorials/getting-started/`,
+		playgroundNoteBefore:
+			"Want to try Gram without installing anything? Open the ",
+		playgroundNoteLink: "browser playground",
+		playgroundHref: `${prefix}/play`,
+		playgroundNoteAfter: ".",
+		editorsHeading: "Editing comfort",
+		editorsLead:
+			"Whether a recipe is written by hand, imported from the web, or drafted with an LLM, editor support makes it easier to review and tweak a recipe, and catch mistakes early.",
+		vscodeTitle: "VS Code and forks",
+		vscodeSummary:
+			"Published on the VS Code Marketplace and Open VSX (VSCodium, Cursor, Windsurf, Positron). Bundles the language server, syntax highlighting, live preview, and the run sheet panel.",
+		vscodeSetupLabel: "Setup guide",
+		vscodeSetupHref: `${prefix}/docs/reference/tooling/editors/#vs-code-and-its-forks`,
+		vscodeRefLabel: "Extension reference",
+		vscodeRefHref: `${prefix}/docs/reference/tooling/vscode-extension/`,
+		otherEditorsTitle: "Other editors and grammars",
+		otherEditorsSummary:
+			"Native Zed extension (coming soon) and ready-to-adapt LSP configurations for Neovim, Helix, Emacs, Sublime Text, and JetBrains IDEs via @gram-lang/language-server, plus reusable tree-sitter-gram and TextMate grammars.",
+		otherEditorsLabel: "Supported editors",
+		otherEditorsHref: `${prefix}/docs/reference/tooling/editors/`,
+		lspRefLabel: "LSP reference",
+		lspRefHref: `${prefix}/docs/reference/tooling/language-server/`,
+		treeSitterLabel: "tree-sitter-gram",
+		packagesHeading: "Integrating Gram",
+		packagesLead:
+			"Eight modular ESM packages with no framework dependency. Each stage hands deterministic JSON to the next and runs in Node.js, Bun, Deno, edge runtimes, and browsers.",
+		packagesAllLinkLabel: "API overview",
+		packagesAllHref: `${prefix}/docs/reference/api/`,
+		packagesTableHeaders: {
+			pkg: "Package",
+			role: "Role",
+		},
+		packages: [
+			{
+				name: "@gram-lang/parser",
+				role: "Parses .gram source text into an AST and exports the TextMate grammar.",
+				href: `${prefix}/docs/reference/api/parser/`,
+			},
+			{
+				name: "@gram-lang/modules",
+				role: "Resolves @use imports, tracks dependencies, scales bases by yield, and composes one AST.",
+				href: `${prefix}/docs/reference/api/modules/`,
+			},
+			{
+				name: "@gram-lang/kitchen",
+				role: "Compiles an AST into a structured recipe with shopping list, cookware registry, scaling, and task graph.",
+				href: `${prefix}/docs/reference/api/kitchen/`,
+			},
+			{
+				name: "@gram-lang/scheduler",
+				role: "Computes ALAP schedules, projects recipes onto a real calendar, and generates run sheets.",
+				href: `${prefix}/docs/reference/api/scheduler/`,
+			},
+			{
+				name: "@gram-lang/analyzer",
+				role: "Enriches compiled recipes with mass standardization, yield metrics, baker's percentages, and nutrition.",
+				href: `${prefix}/docs/reference/api/analyzer/`,
+			},
+			{
+				name: "@gram-lang/renderer",
+				role: "Renders recipes and run sheets to HTML, print HTML, Markdown, and plain text.",
+				href: `${prefix}/docs/reference/api/renderer/`,
+			},
+			{
+				name: "@gram-lang/format",
+				role: "Canonical code formatter for .gram files.",
+				href: `${prefix}/docs/reference/api/format/`,
+			},
+			{
+				name: "@gram-lang/i18n",
+				role: "Shared unit normalization, localized labels, and UI dictionaries (en, fr).",
+				href: `${prefix}/docs/reference/api/i18n/`,
+			},
+		] as PackageRow[],
+		guidesPrefix: "Related guides: ",
+		guideAiLabel: "Writing Gram programmatically (LLMs & scripts)",
+		guideAiHref: `${prefix}/docs/reference/syntax/ai-generation-notes/`,
+		guideSeparator: " · ",
+		guideUiLabel: "Building a custom UI",
+		guideUiHref: `${prefix}/docs/how-to/build-custom-ui/`,
+		communityNoteBefore:
+			"Building a recipe tool, plugin, or integration with Gram? ",
+		communityNoteLink: "Share it on Forgejo",
+		communityNoteAfter: " so it can be linked here.",
+	},
+	fr: {
+		title: "Outils",
+		lead: "Ligne de commande, confort d'édition et bibliothèques modulaires autour du format de recettes Gram.",
+		dailyHeading: "Outil en ligne de commande",
+		cliTitle: "@gram-lang/cli",
+		cliInstall: "npm install -g @gram-lang/cli",
+		cliSummary:
+			"Le point d'entrée recommandé pour travailler sur ses recettes en local. La CLI gram gère le rendu, l'ajustement des proportions, la planification de repas, l'aperçu dans le navigateur, l'import de recettes et la génération de la base d'ingrédients (masses, rendements et nutrition).",
+		cliLinkLabel: "Référence CLI",
+		cliHref: `${prefix}/docs/reference/tooling/cli/`,
+		cliDbLabel: "Base d'ingrédients",
+		cliDbHref: `${prefix}/docs/how-to/manage-database/`,
+		cliStartLabel: "Premiers pas",
+		cliStartHref: `${prefix}/docs/tutorials/getting-started/`,
+		playgroundNoteBefore: "Pour essayer Gram sans rien installer, ouvrez le ",
+		playgroundNoteLink: "playground dans le navigateur",
+		playgroundHref: `${prefix}/play`,
+		playgroundNoteAfter: ".",
+		editorsHeading: "Confort d'édition",
+		editorsLead:
+			"Qu'une recette soit écrite à la main, importée du web ou générée avec un LLM, un éditeur rend sa relecture et ses ajustements plus simples : diagnostics en direct, complétion et aperçu.",
+		vscodeTitle: "VS Code et ses dérivés",
+		vscodeSummary:
+			"Publiée sur le VS Code Marketplace et Open VSX (VSCodium, Cursor, Windsurf, Positron). Embarque le serveur de langage, la coloration syntaxique, l'aperçu en direct et le panneau de plan de marche.",
+		vscodeSetupLabel: "Installation",
+		vscodeSetupHref: `${prefix}/docs/reference/tooling/editors/#vs-code-et-ses-dérivés`,
+		vscodeRefLabel: "Référence de l'extension",
+		vscodeRefHref: `${prefix}/docs/reference/tooling/vscode-extension/`,
+		otherEditorsTitle: "Autres éditeurs et grammaires",
+		otherEditorsSummary:
+			"Extension native pour Zed (bientôt disponible) et configurations LSP prêtes à adapter pour Neovim, Helix, Emacs, Sublime Text et les IDE JetBrains via @gram-lang/language-server, accompagnées des grammaires réutilisables tree-sitter-gram et TextMate.",
+		otherEditorsLabel: "Éditeurs pris en charge",
+		otherEditorsHref: `${prefix}/docs/reference/tooling/editors/`,
+		lspRefLabel: "Référence LSP",
+		lspRefHref: `${prefix}/docs/reference/tooling/language-server/`,
+		treeSitterLabel: "tree-sitter-gram",
+		packagesHeading: "Intégrer Gram",
+		packagesLead:
+			"Huit paquets ESM modulaires, sans dépendance de framework. Chaque étape transmet un objet JSON déterministe à la suivante et fonctionne dans Node.js, Bun, Deno, les runtimes edge et le navigateur.",
+		packagesAllLinkLabel: "Vue d'ensemble de l'API",
+		packagesAllHref: `${prefix}/docs/reference/api/`,
+		packagesTableHeaders: {
+			pkg: "Paquet",
+			role: "Rôle",
+		},
+		packages: [
+			{
+				name: "@gram-lang/parser",
+				role: "Transforme le texte .gram en AST et exporte la grammaire TextMate.",
+				href: `${prefix}/docs/reference/api/parser/`,
+			},
+			{
+				name: "@gram-lang/modules",
+				role: "Résout les imports @use, suit les dépendances, adapte les bases au rendement et compose un AST unique.",
+				href: `${prefix}/docs/reference/api/modules/`,
+			},
+			{
+				name: "@gram-lang/kitchen",
+				role: "Compile l'AST en recette structurée : liste de courses, ustensiles, mise à l'échelle et graphe de tâches.",
+				href: `${prefix}/docs/reference/api/kitchen/`,
+			},
+			{
+				name: "@gram-lang/scheduler",
+				role: "Calcule l'ordonnancement ALAP, projette les recettes sur un calendrier réel et génère le plan de marche.",
+				href: `${prefix}/docs/reference/api/scheduler/`,
+			},
+			{
+				name: "@gram-lang/analyzer",
+				role: "Enrichit la recette compilée : masses standardisées, rendement, pourcentages boulangers et nutrition.",
+				href: `${prefix}/docs/reference/api/analyzer/`,
+			},
+			{
+				name: "@gram-lang/renderer",
+				role: "Produit le rendu des recettes et plans de marche en HTML, HTML imprimable, Markdown et texte brut.",
+				href: `${prefix}/docs/reference/api/renderer/`,
+			},
+			{
+				name: "@gram-lang/format",
+				role: "Formateur de code canonique pour les fichiers .gram.",
+				href: `${prefix}/docs/reference/api/format/`,
+			},
+			{
+				name: "@gram-lang/i18n",
+				role: "Normalisation d'unités partagée, libellés localisés et dictionnaires d'interface (en, fr).",
+				href: `${prefix}/docs/reference/api/i18n/`,
+			},
+		] as PackageRow[],
+		guidesPrefix: "Guides associés : ",
+		guideAiLabel: "Génération automatisée de Gram (LLM et scripts)",
+		guideAiHref: `${prefix}/docs/reference/syntax/ai-generation-notes/`,
+		guideSeparator: " · ",
+		guideUiLabel: "Créer une UI personnalisée",
+		guideUiHref: `${prefix}/docs/how-to/build-custom-ui/`,
+		communityNoteBefore:
+			"Un outil, un plugin ou une intégration construite avec Gram ? ",
+		communityNoteLink: "Signalez-le sur Forgejo",
+		communityNoteAfter: " pour qu'il soit mentionné ici.",
+	},
+};
+
+const t = content[lang];
+const FORGEJO_ISSUES_URL = "https://git.gram-lang.org/gram-lang/gram/issues";
+const TREE_SITTER_URL = "https://github.com/gram-lang/tree-sitter-gram";
+---
+
+<article class="tools-page">
+	<header class="tools-header">
+		<h1>{t.title}</h1>
+		<p class="lead">{t.lead}</p>
+	</header>
+
+	<section class="tools-section" id="cli">
+		<h2>{t.dailyHeading}</h2>
+		<div class="tool-card">
+			<div class="tool-card-header">
+				<h3>{t.cliTitle}</h3>
+				<code class="install-cmd">{t.cliInstall}</code>
+			</div>
+			<p class="tool-card-summary">{t.cliSummary}</p>
+			<div class="tool-card-links">
+				<a href={t.cliHref}>{t.cliLinkLabel}</a>
+				<a href={t.cliDbHref} class="secondary-link">{t.cliDbLabel}</a>
+				<a href={t.cliStartHref} class="secondary-link">{t.cliStartLabel}</a>
+			</div>
+		</div>
+		<p class="playground-note">
+			{t.playgroundNoteBefore}
+			<a href={t.playgroundHref}>{t.playgroundNoteLink}</a>
+			{t.playgroundNoteAfter}
+		</p>
+	</section>
+
+	<section class="tools-section" id="editors">
+		<h2>{t.editorsHeading}</h2>
+		<p class="section-lead">{t.editorsLead}</p>
+
+		<div class="cards-grid">
+			<div class="tool-card">
+				<div class="tool-card-header">
+					<h3>{t.vscodeTitle}</h3>
+				</div>
+				<p class="tool-card-summary">{t.vscodeSummary}</p>
+				<div class="tool-card-links">
+					<a href={t.vscodeSetupHref}>{t.vscodeSetupLabel}</a>
+					<a href={t.vscodeRefHref} class="secondary-link">
+						{t.vscodeRefLabel}
+					</a>
+				</div>
+			</div>
+
+			<div class="tool-card">
+				<div class="tool-card-header">
+					<h3>{t.otherEditorsTitle}</h3>
+				</div>
+				<p class="tool-card-summary">{t.otherEditorsSummary}</p>
+				<div class="tool-card-links">
+					<a href={t.otherEditorsHref}>{t.otherEditorsLabel}</a>
+					<a href={t.lspRefHref} class="secondary-link">{t.lspRefLabel}</a>
+					<a
+						href={TREE_SITTER_URL}
+						target="_blank"
+						rel="noopener"
+						class="secondary-link"
+					>
+						{t.treeSitterLabel}
+					</a>
+				</div>
+			</div>
+		</div>
+	</section>
+
+	<section class="tools-section" id="packages">
+		<div class="section-heading-row">
+			<h2>{t.packagesHeading}</h2>
+			<a href={t.packagesAllHref} class="section-more-link">
+				{t.packagesAllLinkLabel}
+			</a>
+		</div>
+		<p class="section-lead">{t.packagesLead}</p>
+
+		<div class="table-wrapper">
+			<table class="packages-table">
+				<thead>
+					<tr>
+						<th>{t.packagesTableHeaders.pkg}</th>
+						<th>{t.packagesTableHeaders.role}</th>
+					</tr>
+				</thead>
+				<tbody>
+					{
+						t.packages.map((pkg) => (
+							<tr>
+								<td class="pkg-col">
+									<a href={pkg.href} class="pkg-link">{pkg.name}</a>
+								</td>
+								<td>{pkg.role}</td>
+							</tr>
+						))
+					}
+				</tbody>
+			</table>
+		</div>
+
+		<p class="guides-line">
+			{t.guidesPrefix}
+			<a href={t.guideAiHref}>{t.guideAiLabel}</a>
+			{t.guideSeparator}
+			<a href={t.guideUiHref}>{t.guideUiLabel}</a>
+		</p>
+	</section>
+
+	<footer class="community-footnote">
+		<p>
+			{t.communityNoteBefore}
+			<a href={FORGEJO_ISSUES_URL} target="_blank" rel="noopener">
+				{t.communityNoteLink}
+			</a>
+			{t.communityNoteAfter}
+		</p>
+	</footer>
+</article>
+
+<style>
+	.tools-page {
+		max-width: 880px;
+		width: 100%;
+		box-sizing: border-box;
+		margin: 0 auto;
+		padding: 3.5rem 1.5rem 5rem;
+		font-size: 1.02rem;
+		line-height: 1.65;
+		color: var(--sl-color-text);
+	}
+
+	.tools-header {
+		max-width: 720px;
+		margin-bottom: 2.5rem;
+	}
+
+	.tools-header h1 {
+		font-size: clamp(2rem, 4vw, 2.5rem);
+		font-weight: 700;
+		color: var(--sl-color-white);
+		line-height: 1.2;
+		margin: 0 0 0.85rem;
+	}
+
+	.tools-header .lead {
+		font-size: 1.125rem;
+		color: var(--sl-color-gray-1);
+		margin: 0;
+	}
+
+	.tools-section {
+		margin-top: 3rem;
+	}
+
+	.section-heading-row {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: 0.5rem 1.25rem;
+		margin-bottom: 0.6rem;
+	}
+
+	.tools-section h2 {
+		font-size: 1.4rem;
+		font-weight: 600;
+		color: var(--sl-color-white);
+		line-height: 1.3;
+		margin: 0 0 0.75rem;
+	}
+
+	.section-heading-row h2 {
+		margin-bottom: 0;
+	}
+
+	.section-more-link {
+		font-size: 0.92rem;
+		font-weight: 500;
+	}
+
+	.section-lead {
+		max-width: 720px;
+		margin: 0 0 1.25rem;
+		color: var(--sl-color-gray-2);
+	}
+
+	.tools-page a {
+		color: var(--sl-color-text);
+		text-decoration: underline;
+		text-decoration-color: var(--gram-orange);
+		text-decoration-thickness: 2px;
+		text-underline-offset: 3px;
+	}
+
+	.tools-page a:hover {
+		color: var(--sl-color-accent);
+	}
+
+	.cards-grid {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 1rem;
+	}
+
+	@media (max-width: 680px) {
+		.cards-grid {
+			grid-template-columns: 1fr;
+		}
+	}
+
+	.tool-card {
+		display: flex;
+		flex-direction: column;
+		padding: 1.2rem 1.3rem;
+		border: 1px solid var(--sl-color-hairline-light);
+		background-color: var(--sl-color-gray-6);
+	}
+
+	:root[data-theme="light"] .tool-card {
+		background-color: var(--sl-color-gray-7);
+		border-color: var(--sl-color-gray-5);
+	}
+
+	.tool-card-header {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.5rem 0.75rem;
+		margin-bottom: 0.65rem;
+	}
+
+	.install-cmd {
+		font-family: var(--sl-font-mono);
+		font-size: 0.84rem;
+		padding: 0.2rem 0.55rem;
+		background-color: var(--sl-color-bg-inline-code);
+		border: 1px solid var(--sl-color-border-inline-code);
+		color: var(--sl-color-text);
+	}
+
+	.playground-note {
+		margin: 0.85rem 0 0;
+		font-size: 0.93rem;
+		color: var(--sl-color-gray-3);
+	}
+
+	.tool-card h3 {
+		font-size: 1.05rem;
+		font-weight: 600;
+		color: var(--sl-color-white);
+		line-height: 1.3;
+		margin: 0;
+	}
+
+	.tool-card-summary {
+		font-size: 0.94rem;
+		line-height: 1.55;
+		color: var(--sl-color-gray-2);
+		margin: 0 0 1rem;
+		flex: 1;
+	}
+
+	.tool-card-links {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem 1.15rem;
+		font-size: 0.9rem;
+		font-weight: 500;
+	}
+
+	.secondary-link {
+		color: var(--sl-color-gray-3);
+	}
+
+	.table-wrapper {
+		overflow-x: auto;
+		margin: 0.5rem 0 0;
+		background-color: var(--sl-color-bg);
+	}
+
+	.packages-table {
+		width: 100%;
+		border-collapse: collapse;
+		font-size: 0.94rem;
+		text-align: left;
+	}
+
+	.packages-table th,
+	.packages-table td {
+		padding: 0.8rem 0.75rem;
+		border-bottom: 1px solid var(--sl-color-gray-5);
+		vertical-align: top;
+	}
+
+	.packages-table th:first-child,
+	.packages-table td:first-child {
+		padding-left: 0;
+	}
+
+	.packages-table th:last-child,
+	.packages-table td:last-child {
+		padding-right: 0;
+	}
+
+	.packages-table thead th {
+		font-size: 0.85rem;
+		font-weight: 600;
+		color: var(--sl-color-gray-3);
+		background-color: transparent;
+		border-bottom: 1px solid var(--sl-color-border);
+	}
+
+	.packages-table .pkg-col {
+		white-space: nowrap;
+	}
+
+	.packages-table .pkg-link {
+		font-weight: 600;
+		color: var(--sl-color-white);
+	}
+
+	.guides-line {
+		margin: 1.25rem 0 0;
+		font-size: 0.93rem;
+		color: var(--sl-color-gray-3);
+	}
+
+	.community-footnote {
+		margin-top: 3rem;
+		padding-top: 1.5rem;
+		border-top: 1px solid var(--sl-color-gray-5);
+		font-size: 0.93rem;
+		color: var(--sl-color-gray-3);
+	}
+
+	.community-footnote p {
+		margin: 0;
+	}
+</style>
