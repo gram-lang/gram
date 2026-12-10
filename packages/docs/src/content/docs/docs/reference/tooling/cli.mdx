@@ -475,7 +475,7 @@ Never commit plaintext API keys in `.gram/config.yaml`; keep them in environment
 ```yaml
 version: 1                     # Reserved for future config migrations
 database: ".gram/ingredients.yaml"
-language: "en"                 # Target language for AI output (en, fr, de, es, it, pt, nl, ja, zh)
+language: "en"                 # Language of recipes with no `language:` (CLI, LSP), of CLI views, and of AI output (en, fr, de, es, it, pt, nl, ja, zh)
 timezone: "Europe/Paris"       # Default for `gram plan --tz` (also `export`/`print --view run-sheet`)
 availability: ["08:00-22:00", "sat=09:00-23:00"] # Default for `--available` (also LSP run sheet)
 mealTimes: ["12:30", "20:00"]  # Default for `gram plan --find` (24h or 12h)

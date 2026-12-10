@@ -32,7 +32,11 @@ The Gram parser accepts **any** key-value pair in this block: a key Gram does no
 ### Recipe language (`language`)
 <Since v="1.6.0" />
 
-`language: fr` (or `en`, `fr-CA`, `pt-BR`…) says which language the recipe is written in. In the editor, Gram reads the unit words of that language when it scales the recipe by an ingredient, and writes the preview and the hints in it; the printed recipe carries it as the page's `lang`. It is the language of the recipe, not of your editor: a French recipe opened in an English editor keeps its French units and preview. `gram view` and the playground do not read it yet, and keep their own language (`--lang`, the language of the site).
+`language: fr` (or `en`, `fr-CA`, `pt-BR`…) says which language the recipe is written in. Gram reads the unit words of that language (`c. à s.`, `pincée`) when it scales, converts and analyzes the recipe, in the editor, in the CLI and in the playground alike; the printed recipe carries it as the page's `lang`. In the editor, the preview and the hints are written in it too.
+
+It is the language of the recipe, not of the person reading it. The labels of a view follow the reader: the language of the site in the playground, the project's `language:` in [`config.yaml`](/docs/reference/tooling/cli#configyaml-settings) for `gram view`. A French recipe opened in an English playground keeps its French units, under English labels.
+
+When a recipe has no `language:`, the CLI and the editor fall back on the project's `language:` in `config.yaml`, and the playground on none. Declare it when the recipe is not in the project's language, when it has no project (a file shared on its own, the playground), or when it uses unit words that are not English.
 
 ### Deprecated keys
 <Since v="1.6.0" type="deprecated" />

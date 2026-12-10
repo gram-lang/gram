@@ -32,7 +32,11 @@ Le *parser* Gram accepte **n'importe quelle** paire clé-valeur dans ce bloc : u
 ### Langue de la recette (`language`)
 <Since v="1.6.0" />
 
-`language: fr` (ou `en`, `fr-CA`, `pt-BR`…) indique la langue dans laquelle la recette est écrite. Dans l'éditeur, Gram s'en sert pour lire les noms d'unités de cette langue quand il met la recette à l'échelle sur un ingrédient, et pour écrire l'aperçu et les indications ; la recette imprimée la reprend comme `lang` de la page. C'est la langue de la recette, pas celle de votre éditeur : une recette française ouverte dans un éditeur en anglais garde ses unités et son aperçu en français. `gram view` et le playground ne la lisent pas encore et gardent leur propre langue (`--lang`, la langue du site).
+`language: fr` (ou `en`, `fr-CA`, `pt-BR`…) indique la langue dans laquelle la recette est écrite. Gram s'en sert pour lire les noms d'unités de cette langue (`c. à s.`, `pincée`) quand il met la recette à l'échelle, la convertit et l'analyse, aussi bien dans l'éditeur que dans la CLI et le playground ; la recette imprimée la reprend comme `lang` de la page. Dans l'éditeur, l'aperçu et les indications sont aussi écrits dans cette langue.
+
+C'est la langue de la recette, pas celle de la personne qui la lit. Les libellés d'une vue suivent le lecteur : la langue du site dans le playground, le `language:` du projet dans [`config.yaml`](/fr/docs/reference/tooling/cli#paramètres-de-configyaml) pour `gram view`. Une recette française ouverte dans le playground en anglais garde ses unités françaises, sous des libellés en anglais.
+
+Sans `language:`, la CLI et l'éditeur se rabattent sur le `language:` du projet dans `config.yaml`, le playground sur aucune langue. Déclarez cette clé quand la recette n'est pas dans la langue du projet, quand elle n'a pas de projet (un fichier partagé seul, le playground), ou quand elle emploie des noms d'unités qui ne sont pas anglais.
 
 ### Clés dépréciées
 <Since v="1.6.0" type="deprecated" />
