@@ -78,7 +78,7 @@ import { markSettingsHintSeen, shouldShowSettingsHint } from "./settingsHint";
 import { DEFAULT_ENTRY_URI, createPlaygroundHost } from "./vfsHost";
 import { getDictionary } from "@gram-lang/i18n";
 import { trackEvent, debounce } from "../../lib/umami";
-const props = defineProps<{ lang: "en" | "fr" }>();
+const props = defineProps<{ lang: "en" | "fr"; subtitle?: string }>();
 
 // updateGram() re-runs on every keystroke; debounce so we track one compile
 // event per pause in typing instead of flooding Umami.
@@ -1084,19 +1084,24 @@ onUnmounted(() => {
   <div class="gram-playground" :class="{ 'is-fullscreen': isFullscreen }">
     <div class="playground-toolbar">
       <div class="toolbar-left">
-        <h2>{{ t.playground.title }}</h2>
-        <button
-          type="button"
-          class="status-badge"
-          :class="[
-            hasBlocking ? 'invalid' : (diagnostics.length > 0 ? 'warning' : 'valid'),
-            { 'is-clickable': diagnostics.length > 0 }
-          ]"
-          @click="diagnostics.length > 0 && (isConsoleCollapsed = false)"
-          :title="diagnostics.length > 0 ? t.playground.warnings.consoleTitle : ''"
-        >
-          {{ hasBlocking ? t.playground.warnings.errors : (diagnostics.length > 0 ? t.playground.statusWarnings : t.playground.statusValid) }}
-        </button>
+        <div class="toolbar-title-group">
+          <div class="toolbar-title-row">
+            <h2>{{ t.playground.title }}</h2>
+            <button
+              type="button"
+              class="status-badge"
+              :class="[
+                hasBlocking ? 'invalid' : (diagnostics.length > 0 ? 'warning' : 'valid'),
+                { 'is-clickable': diagnostics.length > 0 }
+              ]"
+              @click="diagnostics.length > 0 && (isConsoleCollapsed = false)"
+              :title="diagnostics.length > 0 ? t.playground.warnings.consoleTitle : ''"
+            >
+              {{ hasBlocking ? t.playground.warnings.errors : (diagnostics.length > 0 ? t.playground.statusWarnings : t.playground.statusValid) }}
+            </button>
+          </div>
+          <p v-if="props.subtitle" class="toolbar-subtitle">{{ props.subtitle }}</p>
+        </div>
       </div>
       <div class="toolbar-right">
         <div class="toolbar-item" v-if="examples.length > 0">
@@ -1476,6 +1481,25 @@ onUnmounted(() => {
   flex-shrink: 0;
 }
 
+.toolbar-title-group {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.toolbar-title-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.toolbar-subtitle {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.3;
+  color: var(--sl-color-gray-3);
+}
+
 .status-badge {
   font-size: 12px;
   font-weight: 700;
@@ -1744,8 +1768,15 @@ onUnmounted(() => {
 
   .toolbar-left {
     display: flex;
+    width: 100%;
+  }
+
+  .toolbar-title-group {
+    width: 100%;
+  }
+
+  .toolbar-title-row {
     justify-content: space-between;
-    align-items: center;
     width: 100%;
   }
 

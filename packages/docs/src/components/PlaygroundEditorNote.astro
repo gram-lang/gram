@@ -1,0 +1,191 @@
+---
+import Icon from "./Icon.astro";
+
+export interface Props {
+	lang: "en" | "fr";
+}
+
+const { lang } = Astro.props;
+
+const copy = {
+	en: {
+		lead: "Ready to go local?",
+		text: "Get completion, formatting, and live preview right in your editor.",
+		cta: "Getting started",
+		href: "/docs/tutorials/getting-started/",
+		dismissLabel: "Dismiss banner",
+	},
+	fr: {
+		lead: "Envie de passer en local ?",
+		text: "Profitez de l'autocomplétion, du formatage et de l'aperçu en direct dans votre éditeur.",
+		cta: "Premiers pas",
+		href: "/fr/docs/tutorials/getting-started/",
+		dismissLabel: "Fermer le bandeau",
+	},
+}[lang];
+---
+
+<aside
+	class="playground-editor-banner"
+	data-playground-editor-banner
+	aria-label={copy.lead}
+>
+	<div class="editor-banner-inner">
+		<div class="editor-banner-content">
+			<Icon name="laptop" size="1.05rem" class="editor-banner-icon" />
+			<p class="editor-banner-text">
+				<strong class="editor-banner-lead">{copy.lead}</strong> {copy.text}
+			</p>
+		</div>
+		<div class="editor-banner-actions">
+			<a
+				href={copy.href}
+				class="editor-banner-cta"
+				data-umami-event="click-getting-started"
+				data-umami-event-source="playground-banner"
+			>
+				<span>{copy.cta}</span>
+				<Icon name="right-arrow" size="0.88rem" />
+			</a>
+			<button
+				type="button"
+				class="editor-banner-close"
+				data-playground-editor-banner-close
+				aria-label={copy.dismissLabel}
+			>
+				&times;
+			</button>
+		</div>
+	</div>
+</aside>
+
+<script is:inline>
+	(() => {
+		const KEY = "gram-playground-editor-banner-dismissed";
+		const banner = document.querySelector("[data-playground-editor-banner]");
+		if (!banner) return;
+
+		try {
+			if (localStorage.getItem(KEY) === "1") {
+				banner.hidden = true;
+				return;
+			}
+		} catch {
+			// Storage can be blocked: keep the banner visible for this visit.
+		}
+
+		const closeBtn = banner.querySelector(
+			"[data-playground-editor-banner-close]",
+		);
+		closeBtn?.addEventListener("click", () => {
+			banner.hidden = true;
+			try {
+				localStorage.setItem(KEY, "1");
+			} catch {
+				// Ignore storage errors on dismiss.
+			}
+		});
+	})();
+</script>
+
+<style>
+	.playground-editor-banner {
+		width: 100%;
+		background-color: var(--sl-color-bg-inline-code);
+		color: var(--sl-color-text);
+	}
+
+	.playground-editor-banner[hidden] {
+		display: none;
+	}
+
+	.editor-banner-inner {
+		max-width: calc(1440px + 50px);
+		width: 100%;
+		min-width: 0;
+		box-sizing: border-box;
+		margin: 0 auto;
+		padding: 0.55rem 25px;
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.65rem 1.5rem;
+		flex-wrap: wrap;
+		font-size: 0.86rem;
+		line-height: 1.4;
+	}
+
+	.editor-banner-content {
+		display: flex;
+		align-items: center;
+		gap: 0.65rem;
+		min-width: 0;
+	}
+
+	.editor-banner-content :global(.editor-banner-icon) {
+		color: var(--sl-color-text-accent);
+		flex-shrink: 0;
+	}
+
+	.editor-banner-text {
+		margin: 0;
+		color: var(--sl-color-text);
+		min-width: 0;
+	}
+
+	.editor-banner-lead {
+		color: var(--sl-color-white);
+		font-weight: 600;
+	}
+
+	.editor-banner-actions {
+		display: flex;
+		align-items: center;
+		gap: 0.6rem;
+		flex-shrink: 0;
+	}
+
+	.editor-banner-cta {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.35rem;
+		padding: 0.34rem 0.8rem;
+		font-size: 0.82rem;
+		font-weight: 600;
+		color: var(--sl-color-white);
+		background-color: var(--sl-color-bg);
+		border: 1px solid var(--sl-color-border);
+		text-decoration: none;
+		white-space: nowrap;
+		transition:
+			border-color 0.15s ease,
+			background-color 0.15s ease;
+	}
+
+	.editor-banner-cta:hover,
+	.editor-banner-cta:focus-visible {
+		border-color: var(--sl-color-accent);
+		background-color: var(--sl-color-gray-7);
+	}
+
+	.editor-banner-close {
+		background: transparent;
+		border: 1px solid transparent;
+		color: var(--sl-color-text);
+		font-size: 1.35rem;
+		font-weight: 600;
+		line-height: 1;
+		padding: 0.12rem 0.42rem;
+		cursor: pointer;
+		flex-shrink: 0;
+		transition:
+			color 0.15s ease,
+			border-color 0.15s ease;
+	}
+
+	.editor-banner-close:hover,
+	.editor-banner-close:focus-visible {
+		color: var(--sl-color-white);
+		border-color: var(--sl-color-border);
+	}
+</style>
