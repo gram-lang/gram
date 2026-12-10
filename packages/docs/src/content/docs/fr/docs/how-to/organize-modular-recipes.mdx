@@ -4,6 +4,49 @@ description: "Un guide pratique pour découper des recettes en composants réuti
 ---
 
 import { Steps, Tabs, TabItem, FileTree, CardGrid, LinkCard } from '@astrojs/starlight/components';
+import TryInPlayground from '../../../../../components/TryInPlayground.astro';
+
+export const modularLemonTartFiles = {
+  "tarte-au-citron.gram": `---
+title: Tarte au citron
+portions: 8
+---
+
+@use "./bases/pate-sucree.gram" as &pâte
+
+## Crémeux au citron ->&crémeux
+
+[Fouetter] Dans une #casserole{}, le @zeste de citron{1 c.à.s}<@citron, le @jus de citron{120 g}<@citron{3}, le @sucre{125% @&jus de citron}, et les @œufs{3}.
+
+[Cuire] À ^{feu doux à moyen} pendant ~{8 min} jusqu'à ={la nappe}(un doigt passé sur le dos de la cuillère laisse une trace nette).
+
+[Émulsionner] Retirer du feu et incorporer le @beurre{120 g}(froid, en dés).
+
+## Cuisson du fond de tarte ->&fond cuit{}
+
+[Préchauffer] Le #four à ^{180°C}.
+
+[Étaler] La &pâte{400g} pendant ~{5 min} et la foncer dans un #cercle à tarte{}.
+
+[Cuire] Pendant ~_{20 min} jusqu'à coloration ={dorée}. Laisser refroidir.
+
+## Assemblage
+
+[Verser] Le &crémeux dans le &fond cuit{}. Réfrigérer pendant ~_{2 h}.`,
+  "bases/pate-sucree.gram": `---
+title: 'Pâte sucrée'
+---
+
+## Pâte sucrée
+
+[Mixer] Dans un #robot multifonction{}, la @farine{180 g}, le @sucre glace{55 g}, et le @sel{1/4 c.à.c}.
+
+[Sabler] Ajouter le @beurre{115 g}(froid, coupé en petits dés) et mélanger pendant ~{1-2 min} jusqu'à obtenir un mélange ={sableux}.
+
+[Incorporer] Ajouter l'@œuf{1}, l'@?extrait de vanille{1/2 c.à.c} et mélanger jusqu'à ce que la pâte ={forme une boule}.
+
+[Repos] Envelopper de #film alimentaire{} et laisser reposer au réfrigérateur pendant ~_{1 h}.`,
+};
 
 À mesure que votre collection de recettes `.gram` s'enrichit, découper vos préparations complexes en éléments réutilisables (pâtes, sauces, bouillons ou marinades) vous fait gagner un temps précieux tout en garantissant une parfaite régularité en cuisine. En isolant ces préparations de base dans leurs propres fichiers, vous évitez les copier-coller répétitifs : dès que vous peaufinez une recette (un temps de repos mieux ajusté, un dosage de farine affiné), l'ensemble de vos recettes en profite automatiquement.
 
@@ -84,6 +127,8 @@ Si vous avez suivi le guide [Votre première recette](/fr/docs/tutorials/first-r
 
     [Verser] Le &crémeux dans le &fond cuit{}. Réfrigérer pendant ~_{2 h}.
     ```
+
+    <TryInPlayground demo="tarte-citron-modulaire" entry="tarte-au-citron.gram" files={modularLemonTartFiles} />
 
     Les outils en aval (plan de marche, liste de courses, analyse nutritionnelle) continuent de fonctionner sans rien changer. Le temps de repos passif `~_{1 h}` de la pâte s'imbrique naturellement avec la cuisson du crémeux : `@use` intègre les étapes importées directement dans la planification globale. Il en va de même pour la mise en place : les préparations de la base sont planifiées avec ses sections, elles peuvent donc tomber pendant qu'autre chose repose.
 
@@ -208,6 +253,36 @@ Dans votre recette principale, la syntaxe de déstructuration vous permet de ré
 [Plier] Donner 2 tours doubles espacés de ~_{1h} au #frigo.
 ```
 
+<TryInPlayground
+  demo="galette-des-rois"
+  entry="galette-des-rois.gram"
+  title="Galette des rois"
+  files={{
+    "galette-des-rois.gram": `@use "@/composants/bases/elements-feuilletage-inverse.gram" as { &détrempe, &beurre manié{} }
+
+## Tourage
+
+[Enchâsser] la &détrempe au centre du &beurre manié{}.
+
+[Plier] Donner 2 tours doubles espacés de ~_{1h} au #frigo.`,
+    "composants/bases/elements-feuilletage-inverse.gram": `---
+title: 'Éléments pour feuilletage inversé'
+---
+
+## Détrempe ->&détrempe
+
+[Mélanger] La @farine{250g}, l'@eau{120ml}, le @sel{5g} et le @beurre{50g}(fondu) pendant ~{5min}. [Former] un carré.
+
+[Réserver] Au ^{frais} pour ~_{2h}.
+
+## Beurre de tourage manié ->&beurre manié{}
+
+[Malaxer] Le @beurre{300g}(froid) avec la @farine{100g} pour obtenir un bloc homogène et souple.
+
+[Étaler] En rectangle et bloquer au ^{froid} pour ~_{1h}.`,
+  }}
+/>
+
 :::tip[Renommage local]
 Si un nom exporté entre en conflit avec une variable de votre recette, renommez-le à la volée avec le mot-clé `as` :
 ```gram
@@ -289,6 +364,8 @@ Cette isolation stricte par section garantit que découper vos recettes en modul
 ## Tester dans le playground
 
 Le [Playground](/fr/play) en ligne prend en charge l'édition de recettes multi-fichiers : ouvrez l'exemple **Tarte au citron (multi-fichiers, @use)** dans le sélecteur pour visualiser et modifier la recette principale et sa base côte à côte dans deux onglets distincts.
+
+<TryInPlayground example="lemon-tart-fr" label="Ouvrir la Tarte au citron (multi-fichiers) dans le Playground" />
 
 ## Planifier avec des imports
 

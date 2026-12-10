@@ -17,7 +17,7 @@ export interface HomepageAnnouncement {
 	description?: string;
 }
 
-const RELEASE_ID_DOTTED = /-release-(\d+\.\d+\.\d+(?:beta\d+)?)(?:\.md)?$/;
+const RELEASE_ID_DOTTED = /-release-(\d+\.\d+\.\d+(?:beta\d+)?)(?:\.mdx?)?$/;
 const RELEASE_TITLE_VERSION = /\bv(\d+\.\d+\.\d+(?:-beta\.\d+)?)\b/i;
 
 /**
@@ -38,7 +38,7 @@ export function parseReleaseVersion(
 }
 
 function entrySlug(id: string): string {
-	return id.replace(/^(en|fr)\//, "").replace(/\.md$/, "");
+	return id.replace(/^(en|fr)\//, "").replace(/\.mdx?$/, "");
 }
 
 /**

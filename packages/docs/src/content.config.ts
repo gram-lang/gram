@@ -10,7 +10,7 @@ export const collections = {
 		schema: docsSchema(),
 	}),
 	blog: defineCollection({
-		loader: glob({ pattern: "**/*.md", base: "./src/content/blog" }),
+		loader: glob({ pattern: "**/*.{md,mdx}", base: "./src/content/blog" }),
 		schema: z.object({
 			title: z.string(),
 			date: z.date(),

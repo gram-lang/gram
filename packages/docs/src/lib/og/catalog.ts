@@ -258,7 +258,7 @@ export async function getAllOgEntries(): Promise<OgEntry[]> {
 	for (const { locale, posts } of topicGroups) {
 		const seenTopics = new Set<string>();
 		for (const post of posts) {
-			const postSlug = post.id.replace(/^(en|fr)\//, "").replace(/\.md$/, "");
+			const postSlug = post.id.replace(/^(en|fr)\//, "").replace(/\.mdx?$/, "");
 			const topicSlug = getTopicSlug(post.data.topic);
 			const topicInfo = getTopicInfo(topicSlug, post.data.topic);
 			const topicLabel = topicInfo.name[locale];

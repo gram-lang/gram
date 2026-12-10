@@ -4,6 +4,13 @@ description: "Utilisez les quantités relatives et le pourcentage du boulanger p
 ---
 
 import { Steps, LinkCard, CardGrid } from '@astrojs/starlight/components';
+import TryInPlayground from '../../../../../components/TryInPlayground.astro';
+
+export const relativeBreadExample = `## Pâte à pain
+
+[Ajouter] La @*farine{500 g}.
+
+[Verser] L'@eau{70% @&farine}, le @sel{2% @&farine}, et la @levure{1% @&farine}.`;
 
 Gram est conçu pour recalculer vos recettes avec précision dans le Playground, les vues HTML/Markdown et la CLI. Il intègre nativement deux mécanismes pensés pour la cuisine par proportions (boulangerie, pâtisserie, rôtisserie) : les **quantités relatives** (pourcentages et la [proportion avec unités](/fr/docs/reference/syntax/relative-quantities/) `a / b`) et le **pourcentage du boulanger** (*Baker's Math*).
 
@@ -40,11 +47,13 @@ Gram permet d'exprimer ces relations directement dans le code source via des **q
 2. ### Définir les relatifs
    Maintenant, remplacez les quantités statiques de l'eau, du sel et de la levure par des pourcentages pointant vers la farine. Puisque la farine a déjà été définie dans une étape précédente, vous la référencez en utilisant `@&farine`.
    
-   ```gram
+   ```gram title="pain.gram"
    [Ajouter] La @farine{500 g}.
    
    [Verser] L'@eau{70% @&farine}, le @sel{2% @&farine}, et la @levure{1% @&farine}.
    ```
+   
+   <TryInPlayground demo="pain-relatif" filename="pain.gram" title="Pâte à pain" code={relativeBreadExample} />
    
    :::tip
    Vous pouvez aussi définir une variable intermédiaire (ex. : un mélange) avec `->&pâte` et calculer ensuite une quantité relative par rapport à elle en utilisant `&pâte` (ex. : `@sel{2% &pâte}`). La syntaxe suit tout naturellement la façon dont vous référencez habituellement les éléments dans Gram !
@@ -110,9 +119,19 @@ Si les quantités relatives sont idéales pour *concevoir* des recettes dynamiqu
 
 Si vous avez une recette classique avec des poids absolus, vous pouvez utiliser le **modificateur de pourcentage du boulanger** (`*`) pour indiquer explicitement à Gram : *« Cet ingrédient est le point de référence de 100 %. »*
 
-```gram
+```gram title="pourcentage-boulanger.gram"
 [Ajouter] La @*farine{500 g}, l'@eau{350 g} et le @sel{10 g}.
 ```
+
+<TryInPlayground
+  demo="pourcentage-boulanger"
+  filename="pourcentage-boulanger.gram"
+  title="Pâte de campagne"
+  code={`## Pâte de campagne
+
+[Ajouter] La @*farine{500 g}, l'@eau{350 g} et le @sel{10 g}.`}
+  options={{ bakersMath: true }}
+/>
 
 La recette compilée calculera automatiquement ces pourcentages afin que n'importe quelle interface (frontend) puisse les afficher. 
 

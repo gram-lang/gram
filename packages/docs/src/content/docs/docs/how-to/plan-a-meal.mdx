@@ -4,6 +4,62 @@ description: "Choose when to serve, get the run sheet of a recipe (the days, the
 ---
 
 import { Steps, LinkCard, CardGrid } from '@astrojs/starlight/components';
+import TryInPlayground from '../../../../components/TryInPlayground.astro';
+
+export const entremetsPlan = {
+  serveAt: "2026-10-17T20:00",
+  timeZone: "Europe/Paris",
+  from: "08:00",
+  to: "22:00",
+};
+
+export const entremetsFiles = {
+  "entremets.gram": `---
+title: Pistachio raspberry entremets
+portions: 6
+---
+
+@use "./bases/pistachio-sponge.gram" as &sponge ~{-2d}
+@use "./bases/raspberry-insert.gram" as &insert ~{-2d}
+@use "./bases/white-chocolate-glaze.gram" as &glaze
+
+## Mousse ->&mousse ~{-1d}
+
+[Whip] Whip @cream{250g} with @sugar{30g} and @milk{100g} using the #stand mixer{} for ~{10min}.
+
+[Layer] The &sponge, &insert and mousse in the #ring{}(20 cm), then freeze for ~_{12-48h}.
+
+## Finish
+
+[Unmould] Unmould the entremets and glaze with &glaze.
+
+[Thaw] Thaw in the fridge for ~_{6h}.`,
+  "bases/pistachio-sponge.gram": `---
+title: Pistachio sponge
+---
+
+## Sponge ->&sponge
+
+[Mix] Mix @pistachios{80g}, @eggs{3} and @sugar{60g}.
+
+[Bake] Bake at ^{350°F} for ~{12min}.`,
+  "bases/raspberry-insert.gram": `---
+title: Raspberry insert
+---
+
+## Insert ->&insert
+
+[Cook] Cook @raspberries{200g} and @sugar{40g} for ~{5min}.
+
+[Freeze] Freeze for ~_{12-72h}.`,
+  "bases/white-chocolate-glaze.gram": `---
+title: White chocolate glaze
+---
+
+## Glaze ->&glaze
+
+[Heat] Heat @white chocolate{150g} and @cream{100g} for ~{5min}.`,
+};
 
 You want to serve a pistachio and raspberry entremets on Saturday at 8 p.m. It needs three days of work, a sponge and an insert made two days before, a glaze you may already have in the freezer, and you can cook between 8 a.m. and 10 p.m. This guide shows you how to turn a recipe into an actionable plan to follow in the kitchen or integrate into your calendar.
 
@@ -139,6 +195,16 @@ The recipe says **how** to do things. The run sheet says **when to come** and **
    ```
 
    The glaze, in stock, appears in no visit. Times are rounded to five minutes.
+
+   <TryInPlayground
+     demo="entremets-run-sheet"
+     label="Open this run sheet in Playground"
+     entry="entremets.gram"
+     view="runSheet"
+     stocked={["bases/white-chocolate-glaze.gram"]}
+     plan={entremetsPlan}
+     files={entremetsFiles}
+   />
 
 4. ### Read the plan
 

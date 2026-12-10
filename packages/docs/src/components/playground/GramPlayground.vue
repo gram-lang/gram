@@ -84,6 +84,7 @@ import {
 	createShortShare,
 	decodeShareHash,
 	encodeShareHash,
+	fetchDemoShare,
 	fetchShortShare,
 } from "./shareState";
 import { markSettingsHintSeen, shouldShowSettingsHint } from "./settingsHint";
@@ -863,6 +864,18 @@ onMounted(async () => {
 			await applySharedState(decoded.state);
 			void manifestPromise;
 			return;
+		}
+
+		if (decoded.kind === "demo") {
+			const resolved = await fetchDemoShare(decoded.id, {
+				baseUrl: import.meta.env.BASE_URL,
+			});
+			if (resolved) {
+				await applySharedState(resolved);
+				void manifestPromise;
+				return;
+			}
+			showShareNotice(t.value.playground.share.invalidLink, "warning");
 		}
 
 		if (decoded.kind === "short") {
