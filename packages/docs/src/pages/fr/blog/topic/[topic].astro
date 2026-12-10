@@ -66,7 +66,7 @@ const { topicInfo, topicPosts, allTopics } = Astro.props;
       <p>Aucun article pour le moment.</p>
     ) : (
       topicPosts.map(post => {
-        const slug = post.id.replace(/^(en|fr)\//, '').replace(/\.md$/, '');
+        const slug = post.id.replace(/^(en|fr)\//, '').replace(/\.mdx?$/, '');
         return (
           <ArticleCard
             post={post}

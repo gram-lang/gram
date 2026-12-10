@@ -4,6 +4,13 @@ description: "Use relative quantities and baker's math to write ratio-based reci
 ---
 
 import { Steps, LinkCard, CardGrid } from '@astrojs/starlight/components';
+import TryInPlayground from '../../../../components/TryInPlayground.astro';
+
+export const relativeBreadExample = `## Bread Dough
+
+[Add] @*flour{500g}.
+
+[Pour in] @water{70% @&flour}, @salt{2% @&flour}, and @yeast{1% @&flour}.`;
 
 Gram is designed to scale recipes mathematically across the Playground, HTML/Markdown views, and the CLI. It natively supports two mechanisms for ratio-based cooking (like pastry, bread, or roasting): **relative quantities** (percentages and the [ratio with units](/docs/reference/syntax/relative-quantities/) `a / b`) and **baker's math**.
 
@@ -40,11 +47,13 @@ In Gram, you can express these relationships directly in the source code using *
 2. ### Define the relatives
    Now, replace the static quantities of water, salt, and yeast with percentages pointing to the flour. Since the flour was already defined in a previous step, you reference it using `@&flour`.
    
-   ```gram
+   ```gram title="bread.gram"
    [Add] @flour{500g}.
    
    [Pour in] @water{70% @&flour}, @salt{2% @&flour}, and @yeast{1% @&flour}.
    ```
+   
+   <TryInPlayground demo="relative-bread" filename="bread.gram" title="Bread Dough" code={relativeBreadExample} />
    
    :::tip
    You can also define an intermediate variable (e.g., a mixture) using `->&dough` and then calculate a relative quantity against it using `&dough` (e.g., `@salt{2% &dough}`). The syntax naturally follows how you reference items in Gram!
@@ -110,9 +119,19 @@ While relative quantities are great for *designing* dynamic recipes, professiona
 
 If you have a standard recipe with absolute weights, you can use the **baker's percentage modifier** (`*`) to explicitly tell Gram: *"This ingredient is the 100% reference point."*
 
-```gram
+```gram title="bakers-math.gram"
 [Add] @*flour{500g}, @water{350g} and @salt{10g}.
 ```
+
+<TryInPlayground
+  demo="bakers-math"
+  filename="bakers-math.gram"
+  title="Country Dough"
+  code={`## Country Dough
+
+[Add] @*flour{500g}, @water{350g} and @salt{10g}.`}
+  options={{ bakersMath: true }}
+/>
 
 The parsed recipe will automatically compute these percentages for any frontend to display. 
 

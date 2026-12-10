@@ -7,6 +7,7 @@ export interface HomepageCopy {
 	heroPlayground: string;
 
 	recipeFileName: string;
+	recipeTitle: string;
 	recipeCode: string;
 
 	whyGram: string;
@@ -40,16 +41,29 @@ export interface HomepageCopy {
 	tabModulesDesc: string;
 	tabModulesLink: string;
 	tryPlaygroundBtn: string;
+	openInPlayground: string;
 
 	tabInput: string;
 	tabOutput: string;
 
+	nutritionFileName: string;
+	nutritionTitle: string;
 	nutritionInput: string;
 	nutritionOutput: string;
+	nutritionDb: string;
+	scheduleFileName: string;
 	scheduleInput: string;
 	scheduleOutput: string;
+	scaleFileName: string;
+	scaleTitle: string;
 	scaleInput: string;
 	scaleOutput: string;
+	scaleDb: string;
+	modulesFileName: string;
+	modulesTitle: string;
+	modulesBaseFileName: string;
+	modulesBaseCode: string;
+	modulesCurdFileName: string;
 	modulesInput: string;
 	modulesOutput: string;
 
@@ -78,6 +92,7 @@ export const homepageCopy: Record<"en" | "fr", HomepageCopy> = {
 		heroPlayground: "Playground",
 
 		recipeFileName: "lemon-curd.gram",
+		recipeTitle: "Lemon Curd",
 		recipeCode: `## Lemon Curd
 
 [Mix] Whisk the @lemon juice{1/2 cup}<@lemons{3}, @eggs{3}, and @sugar{120% @&lemon juice} in a #saucepan{}. ->&base
@@ -161,11 +176,58 @@ export const homepageCopy: Record<"en" | "fr", HomepageCopy> = {
 			"Import shared base preparations with @use. Gram resolves dependencies, inlines preparation steps into the recipe, and scales quantities automatically.",
 		tabModulesLink: "/docs/how-to/organize-modular-recipes",
 		tryPlaygroundBtn: "Try it in the Playground",
+		openInPlayground: "Open in Playground",
 
 		tabInput: "Gram source",
 		tabOutput: "Compiled JSON",
 
+		nutritionFileName: "chantilly.gram",
+		nutritionTitle: "Chantilly Cream",
 		nutritionInput: `---\nportions: 4\n---\n\n## Chantilly Cream\n\n[Whisk] The @heavy cream{1 cup} and @powdered sugar{2 tbsp} until ={soft peaks} form.\n\n[Fold] Gently incorporate the @vanilla extract{1 tsp}.`,
+		nutritionDb: `heavy-cream:
+  name: Heavy Cream
+  aliases: [heavy cream]
+  physical:
+    density: 1.0
+  nutrition:
+    calories: 340
+    fat: 36
+    sat_fat: 23
+    carbs: 2.8
+    sugar: 2.8
+    fiber: 0
+    protein: 2.1
+    sodium: 27
+
+powdered-sugar:
+  name: Powdered Sugar
+  aliases: [powdered sugar]
+  physical:
+    density: 0.51
+  nutrition:
+    calories: 389
+    fat: 0
+    sat_fat: 0
+    carbs: 99.8
+    sugar: 97.8
+    fiber: 0
+    protein: 0
+    sodium: 2
+
+vanilla-extract:
+  name: Vanilla Extract
+  aliases: [vanilla extract]
+  physical:
+    density: 0.81
+  nutrition:
+    calories: 288
+    fat: 0.1
+    sat_fat: 0
+    carbs: 12.6
+    sugar: 12.6
+    fiber: 0
+    protein: 0.1
+    sodium: 9`,
 		nutritionOutput: JSON.stringify(
 			{
 				shopping_list: [
@@ -202,6 +264,7 @@ export const homepageCopy: Record<"en" | "fr", HomepageCopy> = {
 			2,
 		),
 
+		scheduleFileName: "lemon-tart.gram",
 		scheduleInput: `---\ntitle: Lemon Tart\n---\n\n## Dough ->&dough ~{-1d}\n\n[Mix] Rub the @flour{250g} with @butter{125g} for ~{10min}.\n\n[Chill] Let the dough rest for ~_{8-24h}.\n\n## Tart\n\n[Bake] Line the #tart ring{} with the &dough and blind bake for ~{20min}.`,
 		scheduleOutput: JSON.stringify(
 			{
@@ -244,7 +307,84 @@ export const homepageCopy: Record<"en" | "fr", HomepageCopy> = {
 			2,
 		),
 
+		scaleFileName: "country-loaf.gram",
+		scaleTitle: "Country Loaf",
 		scaleInput: `## Country Loaf\n\n[Mix] The @*bread flour{400g}, @whole wheat flour{100g}, @water{75% @&bread flour}, @salt{2% @&bread flour}, @levain{20% @&bread flour}, and @rosemary{1 sprig / 200g @&bread flour}.`,
+		scaleDb: `bread-flour:
+  name: Bread Flour
+  aliases: [bread flour]
+  physical:
+    density: 0.6
+  nutrition:
+    calories: 361
+    carbs: 72.5
+    protein: 12.7
+    fat: 1.5
+    sugar: 0.3
+    sat_fat: 0.2
+    fiber: 2.4
+    sodium: 2
+
+whole-wheat-flour:
+  name: Whole Wheat Flour
+  aliases: [whole wheat flour]
+  physical:
+    density: 0.58
+  nutrition:
+    calories: 340
+    carbs: 72
+    protein: 13.2
+    fat: 2.5
+    sugar: 0.4
+    sat_fat: 0.4
+    fiber: 10.7
+    sodium: 2
+
+water:
+  name: Water
+  physical:
+    density: 1.0
+  nutrition:
+    calories: 0
+    carbs: 0
+    protein: 0
+    fat: 0
+    sodium: 4
+
+salt:
+  name: Salt
+  physical:
+    density: 1.2
+  nutrition:
+    calories: 0
+    carbs: 0
+    protein: 0
+    fat: 0
+    sodium: 38758
+
+levain:
+  name: Levain
+  physical:
+    density: 0.85
+  nutrition:
+    calories: 180
+    carbs: 36
+    protein: 6.5
+    fat: 0.8
+    fiber: 1.4
+    sodium: 2
+
+rosemary:
+  name: Rosemary
+  physical:
+    unit_weight: 2
+  nutrition:
+    calories: 131
+    carbs: 20.7
+    protein: 3.3
+    fat: 5.9
+    fiber: 14.1
+    sodium: 26`,
 		scaleOutput: JSON.stringify(
 			{
 				shopping_list: [
@@ -315,7 +455,12 @@ export const homepageCopy: Record<"en" | "fr", HomepageCopy> = {
 			2,
 		),
 
-		modulesInput: `@use "./bases/shortcrust.gram" as &crust\n\n## Lemon Tart\n\n[Line] The #tart ring{} with the &crust{250g}.\n\n[Bake] Blind bake for ~_oven{18min} at ^{350°F}.\n\n[Fill] Pour in the @lemon curd{300g}.`,
+		modulesFileName: "lemon-tart.gram",
+		modulesTitle: "Lemon Tart",
+		modulesBaseFileName: "bases/shortcrust.gram",
+		modulesBaseCode: `---\ntitle: Shortcrust\n---\n\n## Shortcrust\n\n[Mix] Rub the @flour{250g}, @butter{125g}, @powdered sugar{90g}, and @water{35g} until smooth.`,
+		modulesCurdFileName: "bases/lemon-curd.gram",
+		modulesInput: `@use "./bases/shortcrust.gram" as &crust\n@use "./bases/lemon-curd.gram" as &curd\n\n## Lemon Tart\n\n[Line] The #tart ring{} with the &crust{250g}.\n\n[Bake] Blind bake for ~_oven{18min} at ^{350°F}.\n\n[Fill] Pour in the &curd.`,
 		modulesOutput: JSON.stringify(
 			{
 				modules: [
@@ -323,6 +468,11 @@ export const homepageCopy: Record<"en" | "fr", HomepageCopy> = {
 						binding: "crust",
 						uri: "./bases/shortcrust.gram",
 						scaleFactor: 0.5,
+						mode: "inline",
+					},
+					{
+						binding: "curd",
+						uri: "./bases/lemon-curd.gram",
 						mode: "inline",
 					},
 				],
@@ -345,7 +495,7 @@ export const homepageCopy: Record<"en" | "fr", HomepageCopy> = {
 						title: "Lemon Tart",
 						ingredients: [
 							{ type: "reference", id: "crust", qty: 250, unit: "g" },
-							{ id: "lemon-curd", qty: 300, unit: "g" },
+							{ type: "reference", id: "curd" },
 						],
 					},
 				],
@@ -380,6 +530,7 @@ export const homepageCopy: Record<"en" | "fr", HomepageCopy> = {
 		heroPlayground: "Playground",
 
 		recipeFileName: "cremeux-citron.gram",
+		recipeTitle: "Crémeux Citron",
 		recipeCode: `## Crémeux Citron
 
 [Mélanger] Fouetter le @jus de citron{100 g}<@citrons{3}, les @œufs{3}, et le @sucre{120% @&jus de citron} dans une #casserole{}. ->&base
@@ -462,11 +613,58 @@ export const homepageCopy: Record<"en" | "fr", HomepageCopy> = {
 			"Importez vos préparations de base avec @use. Gram résout les dépendances, imbrique les étapes dans la recette et adapte automatiquement les quantités au besoin.",
 		tabModulesLink: "/fr/docs/how-to/organize-modular-recipes",
 		tryPlaygroundBtn: "Tester dans le Playground",
+		openInPlayground: "Ouvrir dans le Playground",
 
 		tabInput: "Source Gram",
 		tabOutput: "JSON compilé",
 
+		nutritionFileName: "chantilly.gram",
+		nutritionTitle: "Crème Chantilly",
 		nutritionInput: `---\nportions: 4\n---\n\n## Crème Chantilly\n\n[Fouetter] La @crème liquide{1 tasse} et le @sucre glace{2 c.à.s} jusqu'à obtenir un ={bec d'oiseau}.\n\n[Incorporer] Ajouter délicatement l'@extrait de vanille{1 c.à.c}.`,
+		nutritionDb: `creme-liquide:
+  name: Crème liquide
+  aliases: [crème liquide, creme liquide]
+  physical:
+    density: 1.0
+  nutrition:
+    calories: 340
+    fat: 36
+    sat_fat: 23
+    carbs: 2.8
+    sugar: 2.8
+    fiber: 0
+    protein: 2.1
+    sodium: 27
+
+sucre-glace:
+  name: Sucre glace
+  aliases: [sucre glace]
+  physical:
+    density: 0.51
+  nutrition:
+    calories: 389
+    fat: 0
+    sat_fat: 0
+    carbs: 99.8
+    sugar: 97.8
+    fiber: 0
+    protein: 0
+    sodium: 2
+
+extrait-de-vanille:
+  name: Extrait de vanille
+  aliases: [extrait de vanille]
+  physical:
+    density: 0.81
+  nutrition:
+    calories: 288
+    fat: 0.1
+    sat_fat: 0
+    carbs: 12.6
+    sugar: 12.6
+    fiber: 0
+    protein: 0.1
+    sodium: 9`,
 		nutritionOutput: JSON.stringify(
 			{
 				shopping_list: [
@@ -503,6 +701,7 @@ export const homepageCopy: Record<"en" | "fr", HomepageCopy> = {
 			2,
 		),
 
+		scheduleFileName: "tarte-citron.gram",
 		scheduleInput: `---\ntitle: Tarte au citron\n---\n\n## Pâte ->&pâte ~{-1d}\n\n[Sabler] Sabler la @farine{250g} avec le @beurre{125g} pendant ~{10min}.\n\n[Reposer] Laisser reposer la pâte pendant ~_{8-24h}.\n\n## Tarte\n\n[Cuire] Foncer le #cercle à tarte{} avec la &pâte et cuire à blanc pendant ~{20min}.`,
 		scheduleOutput: JSON.stringify(
 			{
@@ -545,7 +744,84 @@ export const homepageCopy: Record<"en" | "fr", HomepageCopy> = {
 			2,
 		),
 
+		scaleFileName: "pain-de-campagne.gram",
+		scaleTitle: "Pain de Campagne",
 		scaleInput: `## Pain de Campagne\n\n[Mélanger] La @*farine T65{400g}, la @farine complète{100g}, l'@eau{75% @&farine T65}, le @sel{2% @&farine T65}, le @levain{20% @&farine T65}, et le @romarin{1 branche / 200g @&farine T65}.`,
+		scaleDb: `farine-t65:
+  name: Farine T65
+  aliases: [farine T65, farine t65]
+  physical:
+    density: 0.6
+  nutrition:
+    calories: 361
+    carbs: 72.5
+    protein: 12.7
+    fat: 1.5
+    sugar: 0.3
+    sat_fat: 0.2
+    fiber: 2.4
+    sodium: 2
+
+farine-complete:
+  name: Farine complète
+  aliases: [farine complète, farine complete]
+  physical:
+    density: 0.58
+  nutrition:
+    calories: 340
+    carbs: 72
+    protein: 13.2
+    fat: 2.5
+    sugar: 0.4
+    sat_fat: 0.4
+    fiber: 10.7
+    sodium: 2
+
+eau:
+  name: Eau
+  physical:
+    density: 1.0
+  nutrition:
+    calories: 0
+    carbs: 0
+    protein: 0
+    fat: 0
+    sodium: 4
+
+sel:
+  name: Sel
+  physical:
+    density: 1.2
+  nutrition:
+    calories: 0
+    carbs: 0
+    protein: 0
+    fat: 0
+    sodium: 38758
+
+levain:
+  name: Levain
+  physical:
+    density: 0.85
+  nutrition:
+    calories: 180
+    carbs: 36
+    protein: 6.5
+    fat: 0.8
+    fiber: 1.4
+    sodium: 2
+
+romarin:
+  name: Romarin
+  physical:
+    unit_weight: 2
+  nutrition:
+    calories: 131
+    carbs: 20.7
+    protein: 3.3
+    fat: 5.9
+    fiber: 14.1
+    sodium: 26`,
 		scaleOutput: JSON.stringify(
 			{
 				shopping_list: [
@@ -616,7 +892,12 @@ export const homepageCopy: Record<"en" | "fr", HomepageCopy> = {
 			2,
 		),
 
-		modulesInput: `@use "./bases/pate-sablee.gram" as &pâte\n\n## Tarte Citron\n\n[Foncer] Le #cercle à tarte{} avec la &pâte{250g}.\n\n[Cuire à blanc] Cuire au four pendant ~_four{18min} à ^{175°C}.\n\n[Garnir] Verser le @crémeux citron{300g}.`,
+		modulesFileName: "tarte-citron.gram",
+		modulesTitle: "Tarte Citron",
+		modulesBaseFileName: "bases/pate-sablee.gram",
+		modulesBaseCode: `---\ntitle: Pâte Sablée\n---\n\n## Pâte Sablée\n\n[Sabler] La @farine{250g}, le @beurre{125g}, le @sucre glace{90g} et l'@eau{35g}.`,
+		modulesCurdFileName: "bases/cremeux-citron.gram",
+		modulesInput: `@use "./bases/pate-sablee.gram" as &pâte\n@use "./bases/cremeux-citron.gram" as &crémeux\n\n## Tarte Citron\n\n[Foncer] Le #cercle à tarte{} avec la &pâte{250g}.\n\n[Cuire à blanc] Cuire au four pendant ~_four{18min} à ^{175°C}.\n\n[Garnir] Verser le &crémeux.`,
 		modulesOutput: JSON.stringify(
 			{
 				modules: [
@@ -624,6 +905,11 @@ export const homepageCopy: Record<"en" | "fr", HomepageCopy> = {
 						binding: "pate",
 						uri: "./bases/pate-sablee.gram",
 						scaleFactor: 0.5,
+						mode: "inline",
+					},
+					{
+						binding: "cremeux",
+						uri: "./bases/cremeux-citron.gram",
 						mode: "inline",
 					},
 				],
@@ -646,7 +932,7 @@ export const homepageCopy: Record<"en" | "fr", HomepageCopy> = {
 						title: "Tarte Citron",
 						ingredients: [
 							{ type: "reference", id: "pate", qty: 250, unit: "g" },
-							{ id: "cremeux-citron", qty: 300, unit: "g" },
+							{ type: "reference", id: "cremeux" },
 						],
 					},
 				],

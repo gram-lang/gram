@@ -4,6 +4,62 @@ description: "Choisir l'heure du service, obtenir le plan de marche d'une recett
 ---
 
 import { Steps, LinkCard, CardGrid } from '@astrojs/starlight/components';
+import TryInPlayground from '../../../../../components/TryInPlayground.astro';
+
+export const entremetsPlan = {
+  serveAt: "2026-10-17T20:00",
+  timeZone: "Europe/Paris",
+  from: "08:00",
+  to: "22:00",
+};
+
+export const entremetsFiles = {
+  "entremets.gram": `---
+title: Entremets pistache framboise
+portions: 6
+---
+
+@use "./bases/biscuit-pistache.gram" as &biscuit ~{-2d}
+@use "./bases/insert-framboise.gram" as &insert ~{-2d}
+@use "./bases/glacage-blanc.gram" as &glaçage
+
+## Mousse ->&mousse ~{-1d}
+
+[Monter] Monter la @crème{250g} avec le @sucre{30g} et le @lait{100g} au #batteur{} pendant ~{10min}.
+
+[Superposer] Le &biscuit, l'&insert et la mousse dans le #cercle{}(20 cm), puis congeler pendant ~_{12-48h}.
+
+## Finition
+
+[Démouler] Démouler l'entremets et le napper avec le &glaçage.
+
+[Décongeler] Laisser décongeler au réfrigérateur ~_{6h}.`,
+  "bases/biscuit-pistache.gram": `---
+title: Biscuit pistache
+---
+
+## Biscuit ->&biscuit
+
+[Mélanger] Les @pistaches{80g}, les @œufs{3} et le @sucre{60g}.
+
+[Cuire] À ^{180°C} pendant ~{12min}.`,
+  "bases/insert-framboise.gram": `---
+title: Insert framboise
+---
+
+## Insert ->&insert
+
+[Cuire] Cuire les @framboises{200g} et le @sucre{40g} pendant ~{5min}.
+
+[Congeler] Laisser prendre au congélateur pour ~_{12-72h}.`,
+  "bases/glacage-blanc.gram": `---
+title: Glaçage blanc
+---
+
+## Glaçage ->&glaçage
+
+[Chauffer] Chauffer le @chocolat blanc{150g} et la @crème{100g} pendant ~{5min}.`,
+};
 
 Vous souhaitez servir un entremets pistache-framboise samedi à 20 h. Il nécessite trois jours de préparation, un biscuit et un insert confectionnés deux jours à l'avance, un glaçage que vous avez peut-être déjà au congélateur, et vous ne cuisinez qu'entre 8 h et 22 h. Ce guide vous montre comment transformer une recette en un plan de marche concret à suivre en cuisine ou à intégrer dans votre agenda.
 
@@ -139,6 +195,16 @@ La recette décrit **comment** réaliser chaque étape. Le plan de marche, lui, 
    ```
 
    Le glaçage, en stock, n'apparaît dans aucun passage. Les horaires sont arrondis aux cinq minutes.
+
+   <TryInPlayground
+     demo="entremets-plan-de-marche"
+     label="Ouvrir ce plan de marche dans le Playground"
+     entry="entremets.gram"
+     view="runSheet"
+     stocked={["bases/glacage-blanc.gram"]}
+     plan={entremetsPlan}
+     files={entremetsFiles}
+   />
 
 4. ### Décrypter le plan de marche
 

@@ -1,0 +1,177 @@
+---
+import type { MiseEnPlaceMode, RestChoice } from "@gram-lang/kitchen";
+import type { Format, OutputId } from "@gram-lang/renderer";
+import type { PlaygroundOptions } from "./playground/settingsStorage";
+import type { DatabasePatch } from "./playground/shareState";
+import {
+	type PlaygroundLocale,
+	type PlaygroundPlanInput,
+	type PlaygroundScaleInput,
+	type PlaygroundUrlOptions,
+	buildPlaygroundUrl,
+} from "../lib/playground-url";
+
+interface CommonProps {
+	lang?: PlaygroundLocale;
+	demo?: string;
+	title?: string;
+	label?: string;
+	source?: string;
+	view?: OutputId;
+	format?: Format;
+	scale?: PlaygroundScaleInput;
+	stocked?: readonly string[];
+	plan?: PlaygroundPlanInput;
+	options?: Partial<PlaygroundOptions>;
+	schedule?: MiseEnPlaceMode;
+	rests?: RestChoice;
+	db?: string;
+	dbPatch?: DatabasePatch;
+}
+
+export type Props =
+	| (Pick<CommonProps, "lang" | "label" | "source" | "view"> & {
+			example: string;
+	  })
+	| (CommonProps & {
+			code: string;
+			filename?: string;
+	  })
+	| (CommonProps & {
+			files: Record<string, string>;
+			entry?: string;
+			active?: string;
+	  });
+
+const props = Astro.props;
+
+const pathname = Astro.url.pathname;
+const detectedLang: PlaygroundLocale =
+	props.lang ??
+	(pathname.startsWith("/fr/") ||
+	pathname === "/fr" ||
+	Astro.currentLocale === "fr"
+		? "fr"
+		: "en");
+
+const urlOptions: PlaygroundUrlOptions =
+	"example" in props
+		? {
+				example: props.example,
+				lang: detectedLang,
+				...(props.view && { view: props.view }),
+			}
+		: "code" in props
+			? {
+					code: props.code,
+					...(props.filename && { filename: props.filename }),
+					...(props.demo && { demo: props.demo }),
+					...(props.title && { title: props.title }),
+					lang: detectedLang,
+					...(props.view && { view: props.view }),
+					...(props.format && { format: props.format }),
+					...(props.scale !== undefined && { scale: props.scale }),
+					...(props.stocked && { stocked: props.stocked }),
+					...(props.plan && { plan: props.plan }),
+					...(props.options && { options: props.options }),
+					...(props.schedule && { schedule: props.schedule }),
+					...(props.rests && { rests: props.rests }),
+					...(props.db !== undefined && { db: props.db }),
+					...(props.dbPatch && { dbPatch: props.dbPatch }),
+				}
+			: {
+					files: props.files,
+					...(props.entry && { entry: props.entry }),
+					...(props.active && { active: props.active }),
+					...(props.demo && { demo: props.demo }),
+					...(props.title && { title: props.title }),
+					lang: detectedLang,
+					...(props.view && { view: props.view }),
+					...(props.format && { format: props.format }),
+					...(props.scale !== undefined && { scale: props.scale }),
+					...(props.stocked && { stocked: props.stocked }),
+					...(props.plan && { plan: props.plan }),
+					...(props.options && { options: props.options }),
+					...(props.schedule && { schedule: props.schedule }),
+					...(props.rests && { rests: props.rests }),
+					...(props.db !== undefined && { db: props.db }),
+					...(props.dbPatch && { dbPatch: props.dbPatch }),
+				};
+
+const href = buildPlaygroundUrl(urlOptions);
+const defaultLabel =
+	detectedLang === "fr" ? "Tester dans le Playground" : "Try in Playground";
+const label = props.label ?? defaultLabel;
+const eventSource = props.source ?? pathname;
+---
+
+<div class="try-in-playground not-content" data-try-in-playground>
+	<a
+		href={href}
+		class="try-in-playground-link"
+		data-umami-event="open-in-playground"
+		data-umami-event-source={eventSource}
+	>
+		{label}<span aria-hidden="true"> &rarr;</span>
+	</a>
+</div>
+
+<script>
+	for (const wrapper of document.querySelectorAll<HTMLElement>(
+		"[data-try-in-playground]",
+	)) {
+		const link = wrapper.querySelector<HTMLAnchorElement>(
+			".try-in-playground-link",
+		);
+		const prev = wrapper.previousElementSibling;
+		if (!link || !prev) continue;
+
+		const target = prev.matches(".code-tabs")
+			? prev.querySelector<HTMLElement>(".tablist-wrapper")
+			: prev.matches("[data-nova-code-container][data-nova-code-title]")
+				? prev.querySelector<HTMLElement>(":scope > div:first-child")
+				: null;
+
+		if (!target) continue;
+		target.classList.add("has-playground-link");
+		link.classList.add("is-docked");
+		target.append(link);
+		wrapper.remove();
+	}
+</script>
+
+<style>
+	.try-in-playground {
+		margin: 0.5rem 0 1.25rem;
+		display: flex;
+		justify-content: flex-start;
+	}
+
+	.try-in-playground-link {
+		font-family: var(--sl-font);
+		font-size: 0.85rem;
+		font-weight: 600;
+		line-height: 1.3;
+		color: var(--sl-color-gray-2);
+		text-decoration: none;
+		white-space: nowrap;
+		flex-shrink: 0;
+		transition: color 0.15s ease;
+	}
+
+	.try-in-playground-link.is-docked {
+		font-size: 0.8rem;
+	}
+
+	.try-in-playground-link:hover {
+		color: var(--sl-color-text-accent);
+		text-decoration: underline;
+		text-underline-offset: 3px;
+	}
+
+	.try-in-playground-link:focus-visible {
+		outline: 2px solid var(--sl-color-accent);
+		outline-offset: 3px;
+		border-radius: 2px;
+	}
+</style>

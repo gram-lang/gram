@@ -4,6 +4,7 @@ description: "Référence rapide de la syntaxe Gram : ingrédients, matériel, m
 ---
 
 import { CardGrid, LinkCard } from '@astrojs/starlight/components';
+import TryInPlayground from '../../../../../../components/TryInPlayground.astro';
 
 Un guide de référence rapide de la syntaxe et des notations du langage Gram.
 
@@ -71,6 +72,46 @@ Les ancres de rétroplanning programment des préparations à l'avance :
 | Syntaxe | Exemple | Rôle |
 | :--- | :--- | :--- |
 | `~{-temps}` | `## Levain-chef ~{-1d}` | Indique au planificateur que cette section doit être achevée 1 jour avant le service. |
+
+## Exemple récapitulatif
+
+Voici une recette courte qui réunit modificateurs, quantités relatives, ingrédient composite, température, états attendus et temps passifs :
+
+```gram title="brioches-agrumes.gram"
+---
+title: Brioches aux agrumes
+portions: 8
+---
+
+## Pâte ->&pâte ~{-1d}
+
+[Pétrir] Mélanger la @*farine{400 g}, le @lait{55% @&farine}, les @œufs{2}, le @sucre{12% @&farine}, le @sel{2% @&farine} et le @zeste de citron{1 c.à.s}<@citron au #robot{} pendant ~{8 min} jusqu'à obtenir une pâte ={lisse et élastique}.
+
+[Incorporer] Ajouter le @beurre{30% @&farine}(pommade, en dés) et l'@?extrait de vanille{1 c.à.c}, puis laisser pointer au frais pendant ~_{12-16h}.
+
+## Cuisson
+
+[Façonner] Diviser la &pâte en 8 boules, laisser pousser ~_{1 h}, puis cuire à ^{175°C}(chaleur tournante) pendant ~_four{18 min} jusqu'à coloration ={bien dorée}.
+```
+
+<TryInPlayground
+  demo="brioches-agrumes"
+  filename="brioches-agrumes.gram"
+  code={`---
+title: Brioches aux agrumes
+portions: 8
+---
+
+## Pâte ->&pâte ~{-1d}
+
+[Pétrir] Mélanger la @*farine{400 g}, le @lait{55% @&farine}, les @œufs{2}, le @sucre{12% @&farine}, le @sel{2% @&farine} et le @zeste de citron{1 c.à.s}<@citron au #robot{} pendant ~{8 min} jusqu'à obtenir une pâte ={lisse et élastique}.
+
+[Incorporer] Ajouter le @beurre{30% @&farine}(pommade, en dés) et l'@?extrait de vanille{1 c.à.c}, puis laisser pointer au frais pendant ~_{12-16h}.
+
+## Cuisson
+
+[Façonner] Diviser la &pâte en 8 boules, laisser pousser ~_{1 h}, puis cuire à ^{175°C}(chaleur tournante) pendant ~_four{18 min} jusqu'à coloration ={bien dorée}.`}
+/>
 
 ## Ressources associées
 

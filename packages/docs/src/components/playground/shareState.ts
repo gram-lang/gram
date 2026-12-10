@@ -13,6 +13,7 @@ import {
 export const SHARE_DEFAULT_FILE = "/recipe.gram";
 export const LONG_URL_THRESHOLD_BYTES = 8 * 1024;
 export const SHARE_SHORT_ID_RE = /^[A-Za-z0-9_-]{8,16}$/;
+export const SHARE_DEMO_ID_RE = /^[a-z0-9][a-z0-9-]{0,63}$/;
 export const DEFAULT_SHARE_ENDPOINT = "/api/share";
 
 const MAX_ENCODED_CHARS = 256 * 1024;
@@ -117,6 +118,7 @@ export interface DecodedV1State {
 export type DecodedHash =
 	| { kind: "none" }
 	| { kind: "example"; id: string; view?: string }
+	| { kind: "demo"; id: string }
 	| { kind: "short"; id: string }
 	| { kind: "v1"; state: DecodedV1State }
 	| { kind: "invalid" };
@@ -788,7 +790,36 @@ export async function fetchShortShare(
 	}
 }
 
-/** Decodes a URL hash fragment (`#s=...`, `#v1=...`, or `#example=...`). */
+/**
+ * Loads a static build-time demo payload from `/examples/demos/:id.json`.
+ */
+export async function fetchDemoShare(
+	id: string,
+	options: {
+		baseUrl?: string;
+		timeoutMs?: number;
+		fetchImpl?: typeof fetch;
+	} = {},
+): Promise<DecodedV1State | null> {
+	if (!SHARE_DEMO_ID_RE.test(id)) return null;
+	const base = options.baseUrl ?? "/";
+	const normalizedBase = base.endsWith("/") ? base : `${base}/`;
+	const fetchImpl = options.fetchImpl ?? globalThis.fetch;
+	if (!fetchImpl) return null;
+	try {
+		const res = await fetchImpl(
+			`${normalizedBase}examples/demos/${encodeURIComponent(id)}.json`,
+			{ signal: AbortSignal.timeout(options.timeoutMs ?? 5000) },
+		);
+		if (!res.ok) return null;
+		const data: unknown = await res.json();
+		return parseSharePayload(data);
+	} catch {
+		return null;
+	}
+}
+
+/** Decodes a URL hash fragment (`#s=...`, `#v1=...`, `#demo=...`, or `#example=...`). */
 export async function decodeShareHash(hash: string): Promise<DecodedHash> {
 	const trimmed = hash.trim();
 	if (!trimmed || trimmed === "#") {
@@ -818,6 +849,12 @@ export async function decodeShareHash(hash: string): Promise<DecodedHash> {
 		const state = parseSharePayload(parsed);
 		if (!state) return { kind: "invalid" };
 		return { kind: "v1", state };
+	}
+
+	if (body.startsWith("demo=")) {
+		const id = body.slice(5).trim();
+		if (!SHARE_DEMO_ID_RE.test(id)) return { kind: "invalid" };
+		return { kind: "demo", id };
 	}
 
 	if (body.startsWith("example=")) {

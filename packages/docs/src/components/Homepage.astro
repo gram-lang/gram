@@ -8,6 +8,7 @@ import FeaturePanel from "./FeaturePanel.astro";
 import NewsletterConfirmedBanner from "./NewsletterConfirmedBanner.astro";
 import NewsletterForm from "./NewsletterForm.astro";
 import { GRAM_VERSION } from "../lib/gram-version";
+import { buildHomepagePlaygroundUrls } from "../lib/homepage-playground";
 import { getHomeOgSlug, ogPathFromSlug } from "../lib/og/catalog";
 import { getHomepageAnnouncement } from "../lib/releases";
 import type { NutrientKey } from "@gram-lang/analyzer";
@@ -15,6 +16,7 @@ import { nutritionRows } from "@gram-lang/renderer";
 import { getDictionary } from "@gram-lang/i18n";
 
 const { lang, t } = Astro.props;
+const playgroundUrls = buildHomepagePlaygroundUrls(lang, t);
 const allPosts = await getCollection("blog");
 const announcement = getHomepageAnnouncement(allPosts, lang, GRAM_VERSION);
 const announcementMinor = announcement?.version.replace(/\.0$/, "");
@@ -117,6 +119,16 @@ const mockNutrientRows = portionRows
           <div class="code-block" role="region" aria-label={t.recipeFileName || "recipe.gram"}>
             <div class="code-header">
               <span class="filename">{t.recipeFileName || "recipe.gram"}</span>
+              <a
+                href={playgroundUrls.hero}
+                class="playground-link"
+                data-umami-event="open-in-playground"
+                data-umami-event-source="hero"
+              >
+                {t.openInPlayground}
+                <span class="sr-only">: {t.recipeFileName || "recipe.gram"}</span>
+                <span aria-hidden="true"> &rarr;</span>
+              </a>
             </div>
             <Code code={t.recipeCode} lang={gramLang} themes={codeThemes} />
           </div>
@@ -198,6 +210,9 @@ const mockNutrientRows = portionRows
               desc={t.tabModulesDesc}
               link={t.tabModulesLink}
               learnMoreText={t.learnMore}
+              filename={t.modulesFileName}
+              playgroundHref={playgroundUrls.modules}
+              playgroundLabel={t.openInPlayground}
               inputCode={t.modulesInput}
               outputCode={t.modulesOutput}
               gramLang={gramLang}
@@ -205,50 +220,55 @@ const mockNutrientRows = portionRows
             >
               <div class="modern-mockup-card rendered-recipe-mock" role="region" aria-label={lang === "fr" ? "Recette modulaire assemblée" : "Composed modular recipe"}>
                 <!-- Section 1 : Base importée (inlinée et mise à l'échelle) -->
-                <div class="rendered-section">
+                <div class="rendered-section is-imported">
                   <div class="rendered-section-header">
-                    <h4>{lang === "fr" ? "Pâte Sablée" : "Crust"}</h4>
-                    <span class="rendered-module-badge">
-                      📦 {lang === "fr" ? "bases/pate-sablee.gram" : "bases/shortcrust.gram"} &rarr; {lang === "fr" ? "pâte" : "crust"} (×0.5)
+                    <h4>{lang === "fr" ? "Pâte Sablée" : "Shortcrust"}</h4>
+                    <span class="rendered-module-meta">
+                      <span class="rendered-module-file">{lang === "fr" ? "bases/pate-sablee.gram" : "bases/shortcrust.gram"}</span>
+                      <span class="rendered-scale-badge">×0.5</span>
                     </span>
                   </div>
                   <ol class="gram-steps">
                     <li>
                       <span class="action">{lang === "fr" ? "Sabler" : "Mix"}</span>
-                      {lang === "fr" ? "La " : "The "}<strong
-                        >{lang === "fr" ? "farine" : "flour"}</strong
-                      > (125g), {lang === "fr" ? "le " : ""}<strong
-                        >{lang === "fr" ? "beurre" : "butter"}</strong
-                      > (62.5g), {lang === "fr" ? "le " : ""}<strong
-                        >{lang === "fr" ? "sucre glace" : "powdered sugar"}</strong
-                      > (45g){lang === "fr" ? " et l'" : ", and "}<strong
-                        >{lang === "fr" ? "eau" : "water"}</strong
-                      > (17.5g).
+                      {lang === "fr" ? "La " : "The "}<strong>{lang === "fr" ? "farine" : "flour"}</strong> (125 g), {lang === "fr" ? "le " : ""}<strong>{lang === "fr" ? "beurre" : "butter"}</strong> (62.5 g), {lang === "fr" ? "le " : ""}<strong>{lang === "fr" ? "sucre glace" : "powdered sugar"}</strong> (45 g){lang === "fr" ? " et l'" : ", and "}<strong>{lang === "fr" ? "eau" : "water"}</strong> (17.5 g).
                     </li>
                   </ol>
                 </div>
 
-                <!-- Section 2 : Recette hôte -->
+                <!-- Section 2 : Deuxième base importée (inlinée) -->
+                <div class="rendered-section is-imported">
+                  <div class="rendered-section-header">
+                    <h4>{lang === "fr" ? "Crémeux Citron" : "Lemon Curd"}</h4>
+                    <span class="rendered-module-meta">
+                      <span class="rendered-module-file">{lang === "fr" ? "bases/cremeux-citron.gram" : "bases/lemon-curd.gram"}</span>
+                    </span>
+                  </div>
+                  <ol class="gram-steps">
+                    <li>
+                      <span class="action">{lang === "fr" ? "Cuire" : "Cook"}</span>
+                      {lang === "fr" ? "Le " : "The "}<strong>{lang === "fr" ? "jus de citron" : "lemon juice"}</strong>{lang === "fr" ? " (100 g), les " : " (1/2 cup), "}<strong>{lang === "fr" ? "œufs" : "eggs"}</strong> (3), {lang === "fr" ? "le " : ""}<strong>{lang === "fr" ? "sucre" : "sugar"}</strong>{lang === "fr" ? " (120 g) et le " : " (148 g), and "}<strong>{lang === "fr" ? "beurre" : "butter"}</strong> (120 g).
+                    </li>
+                  </ol>
+                </div>
+
+                <!-- Section 3 : Recette hôte -->
                 <div class="rendered-section">
                   <div class="rendered-section-header">
                     <h4>{lang === "fr" ? "Tarte Citron" : "Lemon Tart"}</h4>
                   </div>
-                  <ol class="gram-steps" start="2">
+                  <ol class="gram-steps">
                     <li>
                       <span class="action">{lang === "fr" ? "Foncer" : "Line"}</span>
-                      {lang === "fr" ? "Le cercle à tarte avec la " : "The tart ring with "}<strong
-                        >{lang === "fr" ? "pâte" : "&crust"}</strong
-                      > (250g).
+                      {lang === "fr" ? "Le cercle à tarte avec la " : "The tart ring with the "}<span class="rendered-ref">{lang === "fr" ? "pâte" : "crust"}</span> (250 g).
                     </li>
                     <li>
                       <span class="action">{lang === "fr" ? "Cuire" : "Bake"}</span>
-                      {lang === "fr" ? "Au four pendant " : "Blind bake for "}<strong>18min</strong> {lang === "fr" ? "à " : "at "}<strong>175°C</strong>.
+                      {lang === "fr" ? "Au four pendant " : "Blind bake for "}<strong>18 min</strong> {lang === "fr" ? "à " : "at "}<strong>{lang === "fr" ? "175°C" : "350°F"}</strong>.
                     </li>
                     <li>
                       <span class="action">{lang === "fr" ? "Garnir" : "Fill"}</span>
-                      {lang === "fr" ? "Verser le " : "Pour in the "}<strong
-                        >{lang === "fr" ? "crémeux citron" : "lemon curd"}</strong
-                      > (300g).
+                      {lang === "fr" ? "Verser le " : "Pour in the "}<span class="rendered-ref">{lang === "fr" ? "crémeux" : "curd"}</span>.
                     </li>
                   </ol>
                 </div>
@@ -267,6 +287,9 @@ const mockNutrientRows = portionRows
               desc={t.tabScheduleDesc}
               link={t.tabScheduleLink}
               learnMoreText={t.learnMore}
+              filename={t.scheduleFileName}
+              playgroundHref={playgroundUrls.schedule}
+              playgroundLabel={t.openInPlayground}
               inputCode={t.scheduleInput}
               outputCode={t.scheduleOutput}
               gramLang={gramLang}
@@ -331,6 +354,9 @@ const mockNutrientRows = portionRows
               desc={t.tabScaleDesc}
               link={t.tabScaleLink}
               learnMoreText={t.learnMore}
+              filename={t.scaleFileName}
+              playgroundHref={playgroundUrls.scale}
+              playgroundLabel={t.openInPlayground}
               inputCode={t.scaleInput}
               outputCode={t.scaleOutput}
               gramLang={gramLang}
@@ -405,6 +431,9 @@ const mockNutrientRows = portionRows
               desc={t.tabNutritionDesc}
               link={t.tabNutritionLink}
               learnMoreText={t.learnMore}
+              filename={t.nutritionFileName}
+              playgroundHref={playgroundUrls.nutrition}
+              playgroundLabel={t.openInPlayground}
               inputCode={t.nutritionInput}
               outputCode={t.nutritionOutput}
               gramLang={gramLang}
@@ -825,6 +854,8 @@ const mockNutrientRows = portionRows
     height: 42px;
     display: flex;
     align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
   }
 
   .filename {
@@ -833,6 +864,31 @@ const mockNutrientRows = portionRows
     font-variant-ligatures: none;
     font-size: 0.85rem;
     font-weight: bold;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .playground-link {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--sl-color-gray-2);
+    text-decoration: none;
+    white-space: nowrap;
+    flex-shrink: 0;
+    transition: color 0.15s ease;
+  }
+
+  .playground-link:hover {
+    color: var(--sl-color-text-accent);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .playground-link:focus-visible {
+    outline: 2px solid var(--sl-color-accent);
+    outline-offset: 3px;
+    border-radius: 2px;
   }
 
   .code-block pre {
@@ -1328,50 +1384,83 @@ const mockNutrientRows = portionRows
 
   /* Rendered Modular Recipe Mockup */
   .rendered-recipe-mock {
-    padding: 1.25rem 1.5rem;
+    padding: 1.15rem 1.25rem;
     display: flex;
     flex-direction: column;
-    gap: 1.25rem;
+    gap: 1.05rem;
+    font-size: 0.88rem;
   }
 
   .rendered-section {
-    border-left: 3px solid var(--sl-color-border);
-    padding-left: 1rem;
+    border-left: 2px solid var(--sl-color-border);
+    padding-left: 0.85rem;
   }
 
-  .rendered-section:first-child {
+  .rendered-section.is-imported {
     border-left-color: var(--sl-color-accent);
   }
 
   .rendered-section-header {
     display: flex;
-    align-items: center;
+    align-items: baseline;
     justify-content: space-between;
     flex-wrap: wrap;
-    gap: 0.5rem;
-    margin-bottom: 0.75rem;
+    gap: 0.3rem 0.6rem;
+    margin-bottom: 0.5rem;
   }
 
   .rendered-section-header h4 {
-    font-size: 1.05rem;
-    font-weight: 600;
+    font-size: 0.92rem;
+    font-weight: 700;
     color: var(--sl-color-white);
     margin: 0;
   }
 
-  .rendered-module-badge {
-    font-size: 0.75rem;
+  .rendered-module-meta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
     font-family: var(--sl-font-mono);
     font-variant-ligatures: none;
-    font-weight:700;
-    color: var(--sl-color-gray-2);
-    padding: 3px 8px;
-    border: 1px solid var(--sl-color-border);
+    font-size: 0.74rem;
+  }
+
+  .rendered-module-file {
+    color: var(--sl-color-gray-3);
+  }
+
+  .rendered-scale-badge {
+    color: var(--sl-color-text-accent);
+    font-weight: 700;
+    padding: 0 0.35rem;
+    border: 1px solid var(--sl-color-accent);
+    line-height: 1.35;
   }
 
   .rendered-recipe-mock .gram-steps {
-    padding-inline: 1.25rem 0.5rem;
+    list-style: none;
+    padding-inline: 0;
+    margin: 0;
+    line-height: 1.65;
+  }
+
+  .rendered-recipe-mock .gram-steps li {
+    margin-bottom: 0.6rem;
+  }
+
+  .rendered-recipe-mock .gram-steps li:last-child {
     margin-bottom: 0;
+  }
+
+  .rendered-recipe-mock .gram-steps .action {
+    font-size: 0.8em;
+    padding: 2px 5px;
+    margin-right: 6px;
+  }
+
+  .rendered-ref {
+    font-weight: 600;
+    color: var(--sl-color-text-accent);
   }
 
   #cli-init-cmd {

@@ -9,7 +9,7 @@ export async function getStaticPaths() {
 	const englishPosts = allPosts.filter((post) => post.data.locale === "en");
 
 	return englishPosts.map((post) => {
-		const slug = post.id.replace(/^en\//, "").replace(/\.md$/, "");
+		const slug = post.id.replace(/^en\//, "").replace(/\.mdx?$/, "");
 		return {
 			params: { slug },
 			props: { post, slug },

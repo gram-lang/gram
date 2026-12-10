@@ -5,6 +5,7 @@ description: "Un tutoriel pas à pas pour écrire une recette complète de tarte
 
 import { CodeTabs } from 'starlight-theme-nova/components';
 import { CardGrid, LinkCard } from '@astrojs/starlight/components';
+import TryInPlayground from '../../../../../components/TryInPlayground.astro';
 
 À vos fourneaux ! Dans ce tutoriel, vous allez rédiger une recette complète de **tarte au citron**.
 
@@ -319,6 +320,45 @@ portions: 8
 1. **[Verser]** Le 👉*crémeux* dans le 👉*fond cuit*. Réfrigérer pendant ⏳ 2 h (passif).
 ```
 </CodeTabs>
+
+<TryInPlayground
+  demo="premiere-recette"
+  filename="tarte-citron.gram"
+  code={`---
+title: Tarte au citron
+portions: 8
+---
+
+## Pâte sucrée ->&pâte sucrée{}
+
+[Mixer] Dans un #robot multifonction{}, la @farine{180 g}, le @sucre glace{55 g}, et le @sel{1/4 c.à.c}.
+
+[Sabler] Ajouter le @beurre{115 g}(froid, coupé en petits dés) et mélanger pendant ~{1-2 min} jusqu'à obtenir un mélange ={sableux}.
+
+[Incorporer] Ajouter l'@œuf{1}, l'@?extrait de vanille{1/2 c.à.c} et mélanger jusqu'à ce que la pâte ={forme une boule}.
+
+[Repos] Envelopper de #film alimentaire{} et laisser reposer au réfrigérateur pendant ~_{1 h}.
+
+## Crémeux au citron ->&crémeux
+
+[Fouetter] Dans une #casserole{}, le @zeste de citron{1 c.à.s}<@citron, le @jus de citron{120 g}<@citron{3}, le @sucre{125% @&jus de citron}, et les @œufs{3}.
+
+[Cuire] À ^{feu doux à moyen} pendant ~{8 min} jusqu'à ={la nappe}(un doigt passé sur le dos de la cuillère laisse une trace nette).
+
+[Émulsionner] Retirer du feu et incorporer le @beurre{120 g}(froid, en dés).
+
+## Cuisson du fond de tarte ->&fond cuit{}
+
+[Préchauffer] Le #four à ^{180°C}.
+
+[Étaler] La &pâte sucrée{} pendant ~{5 min} et la foncer dans un #cercle à tarte{}.
+
+[Cuire] Pendant ~_{20 min} jusqu'à coloration ={dorée}. Laisser refroidir.
+
+## Assemblage
+
+[Verser] Le &crémeux dans le &fond cuit{}. Réfrigérer pendant ~_{2 h}.`}
+/>
 
 ### Ce qu'a réalisé le compilateur
 

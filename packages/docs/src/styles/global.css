@@ -378,6 +378,14 @@ div[data-nova-code-container] > div:first-child:not(pre) {
 	color: var(--sl-color-gray-3) !important;
 }
 
+div[data-nova-code-container] > div:first-child.has-playground-link {
+	display: flex !important;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.75rem;
+	flex-wrap: wrap;
+}
+
 /* Code tabs harmonization */
 .sl-markdown-content .code-tabs.code-tabs-border {
 	border-color: var(--sl-color-gray-5) !important;
@@ -388,6 +396,25 @@ div[data-nova-code-container] > div:first-child:not(pre) {
 .sl-markdown-content .code-tabs [role="tablist"] {
 	border-bottom: 1px solid var(--sl-color-gray-5) !important;
 	background-color: var(--gram-code-chrome) !important;
+}
+
+.sl-markdown-content .code-tabs .tablist-wrapper.has-playground-link {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.75rem;
+	padding-right: 0.85rem;
+	background-color: var(--gram-code-chrome);
+	border-bottom: 1px solid var(--sl-color-gray-5);
+}
+
+.sl-markdown-content
+	.code-tabs
+	.tablist-wrapper.has-playground-link
+	[role="tablist"] {
+	border-bottom: none !important;
+	margin: 0;
+	flex-shrink: 0;
 }
 
 .sl-markdown-content .code-tabs [role="tab"] {

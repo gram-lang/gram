@@ -15,6 +15,7 @@ import {
 	decodeShareHash,
 	decompressPayload,
 	encodeShareHash,
+	fetchDemoShare,
 	fetchShortShare,
 	fromBase64Url,
 	parseSharePayload,
@@ -551,6 +552,38 @@ describe("shareState", () => {
 		).toBeNull();
 		expect(
 			await fetchShortShare("a8f3k29xQm", { fetchImpl: failingFetch }),
+		).toBeNull();
+	});
+
+	it("parses #demo= hashes and loads static demo JSON payloads", async () => {
+		expect(await decodeShareHash("#demo=country-loaf")).toEqual({
+			kind: "demo",
+			id: "country-loaf",
+		});
+		expect(await decodeShareHash("#demo=Bad_ID!")).toEqual({
+			kind: "invalid",
+		});
+
+		const mockFetch = (async (input: RequestInfo | URL) => {
+			if (String(input) === "/examples/demos/country-loaf.json") {
+				return new Response(
+					JSON.stringify({
+						c: "---\ntitle: Country Loaf\n---\n\n[Mix] @flour{500g}.",
+						f: "/country-loaf.gram",
+					}),
+					{ status: 200, headers: { "Content-Type": "application/json" } },
+				);
+			}
+			return new Response("Not found", { status: 404 });
+		}) as typeof fetch;
+
+		const state = await fetchDemoShare("country-loaf", {
+			fetchImpl: mockFetch,
+		});
+		expect(state?.entryFile).toBe("/country-loaf.gram");
+		expect(state?.files.get("/country-loaf.gram")).toContain("Country Loaf");
+		expect(
+			await fetchDemoShare("missing-demo", { fetchImpl: mockFetch }),
 		).toBeNull();
 	});
 });

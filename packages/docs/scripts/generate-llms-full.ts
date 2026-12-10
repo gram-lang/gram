@@ -97,6 +97,12 @@ function stripSinceBadges(content: string): string {
 	);
 }
 
+function stripTryInPlayground(content: string): string {
+	return content
+		.replace(/\n?<TryInPlayground\b[^\n]*\/>\s*\n?/g, "\n")
+		.replace(/\n?<TryInPlayground\b[\s\S]*?\n\s*\/>\s*\n?/g, "\n");
+}
+
 function stripStarlightComponents(content: string): string {
 	return content
 		.replace(/<\/?CardGrid>/g, "")
@@ -114,6 +120,7 @@ const sections = PAGES.map(([relPath, urlPath]) => {
 	content = resolveGeneratedTables(content);
 	content = stripTabs(content);
 	content = stripSinceBadges(content);
+	content = stripTryInPlayground(content);
 	content = stripStarlightComponents(content);
 	content = content.trim();
 	return `<!-- Source: ${SITE_ORIGIN}${urlPath} -->\n\n${content}`;
