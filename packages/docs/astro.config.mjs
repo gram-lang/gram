@@ -290,6 +290,16 @@ export default defineConfig({
   ],
   vite: {
     plugins: [yamlData()],
+    server: {
+      proxy: {
+        // Forward `/api/share` to a local `services/gram-share` instance during
+        // `astro dev` (falls back to `#v1=` when no local service is running).
+        '/api/share': {
+          target: process.env.GRAM_SHARE_TARGET || 'http://127.0.0.1:3000',
+          changeOrigin: true,
+        },
+      },
+    },
     resolve: {
       // The editor configurations of `editors/` (repo root), shown as-is on
       // the supported editors page: `import nvim from '@editors/neovim/gram.lua?raw'`.
