@@ -114,7 +114,7 @@ describe("the model of the run sheet", () => {
 				"thread",
 				undefined,
 				undefined,
-				"Dough : Rise 14\u00A0h 30\u00A0min (8–16\u00A0h)",
+				"Dough: Rise 14\u00A0h 30\u00A0min (8–16\u00A0h)",
 			],
 			["visit", "SUN 11", "12:30 – 13:00", "Bake"],
 			["serve", undefined, "13:00", "Serve"],
@@ -143,7 +143,7 @@ describe("the model of the run sheet", () => {
 	it("says what continues and when to come back", () => {
 		const [saturday, sunday] = model.days;
 		expect(saturday!.visits[0]!.leaving).toEqual([
-			"Dough : Rise 14\u00A0h 30\u00A0min (8–16\u00A0h)",
+			"Dough: Rise 14\u00A0h 30\u00A0min (8–16\u00A0h)",
 			"Next visit: Sunday 12:30",
 		]);
 		expect(sunday!.visits[0]!.leaving).toEqual(["Serve at 13:00"]);
@@ -151,8 +151,17 @@ describe("the model of the run sheet", () => {
 
 	it("tells a rest the plan stretched, on the day it starts", () => {
 		expect(model.days[0]!.notices).toEqual([
-			"Dough : Rise extended to 14\u00A0h 30\u00A0min (planned 8–16\u00A0h) so the work falls within your availability.",
+			"Dough: Rise extended to 14\u00A0h 30\u00A0min (planned 8–16\u00A0h) so the work falls within your availability.",
 		]);
+	});
+
+	it("names a wait after its section with the colon of the language", () => {
+		const fr = describeRunSheet(sheet, compiled, { lang: "fr" });
+		const thread = (m: typeof model) =>
+			m.schedule.find((r) => r.kind === "thread")?.text;
+		expect(thread(model)).toStartWith("Dough: Rise ");
+		expect(thread(fr)).toStartWith("Dough : Rise ");
+		expect(fr.days[0]!.notices[0]).toStartWith("Dough : Rise ");
 	});
 
 	it("rounds the display to the nearest five minutes, the sheet staying exact", () => {
@@ -432,7 +441,7 @@ describe("runSheetToMarkdown", () => {
 	});
 
 	it("puts the adjustment under its day", () => {
-		expect(md).toContain("> ⚠️ Dough : Rise extended to 14\u00A0h 30\u00A0min");
+		expect(md).toContain("> ⚠️ Dough: Rise extended to 14\u00A0h 30\u00A0min");
 	});
 });
 
@@ -1058,7 +1067,7 @@ describe("durations in the run sheet", () => {
 			"Let it rise 480 minutes\u00A0– 960 minutes.",
 		);
 		expect(model.schedule.map((r) => r.text)).toContain(
-			"Dough : Rise 870 minutes (480 minutes\u00A0– 960 minutes)",
+			"Dough: Rise 870 minutes (480 minutes\u00A0– 960 minutes)",
 		);
 	});
 });
