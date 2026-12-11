@@ -87,7 +87,7 @@ If you use the *same* part multiple times across different steps of your recipe,
 ### 3. Direct usage aggregation
 If you also use the whole parent ingredient directly (e.g., cutting a whole lemon into wedges for garnish), Gram simply adds it to the optimized total.
 
-```gram
+```gram id="lemon"
 [Add] @lemon zest{1}<@lemon.  // Covered by the 1st lemon
 
 [Add] @lemon juice{1}<@lemon. // Covered by the 1st lemon
@@ -111,9 +111,9 @@ The three rules above add up amounts of one unit, or of units that convert into 
 
 The resulting shopping list structure handles composite ingredients gracefully, allowing front-end applications to display them hierarchically.
 
-For the example above, the JSON output would look like this:
+For the lemons of rule 3 above, the JSON output is:
 
-```json
+```json from="lemon" stage="analyzed" path="shopping_list.0"
 {
   "type": "composite",
   "id": "lemon",

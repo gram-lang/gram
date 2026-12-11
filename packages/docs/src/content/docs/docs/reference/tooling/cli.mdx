@@ -102,7 +102,7 @@ gram check --fix                          # Apply safe fixes, then report what r
 
 <Since v="1.6.0" /> `--format json` writes a single JSON document to `stdout` (all other messages go to `stderr`) with the same exit code as text mode. If no file matches, an empty report is printed and the command exits with an error. With `--fix`, `files[].fixed` records the fix count per file and `diagnostics` lists what remains.
 
-```json
+```json check="off" reason="gram check report: CLI output, not checked from the docs"
 {
   "version": 1,
   "files": [{ "file": "brioche.gram", "uri": "file:///home/me/recipes/brioche.gram" }],
@@ -253,7 +253,7 @@ With `--format json`, each item includes `qty` (human-readable) alongside struct
 - `parts`: `[{ amount, unit }]` when incompatible units cannot be summed (`1 1/2 cups + 70 g`).
 - `unresolved`: unresolvable expressions such as `(2% of dough ❓)`, excluded from `amount`.
 
-```json
+```json check="off" reason="gram shop item: CLI output, not checked from the docs"
 { "id": "salt", "name": "salt", "qty": "3 g + (2% of dough ❓)", "amount": 3, "unit": "g", "unresolved": ["(2% of dough ❓)"], "isEstimate": false, "category": "Spices", "recipes": ["brioche"] }
 ```
 

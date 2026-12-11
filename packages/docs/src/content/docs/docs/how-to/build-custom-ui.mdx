@@ -73,9 +73,15 @@ While the parser initially produces a raw Abstract Syntax Tree (AST), `@gram-lan
 
 2. ### Render the recipe: ingredients and instructions
 
-   Each entry in `sections` holds its own lists of ingredients (`ingredients`), cookware (`cookware`), and instructions (`steps`).
+   Each entry in `sections` holds its own lists of ingredients (`ingredients`), cookware (`cookware`), and instructions (`steps`). Here for a dough section:
 
-   ```json
+   ```gram id="dough"
+   ## Dough
+
+   [Mix] The @flour{500 g} and @water{350 ml}.
+   ```
+
+   ```json from="dough" stage="analyzed" path="sections.0"
    {
      "title": "Dough",
      "ingredients": [ ... ],
@@ -93,12 +99,13 @@ While the parser initially produces a raw Abstract Syntax Tree (AST), `@gram-lan
              "unit": "g",
              "normalizedMass": 500
            },
-           " and ",
+           "and ",
            {
              "id": "water",
              "usageId": "2",
              "qty": 350,
-             "unit": "ml"
+             "unit": "ml",
+             "normalizedMass": 350
            },
            "."
          ]
@@ -108,6 +115,8 @@ While the parser initially produces a raw Abstract Syntax Tree (AST), `@gram-lan
    ```
 
    Rendering this in your UI consists of mapping over these arrays within your front-end components.
+
+   Text that follows a mention loses the space before it (`"and "`): the reference views put a space back after each mention, except before punctuation.
 
    :::note[`usageId` changes with the recipe]
    `usageId` links a mention in the steps to its entry in the section's lists. Mentions are numbered in the order they are written, so the numbers change whenever the recipe changes. Use `id` to recognize an ingredient, and don't store `usageId`. Before 1.7 the field was named `_usageId`, a name still written next to it until 2.0. See [Data formats](/docs/reference/api/data-formats).

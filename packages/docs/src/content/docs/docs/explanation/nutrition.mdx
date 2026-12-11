@@ -39,9 +39,13 @@ Gram models **no cooking loss**. There is no evaporation, no reduction, and no b
 
 So `per100g` means *per 100 g of the raw assembled mixture*: the sum of the ingredient masses that actually contributed macros. For a stew that reduces by a third or a loaf that bakes off 12% of its water, that understates the finished dish against the label on a supermarket product.
 
-Rather than hide that, the analyzer reports the denominator it used:
+Rather than hide that, the analyzer reports the denominator it used. For a bread dough:
 
-```json
+```gram id="dough"
+Mix @flour{500 g} and @water{330 ml}.
+```
+
+```json from="dough" stage="analyzed" path="metrics.nutrition"
 "basis": { "mass": 830, "massStatus": "estimated" }
 ```
 

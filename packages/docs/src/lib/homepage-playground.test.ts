@@ -1,108 +1,15 @@
 import { describe, expect, it } from "bun:test";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import { formatNumber } from "@gram-lang/i18n";
-import { loadModuleGraph } from "@gram-lang/modules";
-import {
-	describeRunSheet,
-	prepareViews,
-	type RenderableCompilationResult,
-	toText,
-} from "@gram-lang/renderer";
-import { parseDatabaseYaml } from "../components/playground/database";
+import { describeRunSheet, toText } from "@gram-lang/renderer";
 import { TIMED_VIEW_ID } from "../components/playground/outputs";
-import { runPlaygroundPipeline } from "../components/playground/pipeline";
-import {
-	applyDatabasePatch,
-	decodeShareHash,
-	parseSharePayload,
-} from "../components/playground/shareState";
-import { createPlaygroundHost } from "../components/playground/vfsHost";
 import { homepageCopy } from "../data/homepage-copy";
 import {
 	homepagePreviews,
 	type PreviewSegment,
 } from "../data/homepage-previews";
+import { asJson, LANGS, loadDemo, runSheetOf } from "./homepage-outputs";
 import { buildHomepagePlaygroundUrls } from "./homepage-playground";
 import { matchExcerpt } from "./json-excerpt";
-import { getPlaygroundDemoRegistry } from "./playground-url";
-
-const DEFAULT_DB_TEXT = readFileSync(
-	join(import.meta.dir, "../components/playground/ingredients.yaml"),
-	"utf-8",
-);
-
-const LANGS = ["en", "fr"] as const;
-type Lang = (typeof LANGS)[number];
-
-/** Opens a homepage Playground link as the Playground would, and compiles it. */
-async function loadDemo(url: string) {
-	const defaultDb = await parseDatabaseYaml(DEFAULT_DB_TEXT, "expected object");
-	if (!defaultDb.ok) throw new Error("the default database does not parse");
-
-	const decoded = await decodeShareHash(url.slice(url.indexOf("#")));
-	if (decoded.kind !== "demo") throw new Error(`not a demo link: ${url}`);
-	const rawJson = getPlaygroundDemoRegistry().get(decoded.id);
-	if (!rawJson) throw new Error(`unknown demo: ${decoded.id}`);
-	const state = parseSharePayload(JSON.parse(rawJson));
-	if (!state) throw new Error(`unreadable demo: ${decoded.id}`);
-
-	let db = defaultDb.database;
-	if (state.database.kind === "raw") {
-		const parsed = await parseDatabaseYaml(
-			state.database.source,
-			"expected object",
-		);
-		if (!parsed.ok) throw new Error(`demo database: ${decoded.id}`);
-		db = parsed.database;
-	} else if (state.database.kind === "patch") {
-		db = applyDatabasePatch(db, state.database.patch);
-	}
-
-	const graph = await loadModuleGraph(
-		state.entryFile,
-		createPlaygroundHost(state.files),
-	);
-	const out = runPlaygroundPipeline(graph, {
-		db,
-		stock: new Set(state.stockedUris),
-		compile: {},
-		analyzer: {
-			enableBakersMath: state.options.bakersMath,
-			enableMassStandardization: state.options.massStandardization,
-			enableYieldCalculation: state.options.yieldCalculation,
-			enableNutritionalEstimation: state.options.nutritionEstimation,
-		},
-		scale: state.scale,
-	});
-	return { state, result: out.result };
-}
-
-/**
- * The run sheet of the schedule panel: served Saturday at 20:00 in Paris, with
- * the Playground's default settings and kitchen hours (08:00-22:00), planned
- * from a fixed "now" so the output never depends on the day the test runs.
- */
-function runSheetOf(result: RenderableCompilationResult, lang: Lang) {
-	const sheet = prepareViews(
-		result,
-		{},
-		{
-			lang,
-			kitchen: {
-				timeZone: "Europe/Paris",
-				availability: { daily: [{ start: "08:00", end: "22:00" }] },
-				now: "2026-11-20T08:00:00Z",
-			},
-			serveAt: "2026-11-21T20:00",
-		},
-	).runSheet;
-	if (!sheet) throw new Error("the schedule recipe has no run sheet");
-	return sheet;
-}
-
-/** The JSON a reader sees: what `JSON.stringify` keeps of the output. */
-const asJson = (value: unknown): unknown => JSON.parse(JSON.stringify(value));
 
 /** A step of a preview, as the `text` format of the recipe view writes it. */
 function stepAsText(action: string, text: PreviewSegment[]): string {

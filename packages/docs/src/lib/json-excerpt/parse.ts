@@ -35,6 +35,29 @@ export interface Excerpt {
 	fragment: boolean;
 }
 
+/**
+ * Containers of a parsed excerpt that were written on one line. The printer
+ * keeps them on one line, so that rewriting an excerpt changes only its values.
+ */
+const INLINE = new WeakMap<object, boolean>();
+
+/** Whether a container was written on one line (undefined: not parsed). */
+export const isInline = (node: object): boolean | undefined => INLINE.get(node);
+
+/** Gives `to` the layout of `from`, when `from` has one. */
+export function copyLayout<T extends ExcerptNode>(from: ExcerptNode, to: T): T {
+	if (
+		from !== null &&
+		typeof from === "object" &&
+		to !== null &&
+		typeof to === "object"
+	) {
+		const inline = INLINE.get(from);
+		if (inline !== undefined) INLINE.set(to, inline);
+	}
+	return to;
+}
+
 export class ExcerptSyntaxError extends Error {
 	override name = "ExcerptSyntaxError";
 }
@@ -164,12 +187,67 @@ function toStrictJson(text: string): string {
 	return out.join("");
 }
 
-function revive(value: unknown): ExcerptNode {
+/**
+ * For each `{` and `[` of the text, in order, whether it closes on the same
+ * line. Strings, comments and `[ ... ]` markers are skipped: they are not
+ * containers of the parsed value.
+ */
+function containerLayouts(text: string): boolean[] {
+	const layouts: boolean[] = [];
+	const stack: Array<{ index: number; at: number }> = [];
+	let i = 0;
+	while (i < text.length) {
+		const ch = text[i]!;
+		if (ch === '"') {
+			i = skipString(text, i);
+			continue;
+		}
+		if (ch === "/" && text[i + 1] === "/") {
+			const eol = text.indexOf("\n", i);
+			i = eol < 0 ? text.length : eol;
+			continue;
+		}
+		if (ch === "/" && text[i + 1] === "*") {
+			const close = text.indexOf("*/", i + 2);
+			i = close < 0 ? text.length : close + 2;
+			continue;
+		}
+		if (ch === "[") {
+			const anyArray = ANY_ARRAY_RE.exec(text.slice(i));
+			if (anyArray) {
+				i += anyArray[0].length;
+				continue;
+			}
+		}
+		if (ch === "{" || ch === "[") {
+			stack.push({ index: layouts.length, at: i });
+			layouts.push(false);
+		} else if (ch === "}" || ch === "]") {
+			const open = stack.pop();
+			if (open) layouts[open.index] = !text.slice(open.at, i).includes("\n");
+		}
+		i++;
+	}
+	return layouts;
+}
+
+/**
+ * Rebuilds the parsed value with its markers, giving each container the layout
+ * it was written with. Containers are visited in the order they were written
+ * (an object's integer-like keys, which JSON.parse moves first, aside).
+ */
+function revive(
+	value: unknown,
+	layouts: boolean[],
+	cursor = { next: 0 },
+): ExcerptNode {
 	if (typeof value === "string") return SENTINELS[value] ?? value;
 	if (Array.isArray(value)) {
 		const items: ExcerptNode[] = [];
+		const inline = layouts[cursor.next++];
+		if (inline !== undefined) INLINE.set(items, inline);
 		for (const item of value) {
-			const node = revive(item);
+			const node = revive(item, layouts, cursor);
 			// Consecutive `// ...` lines mean the same thing as one.
 			if (node === OMIT && items[items.length - 1] === OMIT) continue;
 			items.push(node);
@@ -178,7 +256,11 @@ function revive(value: unknown): ExcerptNode {
 	}
 	if (value !== null && typeof value === "object") {
 		const obj: { [key: string]: ExcerptNode } = {};
-		for (const [key, child] of Object.entries(value)) obj[key] = revive(child);
+		const inline = layouts[cursor.next++];
+		if (inline !== undefined) INLINE.set(obj, inline);
+		for (const [key, child] of Object.entries(value)) {
+			obj[key] = revive(child, layouts, cursor);
+		}
 		return obj;
 	}
 	return value as ExcerptNode;
@@ -196,5 +278,5 @@ export function parseExcerpt(text: string): Excerpt {
 			`Invalid JSON excerpt: ${(error as Error).message}`,
 		);
 	}
-	return { root: revive(parsed), fragment };
+	return { root: revive(parsed, containerLayouts(source)), fragment };
 }

@@ -14,14 +14,22 @@ import {
 	toJson,
 	VOLATILE_KEYS,
 } from "./match";
-import { ANY, ANY_ARRAY, type Excerpt, type ExcerptNode, OMIT } from "./parse";
+import {
+	ANY,
+	ANY_ARRAY,
+	copyLayout,
+	type Excerpt,
+	type ExcerptNode,
+	isInline,
+	OMIT,
+} from "./parse";
 
 /** First value shown for each key across the object items of an array. */
 function mergedTemplate(items: ExcerptNode[]): ExcerptObject | null {
 	let merged: ExcerptObject | null = null;
 	for (const item of items) {
 		if (!isObject(item)) continue;
-		merged ??= {};
+		merged ??= copyLayout(item, {});
 		for (const [key, value] of Object.entries(item as ExcerptObject)) {
 			if (!Object.hasOwn(merged, key)) merged[key] = value;
 		}
@@ -35,22 +43,25 @@ function withSiblingKeys(
 	merged: ExcerptObject | null,
 ): ExcerptNode {
 	if (!isObject(item) || !merged) return item;
-	return {
+	return copyLayout(item, {
 		...(item as ExcerptObject),
 		...Object.fromEntries(
 			Object.entries(merged).filter(([key]) => !Object.hasOwn(item, key)),
 		),
-	};
+	});
 }
 
 function project(excerpt: ExcerptNode, actual: JsonValue): ExcerptNode {
 	if (excerpt === ANY) return ANY;
 	if (excerpt === ANY_ARRAY && Array.isArray(actual)) return ANY_ARRAY;
 	if (Array.isArray(excerpt) && Array.isArray(actual)) {
-		return projectArray(excerpt, actual);
+		return copyLayout(excerpt, projectArray(excerpt, actual));
 	}
 	if (isObject(excerpt) && isObject(actual)) {
-		return projectObject(excerpt as ExcerptObject, actual as JsonObject);
+		return copyLayout(
+			excerpt,
+			projectObject(excerpt as ExcerptObject, actual as JsonObject),
+		);
 	}
 	return actual as ExcerptNode;
 }
@@ -114,10 +125,48 @@ function projectArray(
 // ---------------------------------------------------------------------------
 // Printing
 
+const hasOmit = (node: ExcerptNode): boolean =>
+	Array.isArray(node)
+		? node.some((item) => item === OMIT || hasOmit(item))
+		: isObject(node)
+			? Object.values(node as ExcerptObject).some(hasOmit)
+			: false;
+
+const isContainer = (node: ExcerptNode): boolean =>
+	Array.isArray(node) || isObject(node);
+
+/** A container on one line: `{ "a": 1 }`, `[1, 2]`, `[ { "a": 1 } ]`. */
+function printInline(node: ExcerptNode): string {
+	if (node === ANY) return "/* ... */";
+	if (node === ANY_ARRAY) return "[ ... ]";
+	if (Array.isArray(node)) {
+		if (node.length === 0) return "[]";
+		const items = node.map(printInline).join(", ");
+		return node.some(isContainer) ? `[ ${items} ]` : `[${items}]`;
+	}
+	if (isObject(node)) {
+		const entries = Object.entries(node as ExcerptObject);
+		if (entries.length === 0) return "{}";
+		const body = entries
+			.map(([key, value]) => `${JSON.stringify(key)}: ${printInline(value)}`)
+			.join(", ");
+		return `{ ${body} }`;
+	}
+	return JSON.stringify(node);
+}
+
 function print(node: ExcerptNode, indent: string): string {
 	if (node === ANY) return "/* ... */";
 	if (node === ANY_ARRAY) return "[ ... ]";
 	if (node === OMIT) return "// ...";
+	if (
+		node !== null &&
+		typeof node === "object" &&
+		isInline(node) &&
+		!hasOmit(node)
+	) {
+		return printInline(node);
+	}
 	const inner = `${indent}  `;
 	if (Array.isArray(node)) {
 		if (node.length === 0) return "[]";
@@ -152,16 +201,21 @@ export function printExcerpt(excerpt: Excerpt): string {
 		.join("\n");
 }
 
+/** The real output, reduced to what the excerpt shows, as an excerpt. */
+export function projectTree(
+	excerpt: Excerpt | string,
+	actual: unknown,
+): Excerpt {
+	const parsed = asExcerpt(excerpt);
+	const json = toJson(actual);
+	if (json === undefined) return parsed;
+	return { root: project(parsed.root, json), fragment: parsed.fragment };
+}
+
 /** The real output, reduced to what the excerpt shows. */
 export function projectExcerpt(
 	excerpt: Excerpt | string,
 	actual: unknown,
 ): string {
-	const parsed = asExcerpt(excerpt);
-	const json = toJson(actual);
-	if (json === undefined) return printExcerpt(parsed);
-	return printExcerpt({
-		root: project(parsed.root, json),
-		fragment: parsed.fragment,
-	});
+	return printExcerpt(projectTree(excerpt, actual));
 }

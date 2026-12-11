@@ -87,7 +87,7 @@ Si vous utilisez la *même* partie plusieurs fois à travers différentes étape
 ### 3. Agrégation de l'utilisation directe
 Si vous utilisez également l'ingrédient parent entier directement (ex. : couper un citron entier en quartiers pour décorer), Gram l'ajoute simplement au total optimisé.
 
-```gram
+```gram id="lemon"
 [Ajouter] Le @zeste de citron{1}<@citron.  // Couvert par le 1er citron
 
 [Ajouter] Le @jus de citron{1}<@citron.    // Couvert par le 1er citron
@@ -111,9 +111,9 @@ Ces trois règles additionnent des quantités d'une même unité, ou d'unités q
 
 La structure de la liste de courses générée prend nativement en charge ces ingrédients composites, ce qui permet aux applications *front-end* de les afficher sous forme de hiérarchie.
 
-Pour l'exemple ci-dessus, la sortie JSON ressemblerait à ceci :
+Pour les citrons de la règle 3 ci-dessus, la sortie JSON est la suivante :
 
-```json
+```json from="lemon" stage="analyzed" path="shopping_list.0"
 {
   "type": "composite",
   "id": "citron",

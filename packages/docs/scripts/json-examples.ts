@@ -1,0 +1,110 @@
+/**
+ * Checks the ```json blocks of the docs, and the JSON excerpts of the
+ * homepage panels (`homepage-copy.ts`), against the real output.
+ *
+ *   bun run docs:json             list the blocks that differ
+ *   bun run docs:json --update    rewrite them with the real values
+ *   bun run docs:json <filter>    only the pages whose path contains <filter>
+ *                                 ("homepage" for the homepage panels)
+ *
+ * `--update` never touches a `check="off"` block, and leaves alone a block
+ * whose shown key left the output or changed type (that needs a person). Review the
+ * result with `git diff`, as after `conformance:update`.
+ */
+import { readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import {
+	checkHomepageOutputs,
+	HOMEPAGE_COPY_PATH,
+	updateHomepageCopy,
+} from "../src/lib/homepage-outputs";
+import {
+	CONTENT_DIR,
+	checkAllExamples,
+	updatePage,
+} from "../src/lib/json-examples";
+
+const args = process.argv.slice(2);
+const update = args.includes("--update");
+const filter = args.find((arg) => !arg.startsWith("--"));
+
+let checked = 0;
+let off = 0;
+let failing = 0;
+let written = 0;
+/** What `--update` cannot fix: unclassified or broken blocks, renamed keys. */
+let manual = 0;
+
+for (const report of await checkAllExamples()) {
+	if (filter && !report.page.includes(filter)) continue;
+	for (const { example, verdict } of report.results) {
+		if (verdict.status === "off") {
+			off++;
+			continue;
+		}
+		if (verdict.status === "error") {
+			failing++;
+			manual++;
+			console.log(`✗ ${example.label}: ${verdict.message}`);
+			continue;
+		}
+		checked++;
+		if (verdict.mismatches.length === 0) continue;
+		failing++;
+		console.log(`✗ ${example.label}`);
+		for (const mismatch of verdict.mismatches) {
+			console.log(`    ${mismatch.message}`);
+		}
+	}
+	if (!update) continue;
+	const path = join(CONTENT_DIR, report.page);
+	const text = readFileSync(path, "utf-8");
+	const { text: next, skipped } = updatePage(text, report.results);
+	for (const example of skipped) {
+		manual++;
+		console.log(
+			`  ${example.label} not rewritten: a key it shows left the output or changed type, fix it by hand`,
+		);
+	}
+	if (next !== text) {
+		writeFileSync(path, next);
+		written++;
+		console.log(`  rewrote ${report.page}`);
+	}
+}
+
+if (!filter || "homepage".includes(filter)) {
+	const checks = await checkHomepageOutputs();
+	for (const check of checks) {
+		checked++;
+		if (check.mismatches.length === 0) continue;
+		failing++;
+		console.log(`✗ homepage ${check.label}`);
+		for (const mismatch of check.mismatches) {
+			console.log(`    ${mismatch.message}`);
+		}
+	}
+	if (update) {
+		const text = readFileSync(HOMEPAGE_COPY_PATH, "utf-8");
+		const { text: next, skipped } = updateHomepageCopy(text, checks);
+		for (const check of skipped) {
+			manual++;
+			console.log(
+				`  homepage ${check.label} not rewritten: it changed shape, fix it by hand`,
+			);
+		}
+		if (next !== text) {
+			writeFileSync(HOMEPAGE_COPY_PATH, next);
+			written++;
+			console.log("  rewrote src/data/homepage-copy.ts");
+		}
+	}
+}
+
+console.log(
+	`\n${checked} checked, ${off} unchecked (check="off"), ${failing} to fix${update ? `, ${written} page(s) rewritten` : ""}.`,
+);
+if (update && written > 0) {
+	console.log("Review the changes with `git diff`.");
+}
+process.exitCode = (update ? manual : failing) > 0 ? 1 : 0;

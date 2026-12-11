@@ -39,9 +39,13 @@ Gram ne modélise **aucune perte à la cuisson**. Ni évaporation, ni réduction
 
 `per100g` signifie donc *pour 100 g du mélange cru assemblé* : la somme des masses des ingrédients ayant effectivement contribué des macros. Pour un ragoût qui réduit d'un tiers ou un pain qui perd 12 % de son eau à la cuisson, cela sous-estime le plat fini par rapport à l'étiquette d'un produit du commerce.
 
-Plutôt que de masquer ce point, l'analyseur expose le dénominateur utilisé :
+Plutôt que de masquer ce point, l'analyseur expose le dénominateur utilisé. Pour une pâte à pain :
 
-```json
+```gram id="dough"
+Mélanger @farine{500 g} et @eau{330 ml}.
+```
+
+```json from="dough" stage="analyzed" path="metrics.nutrition"
 "basis": { "mass": 830, "massStatus": "estimated" }
 ```
 

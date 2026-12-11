@@ -73,9 +73,15 @@ Bien que le parseur produise initialement un arbre syntaxique abstrait (AST) bru
 
 2. ### Afficher la recette : ingrédients et instructions
 
-   Chaque entrée du tableau `sections` regroupe ses propres listes d'ingrédients (`ingredients`), de matériel (`cookware`) et d'étapes (`steps`).
+   Chaque entrée du tableau `sections` regroupe ses propres listes d'ingrédients (`ingredients`), de matériel (`cookware`) et d'étapes (`steps`). Ici pour une section de pâte :
 
-   ```json
+   ```gram id="dough"
+   ## Pâte
+
+   [Mélanger] La @farine{500 g} et l'@eau{350 ml}.
+   ```
+
+   ```json from="dough" stage="analyzed" path="sections.0"
    {
      "title": "Pâte",
      "ingredients": [ ... ],
@@ -93,12 +99,13 @@ Bien que le parseur produise initialement un arbre syntaxique abstrait (AST) bru
              "unit": "g",
              "normalizedMass": 500
            },
-           " et l'",
+           "et l'",
            {
              "id": "eau",
              "usageId": "2",
              "qty": 350,
-             "unit": "ml"
+             "unit": "ml",
+             "normalizedMass": 350
            },
            "."
          ]
@@ -108,6 +115,8 @@ Bien que le parseur produise initialement un arbre syntaxique abstrait (AST) bru
    ```
 
    La génération de votre vue consiste simplement à itérer sur ces tableaux au sein de vos composants front-end.
+
+   Le texte qui suit une mention perd l'espace qui l'en séparait (`"et l'"`) : les vues de référence remettent un espace après chaque mention, sauf devant une ponctuation.
 
    :::note[`usageId` change avec la recette]
    `usageId` relie une mention dans les étapes à son entrée dans les listes de la section. Les mentions sont numérotées dans l'ordre où elles sont écrites : leurs numéros changent donc dès que la recette change. Pour reconnaître un ingrédient, utilisez `id`, et ne stockez pas `usageId`. Avant la 1.7, ce champ s'appelait `_usageId`, un nom encore écrit à côté jusqu'à la 2.0. Voir [Formats de données](/fr/docs/reference/api/data-formats).

@@ -12,6 +12,7 @@
     "build": "bunx --bun astro build && node scripts/check-bundle-size.mjs",
     "preview": "bunx --bun astro preview",
     "astro": "bunx --bun astro",
+    "json-examples": "bun scripts/json-examples.ts",
     "typecheck": "bunx --bun astro check && vue-tsc -p tsconfig.vue.json --noEmit"
   },
   "dependencies": {

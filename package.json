@@ -41,6 +41,7 @@
     "version-packages": "bun run generate-release-note.ts && changeset version && bun run --cwd packages/kitchen prebuild && bun update && bun run tidy && bun run dedupe:check",
     "release": "bun run scripts/publish-release.ts",
     "conformance": "bun run --cwd conformance conformance",
+    "docs:json": "bun run --cwd packages/docs json-examples",
     "conformance:update": "bun run --cwd conformance conformance:update",
     "any-ratchet": "node scripts/any-ratchet.cjs",
     "any-ratchet:update": "node scripts/any-ratchet.cjs --update",

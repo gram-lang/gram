@@ -337,7 +337,15 @@ export function arrayContext(
 		}
 		return found;
 	};
-	const cost = (p: number, q: number) => diff(p, q).length;
+	// A shown object or array gets a "value" mismatch only against a value of
+	// another type: it is then wrong in every leaf it shows. Weighing it 1
+	// would let it pair with any string.
+	const weight = (m: Mismatch) =>
+		m.kind === "value" && (Array.isArray(m.expected) || isObject(m.expected))
+			? leafCount(m.expected as ExcerptNode)
+			: 1;
+	const cost = (p: number, q: number) =>
+		diff(p, q).reduce((total, m) => total + weight(m), 0);
 	return { elements, siblingKeys, diff, cost };
 }
 

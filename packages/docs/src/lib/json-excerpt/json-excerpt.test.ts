@@ -234,13 +234,15 @@ describe("matchExcerpt", () => {
 
 describe("projectExcerpt", () => {
 	it("refreshes values and keeps only the keys shown, in excerpt order", () => {
-		expect(roundTrip('{ "b": 0, "a": 0 }', { a: 1, b: 2, c: 3 })).toBe(
+		expect(roundTrip('{\n"b": 0,\n"a": 0\n}', { a: 1, b: 2, c: 3 })).toBe(
 			'{\n  "b": 2,\n  "a": 1\n}',
 		);
 	});
 
 	it("drops keys that left the output", () => {
-		expect(roundTrip('{ "a": 0, "gone": 0 }', { a: 1 })).toBe('{\n  "a": 1\n}');
+		expect(roundTrip('{\n"a": 0,\n"gone": 0\n}', { a: 1 })).toBe(
+			'{\n  "a": 1\n}',
+		);
 	});
 
 	it("completes a partial array with the siblings' key set", () => {
@@ -302,8 +304,63 @@ describe("projectExcerpt", () => {
 	});
 
 	it("prints empty containers inline", () => {
-		expect(roundTrip('{ "a": [1], "b": { "c": 1 } }', { a: [], b: {} })).toBe(
-			'{\n  "a": [],\n  "b": {}\n}',
+		expect(
+			roundTrip('{\n"a": [1],\n"b": { "c": 1 }\n}', { a: [], b: {} }),
+		).toBe('{\n  "a": [],\n  "b": {}\n}');
+	});
+
+	it("keeps each container on one line or several, as it was written", () => {
+		const excerpt = [
+			"{",
+			'  "meta": { "title": "Old" },',
+			'  "ids": ["1"],',
+			'  "items": [ { "id": "a", "qty": 1 } ],',
+			'  "steps": [',
+			'    { "id": "s0", "after": [] },',
+			"    {",
+			'      "id": "s1"',
+			"    }",
+			"  ]",
+			"}",
+		].join("\n");
+		const actual = {
+			meta: { title: "New" },
+			ids: ["1", "2"],
+			items: [
+				{ id: "a", qty: 2 },
+				{ id: "b", qty: 3 },
+			],
+			steps: [
+				{ id: "s0", after: ["x"] },
+				{ id: "s1", after: [] },
+			],
+		};
+		expect(roundTrip(excerpt, actual)).toBe(
+			[
+				"{",
+				'  "meta": { "title": "New" },',
+				'  "ids": ["1", "2"],',
+				'  "items": [ { "id": "a", "qty": 2 }, { "id": "b", "qty": 3 } ],',
+				'  "steps": [',
+				'    { "id": "s0", "after": ["x"] },',
+				"    {",
+				'      "id": "s1",',
+				'      "after": []',
+				"    }",
+				"  ]",
+				"}",
+			].join("\n"),
+		);
+	});
+
+	it("writes an element the excerpt did not show with its siblings' layout", () => {
+		const projected = roundTrip('[\n{ "a": 1 }\n]', [{ a: 1 }, { a: 2 }]);
+		expect(projected).toBe('[\n  { "a": 1 },\n  { "a": 2 }\n]');
+	});
+
+	it("expands a one-line container that now omits elements", () => {
+		expect(roundTrip('{ "a": [1,\n// ...\n] }', { a: [1, 2] })).toContain(
+			"// ...",
 		);
 	});
 });

@@ -364,11 +364,11 @@ if (changes.lowercasedIds > 0) console.log(`${changes.lowercasedIds} ids lowerca
 
 In the compiled JSON, an alternative group (`@butter|@margarine`) has the type `"alternative"`, in the shopping list as in the steps. The renderer and the analyzer also accept `"group"`, a type the compiled JSON does not define. JSON compiled by Gram is not affected: only JSON built or edited by your own code can carry it. Both keep reading it until 2.0.0.
 
-```json title="Before"
+```json title="Before" check="off" reason="Hand-written shape a program may build, not an output"
 { "type": "group", "options": [] }
 ```
 
-```json title="After"
+```json title="After" check="off" reason="Hand-written shape a program may build, not an output"
 { "type": "alternative", "options": [] }
 ```
 

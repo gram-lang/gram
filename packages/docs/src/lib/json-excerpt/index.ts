@@ -14,4 +14,11 @@ export {
 	OMIT,
 	parseExcerpt,
 } from "./parse";
-export { printExcerpt, projectExcerpt } from "./project";
+export {
+	type Fence,
+	extractFences,
+	listPages,
+	parseFenceMeta,
+	replaceFenceBody,
+} from "./fences";
+export { printExcerpt, projectExcerpt, projectTree } from "./project";

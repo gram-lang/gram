@@ -364,11 +364,11 @@ if (changes.lowercasedIds > 0) console.log(`${changes.lowercasedIds} ids en minu
 
 Dans le JSON compilé, un groupe d'alternatives (`@beurre|@margarine`) a le type `"alternative"`, dans la liste de courses comme dans les étapes. Le moteur de rendu et l'analyzer acceptent aussi `"group"`, un type que le JSON compilé ne définit pas. Le JSON compilé par Gram n'est pas concerné : seul un JSON produit ou modifié par votre propre code peut le porter. Tous deux le lisent encore jusqu'à la 2.0.0.
 
-```json title="Avant"
+```json title="Avant" check="off" reason="Hand-written shape a program may build, not an output"
 { "type": "group", "options": [] }
 ```
 
-```json title="Après"
+```json title="Après" check="off" reason="Hand-written shape a program may build, not an output"
 { "type": "alternative", "options": [] }
 ```
 
