@@ -112,6 +112,25 @@ describe("homepage examples match the real output", () => {
 					s.steps.map((step) => stepAsText(step.action, step.text)),
 				),
 			).toEqual(stepsBySection(toText(result, { lang })));
+
+			// The quantity a scaled base was written with is the one of its
+			// file, and scales to the quantity shown.
+			const amount = (qty: string) => Number.parseFloat(qty.replace(",", "."));
+			for (const section of preview.modules.sections) {
+				for (const step of section.steps) {
+					for (const part of step.text) {
+						if (typeof part === "string" || !("from" in part) || !part.from)
+							continue;
+						expect(section.file).toBe(copy.modulesBaseFileName);
+						expect(copy.modulesBaseCode).toContain(
+							`@${part.ingredient}{${part.from.replace(/\s+/g, "")}}`,
+						);
+						expect(amount(part.from) * (section.scale ?? 1)).toBe(
+							amount(part.qty ?? ""),
+						);
+					}
+				}
+			}
 		});
 
 		it(`schedule panel (${lang})`, async () => {
