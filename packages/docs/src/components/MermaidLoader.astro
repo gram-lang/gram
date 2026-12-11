@@ -2,63 +2,135 @@
 ---
 
 <script>
-	function renderDiagrams() {
+	import type { Mermaid } from "mermaid";
+
+	const EXPAND =
+		"M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3";
+	const COLLAPSE =
+		"M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3";
+
+	let renderCount = 0;
+	let mermaidPromise: Promise<Mermaid> | undefined;
+
+	function loadMermaid(): Promise<Mermaid> {
+		mermaidPromise ??= import("mermaid").then(({ default: m }) => m);
+		return mermaidPromise;
+	}
+
+	/**
+	 * Mermaid needs concrete colors, not var(): read the site's tokens as the
+	 * browser resolves them for the current theme (global.css stays the single
+	 * source). The pairs used here are guarded by src/styles/contrast.test.ts.
+	 */
+	function gramTheme() {
+		const css = getComputedStyle(document.documentElement);
+		const v = (name: string) => css.getPropertyValue(name).trim();
+		return {
+			fontFamily: v("--sl-font"),
+			background: v("--sl-color-bg-nav"),
+			primaryColor: v("--sl-color-accent-low"),
+			primaryBorderColor: v("--sl-color-accent"),
+			primaryTextColor: v("--sl-color-white"),
+			secondaryColor: v("--sl-color-gray-5"),
+			secondaryBorderColor: v("--sl-color-gray-4"),
+			secondaryTextColor: v("--sl-color-white"),
+			tertiaryColor: v("--sl-color-gray-7"),
+			tertiaryBorderColor: v("--sl-color-gray-5"),
+			tertiaryTextColor: v("--sl-color-white"),
+			lineColor: v("--sl-color-gray-3"),
+			textColor: v("--sl-color-text"),
+			edgeLabelBackground: v("--sl-color-bg-nav"),
+			// Mermaid 12's base theme strokes borders with a primary-to-secondary
+			// border gradient (orange to gray here) and drops a hard-coded light
+			// gray shadow that glows in dark mode: keep diagrams flat.
+			useGradient: false,
+			dropShadow: "none",
+			nodeShadow: false,
+		};
+	}
+
+	function configure(mermaid: Mermaid) {
+		mermaid.initialize({
+			startOnLoad: false,
+			layout: "elk",
+			theme: "base",
+			themeVariables: gramTheme(),
+		});
+	}
+
+	async function draw(mermaid: Mermaid, wrapper: HTMLElement) {
+		const target = wrapper.querySelector<HTMLElement>("div.mermaid-diagram");
+		const source = wrapper.dataset.source ?? "";
+		if (!target) return;
+		try {
+			const { svg } = await mermaid.render(`mermaid-${++renderCount}`, source);
+			target.innerHTML = svg;
+		} catch (err) {
+			console.error("Mermaid render failed", err);
+		}
+	}
+
+	function buildWrapper(source: string): HTMLElement {
+		const wrapper = document.createElement("div");
+		wrapper.className = "mermaid-wrapper";
+		wrapper.dataset.source = source;
+		wrapper.innerHTML = `
+			<button class="mermaid-fullscreen-btn" aria-label="Toggle Fullscreen" title="Toggle Fullscreen">
+				<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${EXPAND}"></path></svg>
+			</button>
+			<div class="mermaid-diagram"></div>
+		`;
+
+		const placeholder = document.createElement("div");
+		wrapper.querySelector(".mermaid-fullscreen-btn")?.addEventListener("click", () => {
+			wrapper.classList.toggle("is-fullscreen");
+			const path = wrapper.querySelector(".mermaid-fullscreen-btn path");
+			if (wrapper.classList.contains("is-fullscreen")) {
+				// Move to body to bypass stacking context issues
+				wrapper.parentNode?.insertBefore(placeholder, wrapper);
+				document.body.appendChild(wrapper);
+				document.body.style.overflow = "hidden";
+				path?.setAttribute("d", COLLAPSE);
+			} else {
+				placeholder.parentNode?.insertBefore(wrapper, placeholder);
+				placeholder.remove();
+				document.body.style.overflow = "";
+				path?.setAttribute("d", EXPAND);
+			}
+		});
+		return wrapper;
+	}
+
+	async function renderDiagrams() {
 		const nodes = document.querySelectorAll<HTMLElement>(
 			"pre.mermaid-diagram:not([data-rendered])",
 		);
 		if (nodes.length === 0) return;
 
-		import("mermaid").then(({ default: mermaid }) => {
-			const isDark = document.documentElement.dataset.theme === "dark";
-			mermaid.initialize({
-				startOnLoad: false,
-				layout: "elk",
-				theme: isDark ? "dark" : "default",
-			});
-
-			nodes.forEach(async (node, i) => {
-				node.dataset.rendered = "true";
-				const source = node.textContent ?? "";
-				try {
-					const { svg } = await mermaid.render(`mermaid-${Date.now()}-${i}`, source);
-					
-					const wrapper = document.createElement('div');
-					wrapper.className = 'mermaid-wrapper';
-					wrapper.innerHTML = `
-						<button class="mermaid-fullscreen-btn" aria-label="Toggle Fullscreen" title="Toggle Fullscreen">
-							<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"></path></svg>
-						</button>
-						<div class="mermaid-diagram">${svg}</div>
-					`;
-
-					const placeholder = document.createElement('div');
-
-					wrapper.querySelector('.mermaid-fullscreen-btn')?.addEventListener('click', () => {
-						wrapper.classList.toggle('is-fullscreen');
-						const btn = wrapper.querySelector('.mermaid-fullscreen-btn path');
-						if (wrapper.classList.contains('is-fullscreen')) {
-							// Move to body to bypass stacking context issues
-							wrapper.parentNode?.insertBefore(placeholder, wrapper);
-							document.body.appendChild(wrapper);
-
-							document.body.style.overflow = 'hidden';
-							btn?.setAttribute('d', 'M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3');
-						} else {
-							// Put it back
-							placeholder.parentNode?.insertBefore(wrapper, placeholder);
-							
-							document.body.style.overflow = '';
-							btn?.setAttribute('d', 'M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3');
-						}
-					});
-
-					node.replaceWith(wrapper);
-				} catch (err) {
-					console.error("Mermaid render failed", err);
-				}
-			});
-		});
+		const mermaid = await loadMermaid();
+		configure(mermaid);
+		for (const node of nodes) {
+			node.dataset.rendered = "true";
+			const wrapper = buildWrapper(node.textContent ?? "");
+			node.replaceWith(wrapper);
+			await draw(mermaid, wrapper);
+		}
 	}
+
+	/** Redraws every diagram with the colors of the theme the reader switched to. */
+	async function rethemeDiagrams() {
+		const wrappers = document.querySelectorAll<HTMLElement>(".mermaid-wrapper");
+		if (wrappers.length === 0) return;
+
+		const mermaid = await loadMermaid();
+		configure(mermaid);
+		for (const wrapper of wrappers) await draw(mermaid, wrapper);
+	}
+
+	new MutationObserver(() => rethemeDiagrams()).observe(document.documentElement, {
+		attributes: true,
+		attributeFilter: ["data-theme"],
+	});
 
 	renderDiagrams();
 	document.addEventListener("astro:page-load", renderDiagrams);
