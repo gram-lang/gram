@@ -274,7 +274,7 @@ vanilla-extract:
 }`,
 
 		scheduleFileName: "gravlax.gram",
-		scheduleInput: `---\ntitle: Gravlax\n---\n\n## Cure ->&gravlax ~{-1d}\n\n[Cure] Rub the @salmon fillet{500g} with @salt{40g}, @sugar{40g} and @dill{20g} for ~{5min}, then wrap it tightly.\n\n[Rest] Refrigerate for ~_fridge{24-48h}.\n\n## Slice\n\n[Slice] Rinse the &gravlax, pat it dry and slice it thinly for ~{10min}.`,
+		scheduleInput: `---\ntitle: Gravlax\n---\n\n## Cure ->&gravlax ~{-1d}\n\n[Cure] Rub the @salmon fillet{500g} with @salt{40g}, @sugar{40g} and @dill{20g} for ~{5min}, then wrap it tightly.\n\n[Rest] Refrigerate for ~_fridge{24-48h}.\n\n## Slice\n\n[Slice] Rinse the &gravlax, pat it dry and slice it thinly (~{5min}).\n\n[Rest] Let it rest for ~_{10min} before serving.`,
 		scheduleOutput: `{
   "serveAt": "2026-11-21T20:00",
   "timeZone": "Europe/Paris",
@@ -286,8 +286,8 @@ vanilla-extract:
           "date": "2026-11-20",
           "visits": [
             {
-              "startLocal": "2026-11-20T19:41",
-              "endLocal": "2026-11-20T19:50",
+              "startLocal": "2026-11-20T19:36",
+              "endLocal": "2026-11-20T19:45",
               "sections": [0]
             }
           ],
@@ -295,8 +295,8 @@ vanilla-extract:
             {
               "visit": 0,
               "track": "fridge",
-              "fromLocal": "2026-11-20T19:50",
-              "toLocal": "2026-11-21T19:50",
+              "fromLocal": "2026-11-20T19:45",
+              "toLocal": "2026-11-21T19:45",
               "range": { "min": 1440, "max": 2880 }
             }
           ]
@@ -305,15 +305,21 @@ vanilla-extract:
           "date": "2026-11-21",
           "visits": [
             {
-              "startLocal": "2026-11-21T19:49",
-              "endLocal": "2026-11-21T20:00",
+              "startLocal": "2026-11-21T19:44",
+              "endLocal": "2026-11-21T19:50",
               "sections": [1]
             }
           ],
-          "threads": []
+          "threads": [
+            {
+              "visit": 0,
+              "fromLocal": "2026-11-21T19:50",
+              "toLocal": "2026-11-21T20:00"
+            }
+          ]
         }
       ],
-      "totalWork": 20
+      "totalWork": 15
     }
   ]
 }`,
@@ -684,7 +690,7 @@ extrait-de-vanille:
 }`,
 
 		scheduleFileName: "gravlax.gram",
-		scheduleInput: `---\ntitle: Gravlax\n---\n\n## Salage ->&gravlax ~{-1d}\n\n[Saler] Frotter le @filet de saumon{500g} avec le @sel{40g}, le @sucre{40g} et l'@aneth{20g} pendant ~{5min}, puis bien l'emballer.\n\n[Reposer] Réfrigérer pendant ~_frigo{24-48h}.\n\n## Découpe\n\n[Trancher] Rincer le &gravlax, l'éponger et le trancher finement pendant ~{10min}.`,
+		scheduleInput: `---\ntitle: Gravlax\n---\n\n## Salage ->&gravlax ~{-1d}\n\n[Saler] Frotter le @filet de saumon{500g} avec le @sel{40g}, le @sucre{40g} et l'@aneth{20g} pendant ~{5min}, puis bien l'emballer.\n\n[Reposer] Réfrigérer pendant ~_frigo{24-48h}.\n\n## Découpe\n\n[Trancher] Rincer le &gravlax, l'éponger et le trancher finement (~{5min}).\n\n[Reposer] Laisser reposer ~_{10min} avant de déguster.`,
 		scheduleOutput: `{
   "serveAt": "2026-11-21T20:00",
   "timeZone": "Europe/Paris",
@@ -696,8 +702,8 @@ extrait-de-vanille:
           "date": "2026-11-20",
           "visits": [
             {
-              "startLocal": "2026-11-20T19:41",
-              "endLocal": "2026-11-20T19:50",
+              "startLocal": "2026-11-20T19:36",
+              "endLocal": "2026-11-20T19:45",
               "sections": [0]
             }
           ],
@@ -705,8 +711,8 @@ extrait-de-vanille:
             {
               "visit": 0,
               "track": "frigo",
-              "fromLocal": "2026-11-20T19:50",
-              "toLocal": "2026-11-21T19:50",
+              "fromLocal": "2026-11-20T19:45",
+              "toLocal": "2026-11-21T19:45",
               "range": { "min": 1440, "max": 2880 }
             }
           ]
@@ -715,15 +721,21 @@ extrait-de-vanille:
           "date": "2026-11-21",
           "visits": [
             {
-              "startLocal": "2026-11-21T19:49",
-              "endLocal": "2026-11-21T20:00",
+              "startLocal": "2026-11-21T19:44",
+              "endLocal": "2026-11-21T19:50",
               "sections": [1]
             }
           ],
-          "threads": []
+          "threads": [
+            {
+              "visit": 0,
+              "fromLocal": "2026-11-21T19:50",
+              "toLocal": "2026-11-21T20:00"
+            }
+          ]
         }
       ],
-      "totalWork": 20
+      "totalWork": 15
     }
   ]
 }`,

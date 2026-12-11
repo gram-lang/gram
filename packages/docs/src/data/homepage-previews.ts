@@ -202,11 +202,12 @@ export const homepagePreviews: Record<"en" | "fr", HomepagePreviews> = {
 		schedule: {
 			title: "Gravlax",
 			subtitle: "For Saturday, November 21 at 20:00",
-			summary: "2 days · 2 visits to the kitchen · 20\u00a0min of work in all",
+			summary: "2 days · 2 visits to the kitchen · 15\u00a0min of work in all",
 			rows: [
-				{ kind: "visit", day: "FRI 20", time: "19:40 – 19:50", text: "Cure" },
+				{ kind: "visit", day: "FRI 20", time: "19:35 – 19:45", text: "Cure" },
 				{ kind: "thread", text: "Cure: Fridge 1–2\u00a0d" },
-				{ kind: "visit", day: "SAT 21", time: "19:50 – 20:00", text: "Slice" },
+				{ kind: "visit", day: "SAT 21", time: "19:45 – 19:50", text: "Slice" },
+				{ kind: "thread", text: "Slice: Rest 10\u00a0min" },
 				{ kind: "serve", time: "20:00", text: "Serve" },
 			],
 		},
@@ -361,21 +362,22 @@ export const homepagePreviews: Record<"en" | "fr", HomepagePreviews> = {
 			title: "Gravlax",
 			subtitle: "Pour le samedi 21 novembre à 20:00",
 			summary:
-				"2 jours · 2 passages en cuisine · 20\u00a0min de travail en tout",
+				"2 jours · 2 passages en cuisine · 15\u00a0min de travail en tout",
 			rows: [
 				{
 					kind: "visit",
 					day: "VEN. 20",
-					time: "19:40 – 19:50",
+					time: "19:35 – 19:45",
 					text: "Salage",
 				},
 				{ kind: "thread", text: "Salage : Frigo 1–2\u00a0j" },
 				{
 					kind: "visit",
 					day: "SAM. 21",
-					time: "19:50 – 20:00",
+					time: "19:45 – 19:50",
 					text: "Découpe",
 				},
+				{ kind: "thread", text: "Découpe : Reposer 10\u00a0min" },
 				{ kind: "serve", time: "20:00", text: "Servir" },
 			],
 		},
