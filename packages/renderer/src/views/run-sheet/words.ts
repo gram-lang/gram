@@ -97,7 +97,7 @@ export interface RunSheetWords {
 		section: number,
 		index: number | undefined,
 	) => string | undefined;
-	/** "Dough : Fridge" */
+	/** "Dough: Fridge", "Pâte : Frigo": the colon of the language. */
 	waitName: (w: { section: number; step?: number; track?: string }) => string;
 	/** A local date-time as a clock, to the nearest minutes of the rounding. */
 	clock: (local: string) => string;
@@ -111,7 +111,7 @@ export interface RunSheetWords {
 	rangeText: (range: { min: number; max: number }) => string;
 	/** The name and the planned length of a wait, with the written range when it differs. */
 	threadParts: (thread: RunSheetThread) => { name: string; length: string };
-	/** "Insert : Freeze 12 to 72 h" */
+	/** "Insert: Freeze 12 to 72 h" */
 	threadText: (thread: RunSheetThread, until?: string) => string;
 }
 
@@ -133,7 +133,7 @@ export function runSheetWords(
 		return s?.type === "step" ? s.action : undefined;
 	};
 	const waitName = (w: { section: number; step?: number; track?: string }) =>
-		`${sectionTitle(w.section)} : ${restName(t.runSheetRest, w.track, stepAction(w.section, w.step))}`;
+		`${sectionTitle(w.section)}${t.colon}${restName(t.runSheetRest, w.track, stepAction(w.section, w.step))}`;
 	const rangeOf = (id: string) => {
 		const task = tasks.get(id);
 		if (task?.kind !== "passive") return undefined;
