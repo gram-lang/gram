@@ -191,6 +191,14 @@ function ingredientTooltip(
 }
 
 /**
+ * The icon of an element and its label, in HTML. A view that draws no icon
+ * (the run sheet) gets the label alone: a space before it would part it from
+ * what it is written against (`l'&insert`, `(~{10min})`).
+ */
+const iconed = (icon: string, label: string): string =>
+	icon ? `${icon} ${label}` : label;
+
+/**
  * An element of a step and the note glued to it (a temperature, a target
  * state), in HTML. The note sits outside the element, which may never wrap:
  * held with it in a group of its own, it may go to the next line
@@ -521,7 +529,7 @@ const strategies: Record<
 							t.renderer.colon,
 						)
 					: ` data-tooltip="${tooltipStr}"`;
-			return `<span class="${className}"${tip} data-value="${escapeHtml(dataValue)}" data-unit="${escapeHtml(item.unit || "")}"${minutesAttr}>${icon} <span class="timer-text">${escapeHtml(shown)}</span></span>`;
+			return `<span class="${className}"${tip} data-value="${escapeHtml(dataValue)}" data-unit="${escapeHtml(item.unit || "")}"${minutesAttr}>${iconed(icon, `<span class="timer-text">${escapeHtml(shown)}</span>`)}</span>`;
 		} else if (format === "text") {
 			return styled(context, "timer", shown);
 		} else {
@@ -580,7 +588,7 @@ const strategies: Record<
 					)
 				: "";
 		return withNote(
-			`<span class="${className}" ${data}${tip}>${termIcon} ${escapeHtml(value)}</span>`,
+			`<span class="${className}" ${data}${tip}>${iconed(termIcon, escapeHtml(value))}</span>`,
 			note,
 			context,
 		);
@@ -604,7 +612,7 @@ const strategies: Record<
 		}
 		const className = context.classes?.checkpoint || "checkpoint";
 		return withNote(
-			`<span class="${className}" data-state="${escapeHtml(state)}">${icon} ${escapeHtml(state)}</span>`,
+			`<span class="${className}" data-state="${escapeHtml(state)}">${iconed(icon, escapeHtml(state))}</span>`,
 			note,
 			context,
 		);
@@ -641,9 +649,9 @@ const strategies: Record<
 					},
 					t.renderer.colon,
 				);
-				return `<span class="${className}"${refAttr}${tip}>${caretIcon} ${escapeHtml(name)}</span>`;
+				return `<span class="${className}"${refAttr}${tip}>${iconed(caretIcon, escapeHtml(name))}</span>`;
 			}
-			let html = `<span class="${className}"${refAttr}>${caretIcon} ${escapeHtml(name)}`;
+			let html = `<span class="${className}"${refAttr}>${iconed(caretIcon, escapeHtml(name))}`;
 			if (amount)
 				html += ` <span class="quantity">${escapeHtml(amount)}</span>`;
 			html += `</span>`;
@@ -676,7 +684,7 @@ const strategies: Record<
 			const declAttr = declId ? ` data-declares="${escapeHtml(declId)}"` : "";
 			// The word joiner (U+2060) keeps the badge on the line of the word
 			// before it: a line can't start with a lone "→ dough".
-			return `&#8288;<span class="${className}"${declAttr}>${arrowIcon} ${escapeHtml(name)}</span>`;
+			return `&#8288;<span class="${className}"${declAttr}>${iconed(arrowIcon, escapeHtml(name))}</span>`;
 		} else if (format === "text") {
 			return `→ ${styled(context, "reference", name)}`;
 		} else {
