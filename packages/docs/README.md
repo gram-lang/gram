@@ -33,6 +33,29 @@ Run from this directory, or via `turbo`/`bun run --filter=@gram-lang/docs <scrip
 
 No environment variables are required — the site builds fully statically, with no runtime secrets.
 
+## Checked examples
+
+The code blocks of the docs (EN and FR) are checked against the packages of the branch, by `src/lib/code-examples.test.ts` and by `bun run docs:examples` from the repo root. The checks read the packages' `dist/`: run `bun run build` after changing a package.
+
+| Block | Checked against | Attributes |
+| :---- | :-------------- | :--------- |
+| ```` ```json ```` | The output of a pipeline stage | `from` (a ```` ```gram ```` block `id` of the page, or a file of `public/`), `stage` (`ast`, `compiled`, `analyzed`, `plan`), `path` to pick a part; kitchen settings such as `serve`, `tz`, `now`, `stock` |
+| ```` ```markdown ````, ```` ```md ````, ```` ```text ```` | A slice of a view of the renderer | `from`, `view`, and any view setting of the registry (`miseEnPlace="upfront"`) |
+| Shell (`bash`, `sh`, `shell`, `console`, `zsh`), and inline code spans that start with `gram` | The commands and options of `describeCommands()` (`@gram-lang/cli`) | None; option values are not checked |
+| TypeScript and JavaScript | The packages, subpaths and exports of `@gram-lang/*` (their `.d.ts`) | `deprecated="name other"` for each `@deprecated` API the block shows on purpose |
+
+Any block can opt out with `check="off" reason="…"` (a shape written by hand, an old form, the output of another tool). The details of each attribute are in the header comments of `src/lib/doc-examples.ts`, `cli-examples.ts` and `ts-imports.ts`.
+
+The commands and imports of the root `README.md` and of `packages/*/README.md` are checked too (the list is `READMES` in `src/lib/doc-examples.ts`). Forgejo, GitHub and npm read only the first word after the opening backticks, so the attributes stay invisible there.
+
+```bash
+bun run docs:examples             # list the blocks that differ
+bun run docs:examples --update    # rewrite JSON blocks and previews with the real output
+bun run docs:examples <filter>    # only the pages whose path contains <filter> ("homepage", "README")
+```
+
+`--update` never fixes a command or an import: those need a person. Review the result with `git diff`.
+
 ## Notes
 
 - `astro`/`@astrojs/starlight`/`@astrojs/vue`/`@astrojs/mdx`/`@astrojs/markdown-remark` are pinned to the current stable range in `package.json` (`astro` `^7.4.x` / Starlight `^0.43.x`); keep them on `^7.1.x`/Starlight `^0.41.x` or later — `astro@7.0.2`'s dev server is broken in this hoisted Bun monorepo (fixed in `7.1.5`).
