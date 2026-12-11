@@ -17,7 +17,13 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { CommandSpec, OptionSpec } from "@gram-lang/cli";
-import { CONTENT_DIR, docPages, type Lang } from "./doc-examples";
+import {
+	CONTENT_DIR,
+	docPages,
+	type Lang,
+	READMES,
+	readReadme,
+} from "./doc-examples";
 import { extractFences } from "./json-excerpt";
 
 export type CommandOrigin = "block" | "inline";
@@ -242,6 +248,14 @@ export function collectCommands(): PageCommands[] {
 		page,
 		lang,
 		commands: extractCommands(readFileSync(join(CONTENT_DIR, page), "utf-8")),
+	}));
+}
+
+/** The `gram` commands of every README of `READMES`. */
+export function collectReadmeCommands(): Omit<PageCommands, "lang">[] {
+	return READMES.map((page) => ({
+		page,
+		commands: extractCommands(readReadme(page)),
 	}));
 }
 

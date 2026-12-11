@@ -18,7 +18,7 @@ bun add @gram-lang/format
 ## Usage
 
 ```typescript
-import { formatGram, hasChanges, summarizeChanges } from '@gram-lang/format';
+import { formatGram, hasChanges, listChanges } from '@gram-lang/format';
 
 const unformatted = `
 ---
@@ -33,7 +33,9 @@ Mix @flour{ 200.0g }  and  @milk{200ml}.
 const { content, changes } = formatGram(unformatted);
 
 if (hasChanges(changes)) {
-  console.log('Summary:', summarizeChanges(changes));
+  for (const { rule, count } of listChanges(changes)) {
+    console.log(`${rule}: ${count}`);
+  }
   console.log('Formatted content:\n', content);
 }
 ```
@@ -42,7 +44,7 @@ A caller that already holds the source's AST (an editor keeps one per open docum
 
 ## Structure and rules
 
-- `src/index.ts`: exports `formatGram`, `hasChanges`, and `summarizeChanges`.
+- `src/index.ts`: exports `formatGram`, `hasChanges`, and `listChanges` (`summarizeChanges` is deprecated since 1.7.0).
 
 Formatting rules enforced across `.gram` files (preserving frontmatter boundaries and target state text inside `={...}`):
 

@@ -2,12 +2,24 @@
  * The code of the docs checked against the packages of the branch: every
  * `gram` command (shell blocks and inline spans) names commands and options
  * that exist, and every `@gram-lang/*` import names packages and exports that
- * exist. Rebuild (`bun run build`) after changing a package: the checks read
+ * exist. The READMEs of `READMES` are checked the same way. Rebuild (`bun run build`) after changing a package: the checks read
  * the `dist/`.
  */
 import { describe, expect, it } from "bun:test";
-import { cliSpec, collectCommands, commandProblems } from "./cli-examples";
-import { checkImports, collectImportBlocks } from "./ts-imports";
+import { readdirSync } from "node:fs";
+import { join } from "node:path";
+import {
+	cliSpec,
+	collectCommands,
+	collectReadmeCommands,
+	commandProblems,
+} from "./cli-examples";
+import { READMES, REPO_ROOT } from "./doc-examples";
+import {
+	checkImports,
+	collectImportBlocks,
+	collectReadmeImportBlocks,
+} from "./ts-imports";
 
 const spec = await cliSpec();
 const pages = collectCommands();
@@ -59,4 +71,32 @@ describe("the @gram-lang imports of the docs", () => {
 			expect(found).toEqual([]);
 		});
 	}
+});
+
+describe("the READMEs", () => {
+	it("are all listed: the root one and those of the packages", () => {
+		const packages = readdirSync(join(REPO_ROOT, "packages"), {
+			withFileTypes: true,
+		})
+			.filter((entry) => entry.isDirectory())
+			.map((entry) => `packages/${entry.name}/README.md`)
+			.filter((readme) =>
+				readdirSync(join(REPO_ROOT, readme, "..")).includes("README.md"),
+			);
+		expect([...READMES].sort()).toEqual(["README.md", ...packages].sort());
+	});
+
+	for (const { page, commands } of collectReadmeCommands()) {
+		if (commands.length === 0) continue;
+		it(`${page} names gram commands and options that exist`, () => {
+			expect(commandProblems(spec, page, commands)).toEqual([]);
+		});
+	}
+
+	const blocks = collectReadmeImportBlocks();
+	checkImports(blocks).forEach((problems, b) => {
+		it(`${blocks[b]!.page}:${blocks[b]!.fence.line} imports packages and exports that exist`, () => {
+			expect(problems).toEqual([]);
+		});
+	});
 });

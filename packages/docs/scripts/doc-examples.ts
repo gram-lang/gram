@@ -2,12 +2,14 @@
  * Checks the example blocks of the docs (```json, and the rendered previews
  * ```markdown, ```md, ```text), and the JSON excerpts of the homepage panels
  * (`homepage-copy.ts`), against the real output; and the `gram` commands
- * and `@gram-lang/*` imports of the docs against the CLI and the packages.
+ * and `@gram-lang/*` imports of the docs and of the READMEs against the CLI
+ * and the packages.
  *
  *   bun run docs:examples             list the blocks that differ
  *   bun run docs:examples --update    rewrite them with the real values
  *   bun run docs:examples <filter>    only the pages whose path contains <filter>
- *                                     ("homepage" for the homepage panels)
+ *                                     ("homepage" for the homepage panels,
+ *                                     "README" for the READMEs)
  *
  * `--update` never touches a `check="off"` block, and leaves alone a block
  * whose shown key left the output or changed type, or a preview whose slice
@@ -19,6 +21,7 @@ import { join } from "node:path";
 import {
 	cliSpec,
 	collectCommands,
+	collectReadmeCommands,
 	commandProblems,
 } from "../src/lib/cli-examples";
 import {
@@ -31,7 +34,11 @@ import {
 	checkAllExamples,
 	updatePage,
 } from "../src/lib/doc-examples";
-import { checkImports, collectImportBlocks } from "../src/lib/ts-imports";
+import {
+	checkImports,
+	collectImportBlocks,
+	collectReadmeImportBlocks,
+} from "../src/lib/ts-imports";
 
 const args = process.argv.slice(2);
 const update = args.includes("--update");
@@ -87,7 +94,10 @@ for (const report of await checkAllExamples()) {
 }
 
 const spec = await cliSpec();
-for (const { page, commands } of collectCommands()) {
+for (const { page, commands } of [
+	...collectCommands(),
+	...collectReadmeCommands(),
+]) {
 	if (filter && !page.includes(filter)) continue;
 	const problems = commandProblems(spec, page, commands);
 	checked += commands.length;
@@ -96,7 +106,10 @@ for (const { page, commands } of collectCommands()) {
 	for (const problem of problems) console.log(`✗ ${problem}`);
 }
 
-const importBlocks = collectImportBlocks().filter(
+const importBlocks = [
+	...collectImportBlocks(),
+	...collectReadmeImportBlocks(),
+].filter(
 	(block) => !filter || block.page.includes(filter),
 );
 for (const problems of checkImports(importBlocks)) {

@@ -14,7 +14,13 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import ts from "typescript";
-import { CONTENT_DIR, docPages, type Lang } from "./doc-examples";
+import {
+	CONTENT_DIR,
+	docPages,
+	type Lang,
+	READMES,
+	readReadme,
+} from "./doc-examples";
 import { extractFences, type Fence } from "./json-excerpt";
 
 /** The languages of a TypeScript or JavaScript block. */
@@ -242,5 +248,12 @@ export function collectImportBlocks(): (ImportBlock & { lang: Lang })[] {
 			page,
 			extractFences(readFileSync(join(CONTENT_DIR, page), "utf-8")),
 		).map((block) => ({ ...block, lang })),
+	);
+}
+
+/** The import blocks of every README of `READMES`. */
+export function collectReadmeImportBlocks(): ImportBlock[] {
+	return READMES.flatMap((page) =>
+		importBlocks(page, extractFences(readReadme(page))),
 	);
 }
