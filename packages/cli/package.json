@@ -45,7 +45,7 @@
     "build": "tsup && node -e \"require('fs').chmodSync('dist/index.js', 0o755)\"",
     "build:bin": "bun build --compile --target=bun-linux-x64 src/index.ts --outfile dist/bin/gram-linux-x64",
     "typecheck": "tsc --noEmit",
-    "dev": "bun run src/index.ts",
+    "start": "bun run src/index.ts",
     "test": "bun test --only-failures",
     "prepublishOnly": "npm run build"
   },
