@@ -8,8 +8,6 @@
  *   bun run docs:examples <filter>    only the pages whose path contains <filter>
  *                                     ("homepage" for the homepage panels)
  *
- * `bun run docs:json` is the same command, kept until the end of 1.7.
- *
  * `--update` never touches a `check="off"` block, and leaves alone a block
  * whose shown key left the output or changed type, or a preview whose slice
  * cannot be found again (that needs a person). Review the result with

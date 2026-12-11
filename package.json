@@ -42,7 +42,6 @@
     "release": "bun run scripts/publish-release.ts",
     "conformance": "bun run --cwd conformance conformance",
     "docs:examples": "bun run --cwd packages/docs doc-examples",
-    "docs:json": "bun run docs:examples",
     "conformance:update": "bun run --cwd conformance conformance:update",
     "any-ratchet": "node scripts/any-ratchet.cjs",
     "any-ratchet:update": "node scripts/any-ratchet.cjs --update",
