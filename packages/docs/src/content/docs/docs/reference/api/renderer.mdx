@@ -249,7 +249,7 @@ Nothing is invented: names and quantities are those of the `.gram` file, and the
 The Gantt chart is replaced by the [run sheet](#the-run-sheet). No Gram surface (CLI, playground, VS Code extension) renders a Gantt chart any more. The functions `toGanttHTML` and `attachGanttInteractivity`, formatters `formatTime` and `formatAxisTime`, the `Gantt*` types and `gantt.css` remain available until 2.0.0. `toGanttHTML` logs a one-time console warning (`quiet: true` silences it). To design your own timeline visualization from `runSheet()` data, see [Build a custom UI](/docs/how-to/build-custom-ui/#build-your-own-planning-view) and [Deprecations](/docs/how-to/deprecations/).
 :::
 
-```typescript
+```typescript deprecated="toGanttHTML attachGanttInteractivity"
 import { toGanttHTML, attachGanttInteractivity } from '@gram-lang/renderer';
 
 const ganttHtml = toGanttHTML(compiled, { lang: 'en' });

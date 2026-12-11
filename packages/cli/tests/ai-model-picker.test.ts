@@ -12,8 +12,10 @@ import {
 // replaces a specifier process-wide — a second, differently-shaped stub in
 // another test file for the same specifier fights this one over which exports
 // exist. So every case that needs @clack/prompts mocked shares this one
-// factory, covering the union of what ui/ai-model.ts AND ui/video-import.ts
-// import from it, rather than each getting its own partial mock.
+// factory, rather than each getting its own partial mock. The stub starts
+// from the real module: a test file that runs later in the same process
+// (describeCommands() loads every command, init.ts imports intro/outro)
+// still finds every export.
 
 type Prompt = { message: string; options?: { value: string; label: string }[] };
 
@@ -23,7 +25,10 @@ const errors: string[] = [];
 
 const CANCEL = Symbol.for("clack:cancel");
 
+const actualPrompts = { ...(await import("@clack/prompts")) };
+
 mock.module("@clack/prompts", () => ({
+	...actualPrompts,
 	select: (opts: Prompt) => {
 		asked.push(opts);
 		return Promise.resolve(answers.shift());

@@ -171,7 +171,7 @@ The `toGanttHTML()` function logs a one-time warning to the console when called.
 
 Migration example:
 
-```typescript
+```typescript deprecated="toGanttHTML attachGanttInteractivity"
 // Before (deprecated):
 import { toGanttHTML, attachGanttInteractivity } from '@gram-lang/renderer';
 container.innerHTML = toGanttHTML(compiled);
@@ -310,7 +310,7 @@ const { schedule, diagnostics } = layout(recipe.tasks, { miseEnPlace: 'upfront' 
 
 `getAiLanguageInstruction(lang)` returns the sentence that asks an AI model to answer in a language. It was a prompt detail of `gram import` and `gram db`, which now keep their own copy, and it has no place among the units and dictionaries of `@gram-lang/i18n`. The export keeps working until 2.0.0.
 
-```typescript
+```typescript deprecated="getAiLanguageInstruction"
 // Before
 import { getAiLanguageInstruction } from '@gram-lang/i18n';
 const instruction = getAiLanguageInstruction('fr');
@@ -327,7 +327,7 @@ const instruction = 'Respond exclusively in French.';
 
 `summarizeChanges(changes)` writes the formatter's counts as one English line. The wording belongs to each tool, in its own language, so `@gram-lang/format` now gives the counts as data. The export keeps working until 2.0.0.
 
-```typescript
+```typescript deprecated="summarizeChanges"
 // Before
 import { formatGram, summarizeChanges } from '@gram-lang/format';
 const { changes } = formatGram(source);

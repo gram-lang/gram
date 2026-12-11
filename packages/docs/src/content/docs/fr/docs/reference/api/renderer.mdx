@@ -249,7 +249,7 @@ Rien n'est inventé : noms et quantités sont ceux du fichier `.gram`, et le pla
 Le diagramme de Gantt est remplacé par le [plan de marche](#le-plan-de-marche). Plus aucune interface de Gram (CLI, playground, extension VS Code) ne restitue de diagramme de Gantt. Les fonctions `toGanttHTML` et `attachGanttInteractivity`, les formateurs `formatTime` et `formatAxisTime`, les types `Gantt*` ainsi que la feuille de style `gantt.css` sont maintenus jusqu'en version 2.0.0. `toGanttHTML` émet un avertissement unique dans la console (`quiet: true` permet de le désactiver). Pour concevoir votre propre visualisation temporelle à partir des données de `runSheet()`, consultez le guide [Créer une interface sur mesure](/fr/docs/how-to/build-custom-ui/#construire-sa-propre-vue-planning) et la page [Dépréciations](/fr/docs/how-to/deprecations/).
 :::
 
-```typescript
+```typescript deprecated="toGanttHTML attachGanttInteractivity"
 import { toGanttHTML, attachGanttInteractivity } from '@gram-lang/renderer';
 
 const ganttHtml = toGanttHTML(compiled, { lang: 'fr' });

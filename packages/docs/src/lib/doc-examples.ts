@@ -99,6 +99,48 @@ const PAGE_ROOTS = [
 
 export type Lang = (typeof PAGE_ROOTS)[number]["lang"];
 
+/** The root of the repository: READMEs are named relative to it. */
+export const REPO_ROOT = fileURLToPath(
+	new URL("../../../../", import.meta.url),
+);
+
+/**
+ * The READMEs whose `gram` commands and `@gram-lang/*` imports are checked
+ * as those of the docs. Forgejo, GitHub and npm read only the first word
+ * after the opening backticks, so `check="off"` and `deprecated="..."` stay
+ * invisible there.
+ */
+export const READMES = [
+	"README.md",
+	"packages/analyzer/README.md",
+	"packages/cli/README.md",
+	"packages/docs/README.md",
+	"packages/format/README.md",
+	"packages/i18n/README.md",
+	"packages/kitchen/README.md",
+	"packages/language-server/README.md",
+	"packages/modules/README.md",
+	"packages/parser/README.md",
+	"packages/renderer/README.md",
+	"packages/scheduler/README.md",
+	"packages/vscode-extension/README.md",
+] as const;
+
+/** The text of a README of `READMES`. */
+export function readReadme(readme: string): string {
+	return readFileSync(join(REPO_ROOT, readme), "utf-8");
+}
+
+/** The pages of `docs/` and `fr/docs/` (the blog aside), relative to `CONTENT_DIR`. */
+export function docPages(): { page: string; lang: Lang }[] {
+	return PAGE_ROOTS.flatMap(({ dir, lang }) =>
+		listPages(join(CONTENT_DIR, dir)).map((rel) => ({
+			page: `${dir}/${rel}`,
+			lang,
+		})),
+	);
+}
+
 export const STAGES = ["ast", "compiled", "analyzed", "plan"] as const;
 export type Stage = (typeof STAGES)[number];
 
@@ -160,21 +202,18 @@ export type Verdict =
 /** Every example block of the docs (JSON and previews), page by page. */
 export function collectExamples(): DocExample[] {
 	const examples: DocExample[] = [];
-	for (const { dir, lang } of PAGE_ROOTS) {
-		for (const rel of listPages(join(CONTENT_DIR, dir))) {
-			const page = `${dir}/${rel}`;
-			const text = readFileSync(join(CONTENT_DIR, page), "utf-8");
-			for (const fence of extractFences(text)) {
-				const kind = exampleKind(fence.lang);
-				if (!kind) continue;
-				examples.push({
-					page,
-					lang,
-					kind,
-					fence,
-					label: `${page}:${fence.line}`,
-				});
-			}
+	for (const { page, lang } of docPages()) {
+		const text = readFileSync(join(CONTENT_DIR, page), "utf-8");
+		for (const fence of extractFences(text)) {
+			const kind = exampleKind(fence.lang);
+			if (!kind) continue;
+			examples.push({
+				page,
+				lang,
+				kind,
+				fence,
+				label: `${page}:${fence.line}`,
+			});
 		}
 	}
 	return examples;

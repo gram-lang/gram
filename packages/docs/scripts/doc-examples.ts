@@ -1,20 +1,29 @@
 /**
  * Checks the example blocks of the docs (```json, and the rendered previews
  * ```markdown, ```md, ```text), and the JSON excerpts of the homepage panels
- * (`homepage-copy.ts`), against the real output.
+ * (`homepage-copy.ts`), against the real output; and the `gram` commands
+ * and `@gram-lang/*` imports of the docs and of the READMEs against the CLI
+ * and the packages.
  *
  *   bun run docs:examples             list the blocks that differ
  *   bun run docs:examples --update    rewrite them with the real values
  *   bun run docs:examples <filter>    only the pages whose path contains <filter>
- *                                     ("homepage" for the homepage panels)
+ *                                     ("homepage" for the homepage panels,
+ *                                     "README" for the READMEs)
  *
  * `--update` never touches a `check="off"` block, and leaves alone a block
  * whose shown key left the output or changed type, or a preview whose slice
- * cannot be found again (that needs a person). Review the result with
- * `git diff`, as after `conformance:update`.
+ * cannot be found again (that needs a person), or a command or an import
+ * that does not exist. Review the result with `git diff`, as after `conformance:update`.
  */
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import {
+	cliSpec,
+	collectCommands,
+	collectReadmeCommands,
+	commandProblems,
+} from "../src/lib/cli-examples";
 import {
 	checkHomepageOutputs,
 	HOMEPAGE_COPY_PATH,
@@ -25,6 +34,11 @@ import {
 	checkAllExamples,
 	updatePage,
 } from "../src/lib/doc-examples";
+import {
+	checkImports,
+	collectImportBlocks,
+	collectReadmeImportBlocks,
+} from "../src/lib/ts-imports";
 
 const args = process.argv.slice(2);
 const update = args.includes("--update");
@@ -77,6 +91,32 @@ for (const report of await checkAllExamples()) {
 		written++;
 		console.log(`  rewrote ${report.page}`);
 	}
+}
+
+const spec = await cliSpec();
+for (const { page, commands } of [
+	...collectCommands(),
+	...collectReadmeCommands(),
+]) {
+	if (filter && !page.includes(filter)) continue;
+	const problems = commandProblems(spec, page, commands);
+	checked += commands.length;
+	failing += problems.length;
+	manual += problems.length;
+	for (const problem of problems) console.log(`✗ ${problem}`);
+}
+
+const importBlocks = [
+	...collectImportBlocks(),
+	...collectReadmeImportBlocks(),
+].filter(
+	(block) => !filter || block.page.includes(filter),
+);
+for (const problems of checkImports(importBlocks)) {
+	checked++;
+	if (problems.length > 0) failing++;
+	manual += problems.length;
+	for (const problem of problems) console.log(`✗ ${problem}`);
 }
 
 if (!filter || "homepage".includes(filter)) {
