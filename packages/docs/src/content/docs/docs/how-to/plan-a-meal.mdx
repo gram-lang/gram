@@ -71,7 +71,7 @@ The recipe says **how** to do things. The run sheet says **when to come** and **
 
    A wait written as a range (`~_{12-72h}`) provides flexibility that Gram uses to adapt to your availability. A day anchor (`@use "..." as &sponge ~{-2d}` or `## Mousse ~{-1d}`) specifies the day on which a section or sub-recipe should be made.
 
-   ```gram
+   ```gram id="entremets"
    ---
    title: Pistachio raspberry entremets
    portions: 6
@@ -97,7 +97,7 @@ The recipe says **how** to do things. The run sheet says **when to come** and **
    <details>
    <summary>The three bases this recipe imports</summary>
 
-   ```gram title="bases/pistachio-sponge.gram"
+   ```gram in="entremets" title="bases/pistachio-sponge.gram"
    ---
    title: Pistachio sponge
    ---
@@ -109,7 +109,7 @@ The recipe says **how** to do things. The run sheet says **when to come** and **
    [Bake] Bake at ^{350°F} for ~{12min}.
    ```
 
-   ```gram title="bases/raspberry-insert.gram"
+   ```gram in="entremets" title="bases/raspberry-insert.gram"
    ---
    title: Raspberry insert
    ---
@@ -121,7 +121,7 @@ The recipe says **how** to do things. The run sheet says **when to come** and **
    [Freeze] Freeze for ~_{12-72h}.
    ```
 
-   ```gram title="bases/white-chocolate-glaze.gram"
+   ```gram in="entremets" title="bases/white-chocolate-glaze.gram"
    ---
    title: White chocolate glaze
    ---
@@ -137,7 +137,7 @@ The recipe says **how** to do things. The run sheet says **when to come** and **
    See [Exact times and ranges](/docs/reference/syntax/times/#exact-times-and-ranges) and [Days and hours](/docs/reference/syntax/times/#days-and-hours).
 
    :::tip
-   **Name your steps with an `[Action]`**: The run sheet names steps and background threads after their actions (e.g. `Mousse : Layer 12h to 2d` in the timeline and in the waits you leave running). Prefixing each step that carries a timer or wait with an `[Action]` ensures clear, descriptive labels there rather than raw durations or generic fallbacks like `Rest`.
+   **Name your steps with an `[Action]`**: The run sheet names steps and background threads after their actions (e.g. `Mousse: Layer 12–48 h` in the timeline and in the waits you leave running). Prefixing each step that carries a timer or wait with an `[Action]` ensures clear, descriptive labels there rather than raw durations or generic fallbacks like `Rest`.
    :::
 
 2. ### Choose when to serve
@@ -149,7 +149,7 @@ The recipe says **how** to do things. The run sheet says **when to come** and **
      --tz Europe/Paris --available 08:00-22:00
    ```
 
-   ```text
+   ```text from="entremets" view="runSheet" find="2026-10-15/2026-10-19" mealTimes="12:30,20:00" tz="Europe/Paris" available="08:00-22:00"
    Thursday, October 15 20:00 — start Tue 13:37 · 3 visits to the kitchen · no wait adjusted
    Friday, October 16 20:00 — start Wed 13:37 · 3 visits to the kitchen · no wait adjusted
    Saturday, October 17 20:00 — start Thu 13:37 · 3 visits to the kitchen · no wait adjusted
@@ -180,17 +180,17 @@ The recipe says **how** to do things. The run sheet says **when to come** and **
    - Times can also be written in 12 hours: `--serve "2026-10-17 8:00 pm"`, `--available 8am-10pm`. The run sheet writes them the way your system's region does; `--clock 12h` or `--clock 24h` picks one, and `gram config set clock 12h` keeps it for the project.
    - `--stock`: indicates that a preparation (here the glaze) is already made in your freezer. Gram does not schedule it and flags it as "in stock". The value is the `@use` path exactly as written in the recipe, **relative to the folder you run the command from** (not to the recipe's folder): run `gram plan` from the folder that holds `entremets.gram`.
 
-   ```text
+   ```text from="entremets" view="runSheet" serve="2026-10-17 20:00" stock="./bases/white-chocolate-glaze.gram" tz="Europe/Paris" available="08:00-22:00"
    Run sheet — Pistachio raspberry entremets
    For Saturday, October 17 at 20:00 · 6 portions
-   3 days · 3 visits to the kitchen · 45min of work in all
+   3 days · 3 visits to the kitchen · 45 min of work in all
 
    THU 15   ▮ 13:35 – 14:00 Sponge, Insert
-            ┆ Insert: Freeze 12h to 3d
+            ┆ Insert: Freeze 12–72 h
    FRI 16   ▮ 13:40 – 14:00 Mousse
-            ┆ Mousse : Layer 12h to 2d
+            ┆ Mousse: Layer 12–48 h
    SAT 17   ▮ 13:55 – 14:00 Finish
-            ┆ Finish : Thaw 6h
+            ┆ Finish: Thaw 6 h
             ★ 20:00         Serve
    ```
 
@@ -226,7 +226,7 @@ The recipe says **how** to do things. The run sheet says **when to come** and **
    - **Possible from... / Can't start earlier**: shows how early this visit could start without affecting the rest of the schedule.
    - **Adjusted waits**: any passive rest that the scheduler shortened or lengthened to fit your available hours is reported at the top of that day.
 
-   ```text
+   ```text from="entremets" view="runSheet" serve="2026-10-17 20:00" stock="./bases/white-chocolate-glaze.gram" tz="Europe/Paris" available="08:00-22:00"
    FRIDAY, OCTOBER 16  13:40 → 14:00
      Possible from 08:00.
      MOUSSE (Start: 13:50)
@@ -239,10 +239,10 @@ The recipe says **how** to do things. The run sheet says **when to come** and **
          [ ] stand mixer
          [ ] ring (20 cm)
        Execution
-         1. [Whip] Whip cream with sugar and milk using the stand mixer for 10 min.
-         2. [Layer] The sponge, insert and mousse in the ring, then freeze for 12-48 h.
+         1. [Whip] Whip cream with sugar and milk using the stand mixer for 10 min.
+         2. [Layer] The sponge, insert and mousse in the ring, then freeze for 12–48 h.
      BEFORE LEAVING
-       Mousse : Layer 12h to 2d, until 02:00
+       Mousse: Layer 12–48 h, until 02:00
      Next visit: Saturday 13:55
    ```
 

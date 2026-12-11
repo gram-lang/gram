@@ -133,7 +133,7 @@ Active ranges (`~{40-50min}`) indicate cooking uncertainty rather than elasticit
 
 Long recipes (sourdough bread, pastries, laminated dough, cured meats) naturally span multiple working days.
 
-```gram
+```gram id="layered-tart"
 ---
 title: Layered tart
 ---
@@ -166,11 +166,11 @@ Structuring multi-day recipes relies on two straightforward principles:
 
 For this recipe, Gram outputs:
 
-```text
-D-3      ▮ ~ 5min        Custard
-         ┆ Custard: Chill 1d
-D-1      ▮ ~ 40min       Crust, Tart
-Day D    ▮ ~ 5min        Serve
+```text from="layered-tart" view="runSheet"
+D-3      ▮ ~ 5 min       Custard
+         ┆ Custard: Chill 1 d
+D-1      ▮ ~ 40 min      Crust, Tart
+Day D    ▮ ~ 5 min       Serve
          ★               Serve
 ```
 
@@ -219,7 +219,7 @@ The engine anchors the end of the recipe to the serving time, then works backwar
 
 ### Example: overnight fermentation
 
-```gram
+```gram id="overnight-dough"
 ## Dough ->&dough
 
 [Knead] Knead @flour{500g} and @water{350ml} for ~{20min}.
@@ -235,10 +235,10 @@ For Sunday lunch at 13:00 with availability from `08:00-22:00`, a minimal 8-hour
 
 Using the `8-16h` range, Gram automatically extends the rise to 14 h 30 min. Kneading shifts to Saturday night at 21:40, finishing right at 22:00 before bed:
 
-```text
-SAT. 10  ▮ 21:40 – 22:00 Dough
-         ┆ Dough: Rise 14 h 30 min (8–16 h)
-SUN. 11  ▮ 12:30 – 13:00 Bake
+```text from="overnight-dough" view="runSheet" serve="2026-10-11 13:00" tz="Europe/Paris" available="08:00-22:00"
+SAT 10   ▮ 21:40 – 22:00 Dough
+         ┆ Dough: Rise 14 h 30 min (8–16 h)
+SUN 11   ▮ 12:30 – 13:00 Bake
          ★ 13:00         Serve
 ```
 

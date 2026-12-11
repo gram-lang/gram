@@ -60,7 +60,7 @@ portions: 10
 
 [Cook] Lower the temperature to ^{360°F} and continue for ~_baking{30 min - 1 h}, until ={dark mahogany}.
 ```
-```markdown title="Rendered recipe (excerpt)"
+```markdown from="canneles" view="recipe" title="Rendered recipe (excerpt)"
 # Cannelés
 
 > **Metadata**
@@ -521,7 +521,7 @@ When a discrete count is requested against a module's measured mass (`&cookies{2
 
 Modules can import other modules, creating a dependency chain:
 
-```text
+```text check="off" reason="a diagram of the imports, not the output of a view"
 recipe.gram ──▶ @use "./sauce.gram" ──▶ @use "./stock.gram"
 ```
 
@@ -770,14 +770,14 @@ You can rename an `@ingredient` for display purposes using a colon `:` immediate
 The display name starts right after the colon, with no space. A colon followed by a space is ordinary punctuation: `Heat the @butter: then add the onions.` keeps `: then add the onions.` as text *(since v1.6.0)*, and Gram warns when a quantity follows (`@salt: fine{2 g}`, [`ALIAS_AFTER_BLANK`](/docs/reference/api/warnings#alias_after_blank)): the editor glues the display name back in one click, `gram check --fix` too.
 
 <CodeTabs>
-```gram title="Code"
+```gram id="deglaze" title="Code"
 [Deglaze] With @dry white wine:wine{100ml}.
 ```
-```markdown title="Rendered recipe"
-1. **[Deglaze]** With **wine** (100ml).
+```markdown from="deglaze" view="recipe" title="Rendered recipe"
+1. **[Deglaze]** With **wine** (100 ml).
 ```
-```markdown title="Shopping list"
-- **dry white wine**: 100ml
+```markdown from="deglaze" view="recipe" title="Shopping list"
+- **dry white wine** (100 ml)
 ```
 </CodeTabs>
 
@@ -1723,14 +1723,14 @@ Because relative quantities are mathematical expressions (e.g. `125% of lemon ju
 
 When the mass of the target is known (see [Mass calculation rules](#mass-calculation-rules)), the formula is evaluated completely. The resulting weight is merged automatically with other purchases of the same ingredient:
 
-```text
+```text check="off" reason="a schematic line of the shopping list, not the output of a recipe"
 - Sugar: 156g
 ```
   **Unresolved fallback (hybrid)**
 
 If the mass of the target cannot be found (a volume or a count with no density or unit weight, or with mass standardization turned off), Gram outputs a hybrid representation combining any fixed amounts with the unresolved formula:
 
-```text
+```text check="off" reason="a schematic line of the shopping list, not the output of a recipe"
 - Sugar: 20g + (125% of lemon juice)
 ```
 
@@ -1904,19 +1904,23 @@ A parent drawn in a unit carries it in `unit` (`"unit": "g"`; no `unit` means pi
 
 Unlike the shopping list, a section's own ingredient list is flat, not nested, but it still shows which parent a composite child came from, appended in parentheses right after the child's name:
 
-```md
+```md from="lemon" view="recipe"
 **Ingredients**:
-- **lemon zest** (lemon)
-- **lemon juice** (lemon)
+- **lemon zest** (lemon) (1, ~6 g)
+- **lemon juice** (lemon) (1)
 ```
 
 This parenthetical works the same regardless of how you named the child: it's what keeps a bare short name (`@zest`, `@juice`) traceable to its parent if you do use one. But it's a *display* aid only; it doesn't change the child's underlying database identity, which is why the full name is still the safer default (see [Naming the child](#naming-the-child) above).
 
 If the parent itself also has a `()` preparation (e.g. `@lemon juice{150ml}<@lemon{1}(cut in half)`), it's folded into the same parenthetical, after the parent's name:
 
-```md
+```gram id="lemon-cut"
+[Squeeze] The @lemon juice{150ml}<@lemon{1}(cut in half).
+```
+
+```md from="lemon-cut" view="recipe"
 **Ingredients**:
-- **lemon juice** (lemon, cut in half)
+- **lemon juice** (lemon, cut in half) (150 ml, ~154.5 g)
 ```
 
 The parent's preparation never appears in the shopping list: like any other preparation note, it's instructional context for the recipe, not a shopping-list attribute.

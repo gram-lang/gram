@@ -1,7 +1,7 @@
 /**
  * The real output behind the four "Gram in practice" panels of the homepage:
  * each Playground link opened and compiled as the Playground would. Shared by
- * the homepage test and `bun run docs:json --update`.
+ * the homepage test and `bun run docs:examples --update`.
  */
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -21,7 +21,7 @@ import { createPlaygroundHost } from "../components/playground/vfsHost";
 import { homepageCopy } from "../data/homepage-copy";
 import { buildHomepagePlaygroundUrls } from "./homepage-playground";
 import { matchExcerpt, type Mismatch, projectExcerpt } from "./json-excerpt";
-import { needsAPerson } from "./json-examples";
+import { needsAPerson } from "./doc-examples";
 import { getPlaygroundDemoRegistry } from "./playground-url";
 
 const DEFAULT_DB_TEXT = readFileSync(

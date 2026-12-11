@@ -16,7 +16,7 @@ Cette recette va bien au-delà d'une simple liste d'ingrédients : le compilateu
 Commencez par la pâte sucrée. Le symbole `@` identifie les ingrédients, et `#` le matériel (*cookware*).
 
 <CodeTabs>
-```gram title="Code"
+```gram id="tart-dough" title="Code"
 ## Pâte sucrée
 
 [Mixer] Dans un #robot multifonction{}, la @farine{180 g}, le @sucre glace{55 g}, et le @sel{1/4 c.à.c}.
@@ -27,21 +27,21 @@ Commencez par la pâte sucrée. Le symbole `@` identifie les ingrédients, et `#
 
 [Repos] Envelopper de #film alimentaire{} et laisser reposer au réfrigérateur pendant ~{1 h}.
 ```
-```markdown title="Aperçu"
+```markdown from="tart-dough" view="recipe" title="Aperçu"
 ### Pâte sucrée
 
 **Ingrédients** :
 - **farine** (180 g)
 - **sucre glace** (55 g)
-- **sel** (1/4 c.à.c)
+- **sel** (1/4 c.à.c, ~1,5 g)
 - **beurre** (115 g) — froid, coupé en petits dés
-- **œuf** (1)
+- **œuf** (1, ~50 g)
 - **extrait de vanille** (1/2 c.à.c) (optionnel)
 
-1. **[Mixer]** Dans un *robot multifonction*, la **farine** (180 g), le **sucre glace** (55 g), et le **sel** (1/4 c.à.c).
-2. **[Sabler]** Ajouter le **beurre** (115 g) (froid, coupé en petits dés) et mélanger pendant ⏲️ 1-2 min jusqu'à obtenir un mélange sableux.
-3. **[Incorporer]** Ajouter l'**œuf** (1), l'**extrait de vanille** (1/2 c.à.c) (optionnel) et mélanger jusqu'à ce que la pâte forme une boule.
-4. **[Repos]** Envelopper de *film alimentaire* et laisser reposer au réfrigérateur pendant ⏲️ 1 h.
+1. **[Mixer]** Dans un *robot multifonction*, la **farine** (180 g), le **sucre glace** (55 g), et le **sel** (1/4 c.à.c, ~1,5 g).
+2. **[Sabler]** Ajouter le **beurre** (115 g) (froid, coupé en petits dés) et mélanger pendant ⏲️ 1–2 min jusqu'à obtenir un mélange sableux.
+3. **[Incorporer]** Ajouter l'**œuf** (1, ~50 g), l'**extrait de vanille** (1/2 c.à.c) (optionnel) et mélanger jusqu'à ce que la pâte forme une boule.
+4. **[Repos]** Envelopper de *film alimentaire* et laisser reposer au réfrigérateur pendant ⏲️ 1 h.
 ```
 </CodeTabs>
 
@@ -56,7 +56,7 @@ Pour l'instant, la pâte est décrite sous la forme d'une suite d'étapes indép
 Pour cela, utilisez la **déclaration intermédiaire** (`->&nom`) à la fin du titre de section.
 
 <CodeTabs>
-```gram title="Code"
+```gram id="tart-intermediate" title="Code"
 ## Pâte sucrée ->&pâte sucrée{}
 
 [Mixer] Dans un #robot multifonction{}, la @farine{180 g}, le @sucre glace{55 g}, et le @sel{1/4 c.à.c}.
@@ -67,21 +67,21 @@ Pour cela, utilisez la **déclaration intermédiaire** (`->&nom`) à la fin du t
 
 [Repos] Envelopper de #film alimentaire{} et laisser reposer au réfrigérateur pendant ~{1 h}.
 ```
-```markdown title="Aperçu"
+```markdown from="tart-intermediate" view="recipe" title="Aperçu"
 ### Pâte sucrée
 
 **Ingrédients** :
 - **farine** (180 g)
 - **sucre glace** (55 g)
-- **sel** (1/4 c.à.c)
+- **sel** (1/4 c.à.c, ~1,5 g)
 - **beurre** (115 g) — froid, coupé en petits dés
-- **œuf** (1)
+- **œuf** (1, ~50 g)
 - **extrait de vanille** (1/2 c.à.c) (optionnel)
 
-1. **[Mixer]** Dans un *robot multifonction*, la **farine** (180 g), le **sucre glace** (55 g), et le **sel** (1/4 c.à.c).
-2. **[Sabler]** Ajouter le **beurre** (115 g) (froid, coupé en petits dés) et mélanger pendant ⏲️ 1-2 min jusqu'à obtenir un mélange sableux.
-3. **[Incorporer]** Ajouter l'**œuf** (1), l'**extrait de vanille** (1/2 c.à.c) (optionnel) et mélanger jusqu'à ce que la pâte forme une boule.
-4. **[Repos]** Envelopper de *film alimentaire* et laisser reposer au réfrigérateur pendant ⏲️ 1 h.
+1. **[Mixer]** Dans un *robot multifonction*, la **farine** (180 g), le **sucre glace** (55 g), et le **sel** (1/4 c.à.c, ~1,5 g).
+2. **[Sabler]** Ajouter le **beurre** (115 g) (froid, coupé en petits dés) et mélanger pendant ⏲️ 1–2 min jusqu'à obtenir un mélange sableux.
+3. **[Incorporer]** Ajouter l'**œuf** (1, ~50 g), l'**extrait de vanille** (1/2 c.à.c) (optionnel) et mélanger jusqu'à ce que la pâte forme une boule.
+4. **[Repos]** Envelopper de *film alimentaire* et laisser reposer au réfrigérateur pendant ⏲️ 1 h.
 ```
 </CodeTabs>
 
@@ -97,7 +97,7 @@ Désormais, vous pouvez faire référence à cette pâte avec la syntaxe `&nom` 
 
 [Cuire] Pendant ~{20 min} jusqu'à coloration dorée.
 ```
-```markdown title="Aperçu"
+```markdown check="off" reason="the dough comes from the section of step 2, which this block does not show" title="Aperçu"
 ### Cuisson du fond de tarte
 
 **Ingrédients** :
@@ -116,14 +116,14 @@ Un minuteur donne une estimation de durée, pas le moment exact où la préparat
 Un [état attendu](/fr/docs/reference/syntax/target-states/) met ces repères en évidence avec `={...}` :
 
 <CodeTabs>
-```gram title="Code"
+```gram id="tart-target-states" title="Code"
 [Sabler] Ajouter le @beurre{115 g}(froid, coupé en petits dés) et mélanger pendant ~{1-2 min} jusqu'à obtenir un mélange ={sableux}.
 
 [Cuire] Pendant ~{20 min} jusqu'à coloration ={dorée}.
 ```
-```markdown title="Aperçu"
-1. **[Sabler]** Ajouter le **beurre** (115 g) (froid, coupé en petits dés) et mélanger pendant ⏲️ 1–2 min jusqu'à obtenir un mélange 🎯 sableux.
-2. **[Cuire]** Pendant ⏲️ 20 min jusqu'à coloration 🎯 dorée.
+```markdown from="tart-target-states" view="recipe" title="Aperçu"
+1. **[Sabler]** Ajouter le **beurre** (115 g) (froid, coupé en petits dés) et mélanger pendant ⏲️ 1–2 min jusqu'à obtenir un mélange 🎯 sableux.
+2. **[Cuire]** Pendant ⏲️ 20 min jusqu'à coloration 🎯 dorée.
 ```
 </CodeTabs>
 
@@ -137,11 +137,11 @@ Par défaut, les minuteurs sont **actifs**. Le compilateur considère alors que 
 Cependant, le repos d'une pâte au réfrigérateur (tout comme la cuisson du fond de tarte au four) est une étape passive pendant laquelle vous pouvez préparer le crémeux. Pour indiquer qu'une durée est passive, il suffit d'ajouter un *underscore* `~_` :
 
 <CodeTabs>
-```gram title="Code"
+```gram id="tart-passive" title="Code"
 [Repos] Envelopper de #film alimentaire{} et laisser reposer au réfrigérateur pendant ~_{1 h}.
 ```
-```markdown title="Aperçu"
-1. **[Repos]** Envelopper de *film alimentaire* et laisser reposer au réfrigérateur pendant ⏳ 1 h (passif).
+```markdown from="tart-passive" view="recipe" title="Aperçu"
+1. **[Repos]** Envelopper de *film alimentaire* et laisser reposer au réfrigérateur pendant ⏳ 1 h (passif).
 ```
 </CodeTabs>
 
@@ -156,7 +156,7 @@ C'est ici qu'interviennent les **ingrédients composites** (`<@parent`).
 Voici la section du crémeux au citron :
 
 <CodeTabs>
-```gram title="Code"
+```gram id="tart-curd" title="Code"
 ## Crémeux au citron
 
 [Fouetter] Dans une #casserole{}, fouetter le @zeste de citron{1 c.à.s}<@citron, le @jus de citron{120 g}<@citron{3}, le @sucre{150 g}, et les @œufs{3}.
@@ -165,18 +165,18 @@ Voici la section du crémeux au citron :
 
 [Émulsionner] Retirer du feu et incorporer le @beurre{120 g}(froid, en dés).
 ```
-```markdown title="Aperçu"
+```markdown from="tart-curd" view="recipe" title="Aperçu"
 ### Crémeux au citron
 
 **Ingrédients** :
-- **zeste de citron** (1 c.à.s)
-- **jus de citron** (120 g)
+- **zeste de citron** (citron) (1 c.à.s, ~6,7 g)
+- **jus de citron** (citron) (120 g)
 - **sucre** (150 g)
-- **œufs** (3)
+- **œufs** (3, ~150 g)
 - **beurre** (120 g) — froid, en dés
 
-1. **[Fouetter]** Dans une *casserole*, fouetter le **zeste de citron** (1 c.à.s), le **jus de citron** (120 g), le **sucre** (150 g), et les **œufs** (3).
-2. **[Cuire]** Cuire à 🌡️ feu doux à moyen pendant ⏲️ 8 min jusqu'à 🎯 la nappe (un doigt passé sur le dos de la cuillère laisse une trace nette).
+1. **[Fouetter]** Dans une *casserole*, fouetter le **zeste de citron** (1 c.à.s, ~6,7 g), le **jus de citron** (120 g), le **sucre** (150 g), et les **œufs** (3, ~150 g).
+2. **[Cuire]** Cuire à 🌡️ feu doux à moyen pendant ⏲️ 8 min jusqu'à 🎯 la nappe (un doigt passé sur le dos de la cuillère laisse une trace nette).
 3. **[Émulsionner]** Retirer du feu et incorporer le **beurre** (120 g) (froid, en dés).
 ```
 </CodeTabs>
@@ -190,11 +190,11 @@ En pâtisserie, la précision des proportions est essentielle. Que se passe-t-il
 C'est le rôle des **quantités relatives** (`% @&cible`) :
 
 <CodeTabs>
-```gram title="Code"
+```gram id="tart-relative" title="Code"
 [Fouetter] Dans une #casserole{}, le @zeste de citron{1 c.à.s}<@citron, le @jus de citron{120 g}<@citron{3}, le @sucre{125% @&jus de citron}, et les @œufs{3}.
 ```
-```markdown title="Aperçu"
-1. **[Fouetter]** Dans une *casserole*, le **zeste de citron** (1 c.à.s), le **jus de citron** (120 g), le **sucre** (150 g), et les **œufs** (3).
+```markdown from="tart-relative" view="recipe" title="Aperçu"
+1. **[Fouetter]** Dans une *casserole*, le **zeste de citron** (1 c.à.s, ~6,7 g), le **jus de citron** (120 g), le **sucre** (150 g), et les **œufs** (3, ~150 g).
 ```
 </CodeTabs>
 
@@ -205,7 +205,7 @@ La quantité de sucre est désormais liée à celle du jus. Si vous modifiez la 
 Voici la recette complète : claire et lisible, malgré tous les calculs faits en arrière-plan.
 
 <CodeTabs>
-```gram title="Code"
+```gram id="tart-final" title="Code"
 ---
 title: Tarte au citron
 portions: 8
@@ -241,27 +241,26 @@ portions: 8
 
 [Verser] Le &crémeux dans le &fond cuit{}. Réfrigérer pendant ~_{2 h}.
 ```
-```markdown title="Aperçu"
+```markdown from="tart-final" view="recipe" title="Aperçu"
 # Tarte au citron
 
 > **Métadonnées**
-> - **Temps total** : 3 h 41 min
-> - **Actif** : 24 min 30 s
-> - **Préparation** : 23 min (est.)
-> - portions : 8
+> - **Temps total** : 3 h 41 min
+> - **Actif** : 24 min 30 s
+> - **Préparation** : 23 min (est.)
+> - portions: 8
 
 ## Liste de courses
 
 - **farine** (180 g)
 - **sucre glace** (55 g)
-- **sel** (1/4 c.à.c)
+- **sel** (1/4 c.à.c, ~1,5 g)
 - **beurre** (235 g)
-- **œuf** (1)
+- **œuf** (200 g)
 - **extrait de vanille** (1/2 c.à.c) (optionnel)
 - **sucre** (150 g)
-- **œufs** (3)
-- **citron** (3) **(Composite)** :
-  - **zeste de citron** (1 c.à.s)
+- **citron** (3, ~126,7 g) **(Composite)** :
+  - **zeste de citron** (1 c.à.s, ~6,7 g)
   - **jus de citron** (120 g)
 
 ## Matériel
@@ -279,27 +278,27 @@ portions: 8
 **Ingrédients** :
 - **farine** (180 g)
 - **sucre glace** (55 g)
-- **sel** (1/4 c.à.c)
+- **sel** (1/4 c.à.c, ~1,5 g)
 - **beurre** (115 g) — froid, coupé en petits dés
-- **œuf** (1)
+- **œuf** (1, ~50 g)
 - **extrait de vanille** (1/2 c.à.c) (optionnel)
 
-1. **[Mixer]** Dans un *robot multifonction*, la **farine** (180 g), le **sucre glace** (55 g), et le **sel** (1/4 c.à.c).
-2. **[Sabler]** Ajouter le **beurre** (115 g) (froid, coupé en petits dés) et mélanger pendant ⏲️ 1–2 min jusqu'à obtenir un mélange 🎯 sableux.
-3. **[Incorporer]** Ajouter l'**œuf** (1), l'**extrait de vanille** (1/2 c.à.c) (optionnel) et mélanger jusqu'à ce que la pâte 🎯 forme une boule.
-4. **[Repos]** Envelopper de *film alimentaire* et laisser reposer au réfrigérateur pendant ⏳ 1 h (passif).
+1. **[Mixer]** Dans un *robot multifonction*, la **farine** (180 g), le **sucre glace** (55 g), et le **sel** (1/4 c.à.c, ~1,5 g).
+2. **[Sabler]** Ajouter le **beurre** (115 g) (froid, coupé en petits dés) et mélanger pendant ⏲️ 1–2 min jusqu'à obtenir un mélange 🎯 sableux.
+3. **[Incorporer]** Ajouter l'**œuf** (1, ~50 g), l'**extrait de vanille** (1/2 c.à.c) (optionnel) et mélanger jusqu'à ce que la pâte 🎯 forme une boule.
+4. **[Repos]** Envelopper de *film alimentaire* et laisser reposer au réfrigérateur pendant ⏳ 1 h (passif).
 
 ### Crémeux au citron
 
 **Ingrédients** :
-- **zeste de citron** (citron) (1 c.à.s)
+- **zeste de citron** (citron) (1 c.à.s, ~6,7 g)
 - **jus de citron** (citron) (120 g)
 - **sucre** (150 g)
-- **œufs** (3)
+- **œufs** (3, ~150 g)
 - **beurre** (120 g) — froid, en dés
 
-1. **[Fouetter]** Dans une *casserole*, le **zeste de citron** (1 c.à.s), le **jus de citron** (120 g), le **sucre** (150 g), et les **œufs** (3).
-2. **[Cuire]** À 🌡️ feu doux à moyen pendant ⏲️ 8 min jusqu'à 🎯 la nappe (un doigt passé sur le dos de la cuillère laisse une trace nette).
+1. **[Fouetter]** Dans une *casserole*, le **zeste de citron** (1 c.à.s, ~6,7 g), le **jus de citron** (120 g), le **sucre** (150 g), et les **œufs** (3, ~150 g).
+2. **[Cuire]** À 🌡️ feu doux à moyen pendant ⏲️ 8 min jusqu'à 🎯 la nappe (un doigt passé sur le dos de la cuillère laisse une trace nette).
 3. **[Émulsionner]** Retirer du feu et incorporer le **beurre** (120 g) (froid, en dés).
 
 ### Cuisson du fond de tarte
@@ -308,8 +307,8 @@ portions: 8
 - 👉*pâte sucrée*
 
 1. **[Préchauffer]** Le *four* à 🌡️ 180 °C.
-2. **[Étaler]** La 👉*pâte sucrée* pendant ⏲️ 5 min et la foncer dans un *cercle à tarte*.
-3. **[Cuire]** Pendant ⏳ 20 min (passif) jusqu'à coloration 🎯 dorée. Laisser refroidir.
+2. **[Étaler]** La 👉*pâte sucrée* pendant ⏲️ 5 min et la foncer dans un *cercle à tarte*.
+3. **[Cuire]** Pendant ⏳ 20 min (passif) jusqu'à coloration 🎯 dorée. Laisser refroidir.
 
 ### Assemblage
 
@@ -317,7 +316,7 @@ portions: 8
 - 👉*crémeux*
 - 👉*fond cuit*
 
-1. **[Verser]** Le 👉*crémeux* dans le 👉*fond cuit*. Réfrigérer pendant ⏳ 2 h (passif).
+1. **[Verser]** Le 👉*crémeux* dans le 👉*fond cuit*. Réfrigérer pendant ⏳ 2 h (passif).
 ```
 </CodeTabs>
 
@@ -365,7 +364,7 @@ portions: 8
 En lançant `gram view tarte-citron.gram`, le compilateur s'est chargé des calculs, du graphe de dépendances et du formatage :
 - **Temps et planification** : il a calculé `24 min 30 s` de temps actif (en excluant les 3 heures passives de réfrigérateur et de four) et `3 h 41 min` au total, avec la mise en place de chaque section planifiée juste avant elle (le comportement par défaut ; on peut aussi tout planifier au début, voir [Quand se fait la mise en place](/fr/docs/reference/syntax/times#quand-se-fait-la-mise-en-place)).
 - **Graphe de dépendances** : il a relié `&pâte sucrée`, `&crémeux` et `&fond cuit` d'une section à l'autre, les a exclus de la liste de courses et en a déduit l'ordre d'exécution pour que `gram plan` puisse ordonnancer la recette automatiquement.
-- **Liste de courses et matériel** : il a extrait les 5 ustensiles, fusionné le beurre de la pâte et du crémeux (`235 g`), calculé les `3` citrons entiers nécessaires pour le zeste et le jus, et résolu `@sucre{125% @&jus de citron}` en `150 g` de sucre. Notez qu'`œuf` et `œufs` restent séparés tant que vous ne fusionnez pas les variantes singulier/pluriel en alias dans `ingredients.yaml` (voir [Gérer sa base de données d'ingrédients](/fr/docs/how-to/manage-database/)).
+- **Liste de courses et matériel** : il a extrait les 5 ustensiles, fusionné le beurre de la pâte et du crémeux (`235 g`), calculé les `3` citrons entiers nécessaires pour le zeste et le jus, et résolu `@sucre{125% @&jus de citron}` en `150 g` de sucre. L'aperçu s'appuie sur la base d'ingrédients du Playground : elle estime le poids de ce qui se compte ou se mesure à la cuillère (`~1,5 g` de sel) et sait qu'`œuf` et `œufs` désignent le même ingrédient (`200 g`). Sans base, `gram view` n'affiche aucune estimation et garde `œuf` et `œufs` séparés tant que vous ne les déclarez pas comme alias dans `ingredients.yaml` (voir [Gérer sa base de données d'ingrédients](/fr/docs/how-to/manage-database/)).
 
 Bravo ! Vous venez de concevoir une recette complète, structurée et adaptable.
 

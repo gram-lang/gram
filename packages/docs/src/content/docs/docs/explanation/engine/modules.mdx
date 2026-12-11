@@ -70,7 +70,7 @@ flowchart TD
 
 1. **`resolveYield`**: Recursively measures the total physical mass in grams (`metrics.totalMass`) produced by the target export section and any upstream sections feeding into it.
 2. **`computeScaleFactor`**: Evaluates the ratio:
-   ```text
+   ```text check="off" reason="a formula, not the output of a view"
    Scale Factor = max(Sum of Requested Quantities / Export Yield)
    ```
 3. **AST Scaling**: `scaleAst()` multiplies every numeric ingredient and timer in the sub-tree before splicing it into the host.

@@ -112,14 +112,14 @@ Because relative quantities are mathematical expressions (e.g. `125% of lemon ju
   <TabItem label="Fully resolved (standard)">
 When the mass of the target is known (see [Mass calculation rules](#mass-calculation-rules)), the formula is evaluated completely. The resulting weight is merged automatically with other purchases of the same ingredient:
 
-```text
+```text check="off" reason="a schematic line of the shopping list, not the output of a recipe"
 - Sugar: 156g
 ```
   </TabItem>
   <TabItem label="Unresolved fallback (hybrid)">
 If the mass of the target cannot be found (a volume or a count with no density or unit weight, or with mass standardization turned off), Gram outputs a hybrid representation combining any fixed amounts with the unresolved formula:
 
-```text
+```text check="off" reason="a schematic line of the shopping list, not the output of a recipe"
 - Sugar: 20g + (125% of lemon juice)
 ```
 

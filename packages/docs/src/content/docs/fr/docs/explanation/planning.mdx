@@ -133,7 +133,7 @@ Les minuteurs actifs écrits en fourchette (`~{40-50min}`) expriment quant à eu
 
 Une recette longue (pain au levain, brioche, pâte feuilletée, saumon mariné) s'organise naturellement sur plusieurs journées de travail.
 
-```gram
+```gram id="layered-tart"
 ---
 title: Tarte garnie
 ---
@@ -166,11 +166,11 @@ Pour découper une recette en journées distinctes, deux principes simples s'app
 
 Pour cette recette, Gram produit naturellement ce découpage :
 
-```text
-J-3      ▮ ~ 5min        Crème
-         ┆ Crème : Refroidir 1j
-J-1      ▮ ~ 40min       Fond, Tarte
-Jour J   ▮ ~ 5min        Service
+```text from="layered-tart" view="runSheet"
+J-3      ▮ ~ 5 min       Crème
+         ┆ Crème : Refroidir 1 j
+J-1      ▮ ~ 40 min      Fond, Tarte
+Jour J   ▮ ~ 5 min       Service
          ★               Servir
 ```
 
@@ -219,7 +219,7 @@ Le moteur cale d'abord la fin de la recette sur l'heure du service, puis remonte
 
 ### Exemple : la pousse de nuit
 
-```gram
+```gram id="overnight-dough"
 ## Pâte ->&pâte
 
 [Pétrir] La @farine{500g} avec l'@eau{350ml} pendant ~{20min}.
@@ -235,9 +235,9 @@ Pour un repas le dimanche à 13 h avec des disponibilités de `08:00-22:00`, une
 
 Grâce à la fourchette `8-16h`, Gram allonge automatiquement la pousse à 14 h 30 : le pétrissage est ainsi avancé au samedi soir à 21 h 40 pour se terminer à 22 h pile, juste avant votre coucher.
 
-```text
+```text from="overnight-dough" view="runSheet" serve="2026-10-11 13:00" tz="Europe/Paris" available="08:00-22:00"
 SAM. 10  ▮ 21:40 – 22:00 Pâte
-         ┆ Pâte : Pointer 14 h 30 min (8–16 h)
+         ┆ Pâte : Pointer 14 h 30 min (8–16 h)
 DIM. 11  ▮ 12:30 – 13:00 Cuisson
          ★ 13:00         Servir
 ```

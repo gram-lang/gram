@@ -70,7 +70,7 @@ flowchart TD
 
 1. **`resolveYield`** : mesure récursivement la masse comestible totale en grammes (`metrics.totalMass`) produite par la section exportée et les éventuelles sous-étapes qui la composent.
 2. **`computeScaleFactor`** : calcule le coefficient multiplicateur :
-   ```text
+   ```text check="off" reason="a formula, not the output of a view"
    Facteur d'échelle = max(Somme des quantités demandées / Rendement de l'export)
    ```
 3. **Ajustement en amont** : `scaleAst()` multiplie les ingrédients et durées du sous-arbre **avant** son injection dans l'hôte, garantissant des proportions parfaites.

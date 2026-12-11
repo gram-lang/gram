@@ -150,14 +150,14 @@ Vous pouvez surcharger le nom d'affichage d'un `@ingrédient` en utilisant les d
 Le nom d'affichage se colle aux deux-points, sans espace. Suivis d'une espace, les deux-points redeviennent une simple ponctuation : dans `Faites fondre le @beurre: puis ajoutez les oignons.`, la suite `: puis ajoutez les oignons.` reste du texte <Since v="1.6.0" />. Si une quantité suit (`@sel: fin{2 g}`), Gram le signale ([`ALIAS_AFTER_BLANK`](/fr/docs/reference/api/warnings#alias_after_blank)) : l'éditeur recolle le nom d'affichage en un clic, et `gram check --fix` aussi.
 
 <CodeTabs>
-```gram title="Code"
+```gram id="deglaze" title="Code"
 [Déglacer] Avec le @vin blanc sec:vin{100 ml}.
 ```
-```markdown title="Recette rendue"
+```markdown from="deglaze" view="recipe" title="Recette rendue"
 1. **[Déglacer]** Avec le **vin** (100 ml).
 ```
-```markdown title="Liste de courses"
-- **vin blanc sec**: 100 ml
+```markdown from="deglaze" view="recipe" title="Liste de courses"
+- **vin blanc sec** (100 ml)
 ```
 </CodeTabs>
 

@@ -1,15 +1,19 @@
 /**
- * Checks the ```json blocks of the docs, and the JSON excerpts of the
- * homepage panels (`homepage-copy.ts`), against the real output.
+ * Checks the example blocks of the docs (```json, and the rendered previews
+ * ```markdown, ```md, ```text), and the JSON excerpts of the homepage panels
+ * (`homepage-copy.ts`), against the real output.
  *
- *   bun run docs:json             list the blocks that differ
- *   bun run docs:json --update    rewrite them with the real values
- *   bun run docs:json <filter>    only the pages whose path contains <filter>
- *                                 ("homepage" for the homepage panels)
+ *   bun run docs:examples             list the blocks that differ
+ *   bun run docs:examples --update    rewrite them with the real values
+ *   bun run docs:examples <filter>    only the pages whose path contains <filter>
+ *                                     ("homepage" for the homepage panels)
+ *
+ * `bun run docs:json` is the same command, kept until the end of 1.7.
  *
  * `--update` never touches a `check="off"` block, and leaves alone a block
- * whose shown key left the output or changed type (that needs a person). Review the
- * result with `git diff`, as after `conformance:update`.
+ * whose shown key left the output or changed type, or a preview whose slice
+ * cannot be found again (that needs a person). Review the result with
+ * `git diff`, as after `conformance:update`.
  */
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -22,7 +26,7 @@ import {
 	CONTENT_DIR,
 	checkAllExamples,
 	updatePage,
-} from "../src/lib/json-examples";
+} from "../src/lib/doc-examples";
 
 const args = process.argv.slice(2);
 const update = args.includes("--update");
@@ -63,7 +67,11 @@ for (const report of await checkAllExamples()) {
 	for (const example of skipped) {
 		manual++;
 		console.log(
-			`  ${example.label} not rewritten: a key it shows left the output or changed type, fix it by hand`,
+			`  ${example.label} not rewritten: ${
+				example.kind === "json"
+					? "a key it shows left the output or changed type"
+					: "a slice it shows cannot be found in the output again"
+			}, fix it by hand`,
 		);
 	}
 	if (next !== text) {
