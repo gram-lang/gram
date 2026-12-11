@@ -112,7 +112,7 @@ export interface RunSheetVisitModel {
 
 /** One thing that goes on without the cook. */
 export interface RunSheetWaitLine {
-	/** "Dough : Fridge" */
+	/** "Dough: Fridge" (the colon of the language) */
 	name: string;
 	/** "24 h", "12 h to 72 h", "1h (12 h to 72 h)" */
 	length: string;
