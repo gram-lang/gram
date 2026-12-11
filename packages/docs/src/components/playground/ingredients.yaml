@@ -540,3 +540,37 @@ lemon-zest:
     sat_fat: 0
     fiber: 10.6
     sodium: 6
+
+# --- Gravlax ---
+
+salmon:
+  name: Salmon
+  aliases: [salmon fillet, salmon fillets, saumon, filet de saumon]
+  tags: [fish, allergen, gluten-free]
+  category: Seafood
+  nutrition:
+    calories: 208
+    carbs: 0
+    protein: 20.4
+    fat: 13.4
+    sugar: 0
+    sat_fat: 3.1
+    fiber: 0
+    sodium: 59
+
+dill:
+  name: Dill
+  aliases: [fresh dill, aneth, aneth frais]
+  tags: [herb, fresh, vegan]
+  category: Herbs
+  physical:
+    density: 0.04
+  nutrition:
+    calories: 43
+    carbs: 7
+    protein: 3.5
+    fat: 1.1
+    sugar: 0
+    sat_fat: 0.1
+    fiber: 2.1
+    sodium: 61

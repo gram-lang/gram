@@ -237,88 +237,90 @@ vanilla-extract:
     fiber: 0
     protein: 0.1
     sodium: 9`,
-		nutritionOutput: JSON.stringify(
-			{
-				shopping_list: [
-					{
-						id: "heavy-cream",
-						name: "heavy cream",
-						qty: 1,
-						unit: "cup",
-						normalizedMass: 240,
-						isEstimate: true,
-						conversionMethod: "estimate",
-					},
-					{
-						id: "powdered-sugar",
-						name: "powdered sugar",
-						qty: 2,
-						unit: "tbsp",
-						normalizedMass: 15,
-						isEstimate: true,
-						conversionMethod: "estimate",
-					},
-					{
-						id: "vanilla-extract",
-						name: "vanilla extract",
-						qty: 1,
-						unit: "tsp",
-						normalizedMass: 4,
-						isEstimate: true,
-						conversionMethod: "estimate",
-					},
-				],
-			},
-			null,
-			2,
-		),
+		nutritionOutput: `{
+  "shopping_list": [
+    {
+      "id": "heavy-cream",
+      "name": "Heavy Cream",
+      "qty": 1,
+      "unit": "cup",
+      "normalizedMass": 236.59,
+      "conversionMethod": "estimate"
+    },
+    {
+      "id": "powdered-sugar",
+      "name": "Powdered Sugar",
+      "qty": 2,
+      "unit": "tbsp",
+      "normalizedMass": 15.08,
+      "conversionMethod": "estimate"
+    },
+    {
+      "id": "vanilla-extract",
+      "name": "Vanilla Extract",
+      "qty": 1,
+      "unit": "tsp",
+      "normalizedMass": 3.99,
+      "conversionMethod": "estimate"
+    }
+  ],
+  "metrics": {
+    "nutrition": {
+      "portions": 4,
+      "coverage": 1,
+      "perPortion": { "calories": 219, "fat": 21.3, "carbs": 5.5, "protein": 1.2 }
+    }
+  }
+}`,
 
-		scheduleFileName: "lemon-tart.gram",
-		scheduleInput: `---\ntitle: Lemon Tart\n---\n\n## Dough ->&dough ~{-1d}\n\n[Mix] Rub the @flour{250g} with @butter{125g} for ~{10min}.\n\n[Chill] Let the dough rest for ~_{8-24h}.\n\n## Tart\n\n[Bake] Line the #tart ring{} with the &dough and blind bake for ~{20min}.`,
-		scheduleOutput: JSON.stringify(
-			{
-				title: "Lemon Tart",
-				serveAt: "2026-11-21T20:00",
-				timeZone: "Europe/Paris",
-				days: [
-					{
-						date: "2026-11-20",
-						visits: [
-							{
-								startLocal: "2026-11-20T19:48",
-								endLocal: "2026-11-20T20:00",
-								sections: [0],
-							},
-						],
-						threads: [
-							{
-								visit: 0,
-								fromLocal: "2026-11-20T20:00",
-								toLocal: "2026-11-21T04:00",
-								range: { min: 480, max: 1440 },
-							},
-						],
-					},
-					{
-						date: "2026-11-21",
-						visits: [
-							{
-								startLocal: "2026-11-21T19:38",
-								endLocal: "2026-11-21T20:00",
-								sections: [1],
-							},
-						],
-						threads: [],
-					},
-				],
-			},
-			null,
-			2,
-		),
+		scheduleFileName: "gravlax.gram",
+		scheduleInput: `---\ntitle: Gravlax\n---\n\n## Cure ->&gravlax ~{-1d}\n\n[Cure] Rub the @salmon fillet{500g} with @salt{40g}, @sugar{40g} and @dill{20g} for ~{5min}, then wrap it tightly.\n\n[Rest] Refrigerate for ~_fridge{24-48h}.\n\n## Slice\n\n[Slice] Rinse the &gravlax, pat it dry and slice it thinly for ~{10min}.`,
+		scheduleOutput: `{
+  "serveAt": "2026-11-21T20:00",
+  "timeZone": "Europe/Paris",
+  "recipes": [
+    {
+      "title": "Gravlax",
+      "days": [
+        {
+          "date": "2026-11-20",
+          "visits": [
+            {
+              "startLocal": "2026-11-20T19:41",
+              "endLocal": "2026-11-20T19:50",
+              "sections": [0]
+            }
+          ],
+          "threads": [
+            {
+              "visit": 0,
+              "track": "fridge",
+              "fromLocal": "2026-11-20T19:50",
+              "toLocal": "2026-11-21T19:50",
+              "range": { "min": 1440, "max": 2880 }
+            }
+          ]
+        },
+        {
+          "date": "2026-11-21",
+          "visits": [
+            {
+              "startLocal": "2026-11-21T19:49",
+              "endLocal": "2026-11-21T20:00",
+              "sections": [1]
+            }
+          ],
+          "threads": []
+        }
+      ],
+      "totalWork": 20
+    }
+  ]
+}`,
 
 		scaleFileName: "country-loaf.gram",
 		scaleTitle: "Country Loaf",
-		scaleInput: `## Country Loaf\n\n[Mix] The @*bread flour{400g}, @whole wheat flour{100g}, @water{75% @&bread flour}, @salt{2% @&bread flour}, @levain{20% @&bread flour}, and @rosemary{1 sprig / 200g @&bread flour}.`,
+		scaleInput: `## Country Loaf\n\n[Mix] The @*bread flour{500g}, @water{70% @&bread flour}, @levain{20% @&bread flour}, @salt{2% @&bread flour}, and @rosemary{1 sprig / 250g @&bread flour}.`,
 		scaleDb: `bread-flour:
   name: Bread Flour
   aliases: [bread flour]
@@ -332,21 +334,6 @@ vanilla-extract:
     sugar: 0.3
     sat_fat: 0.2
     fiber: 2.4
-    sodium: 2
-
-whole-wheat-flour:
-  name: Whole Wheat Flour
-  aliases: [whole wheat flour]
-  physical:
-    density: 0.58
-  nutrition:
-    calories: 340
-    carbs: 72
-    protein: 13.2
-    fat: 2.5
-    sugar: 0.4
-    sat_fat: 0.4
-    fiber: 10.7
     sodium: 2
 
 water:
@@ -394,75 +381,51 @@ rosemary:
     fat: 5.9
     fiber: 14.1
     sodium: 26`,
-		scaleOutput: JSON.stringify(
-			{
-				shopping_list: [
-					{
-						id: "bread-flour",
-						name: "bread flour",
-						modifiers: ["bakers_percentage"],
-						qty: 400,
-						unit: "g",
-						normalizedMass: 400,
-						isEstimate: false,
-						conversionMethod: "physical",
-						bakersPercentage: 100,
-					},
-					{
-						id: "whole-wheat-flour",
-						name: "whole wheat flour",
-						qty: 100,
-						unit: "g",
-						normalizedMass: 100,
-						isEstimate: false,
-						conversionMethod: "physical",
-						bakersPercentage: 25,
-					},
-					{
-						id: "water",
-						name: "water",
-						relative: true,
-						normalizedMass: 300,
-						isEstimate: false,
-						conversionMethod: "relative",
-						qty: 300,
-						unit: "g",
-						bakersPercentage: 75,
-					},
-					{
-						id: "salt",
-						name: "salt",
-						relative: true,
-						normalizedMass: 8,
-						isEstimate: false,
-						conversionMethod: "relative",
-						qty: 8,
-						unit: "g",
-						bakersPercentage: 2,
-					},
-					{
-						id: "levain",
-						name: "levain",
-						relative: true,
-						normalizedMass: 80,
-						isEstimate: false,
-						conversionMethod: "relative",
-						qty: 80,
-						unit: "g",
-						bakersPercentage: 20,
-					},
-					{
-						id: "rosemary",
-						name: "rosemary",
-						relative: true,
-						qty: 2,
-						unit: "sprig",
-					},
-				],
-			},
-			null,
-			2,
-		),
+		scaleOutput: `{
+  "shopping_list": [
+    {
+      "id": "bread-flour",
+      "modifiers": ["bakers_percentage"],
+      "qty": 500,
+      "unit": "g",
+      "normalizedMass": 500,
+      "isEstimate": false,
+      "bakersPercentage": 100
+    },
+    {
+      "id": "water",
+      "qty": 350,
+      "unit": "g",
+      "normalizedMass": 350,
+      "isEstimate": false,
+      "bakersPercentage": 70
+    },
+    {
+      "id": "levain",
+      "qty": 100,
+      "unit": "g",
+      "normalizedMass": 100,
+      "isEstimate": false,
+      "bakersPercentage": 20
+    },
+    {
+      "id": "salt",
+      "qty": 10,
+      "unit": "g",
+      "normalizedMass": 10,
+      "isEstimate": false,
+      "bakersPercentage": 2
+    },
+    {
+      "id": "rosemary",
+      "qty": 2,
+      "unit": "sprig",
+      "normalizedMass": 4,
+      "isEstimate": true,
+      "bakersPercentage": 0.8
+    }
+  ]
+}`,
 
 		modulesFileName: "lemon-tart.gram",
 		modulesTitle: "Lemon Tart",
@@ -470,48 +433,48 @@ rosemary:
 		modulesBaseCode: `---\ntitle: Shortcrust\n---\n\n## Shortcrust\n\n[Mix] Rub the @flour{250g}, @butter{125g}, @powdered sugar{90g}, and @water{35g} until smooth.`,
 		modulesCurdFileName: "bases/lemon-curd.gram",
 		modulesInput: `@use "./bases/shortcrust.gram" as &crust\n@use "./bases/lemon-curd.gram" as &curd\n\n## Lemon Tart\n\n[Line] The #tart ring{} with the &crust{250g}.\n\n[Bake] Blind bake for ~_oven{18min} at ^{350°F}.\n\n[Fill] Pour in the &curd.`,
-		modulesOutput: JSON.stringify(
-			{
-				modules: [
-					{
-						binding: "crust",
-						uri: "./bases/shortcrust.gram",
-						scaleFactor: 0.5,
-						mode: "inline",
-					},
-					{
-						binding: "curd",
-						uri: "./bases/lemon-curd.gram",
-						mode: "inline",
-					},
-				],
-				sections: [
-					{
-						title: "Crust",
-						intermediate_preparation: "crust",
-						module: {
-							binding: "crust",
-							uri: "./bases/shortcrust.gram",
-						},
-						ingredients: [
-							{ id: "flour", qty: 125, unit: "g" },
-							{ id: "butter", qty: 62.5, unit: "g" },
-							{ id: "powdered-sugar", qty: 45, unit: "g" },
-							{ id: "water", qty: 17.5, unit: "g" },
-						],
-					},
-					{
-						title: "Lemon Tart",
-						ingredients: [
-							{ type: "reference", id: "crust", qty: 250, unit: "g" },
-							{ type: "reference", id: "curd" },
-						],
-					},
-				],
-			},
-			null,
-			2,
-		),
+		modulesOutput: `{
+  "modules": [
+    {
+      "binding": "crust",
+      "uri": "/bases/shortcrust.gram",
+      "scaleFactor": 0.5,
+      "mode": "inline"
+    },
+    {
+      "binding": "curd",
+      "uri": "/bases/lemon-curd.gram",
+      "scaleFactor": 1,
+      "mode": "inline"
+    }
+  ],
+  "sections": [
+    {
+      "title": "Shortcrust",
+      "intermediate_preparation": "crust",
+      "module": { "binding": "crust", "uri": "/bases/shortcrust.gram" },
+      "ingredients": [
+        { "id": "flour", "qty": 125, "unit": "g" },
+        { "id": "butter", "qty": 62.5, "unit": "g" },
+        { "id": "powdered-sugar", "qty": 45, "unit": "g" },
+        { "id": "water", "qty": 17.5, "unit": "g" }
+      ]
+    },
+    {
+      "title": "Lemon Curd",
+      "intermediate_preparation": "curd",
+      "module": { "binding": "curd", "uri": "/bases/lemon-curd.gram" },
+      "ingredients": [ ... ]
+    },
+    {
+      "title": "Lemon Tart",
+      "ingredients": [
+        { "type": "reference", "id": "crust", "qty": 250, "unit": "g" },
+        { "type": "reference", "id": "curd" }
+      ]
+    }
+  ]
+}`,
 
 		getInvolved: "Get involved",
 		readBookTitle: "Documentation",
@@ -639,7 +602,7 @@ rosemary:
 
 		nutritionFileName: "chantilly.gram",
 		nutritionTitle: "Crème Chantilly",
-		nutritionInput: `---\nportions: 4\n---\n\n## Crème Chantilly\n\n[Fouetter] La @crème liquide{1 tasse} et le @sucre glace{2 c.à.s} jusqu'à obtenir un ={bec d'oiseau}.\n\n[Incorporer] Ajouter délicatement l'@extrait de vanille{1 c.à.c}.`,
+		nutritionInput: `---\nportions: 4\n---\n\n## Crème Chantilly\n\n[Fouetter] La @crème liquide{25 cl} et le @sucre glace{2 c.à.s} jusqu'à obtenir un ={bec d'oiseau}.\n\n[Incorporer] Ajouter délicatement l'@extrait de vanille{1 c.à.c}.`,
 		nutritionDb: `creme-liquide:
   name: Crème liquide
   aliases: [crème liquide, creme liquide]
@@ -684,88 +647,90 @@ extrait-de-vanille:
     fiber: 0
     protein: 0.1
     sodium: 9`,
-		nutritionOutput: JSON.stringify(
-			{
-				shopping_list: [
-					{
-						id: "creme-liquide",
-						name: "crème liquide",
-						qty: 1,
-						unit: "cup",
-						normalizedMass: 240,
-						isEstimate: true,
-						conversionMethod: "estimate",
-					},
-					{
-						id: "sucre-glace",
-						name: "sucre glace",
-						qty: 2,
-						unit: "tbsp",
-						normalizedMass: 15,
-						isEstimate: true,
-						conversionMethod: "estimate",
-					},
-					{
-						id: "extrait-de-vanille",
-						name: "extrait de vanille",
-						qty: 1,
-						unit: "tsp",
-						normalizedMass: 4,
-						isEstimate: true,
-						conversionMethod: "estimate",
-					},
-				],
-			},
-			null,
-			2,
-		),
+		nutritionOutput: `{
+  "shopping_list": [
+    {
+      "id": "creme-liquide",
+      "name": "Crème liquide",
+      "qty": 25,
+      "unit": "cl",
+      "normalizedMass": 250,
+      "conversionMethod": "estimate"
+    },
+    {
+      "id": "sucre-glace",
+      "name": "Sucre glace",
+      "qty": 2,
+      "unit": "c.à.s",
+      "normalizedMass": 15.08,
+      "conversionMethod": "estimate"
+    },
+    {
+      "id": "extrait-de-vanille",
+      "name": "Extrait de vanille",
+      "qty": 1,
+      "unit": "c.à.c",
+      "normalizedMass": 3.99,
+      "conversionMethod": "estimate"
+    }
+  ],
+  "metrics": {
+    "nutrition": {
+      "portions": 4,
+      "coverage": 1,
+      "perPortion": { "calories": 230, "fat": 22.5, "carbs": 5.6, "protein": 1.3 }
+    }
+  }
+}`,
 
-		scheduleFileName: "tarte-citron.gram",
-		scheduleInput: `---\ntitle: Tarte au citron\n---\n\n## Pâte ->&pâte ~{-1d}\n\n[Sabler] Sabler la @farine{250g} avec le @beurre{125g} pendant ~{10min}.\n\n[Reposer] Laisser reposer la pâte pendant ~_{8-24h}.\n\n## Tarte\n\n[Cuire] Foncer le #cercle à tarte{} avec la &pâte et cuire à blanc pendant ~{20min}.`,
-		scheduleOutput: JSON.stringify(
-			{
-				title: "Tarte au citron",
-				serveAt: "2026-11-21T20:00",
-				timeZone: "Europe/Paris",
-				days: [
-					{
-						date: "2026-11-20",
-						visits: [
-							{
-								startLocal: "2026-11-20T19:48",
-								endLocal: "2026-11-20T20:00",
-								sections: [0],
-							},
-						],
-						threads: [
-							{
-								visit: 0,
-								fromLocal: "2026-11-20T20:00",
-								toLocal: "2026-11-21T04:00",
-								range: { min: 480, max: 1440 },
-							},
-						],
-					},
-					{
-						date: "2026-11-21",
-						visits: [
-							{
-								startLocal: "2026-11-21T19:38",
-								endLocal: "2026-11-21T20:00",
-								sections: [1],
-							},
-						],
-						threads: [],
-					},
-				],
-			},
-			null,
-			2,
-		),
+		scheduleFileName: "gravlax.gram",
+		scheduleInput: `---\ntitle: Gravlax\n---\n\n## Salage ->&gravlax ~{-1d}\n\n[Saler] Frotter le @filet de saumon{500g} avec le @sel{40g}, le @sucre{40g} et l'@aneth{20g} pendant ~{5min}, puis bien l'emballer.\n\n[Reposer] Réfrigérer pendant ~_frigo{24-48h}.\n\n## Découpe\n\n[Trancher] Rincer le &gravlax, l'éponger et le trancher finement pendant ~{10min}.`,
+		scheduleOutput: `{
+  "serveAt": "2026-11-21T20:00",
+  "timeZone": "Europe/Paris",
+  "recipes": [
+    {
+      "title": "Gravlax",
+      "days": [
+        {
+          "date": "2026-11-20",
+          "visits": [
+            {
+              "startLocal": "2026-11-20T19:41",
+              "endLocal": "2026-11-20T19:50",
+              "sections": [0]
+            }
+          ],
+          "threads": [
+            {
+              "visit": 0,
+              "track": "frigo",
+              "fromLocal": "2026-11-20T19:50",
+              "toLocal": "2026-11-21T19:50",
+              "range": { "min": 1440, "max": 2880 }
+            }
+          ]
+        },
+        {
+          "date": "2026-11-21",
+          "visits": [
+            {
+              "startLocal": "2026-11-21T19:49",
+              "endLocal": "2026-11-21T20:00",
+              "sections": [1]
+            }
+          ],
+          "threads": []
+        }
+      ],
+      "totalWork": 20
+    }
+  ]
+}`,
 
 		scaleFileName: "pain-de-campagne.gram",
 		scaleTitle: "Pain de Campagne",
-		scaleInput: `## Pain de Campagne\n\n[Mélanger] La @*farine T65{400g}, la @farine complète{100g}, l'@eau{75% @&farine T65}, le @sel{2% @&farine T65}, le @levain{20% @&farine T65}, et le @romarin{1 branche / 200g @&farine T65}.`,
+		scaleInput: `## Pain de Campagne\n\n[Mélanger] La @*farine T65{500g}, l'@eau{70% @&farine T65}, le @levain{20% @&farine T65}, le @sel{2% @&farine T65}, et le @romarin{1 branche / 250g @&farine T65}.`,
 		scaleDb: `farine-t65:
   name: Farine T65
   aliases: [farine T65, farine t65]
@@ -779,21 +744,6 @@ extrait-de-vanille:
     sugar: 0.3
     sat_fat: 0.2
     fiber: 2.4
-    sodium: 2
-
-farine-complete:
-  name: Farine complète
-  aliases: [farine complète, farine complete]
-  physical:
-    density: 0.58
-  nutrition:
-    calories: 340
-    carbs: 72
-    protein: 13.2
-    fat: 2.5
-    sugar: 0.4
-    sat_fat: 0.4
-    fiber: 10.7
     sodium: 2
 
 eau:
@@ -841,75 +791,51 @@ romarin:
     fat: 5.9
     fiber: 14.1
     sodium: 26`,
-		scaleOutput: JSON.stringify(
-			{
-				shopping_list: [
-					{
-						id: "farine-t65",
-						name: "farine T65",
-						modifiers: ["bakers_percentage"],
-						qty: 400,
-						unit: "g",
-						normalizedMass: 400,
-						isEstimate: false,
-						conversionMethod: "physical",
-						bakersPercentage: 100,
-					},
-					{
-						id: "farine-complete",
-						name: "farine complète",
-						qty: 100,
-						unit: "g",
-						normalizedMass: 100,
-						isEstimate: false,
-						conversionMethod: "physical",
-						bakersPercentage: 25,
-					},
-					{
-						id: "eau",
-						name: "eau",
-						relative: true,
-						normalizedMass: 300,
-						isEstimate: false,
-						conversionMethod: "relative",
-						qty: 300,
-						unit: "g",
-						bakersPercentage: 75,
-					},
-					{
-						id: "sel",
-						name: "sel",
-						relative: true,
-						normalizedMass: 8,
-						isEstimate: false,
-						conversionMethod: "relative",
-						qty: 8,
-						unit: "g",
-						bakersPercentage: 2,
-					},
-					{
-						id: "levain",
-						name: "levain",
-						relative: true,
-						normalizedMass: 80,
-						isEstimate: false,
-						conversionMethod: "relative",
-						qty: 80,
-						unit: "g",
-						bakersPercentage: 20,
-					},
-					{
-						id: "romarin",
-						name: "romarin",
-						relative: true,
-						qty: 2,
-						unit: "branche",
-					},
-				],
-			},
-			null,
-			2,
-		),
+		scaleOutput: `{
+  "shopping_list": [
+    {
+      "id": "farine-t65",
+      "modifiers": ["bakers_percentage"],
+      "qty": 500,
+      "unit": "g",
+      "normalizedMass": 500,
+      "isEstimate": false,
+      "bakersPercentage": 100
+    },
+    {
+      "id": "eau",
+      "qty": 350,
+      "unit": "g",
+      "normalizedMass": 350,
+      "isEstimate": false,
+      "bakersPercentage": 70
+    },
+    {
+      "id": "levain",
+      "qty": 100,
+      "unit": "g",
+      "normalizedMass": 100,
+      "isEstimate": false,
+      "bakersPercentage": 20
+    },
+    {
+      "id": "sel",
+      "qty": 10,
+      "unit": "g",
+      "normalizedMass": 10,
+      "isEstimate": false,
+      "bakersPercentage": 2
+    },
+    {
+      "id": "romarin",
+      "qty": 2,
+      "unit": "branche",
+      "normalizedMass": 4,
+      "isEstimate": true,
+      "bakersPercentage": 0.8
+    }
+  ]
+}`,
 
 		modulesFileName: "tarte-citron.gram",
 		modulesTitle: "Tarte Citron",
@@ -917,48 +843,48 @@ romarin:
 		modulesBaseCode: `---\ntitle: Pâte Sablée\n---\n\n## Pâte Sablée\n\n[Sabler] La @farine{250g}, le @beurre{125g}, le @sucre glace{90g} et l'@eau{35g}.`,
 		modulesCurdFileName: "bases/cremeux-citron.gram",
 		modulesInput: `@use "./bases/pate-sablee.gram" as &pâte\n@use "./bases/cremeux-citron.gram" as &crémeux\n\n## Tarte Citron\n\n[Foncer] Le #cercle à tarte{} avec la &pâte{250g}.\n\n[Cuire à blanc] Cuire au four pendant ~_four{18min} à ^{175°C}.\n\n[Garnir] Verser le &crémeux.`,
-		modulesOutput: JSON.stringify(
-			{
-				modules: [
-					{
-						binding: "pate",
-						uri: "./bases/pate-sablee.gram",
-						scaleFactor: 0.5,
-						mode: "inline",
-					},
-					{
-						binding: "cremeux",
-						uri: "./bases/cremeux-citron.gram",
-						mode: "inline",
-					},
-				],
-				sections: [
-					{
-						title: "Pâte Sablée",
-						intermediate_preparation: "pate",
-						module: {
-							binding: "pate",
-							uri: "./bases/pate-sablee.gram",
-						},
-						ingredients: [
-							{ id: "farine", qty: 125, unit: "g" },
-							{ id: "beurre", qty: 62.5, unit: "g" },
-							{ id: "sucre-glace", qty: 45, unit: "g" },
-							{ id: "eau", qty: 17.5, unit: "g" },
-						],
-					},
-					{
-						title: "Tarte Citron",
-						ingredients: [
-							{ type: "reference", id: "pate", qty: 250, unit: "g" },
-							{ type: "reference", id: "cremeux" },
-						],
-					},
-				],
-			},
-			null,
-			2,
-		),
+		modulesOutput: `{
+  "modules": [
+    {
+      "binding": "pâte",
+      "uri": "/bases/pate-sablee.gram",
+      "scaleFactor": 0.5,
+      "mode": "inline"
+    },
+    {
+      "binding": "crémeux",
+      "uri": "/bases/cremeux-citron.gram",
+      "scaleFactor": 1,
+      "mode": "inline"
+    }
+  ],
+  "sections": [
+    {
+      "title": "Pâte Sablée",
+      "intermediate_preparation": "pâte",
+      "module": { "binding": "pâte", "uri": "/bases/pate-sablee.gram" },
+      "ingredients": [
+        { "id": "farine", "qty": 125, "unit": "g" },
+        { "id": "beurre", "qty": 62.5, "unit": "g" },
+        { "id": "sucre-glace", "qty": 45, "unit": "g" },
+        { "id": "eau", "qty": 17.5, "unit": "g" }
+      ]
+    },
+    {
+      "title": "Crémeux Citron",
+      "intermediate_preparation": "crémeux",
+      "module": { "binding": "crémeux", "uri": "/bases/cremeux-citron.gram" },
+      "ingredients": [ ... ]
+    },
+    {
+      "title": "Tarte Citron",
+      "ingredients": [
+        { "type": "reference", "id": "pate", "qty": 250, "unit": "g" },
+        { "type": "reference", "id": "cremeux" }
+      ]
+    }
+  ]
+}`,
 
 		getInvolved: "Aller plus loin",
 		readBookTitle: "Documentation",

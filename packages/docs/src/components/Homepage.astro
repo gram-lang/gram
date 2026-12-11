@@ -11,9 +11,9 @@ import { GRAM_VERSION } from "../lib/gram-version";
 import { buildHomepagePlaygroundUrls } from "../lib/homepage-playground";
 import { getHomeOgSlug, ogPathFromSlug } from "../lib/og/catalog";
 import { getHomepageAnnouncement } from "../lib/releases";
-import type { NutrientKey } from "@gram-lang/analyzer";
-import { nutritionRows } from "@gram-lang/renderer";
-import { getDictionary } from "@gram-lang/i18n";
+import { nutritionRows, type RunSheetScheduleRow } from "@gram-lang/renderer";
+import { formatNumber, getDictionary } from "@gram-lang/i18n";
+import { homepagePreviews } from "../data/homepage-previews";
 
 const { lang, t } = Astro.props;
 const playgroundUrls = buildHomepagePlaygroundUrls(lang, t);
@@ -31,47 +31,59 @@ const codeThemes: Record<string, any> = {
 	dark: "github-dark",
 };
 
-// The nutrition panel mockup below is a static picture of what the real
-// renderer produces — it is not rendered by it. Driving its labels and their
-// grouping from `nutritionGroups()` keeps the two from drifting apart.
+// The previews of the "Gram in practice" panels are pictures of what the
+// renderer shows, not rendered by it: their figures and lines live in
+// `homepage-previews.ts`, checked against the real output by
+// `homepage-playground.test.ts`. Labels come from the renderer's dictionary.
 const nutritionDict = getDictionary(lang);
+const preview = homepagePreviews[lang as "en" | "fr"];
+const num = (n: number) => formatNumber(n, lang);
 
-// Per-portion figures for the Chantilly mockup: one quarter of a 259 g batch
-// (240 g cream + 15 g powdered sugar + 4 g vanilla), the recipe shown in
-// `nutritionInput`. Values match the renderer's own output.
-const MOCK_PORTION_GRAMS = 259 / 4;
-const MOCK_NUTRITION_VALUES: Partial<Record<NutrientKey, number>> = {
-	calories: 220,
-	fat: 21.6,
-	carbs: 5.5,
-	sugar: 5.5,
-	fiber: 0,
-	protein: 1.4,
-	sodium: 11,
-};
-const per100Values = Object.fromEntries(
-	Object.entries(MOCK_NUTRITION_VALUES).map(([k, v]) => [
-		k,
-		(v as number) * (100 / MOCK_PORTION_GRAMS),
-	]),
-);
+// Run sheet: the rows of a day follow its first row, which names the day. The
+// region's label already says "run sheet": the spoken text starts at the title.
+const scheduleDays: {
+	name: string;
+	date: string;
+	rows: RunSheetScheduleRow[];
+}[] = [];
+for (const row of preview.schedule.rows) {
+	if (row.day) {
+		const cut = row.day.lastIndexOf(" ");
+		scheduleDays.push({
+			name: row.day.slice(0, cut),
+			date: row.day.slice(cut + 1),
+			rows: [],
+		});
+	}
+	scheduleDays.at(-1)?.rows.push(row);
+}
+const scheduleSpoken = [
+	`${preview.schedule.title}.`,
+	`${preview.schedule.subtitle}.`,
+	`${preview.schedule.summary}.`,
+	...preview.schedule.rows.map(
+		(row) => `${[row.day, row.time, row.text].filter(Boolean).join(", ")}.`,
+	),
+].join(" ");
 
-// The rows come from the renderer, so the labels and their order follow the
-// real table; the mockup is only its simplified picture (two columns, no %RI).
-const round1 = (n: number) => Math.round(n * 10) / 10;
-const portionRows = nutritionRows(MOCK_NUTRITION_VALUES as any, lang);
-const per100Rows = nutritionRows(per100Values as any, lang);
-const kcalPortion = Math.round(MOCK_NUTRITION_VALUES.calories ?? 0);
-const kcal100 = Math.round(per100Values.calories ?? 0);
+// Nutrition: the rows come from the renderer, so the labels and their order
+// follow the real table, in its columns (per 100 g, then per portion); the
+// preview is only its simplified picture (no %RI).
+const { per100g, perPortion } = preview.nutrition;
+const per100Rows = nutritionRows(per100g, lang);
+const portionRows = nutritionRows(perPortion, lang);
 const kj = (kcal: number) => Math.round(kcal * 4.184);
-const mockNutrientRows = portionRows
+const nutrientRows = per100Rows
 	.filter((r) => r.key !== "calories")
-	.map((r) => ({
-		label: r.label,
-		nested: r.nested,
-		portion: `${round1(r.value)} ${r.unit}`,
-		per100: `${round1(per100Rows.find((x) => x.key === r.key)?.value ?? 0)} ${r.unit}`,
-	}));
+	.map((r) => {
+		const portion = portionRows.find((x) => x.key === r.key);
+		return {
+			label: r.label,
+			nested: r.nested,
+			per100: `${num(r.value)} ${r.unit}`,
+			portion: portion ? `${num(portion.value)} ${portion.unit}` : "",
+		};
+	});
 ---
 
 <Layout title="Gram" description={t.metaDescription} currentLang={lang} ogImage={ogPathFromSlug(getHomeOgSlug(lang))}>
@@ -218,60 +230,36 @@ const mockNutrientRows = portionRows
               gramLang={gramLang}
               codeThemes={codeThemes}
             >
-              <div class="modern-mockup-card rendered-recipe-mock" role="region" aria-label={lang === "fr" ? "Recette modulaire assemblée" : "Composed modular recipe"}>
-                <!-- Section 1 : Base importée (inlinée et mise à l'échelle) -->
-                <div class="rendered-section is-imported">
-                  <div class="rendered-section-header">
-                    <h4>{lang === "fr" ? "Pâte Sablée" : "Shortcrust"}</h4>
-                    <span class="rendered-module-meta">
-                      <span class="rendered-module-file">{lang === "fr" ? "bases/pate-sablee.gram" : "bases/shortcrust.gram"}</span>
-                      <span class="rendered-scale-badge">×0.5</span>
-                    </span>
-                  </div>
-                  <ol class="gram-steps">
-                    <li>
-                      <span class="action">{lang === "fr" ? "Sabler" : "Mix"}</span>
-                      {lang === "fr" ? "La " : "The "}<strong>{lang === "fr" ? "farine" : "flour"}</strong> (125 g), {lang === "fr" ? "le " : ""}<strong>{lang === "fr" ? "beurre" : "butter"}</strong> (62.5 g), {lang === "fr" ? "le " : ""}<strong>{lang === "fr" ? "sucre glace" : "powdered sugar"}</strong> (45 g){lang === "fr" ? " et l'" : ", and "}<strong>{lang === "fr" ? "eau" : "water"}</strong> (17.5 g).
-                    </li>
-                  </ol>
-                </div>
-
-                <!-- Section 2 : Deuxième base importée (inlinée) -->
-                <div class="rendered-section is-imported">
-                  <div class="rendered-section-header">
-                    <h4>{lang === "fr" ? "Crémeux Citron" : "Lemon Curd"}</h4>
-                    <span class="rendered-module-meta">
-                      <span class="rendered-module-file">{lang === "fr" ? "bases/cremeux-citron.gram" : "bases/lemon-curd.gram"}</span>
-                    </span>
-                  </div>
-                  <ol class="gram-steps">
-                    <li>
-                      <span class="action">{lang === "fr" ? "Cuire" : "Cook"}</span>
-                      {lang === "fr" ? "Le " : "The "}<strong>{lang === "fr" ? "jus de citron" : "lemon juice"}</strong>{lang === "fr" ? " (100 g), les " : " (1/2 cup), "}<strong>{lang === "fr" ? "œufs" : "eggs"}</strong> (3), {lang === "fr" ? "le " : ""}<strong>{lang === "fr" ? "sucre" : "sugar"}</strong>{lang === "fr" ? " (120 g) et le " : " (148 g), and "}<strong>{lang === "fr" ? "beurre" : "butter"}</strong> (120 g).
-                    </li>
-                  </ol>
-                </div>
-
-                <!-- Section 3 : Recette hôte -->
-                <div class="rendered-section">
-                  <div class="rendered-section-header">
-                    <h4>{lang === "fr" ? "Tarte Citron" : "Lemon Tart"}</h4>
-                  </div>
-                  <ol class="gram-steps">
-                    <li>
-                      <span class="action">{lang === "fr" ? "Foncer" : "Line"}</span>
-                      {lang === "fr" ? "Le cercle à tarte avec la " : "The tart ring with the "}<span class="rendered-ref">{lang === "fr" ? "pâte" : "crust"}</span> (250 g).
-                    </li>
-                    <li>
-                      <span class="action">{lang === "fr" ? "Cuire" : "Bake"}</span>
-                      {lang === "fr" ? "Au four pendant " : "Blind bake for "}<strong>18 min</strong> {lang === "fr" ? "à " : "at "}<strong>{lang === "fr" ? "175°C" : "350°F"}</strong>.
-                    </li>
-                    <li>
-                      <span class="action">{lang === "fr" ? "Garnir" : "Fill"}</span>
-                      {lang === "fr" ? "Verser le " : "Pour in the "}<span class="rendered-ref">{lang === "fr" ? "crémeux" : "curd"}</span>.
-                    </li>
-                  </ol>
-                </div>
+              <div class="modern-mockup-card rendered-recipe-mock" role="region" aria-label={preview.modules.label}>
+                {
+                  preview.modules.sections.map((section) => (
+                    <div class:list={["rendered-section", { "is-imported": section.file }]}>
+                      <div class="rendered-section-header">
+                        <h4>{section.title}</h4>
+                        {section.file && (
+                          <span class="rendered-module-meta">
+                            <span class="rendered-module-file">{section.file}</span>
+                            {section.scale !== undefined && <span class="rendered-scale-badge">×{num(section.scale)}</span>}
+                          </span>
+                        )}
+                      </div>
+                      <ol class="gram-steps">
+                        {section.steps.map((step) => (
+                          <li>
+                            <span class="action">{step.action}</span>{" "}
+                            {step.text.map((part) =>
+                              typeof part === "string" ? part
+                              : "ingredient" in part ? <Fragment><strong>{part.ingredient}</strong>{part.qty && ` (${part.qty})`}{part.prep && ` (${part.prep})`}</Fragment>
+                              : "ref" in part ? <Fragment><span class="rendered-ref">{part.ref}</span>{part.qty && ` (${part.qty})`}</Fragment>
+                              : "yields" in part ? <span class="rendered-ref">→ {part.yields}</span>
+                              : <strong>{part.value}</strong>,
+                            )}
+                          </li>
+                        ))}
+                      </ol>
+                    </div>
+                  ))
+                }
               </div>
             </FeaturePanel>
           </details>
@@ -300,42 +288,34 @@ const mockNutrientRows = portionRows
                 role="region"
                 aria-label={nutritionDict.renderer.outputs.runSheet}
               >
-                <div class="sr-only">
-                  {lang === "fr"
-                    ? "Plan de marche de la tarte au citron servie le samedi 21 novembre à 20 h. Vendredi : un passage en cuisine à 19 h 50 pour la pâte, qui repose au frais. Samedi : un passage à 19 h 40 pour la tarte, puis service à 20 h."
-                    : "Run sheet for the lemon tart served Saturday, November 21 at 8 p.m. Friday: a visit to the kitchen at 7:50 p.m. for the dough, which rests in the fridge. Saturday: a visit at 7:40 p.m. for the tart, then serving at 8 p.m."}
-                </div>
+                <div class="sr-only">{scheduleSpoken}</div>
                 <div class="plan-mock" aria-hidden="true">
-                  <h4 class="plan-mock-title">{lang === "fr" ? "Tarte au citron" : "Lemon Tart"}</h4>
-                  <p class="plan-mock-subtitle">{lang === "fr" ? "Pour le samedi 21 novembre à 20:00" : "For Saturday, November 21 at 20:00"}</p>
-                  <p class="plan-mock-summary">{lang === "fr" ? "2 jours · 2 passages en cuisine · 35min de travail en tout" : "2 days · 2 visits to the kitchen · 35min of work in all"}</p>
+                  <h4 class="plan-mock-title">{preview.schedule.title}</h4>
+                  <p class="plan-mock-subtitle">{preview.schedule.subtitle}</p>
+                  <p class="plan-mock-summary">{preview.schedule.summary}</p>
                   <div class="plan-mock-schedule">
-                    <div class="plan-mock-group">
-                      <div class="plan-mock-day">{lang === "fr" ? "VEN." : "FRI"}<small>20</small></div>
-                      <div class="plan-mock-rows">
-                        <div class="plan-mock-row plan-mock-visit">
-                          <span class="plan-mock-time">■ 19:50 – 20:00</span>
-                          <span>{lang === "fr" ? "Pâte" : "Dough"}</span>
+                    {
+                      scheduleDays.map((day) => (
+                        <div class="plan-mock-group">
+                          <div class="plan-mock-day">{day.name}<small>{day.date}</small></div>
+                          <div class="plan-mock-rows">
+                            {day.rows.map((row) =>
+                              row.kind === "thread" ? (
+                                <div class="plan-mock-row plan-mock-thread">
+                                  <span class="plan-mock-time"><i></i></span>
+                                  <span>{row.text}</span>
+                                </div>
+                              ) : (
+                                <div class:list={["plan-mock-row", row.kind === "serve" ? "plan-mock-serve" : "plan-mock-visit"]}>
+                                  <span class="plan-mock-time">{row.kind === "serve" ? "★" : "■"} {row.time}</span>
+                                  <span>{row.text}</span>
+                                </div>
+                              ),
+                            )}
+                          </div>
                         </div>
-                        <div class="plan-mock-row plan-mock-thread">
-                          <span class="plan-mock-time"><i></i></span>
-                          <span>{lang === "fr" ? "Pâte : Reposer 8h à 1j" : "Dough : Chill 8h to 1d"}</span>
-                        </div>
-                      </div>
-                    </div>
-                    <div class="plan-mock-group">
-                      <div class="plan-mock-day">{lang === "fr" ? "SAM." : "SAT"}<small>21</small></div>
-                      <div class="plan-mock-rows">
-                        <div class="plan-mock-row plan-mock-visit">
-                          <span class="plan-mock-time">■ 19:40 – 20:00</span>
-                          <span>{lang === "fr" ? "Tarte" : "Tart"}</span>
-                        </div>
-                        <div class="plan-mock-row plan-mock-serve">
-                          <span class="plan-mock-time">★ 20:00</span>
-                          <span>{lang === "fr" ? "Servir" : "Serve"}</span>
-                        </div>
-                      </div>
-                    </div>
+                      ))
+                    }
                   </div>
                   <p class="plan-mock-legend"><span>■ {nutritionDict.renderer.runSheetLegendCook}</span><span>┆ {nutritionDict.renderer.runSheetLegendThread}</span></p>
                 </div>
@@ -363,58 +343,22 @@ const mockNutrientRows = portionRows
               codeThemes={codeThemes}
             >
               <table class="modern-mockup-card tabular-mockup">
-                <caption class="sr-only">
-                  {lang === "fr" ? "Quantités relatives et pourcentages du boulanger pour la recette" : "Relative quantities and baker's percentages for the recipe"}
-                </caption>
+                <caption class="sr-only">{preview.scale.caption}</caption>
                 <thead>
                   <tr class="sr-only">
-                    <th scope="col">{lang === "fr" ? "Ingrédient et quantité" : "Ingredient and quantity"}</th>
-                    <th scope="col">{lang === "fr" ? "Pourcentage ou ratio" : "Percentage or ratio"}</th>
+                    <th scope="col">{preview.scale.columns[0]}</th>
+                    <th scope="col">{preview.scale.columns[1]}</th>
                   </tr>
                 </thead>
                 <tbody>
-                  <tr class="tab-row reference-row">
-                    <td class="tab-name"
-                      ><strong
-                        >{lang === "fr" ? "Farine T65" : "Bread flour"}</strong
-                      > - 400g</td
-                    >
-                    <td class="tab-val tab-val-ref">100%</td>
-                  </tr>
-                  <tr class="tab-row reference-row">
-                    <td class="tab-name"
-                      ><strong
-                        >{
-                          lang === "fr" ? "Farine complète" : "Whole wheat"
-                        }</strong
-                      > - 100g</td
-                    >
-                    <td class="tab-val">25%</td>
-                  </tr>
-                  <tr class="tab-row">
-                    <td class="tab-name"
-                      ><strong>{lang === "fr" ? "Eau" : "Water"}</strong> - 300g</td
-                    >
-                    <td class="tab-val">75%</td>
-                  </tr>
-                  <tr class="tab-row">
-                    <td class="tab-name"
-                      ><strong>{lang === "fr" ? "Levain" : "Levain"}</strong> - 80g</td
-                    >
-                    <td class="tab-val">20%</td>
-                  </tr>
-                  <tr class="tab-row">
-                    <td class="tab-name"
-                      ><strong>{lang === "fr" ? "Sel" : "Salt"}</strong> - 8g</td
-                    >
-                    <td class="tab-val">2%</td>
-                  </tr>
-                  <tr class="tab-row">
-                    <td class="tab-name"
-                      ><strong>{lang === "fr" ? "Romarin" : "Rosemary"}</strong> - {lang === "fr" ? "2 branches" : "2 sprigs"}</td
-                    >
-                    <td class="tab-val">1 / 200g</td>
-                  </tr>
+                  {
+                    preview.scale.rows.map((row) => (
+                      <tr class:list={["tab-row", { "reference-row": row.reference }]}>
+                        <td class="tab-name"><strong>{row.name}</strong> - {row.qty}{row.ratio && ` · ${row.ratio}`}</td>
+                        <td class:list={["tab-val", { "tab-val-ref": row.reference }]}>{row.estimate && "≈"}{num(row.bakersPercentage)}%</td>
+                      </tr>
+                    ))
+                  }
                 </tbody>
               </table>
             </FeaturePanel>
@@ -441,18 +385,14 @@ const mockNutrientRows = portionRows
             >
               <div class="modern-mockup-card nut-card-mock" role="region" aria-label={nutritionDict.renderer.nutritionTableTitle}>
                 <ul class="kit-mock">
-                  <li>
-                    <span class="kit-mock-name">{lang === "fr" ? "crème liquide" : "heavy cream"}</span>
-                    <span class="kit-mock-qty"><span class="kit-mock-orig">{lang === "fr" ? "1 tasse" : "1 cup"}</span><strong>240 g</strong></span>
-                  </li>
-                  <li>
-                    <span class="kit-mock-name">{lang === "fr" ? "sucre glace" : "powdered sugar"}</span>
-                    <span class="kit-mock-qty"><span class="kit-mock-orig">{lang === "fr" ? "2 c.à.s" : "2 tbsp"}</span><strong>15 g</strong></span>
-                  </li>
-                  <li>
-                    <span class="kit-mock-name">{lang === "fr" ? "extrait de vanille" : "vanilla extract"}</span>
-                    <span class="kit-mock-qty"><span class="kit-mock-orig">{lang === "fr" ? "1 c.à.c" : "1 tsp"}</span><strong>4 g</strong></span>
-                  </li>
+                  {
+                    preview.nutrition.ingredients.map((item) => (
+                      <li>
+                        <span class="kit-mock-name">{item.name}</span>
+                        <span class="kit-mock-qty"><span class="kit-mock-orig">{item.written}</span><strong>≈{num(item.mass)} g</strong></span>
+                      </li>
+                    ))
+                  }
                 </ul>
                 <div class="nut-panel-mock">
                   <div class="nut-header-mock">
@@ -463,22 +403,22 @@ const mockNutrientRows = portionRows
                     <thead>
                       <tr>
                         <th scope="col"><span class="sr-only">{nutritionDict.renderer.nutritionNutrient}</span></th>
-                        <th scope="col">{nutritionDict.renderer.nutritionPerPortion}</th>
                         <th scope="col">{nutritionDict.renderer.nutritionPer100g}</th>
+                        <th scope="col">{nutritionDict.renderer.nutritionPerPortion}</th>
                       </tr>
                     </thead>
                     <tbody>
                       <tr class="nut-energy-mock">
                         <th scope="row">{nutritionDict.renderer.nutrients.calories}</th>
-                        <td><span class="kcal">{kcalPortion} kcal</span><span class="kj">{kj(kcalPortion)} kJ</span></td>
-                        <td><span class="kcal">{kcal100} kcal</span><span class="kj">{kj(kcal100)} kJ</span></td>
+                        <td><span class="kcal">{per100g.calories} kcal</span><span class="kj">{kj(per100g.calories)} kJ</span></td>
+                        <td><span class="kcal">{perPortion.calories} kcal</span><span class="kj">{kj(perPortion.calories)} kJ</span></td>
                       </tr>
                       {
-                        mockNutrientRows.map((row) => (
+                        nutrientRows.map((row) => (
                           <tr class:list={{ nested: row.nested }}>
                             <th scope="row">{row.label}</th>
-                            <td>{row.portion}</td>
                             <td>{row.per100}</td>
+                            <td>{row.portion}</td>
                           </tr>
                         ))
                       }

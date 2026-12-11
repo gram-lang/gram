@@ -28,14 +28,14 @@ export function buildHomepagePlaygroundUrls(
 			? {
 					hero: "cremeux-citron",
 					modules: "tarte-citron",
-					schedule: "tarte-citron-planning",
+					schedule: "gravlax-fr",
 					scale: "pain-de-campagne",
 					nutrition: "chantilly-fr",
 				}
 			: {
 					hero: "lemon-curd",
 					modules: "lemon-tart",
-					schedule: "lemon-tart-schedule",
+					schedule: "gravlax",
 					scale: "country-loaf",
 					nutrition: "chantilly",
 				};
