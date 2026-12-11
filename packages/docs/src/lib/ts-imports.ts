@@ -5,7 +5,7 @@
  * declarations are compiled, each on its own (a block may show a before and an
  * after that import the same name); the rest of the block is not.
  *
- * A block that imports an API marked `@deprecated` says so, with the names it
+ * A block that imports a deprecated API (its JSDoc tag) says so, with the names it
  * means to show: `deprecated="toGanttHTML attachGanttInteractivity"`. A name
  * imported without being declared fails, and so does a declared name that is
  * not (or no longer) deprecated. `check="off" reason="..."` skips the block.
