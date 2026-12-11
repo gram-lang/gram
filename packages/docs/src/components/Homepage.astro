@@ -39,6 +39,20 @@ const nutritionDict = getDictionary(lang);
 const preview = homepagePreviews[lang as "en" | "fr"];
 const num = (n: number) => formatNumber(n, lang);
 
+// Modules: an imported base the page already shows (the hero's lemon curd)
+// is folded to its header, so the panel reads as the scaled base and the
+// recipe that uses it.
+const plural = new Intl.PluralRules(lang);
+const stepCount = (n: number) =>
+	preview.modules.stepCount[
+		plural.select(n) === "one" ? "one" : "other"
+	].replace("{n}", num(n));
+const moduleSections = preview.modules.sections.map((section) => ({
+	...section,
+	Wrap: section.collapsed ? ("details" as const) : ("div" as const),
+	Head: section.collapsed ? ("summary" as const) : ("div" as const),
+}));
+
 // Run sheet: the rows of a day follow its first row, which names the day. The
 // region's label already says "run sheet": the spoken text starts at the title.
 const scheduleDays: {
@@ -232,24 +246,25 @@ const nutrientRows = per100Rows
             >
               <div class="modern-mockup-card rendered-recipe-mock" role="region" aria-label={preview.modules.label}>
                 {
-                  preview.modules.sections.map((section) => (
-                    <div class:list={["rendered-section", { "is-imported": section.file }]}>
-                      <div class="rendered-section-header">
+                  moduleSections.map(({ Wrap, Head, ...section }) => (
+                    <Wrap class:list={["rendered-section", { "is-imported": section.file, "is-collapsed": section.collapsed }]}>
+                      <Head class="rendered-section-header">
                         <h4>{section.title}</h4>
                         {section.file && (
                           <span class="rendered-module-meta">
                             <span class="rendered-module-file">{section.file}</span>
                             {section.scale !== undefined && <span class="rendered-scale-badge">×{num(section.scale)}</span>}
+                            {section.collapsed && <span class="rendered-step-count">{stepCount(section.steps.length)}</span>}
                           </span>
                         )}
-                      </div>
+                      </Head>
                       <ol class="gram-steps">
                         {section.steps.map((step) => (
                           <li>
                             <span class="action">{step.action}</span>{" "}
                             {step.text.map((part) =>
                               typeof part === "string" ? part
-                              : "ingredient" in part ? <Fragment><strong>{part.ingredient}</strong>{part.qty && ` (${part.qty})`}{part.prep && ` (${part.prep})`}</Fragment>
+                              : "ingredient" in part ? <Fragment><strong>{part.ingredient}</strong>{part.qty && (part.from ? <Fragment>{" ("}<span class="rendered-from" aria-hidden="true">{part.from} → </span>{part.qty})</Fragment> : ` (${part.qty})`)}{part.prep && ` (${part.prep})`}</Fragment>
                               : "ref" in part ? <Fragment><span class="rendered-ref">{part.ref}</span>{part.qty && ` (${part.qty})`}</Fragment>
                               : "yields" in part ? <span class="rendered-ref">→ {part.yields}</span>
                               : <strong>{part.value}</strong>,
@@ -257,7 +272,7 @@ const nutrientRows = per100Rows
                           </li>
                         ))}
                       </ol>
-                    </div>
+                    </Wrap>
                   ))
                 }
               </div>
@@ -1400,6 +1415,36 @@ const nutrientRows = per100Rows
   }
 
   .rendered-module-file {
+    color: var(--sl-color-gray-3);
+  }
+
+  .rendered-section.is-collapsed > .rendered-section-header {
+    margin-bottom: 0;
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .rendered-section.is-collapsed > .rendered-section-header::-webkit-details-marker {
+    display: none;
+  }
+
+  .rendered-section.is-collapsed[open] > .rendered-section-header {
+    margin-bottom: 0.5rem;
+  }
+
+  .rendered-step-count {
+    color: var(--sl-color-gray-3);
+  }
+
+  .rendered-step-count::after {
+    content: " ▸" / "";
+  }
+
+  .rendered-section.is-collapsed[open] .rendered-step-count::after {
+    content: " ▾" / "";
+  }
+
+  .rendered-from {
     color: var(--sl-color-gray-3);
   }
 

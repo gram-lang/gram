@@ -16,7 +16,16 @@ import type { RunSheetScheduleRow } from "@gram-lang/renderer";
  */
 export type PreviewSegment =
 	| string
-	| { ingredient: string; qty?: string; prep?: string }
+	| {
+			ingredient: string;
+			qty?: string;
+			prep?: string;
+			/**
+			 * The quantity written in the module, for an ingredient of a scaled
+			 * module: shown beside the quantity it was scaled to.
+			 */
+			from?: string;
+	  }
 	| { ref: string; qty?: string }
 	| { value: string }
 	| { yields: string };
@@ -32,6 +41,11 @@ export interface PreviewSection {
 	file?: string;
 	/** The scale factor of the module, when it is not 1. */
 	scale?: number;
+	/**
+	 * Shown folded, as its header and step count: an imported base the page
+	 * already shows, that the composition takes as is.
+	 */
+	collapsed?: boolean;
 	steps: PreviewStep[];
 }
 
@@ -61,6 +75,8 @@ export interface PreviewNutritionIngredient {
 export interface HomepagePreviews {
 	modules: {
 		label: string;
+		/** The step count of a folded section, by plural category. */
+		stepCount: { one: string; other: string };
 		sections: PreviewSection[];
 	};
 	schedule: {
@@ -89,6 +105,7 @@ export const homepagePreviews: Record<"en" | "fr", HomepagePreviews> = {
 	en: {
 		modules: {
 			label: "Composed modular recipe",
+			stepCount: { one: "{n} step", other: "{n} steps" },
 			sections: [
 				{
 					title: "Shortcrust",
@@ -99,13 +116,13 @@ export const homepagePreviews: Record<"en" | "fr", HomepagePreviews> = {
 							action: "Mix",
 							text: [
 								"Rub the ",
-								{ ingredient: "flour", qty: "125 g" },
+								{ ingredient: "flour", qty: "125 g", from: "250 g" },
 								", ",
-								{ ingredient: "butter", qty: "62.5 g" },
+								{ ingredient: "butter", qty: "62.5 g", from: "125 g" },
 								", ",
-								{ ingredient: "powdered sugar", qty: "45 g" },
+								{ ingredient: "powdered sugar", qty: "45 g", from: "90 g" },
 								", and ",
-								{ ingredient: "water", qty: "17.5 g" },
+								{ ingredient: "water", qty: "17.5 g", from: "35 g" },
 								" until smooth.",
 							],
 						},
@@ -114,6 +131,7 @@ export const homepagePreviews: Record<"en" | "fr", HomepagePreviews> = {
 				{
 					title: "Lemon Curd",
 					file: "bases/lemon-curd.gram",
+					collapsed: true,
 					steps: [
 						{
 							action: "Mix",
@@ -184,11 +202,12 @@ export const homepagePreviews: Record<"en" | "fr", HomepagePreviews> = {
 		schedule: {
 			title: "Gravlax",
 			subtitle: "For Saturday, November 21 at 20:00",
-			summary: "2 days · 2 visits to the kitchen · 20\u00a0min of work in all",
+			summary: "2 days · 2 visits to the kitchen · 15\u00a0min of work in all",
 			rows: [
-				{ kind: "visit", day: "FRI 20", time: "19:40 – 19:50", text: "Cure" },
+				{ kind: "visit", day: "FRI 20", time: "19:35 – 19:45", text: "Cure" },
 				{ kind: "thread", text: "Cure: Fridge 1–2\u00a0d" },
-				{ kind: "visit", day: "SAT 21", time: "19:50 – 20:00", text: "Slice" },
+				{ kind: "visit", day: "SAT 21", time: "19:45 – 19:50", text: "Slice" },
+				{ kind: "thread", text: "Slice: Rest 10\u00a0min" },
 				{ kind: "serve", time: "20:00", text: "Serve" },
 			],
 		},
@@ -245,6 +264,7 @@ export const homepagePreviews: Record<"en" | "fr", HomepagePreviews> = {
 	fr: {
 		modules: {
 			label: "Recette modulaire assemblée",
+			stepCount: { one: "{n} étape", other: "{n} étapes" },
 			sections: [
 				{
 					title: "Pâte Sablée",
@@ -255,13 +275,13 @@ export const homepagePreviews: Record<"en" | "fr", HomepagePreviews> = {
 							action: "Sabler",
 							text: [
 								"La ",
-								{ ingredient: "farine", qty: "125 g" },
+								{ ingredient: "farine", qty: "125 g", from: "250 g" },
 								", le ",
-								{ ingredient: "beurre", qty: "62,5 g" },
+								{ ingredient: "beurre", qty: "62,5 g", from: "125 g" },
 								", le ",
-								{ ingredient: "sucre glace", qty: "45 g" },
+								{ ingredient: "sucre glace", qty: "45 g", from: "90 g" },
 								" et l'",
-								{ ingredient: "eau", qty: "17,5 g" },
+								{ ingredient: "eau", qty: "17,5 g", from: "35 g" },
 								".",
 							],
 						},
@@ -270,6 +290,7 @@ export const homepagePreviews: Record<"en" | "fr", HomepagePreviews> = {
 				{
 					title: "Crémeux Citron",
 					file: "bases/cremeux-citron.gram",
+					collapsed: true,
 					steps: [
 						{
 							action: "Mélanger",
@@ -341,21 +362,22 @@ export const homepagePreviews: Record<"en" | "fr", HomepagePreviews> = {
 			title: "Gravlax",
 			subtitle: "Pour le samedi 21 novembre à 20:00",
 			summary:
-				"2 jours · 2 passages en cuisine · 20\u00a0min de travail en tout",
+				"2 jours · 2 passages en cuisine · 15\u00a0min de travail en tout",
 			rows: [
 				{
 					kind: "visit",
 					day: "VEN. 20",
-					time: "19:40 – 19:50",
+					time: "19:35 – 19:45",
 					text: "Salage",
 				},
 				{ kind: "thread", text: "Salage : Frigo 1–2\u00a0j" },
 				{
 					kind: "visit",
 					day: "SAM. 21",
-					time: "19:50 – 20:00",
+					time: "19:45 – 19:50",
 					text: "Découpe",
 				},
+				{ kind: "thread", text: "Découpe : Reposer 10\u00a0min" },
 				{ kind: "serve", time: "20:00", text: "Servir" },
 			],
 		},
