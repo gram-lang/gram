@@ -71,13 +71,13 @@ portions: 10
 
 ## Shopping List
 
-- **Flour** (300 g)
-- **Sugar** (500 g)
-- **Salt** (3 g)
-- **Milk** (1 l, ~1.03 kg)
-- **Butter** (100 g)
-- **Vanilla Bean** (1, ~3 g)
-- **Rum** (100 ml, ~94 g)
+- **flour** (300 g)
+- **sugar** (500 g)
+- **salt** (3 g)
+- **milk** (1 l, ~1.03 kg)
+- **butter** (100 g)
+- **vanilla bean** (1, ~3 g)
+- **rum** (100 ml, ~94 g)
 - **eggs** (6, ~102 g) **(Composite)**:
   - **egg yolks** (6, ~102 g)
 
@@ -110,7 +110,7 @@ portions: 10
     "blocks": [ ... ]
   },
   "shopping_list": [
-    { "id": "flour", "name": "Flour", "qty": 300, "unit": "g", "normalizedMass": 300, "conversionMethod": "physical" },
+    { "id": "flour", "name": "flour", "qty": 300, "unit": "g", "normalizedMass": 300, "conversionMethod": "physical" },
     // ...
     { "type": "composite", "id": "eggs", "name": "eggs", "qty": 6, "usage": [ { "id": "egg-yolks", "qty": 6, "normalizedMass": 102 } ], "normalizedMass": 102, "conversionMethod": "estimate" }
   ],
@@ -2493,7 +2493,7 @@ Mix @flour{200g} and @milk{200ml}.
   "shopping_list": [
     {
       "id": "flour",
-      "name": "Flour",
+      "name": "flour",
       "qty": 200,
       "unit": "g",
       "usageIds": ["1"],
@@ -2503,7 +2503,7 @@ Mix @flour{200g} and @milk{200ml}.
     },
     {
       "id": "milk",
-      "name": "Milk",
+      "name": "milk",
       "qty": 200,
       "unit": "ml",
       "usageIds": ["2"],
