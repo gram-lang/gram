@@ -99,6 +99,16 @@ const PAGE_ROOTS = [
 
 export type Lang = (typeof PAGE_ROOTS)[number]["lang"];
 
+/** The pages of `docs/` and `fr/docs/` (the blog aside), relative to `CONTENT_DIR`. */
+export function docPages(): { page: string; lang: Lang }[] {
+	return PAGE_ROOTS.flatMap(({ dir, lang }) =>
+		listPages(join(CONTENT_DIR, dir)).map((rel) => ({
+			page: `${dir}/${rel}`,
+			lang,
+		})),
+	);
+}
+
 export const STAGES = ["ast", "compiled", "analyzed", "plan"] as const;
 export type Stage = (typeof STAGES)[number];
 
@@ -160,21 +170,18 @@ export type Verdict =
 /** Every example block of the docs (JSON and previews), page by page. */
 export function collectExamples(): DocExample[] {
 	const examples: DocExample[] = [];
-	for (const { dir, lang } of PAGE_ROOTS) {
-		for (const rel of listPages(join(CONTENT_DIR, dir))) {
-			const page = `${dir}/${rel}`;
-			const text = readFileSync(join(CONTENT_DIR, page), "utf-8");
-			for (const fence of extractFences(text)) {
-				const kind = exampleKind(fence.lang);
-				if (!kind) continue;
-				examples.push({
-					page,
-					lang,
-					kind,
-					fence,
-					label: `${page}:${fence.line}`,
-				});
-			}
+	for (const { page, lang } of docPages()) {
+		const text = readFileSync(join(CONTENT_DIR, page), "utf-8");
+		for (const fence of extractFences(text)) {
+			const kind = exampleKind(fence.lang);
+			if (!kind) continue;
+			examples.push({
+				page,
+				lang,
+				kind,
+				fence,
+				label: `${page}:${fence.line}`,
+			});
 		}
 	}
 	return examples;
