@@ -9,6 +9,7 @@ import {
 	getPendingNotification,
 } from "./services/update-checker";
 import { join } from "node:path";
+import { commands, VERBOSE_FLAGS } from "./commands/registry";
 
 // Bun auto-loads `.env`, Node doesn't — `gram init`/`gram config set` both
 // write API keys to `.env`
@@ -32,7 +33,7 @@ try {
 // Deliberately no `-v` shorthand: citty already reserves it as the `--version`
 // shortcut, and stripping it here would silently break `gram -v`.
 const rawArgs = process.argv.slice(2);
-const verboseFlags = new Set(["--verbose", "--debug"]);
+const verboseFlags = new Set(VERBOSE_FLAGS.map((f) => `--${f}`));
 const filteredArgs = rawArgs.filter((a) => !verboseFlags.has(a));
 if (filteredArgs.length !== rawArgs.length) setVerbose(true);
 
@@ -66,27 +67,7 @@ const main = defineCommand({
 		description:
 			"CLI for the Gram recipe language. Pass --verbose/--debug (any command) to print full stack traces on error.",
 	},
-	subCommands: {
-		init: () => import("./commands/init").then((m) => m.default),
-		check: () => import("./commands/check").then((m) => m.default),
-		build: () => import("./commands/build").then((m) => m.default),
-		view: () => import("./commands/view").then((m) => m.default),
-		import: () => import("./commands/import").then((m) => m.default),
-		db: () => import("./commands/db").then((m) => m.default),
-		shop: () => import("./commands/shop").then((m) => m.default),
-		watch: () => import("./commands/watch").then((m) => m.default),
-		scale: () => import("./commands/scale").then((m) => m.default),
-		diff: () => import("./commands/diff").then((m) => m.default),
-		cook: () => import("./commands/cook").then((m) => m.default),
-		config: () => import("./commands/config").then((m) => m.default),
-		format: () => import("./commands/format").then((m) => m.default),
-		export: () => import("./commands/export").then((m) => m.default),
-		print: () => import("./commands/print").then((m) => m.default),
-		plan: () => import("./commands/plan").then((m) => m.default),
-		suggest: () => import("./commands/suggest").then((m) => m.default),
-		upgrade: () => import("./commands/upgrade").then((m) => m.default),
-		lsp: () => import("./commands/lsp").then((m) => m.default),
-	},
+	subCommands: commands,
 });
 
 try {
