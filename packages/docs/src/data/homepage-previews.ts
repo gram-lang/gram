@@ -187,7 +187,7 @@ export const homepagePreviews: Record<"en" | "fr", HomepagePreviews> = {
 			summary: "2 days · 2 visits to the kitchen · 20\u00a0min of work in all",
 			rows: [
 				{ kind: "visit", day: "FRI 20", time: "19:40 – 19:50", text: "Cure" },
-				{ kind: "thread", text: "Cure : Fridge 1–2\u00a0d" },
+				{ kind: "thread", text: "Cure: Fridge 1–2\u00a0d" },
 				{ kind: "visit", day: "SAT 21", time: "19:50 – 20:00", text: "Slice" },
 				{ kind: "serve", time: "20:00", text: "Serve" },
 			],
