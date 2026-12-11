@@ -658,6 +658,22 @@ describe("the run sheet carries the steps of the recipe", () => {
 		expect(html).not.toContain("program-ref");
 	});
 
+	it("writes an element against what precedes it, with no icon to leave a space", () => {
+		const c = compile(
+			getAST(
+				"## Base ->&insert\n\n[Cook] Cook @raspberries{200g} (~{10min}) at (^{180C}).\n\n## Assembly\n\n[Layer] Put l'&insert in the #ring{}.\n",
+			),
+		);
+		const plan = planOf(c);
+		const text = runSheetToText(plan, c);
+		expect(text).toContain("Put l'insert in the ring.");
+		expect(text).toMatch(/\(10\s?min\) at \(180\s?°C\)\./);
+		const html = runSheetToHTML(plan, c);
+		expect(html).toContain('data-ref-id="insert">insert</span>');
+		expect(html).toContain('data-unit="°C">180');
+		expect(html).toContain('data-minutes="10"><span class="timer-text">');
+	});
+
 	it("tells when each section starts, text only, and only with a serving time", () => {
 		const model = describeRunSheet(sheet, compiled);
 		expect(model.days[0]!.visits[0]!.program[0]!.startTime).toBe("21:40");
