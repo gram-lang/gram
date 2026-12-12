@@ -12,7 +12,7 @@ Gram supports two formats to accommodate both precise baking requirements and qu
 
 ## Exact temperatures
 
-Exact temperatures specify a numeric value accompanied by a recognized unit: `C` or `F`, case-insensitive, with or without a degree symbol (`°C`/`°F`). The compiler normalizes all valid variations to the canonical `°C`/`°F` format in its output.
+Exact temperatures specify a numeric value (positive, negative, or a range) followed by `C` or `F`, case-insensitive, with or without `°`. For temperatures below zero, keep the minus sign glued to the number (`^{-18°C}`, `^{-20 - -18°C}`); a space after `-` makes the token semantic. The compiler normalizes all valid forms to `°C` or `°F`.
 
 <Tabs>
   <TabItem label="Standard exact temperature">
@@ -20,6 +20,8 @@ Exact temperatures specify a numeric value accompanied by a recognized unit: `C`
 [Preheat] The #oven to ^{180°C}.
 
 [Bake] At ^{350°F} until golden brown.
+
+[Freeze] At ^{-18°C} for ~_{4h}.
 ```
   </TabItem>
   <TabItem label="Appliance-labeled temperature">
@@ -27,21 +29,11 @@ Just like with `~timers`, you can assign an appliance or process name to a tempe
 
 ```gram
 [Preheat] The #oven to ^oven{350°F}.
+
+[Freeze] At ^freezer{-18°C} for ~_{4h}.
 ```
   </TabItem>
 </Tabs>
-
-### Below zero <Since v="1.7.0" />
-
-For freezing, chilling or churning, put the minus sign right against the number:
-
-```gram
-[Freeze] At ^freezer{-18°C} for at least ~{4h}.
-
-[Store] Between ^{-20 - -18°C}.
-```
-
-A temperature below zero is exact like any other: validated, and converted in the reader's unit. In a range, the first hyphen after a number separates the bounds, so `^{-20--18°C}` reads the same, though the spaced form is easier to read. The typographic minus sign (`−18°C`) works too. A sign followed by a space (`^{- 18°C}`) is not read as part of the number: the whole temperature stays semantic.
 
 ## Semantic temperatures
 
@@ -77,7 +69,7 @@ As with ingredients and cookware, keep the opening `(` attached to `}` on the sa
 
 ## Showing temperatures in your unit <Since v="1.7.0" />
 
-Write each temperature in the unit of the recipe you are copying: readers choose how they see it. With the `temperatureUnit` setting set to `celsius` or `fahrenheit`, the recipe and the run sheet show every exact temperature in that unit, with at most one decimal:
+Recipes keep the temperatures their author wrote, and each reader can choose to display them in `celsius`, `fahrenheit`, or `source` (as written, the default). Converted values keep at most one decimal (no rounding to a "round" oven setting), semantic temperatures stay untouched, and hovering a converted value on screen shows the original:
 
 | Written | Celsius | Fahrenheit |
 | :--- | :--- | :--- |
@@ -87,7 +79,9 @@ Write each temperature in the unit of the recipe you are copying: readers choose
 | `^{-18°C}` | -18 °C | -0.4 °F |
 | `^{high heat}` | high heat | high heat |
 
-A temperature already in the chosen unit is shown exactly as written. On screen, hovering a converted temperature shows it as the recipe writes it. The default, `source`, shows every temperature as written. See [Show temperatures in your unit](/docs/how-to/show-temperatures-in-your-unit/) for the CLI, the editor and the playground.
+- **Terminal**: pass `--temperature-unit celsius` (or `fahrenheit`, or `source`) to `gram view`, `gram export`, `gram print`, `gram plan`, or `gram cook`, or save a project default with `gram config set temperatureUnit celsius`.
+- **Editor**: set `gram.temperatureUnit` to `celsius` or `fahrenheit` (previews follow it, and temperatures in the other scale show an inline conversion). Hovering any exact temperature always shows the other scale, and code actions can rewrite one or all temperatures in a file.
+- **Playground**: open **Display** and pick **Temperatures** (as written, Celsius, or Fahrenheit).
 
 ## Error handling
 

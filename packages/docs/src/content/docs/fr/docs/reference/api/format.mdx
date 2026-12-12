@@ -44,7 +44,7 @@ interface FormatterChange {
 }
 ```
 
-`formatGram` renvoie la source formatée et le nombre de modifications par règle. `hasChanges` indique si quelque chose a changé (ce sur quoi s'appuie `gram format --check`).
+`formatGram` renvoie la source formatée et le nombre de modifications par règle. Si l'appelant dispose déjà de l'AST de `source` via `getAST(source)` (comme le serveur de langage pour chaque document ouvert), il peut le passer dans `options.ast` pour éviter un second parse : l'AST n'est jamais modifié et est réutilisé tant que les réparations structurelles (règles 6 à 8) laissent le texte intact. `hasChanges` indique si quelque chose a changé (ce sur quoi s'appuie `gram format --check`).
 
 <Since v="1.7.0" /> `listChanges` renvoie les règles qui ont modifié la source, avec leurs comptes, dans l'ordre de `FormatterChanges` : des données sans mots, qu'un outil écrit dans sa propre langue (`gram format` affiche `2 trailing zeros removed · 2 sums spacing fixed`).
 
@@ -59,8 +59,6 @@ listChanges(changes); // [{ rule: 'trailingZeros', count: 2 }, { rule: 'quantity
 :::caution[Déprécié]
 <Since v="1.7.0" type="deprecated" /> `lowercasedIds` vaut toujours `0`, puisque le formateur conserve la casse des ingrédients telle qu'écrite (règle 1). Ce compte disparaît en 2.0.0, et `listChanges` ne le renvoie jamais. Voir [Fonctionnalités dépréciées](/fr/docs/how-to/deprecations/#le-compte-lowercasedids).
 :::
-
-<Since v="1.7.0" /> `options.ast` est l'AST de `source`, tel que le renvoie `getAST(source)`, pour l'appelant qui l'a déjà sous la main (le serveur de langage en garde un par document ouvert) : le formateur s'épargne alors son propre parse, qui fait l'essentiel de son coût sur une longue recette. Le résultat est le même avec ou sans. L'AST est lu, jamais modifié, et ne sert que si les réparations (règles 6 à 8) laissent le texte tel quel ; sinon, le texte réparé est parsé comme avant. Ne passez que l'AST de ce texte-là.
 
 <Tabs>
   <TabItem label="Entrée non formatée">
@@ -111,7 +109,7 @@ Les règles 1 à 5 ne s’appliquent qu’aux éléments que trouve le parser (i
 
 <CardGrid>
   <Card title="Quantités" icon="star">
-    - **1. Casse des identifiants conservée** (`lowercasedIds`, toujours `0`, déprécié) : `@Carambar` reste `@Carambar`, car la casse écrite est le nom qu'affiche la recette. Avant la 1.6.4, le formateur mettait les identifiants en minuscules.
+    - **1. Casse des identifiants conservée** (`lowercasedIds`, toujours `0`, déprécié) : `@Parmigiano` reste `@Parmigiano`, car la casse écrite est le nom qu'affiche la recette.
     - **2. Pas d’espace avant une accolade** (`spacesBeforeBrace`) : `@flour {200g}` → `@flour{200g}`.
     - **3. Pas d’espace dans les accolades** (`spacesInsideBraces`) : `{ 200g }` → `{200g}`.
     - **4. Zéros superflus** (`trailingZeros`) : `{500.0g}` → `{500g}`, `{1,50 kg}` → `{1,5 kg}`. `{1,000 g}` reste tel qu’écrit : le compilateur le signale (`AMBIGUOUS_NUMBER`).

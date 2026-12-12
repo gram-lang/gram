@@ -4,7 +4,6 @@ description: "Comment déclarer le matériel de cuisine avec le symbole #, entre
 ---
 
 import { Badge, Tabs, TabItem, LinkCard, CardGrid } from '@astrojs/starlight/components';
-import Since from '../../../../../../components/Since.astro';
 
 Le matériel, les ustensiles et l'équipement requis par une recette se déclarent à l'aide du symbole `#`.
 
@@ -86,7 +85,7 @@ Vous pouvez renommer un équipement pour l'affichage tout en conservant un ident
 [Utiliser] La #poêle en fonte:poêle{}.
 ```
 
-Le nom d'affichage se colle aux deux-points : dans `Chauffez la #poêle: puis versez l'huile.`, les deux-points suivis d'une espace sont une ponctuation et la fin de la ligne reste du texte <Since v="1.6.0" />. Si des accolades suivent (`#poêle: grande{}`), Gram le signale ([`ALIAS_AFTER_BLANK`](/fr/docs/reference/api/warnings#alias_after_blank)).
+Le nom d'affichage se colle aux deux-points, sans espace. Suivis d'une espace, les deux-points redeviennent une simple ponctuation (dans `Chauffez la #poêle: puis versez l'huile.`, la suite reste du texte). Si des accolades suivent (`#poêle: grande{}`), Gram le signale ([`ALIAS_AFTER_BLANK`](/fr/docs/reference/api/warnings#alias_after_blank)).
   </TabItem>
   <TabItem label="Alternatives">
 Vous pouvez définir des alternatives d'ustensiles interchangeables avec l'opérateur `|` :

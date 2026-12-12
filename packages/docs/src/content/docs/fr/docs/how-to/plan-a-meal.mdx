@@ -71,7 +71,7 @@ La recette décrit **comment** réaliser chaque étape. Le plan de marche, lui, 
 
    Une attente définie sous forme de fourchette (`~_{12-72h}`) offre une marge de manœuvre dont Gram tire parti pour s'adapter à vos disponibilités. Une ancre temporelle (`@use "..." as &biscuit ~{-2d}` ou `## Mousse ~{-1d}`) indique quant à elle le jour où cette étape ou sous-recette doit être réalisée.
 
-   ```gram id="entremets"
+   ```gram id="entremets" title="entremets.gram"
    ---
    title: Entremets pistache framboise
    portions: 6
@@ -93,6 +93,12 @@ La recette décrit **comment** réaliser chaque étape. Le plan de marche, lui, 
 
    [Décongeler] Laisser décongeler au réfrigérateur ~_{6h}.
    ```
+
+   <TryInPlayground
+     demo="entremets-recette"
+     entry="entremets.gram"
+     files={entremetsFiles}
+   />
 
    <details>
    <summary>Les trois bases importées par cette recette</summary>

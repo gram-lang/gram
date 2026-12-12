@@ -4,7 +4,6 @@ description: "How to declare cookware with the # symbol, including quantity coun
 ---
 
 import { Badge, Tabs, TabItem, LinkCard, CardGrid } from '@astrojs/starlight/components';
-import Since from '../../../../../components/Since.astro';
 
 You can define the tools and equipment needed for a recipe using the `#` symbol.
 
@@ -86,7 +85,7 @@ You can rename an equipment item for display while keeping a clean canonical slu
 [Use] The #cast iron skillet:skillet{}.
 ```
 
-The display name is glued to the colon: in `Heat the #pan: then add oil.`, the colon followed by a space is punctuation and the rest of the line stays text <Since v="1.6.0" />, and Gram warns when braces follow (`#pan: big{}`, [`ALIAS_AFTER_BLANK`](/docs/reference/api/warnings#alias_after_blank)).
+The display name starts right after the colon, with no space. A colon followed by a space is ordinary punctuation (`Heat the #pan: then add oil.` keeps `: then add oil.` as text), and Gram warns when braces follow (`#pan: big{}`, [`ALIAS_AFTER_BLANK`](/docs/reference/api/warnings#alias_after_blank)).
   </TabItem>
   <TabItem label="Alternatives">
 You can declare acceptable equipment substitutions using the pipe `|` operator:

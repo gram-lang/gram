@@ -116,15 +116,13 @@ Bien que le parseur produise initialement un arbre syntaxique abstrait (AST) bru
 
    La génération de votre vue consiste simplement à itérer sur ces tableaux au sein de vos composants front-end.
 
-   Le texte qui suit une mention perd l'espace qui l'en séparait (`"et l'"`) : les vues de référence remettent un espace après chaque mention, sauf devant une ponctuation.
-
    :::note[`usageId` change avec la recette]
    `usageId` relie une mention dans les étapes à son entrée dans les listes de la section. Les mentions sont numérotées dans l'ordre où elles sont écrites : leurs numéros changent donc dès que la recette change. Pour reconnaître un ingrédient, utilisez `id`, et ne stockez pas `usageId`. Avant la 1.7, ce champ s'appelait `_usageId`, un nom encore écrit à côté jusqu'à la 2.0. Voir [Formats de données](/fr/docs/reference/api/data-formats).
    :::
 
    #### Exemple : composant récursif en React
 
-   Voici une implémentation illustrant le rendu du tableau `steps` et de ses jetons inline avec React :
+   Voici une implémentation illustrant le rendu du tableau `steps` et de ses jetons inline avec React. Notez qu'une chaîne suivant une mention perd son espace initial (`"et l'"`) : pensez à réinsérer un espace après chaque mention, sauf devant une ponctuation :
 
    ```tsx
    import { tokenKind } from '@gram-lang/kitchen';

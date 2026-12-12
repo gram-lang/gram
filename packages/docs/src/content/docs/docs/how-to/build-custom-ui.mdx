@@ -116,15 +116,13 @@ While the parser initially produces a raw Abstract Syntax Tree (AST), `@gram-lan
 
    Rendering this in your UI consists of mapping over these arrays within your front-end components.
 
-   Text that follows a mention loses the space before it (`"and "`): the reference views put a space back after each mention, except before punctuation.
-
    :::note[`usageId` changes with the recipe]
    `usageId` links a mention in the steps to its entry in the section's lists. Mentions are numbered in the order they are written, so the numbers change whenever the recipe changes. Use `id` to recognize an ingredient, and don't store `usageId`. Before 1.7 the field was named `_usageId`, a name still written next to it until 2.0. See [Data formats](/docs/reference/api/data-formats).
    :::
 
    #### Example: recursive component in React
 
-   Here is an implementation illustrating how to render `steps` and their inline tokens with React:
+   Here is an implementation illustrating how to render `steps` and their inline tokens with React. Note that a string following a mention has its leading space stripped (`"and "`), so insert a space after each mention unless the next token starts with punctuation:
 
    ```tsx
    import { tokenKind } from '@gram-lang/kitchen';

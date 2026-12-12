@@ -80,12 +80,12 @@ Gram ne calcule une proportion que lorsque ses unités sont comparables ; il ne 
 
 Si une proportion ne peut pas être résolue, elle conserve son écriture dans les vues et la liste de courses, et déclenche `RELATIVE_QUANTITY_UNKNOWN_MASS`. Contrairement aux pourcentages, une proportion résolue conserve l'unité de sa propre quantité (`5` œufs, `15 g` de sel) et fusionne normalement dans la liste de courses.
 
-### Portée, préparations intermédiaires et mise à l'échelle
+### Portée, préparations intermédiaires et ajustement des proportions
 
 - **Même portée que les pourcentages** : ciblez un `@&ingrédient` déclaré plus tôt dans la section (les mentions s'additionnent), une option précédente d'une alternative ou une `&préparation`.
 - **Préparations utilisées en entier** : si une section utilise une préparation intermédiaire sans quantité (`Étaler la &pâte`), proportions et pourcentages (`@sel{2 g / 100 g &pâte}`, `@sucre{5% &pâte}`) se calculent sur la masse totale de la section qui la produit, à condition qu'elle seule la consomme. Une préparation qui sort d'une étape (`Mélanger … ->&pâte`) n'a pas de masse propre : indiquez la quantité utilisée (`&pâte{800 g}`), ou préparez-la dans sa propre section.
 - **Références et composites** : proportions et pourcentages fonctionnent sur les références à une préparation maison (`&bouillon{250 ml / 100 g @&riz}`), mais pas encore sur un parent composite (`@œufs{1}<@boîte{1 / 100 g @&farine}`).
-- **Mise à l'échelle** : changer l'échelle d'une recette recalcule les proportions à partir des cibles mises à l'échelle (sauf si la cible est figée avec `@=`). Le modificateur `=` sur la proportion elle-même est refusé.
+- **Ajustement des proportions** : adapter les quantités d'une recette recalcule les proportions à partir des cibles ajustées (sauf si la cible est figée avec `@=`). Le modificateur `=` sur la proportion elle-même est refusé.
 
 ## Règles de calcul des masses
 
@@ -98,7 +98,7 @@ Un pourcentage a besoin de la masse de sa cible en grammes. L'analyseur (`@gram-
 | **Comptage** (`3`, `2 gousses`) | <Badge text="Poids unitaire" variant="note" /> | Le poids unitaire (`physical.unit_weight`) dans la base d'ingrédients, avec la standardisation des masses activée. | 2 œufs (50g pièce) ➔ 100g.<br/>`50%` = **50g** |
 | **Unité non pesable** | <Badge text="Non résolu" variant="caution" /> | Déclenche l'avertissement `RELATIVE_QUANTITY_UNKNOWN_MASS`. | La formule reste telle quelle. |
 
-Une préparation intermédiaire utilisée en entier a la masse de la section qui la produit (voir [Portée, préparations intermédiaires et mise à l'échelle](#portée-préparations-intermédiaires-et-mise-à-léchelle)).
+Une préparation intermédiaire utilisée en entier a la masse de la section qui la produit (voir [Portée, préparations intermédiaires et ajustement des proportions](#portée-préparations-intermédiaires-et-ajustement-des-proportions)).
 
 :::tip[Pas de base d'ingrédients ?]
 Écrivez la cible dans une unité de masse (`@farine{500 g}`) : ses pourcentages se calculent partout, playground compris. Si vous raisonnez en volumes, écrivez plutôt une proportion dans l'unité de la cible (`@lait{50 ml / 100 ml @&eau}`) : elle garde cette unité et se passe de densité.

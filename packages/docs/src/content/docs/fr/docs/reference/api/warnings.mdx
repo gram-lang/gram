@@ -4,7 +4,6 @@ description: "Référence complète des codes de Warning, de leur sévérité, e
 ---
 
 import GeneratedTable from '../../../../../../components/GeneratedTable.astro';
-import Since from '../../../../../../components/Since.astro';
 import { warningCodesTable } from '../../../../../../data/api-reference';
 import { LinkCard, CardGrid } from '@astrojs/starlight/components';
 
@@ -25,7 +24,7 @@ interface Warning {
 
 `compile()` les retourne dans le tableau `CompilationResult.warnings`. De son côté, `analyze()` les propage (et en ajoute potentiellement de nouveaux) dans `AnalyzedCompilationResult.warnings`. Ce ne sont jamais de simples chaînes de caractères : le champ `.message` est toujours garanti.
 
-Certains codes fournissent aussi un champ `data` structuré permettant aux outils et aux correctifs rapides du serveur de langage d'agir sans analyser `.message`. Seuls `INVALID_QUANTITY` (`{ reason, suggestion? }`), `OZ_AFTER_VOLUME` (`{ suggestion }`), `SPACED_COMPOSITE` (`{ suggestion }`), `DEPRECATED_FRONTMATTER_KEY` (`{ key, suggestion, specifier? }`, depuis la 1.6.0), `REFERENCE_TO_INGREDIENT` (`{ suggestion }`, depuis la 1.6.0), `ALIAS_AFTER_BLANK` (`{ name, alias, suggestion }`, depuis la 1.6.0), `INVALID_DURATION` sur un minuteur (`{ suggestion }` quand Gram sait quoi proposer, depuis la 1.6.0) et `INVALID_UNIT` sur un ingrédient (`{ reason, suggestion? }`) renseignent `data`.
+Certains codes fournissent aussi un champ `data` structuré permettant aux outils et aux correctifs rapides du serveur de langage d'agir sans analyser `.message`. Seuls `INVALID_QUANTITY` (`{ reason, suggestion? }`), `OZ_AFTER_VOLUME` (`{ suggestion }`), `SPACED_COMPOSITE` (`{ suggestion }`), `DEPRECATED_FRONTMATTER_KEY` (`{ key, suggestion, specifier? }`), `REFERENCE_TO_INGREDIENT` (`{ suggestion }`), `ALIAS_AFTER_BLANK` (`{ name, alias, suggestion }`), `INVALID_DURATION` sur un minuteur (`{ suggestion }` quand Gram sait quoi proposer) et `INVALID_UNIT` sur un ingrédient (`{ reason, suggestion? }`) renseignent `data`.
 
 ## Sévérité & `--strict`
 
@@ -36,7 +35,7 @@ const warningSeverity: Record<WarningCode, WarningSeverity>;
 
 Les problèmes d'intégrité structurelle (une référence vers un élément fantôme, une collision de noms, un module introuvable, etc.) sont de sévérité `error`. Les lacunes récupérables (estimations, annotations incomplètes) sont catégorisées en `warning`, et les simples notifications contextuelles (surplus, calcul par fournées, contention de ressources) sont en `info`. Ainsi, une unité de minuteur manquante n'interrompra pas l'exécution de la même façon qu'une référence indéfinie. C'est exactement sur cette distinction que repose l'option `--strict` de la commande CLI `gram check` : sans `--strict`, seuls les codes de sévérité `error` font échouer la commande ; avec, chaque `warning` et `info` est promu en `error`. Vous pouvez facilement coder votre propre logique de mode strict en vous appuyant sur le dictionnaire `warningSeverity[code]`.
 
-<Since v="1.6.0" /> `warningInfo` reprend cette sévérité et y ajoute ce qu'un outil doit encore savoir d'un code : `deprecated: true` signale un code qui repère une forme dépréciée (`DEPRECATED_FRONTMATTER_KEY`), que le serveur de langage affiche barrée. `warningInfoOf(code)`, exporté par `@gram-lang/modules`, la lit pour n'importe quel code, y compris ceux des modules.
+`warningInfo` reprend cette sévérité et y ajoute ce qu'un outil doit encore savoir d'un code : `deprecated: true` signale un code qui repère une forme dépréciée (`DEPRECATED_FRONTMATTER_KEY`), que le serveur de langage affiche barrée. `warningInfoOf(code)`, exporté par `@gram-lang/modules`, la lit pour n'importe quel code, y compris ceux des modules.
 
 ```typescript
 interface WarningCodeInfo { severity: WarningSeverity; deprecated?: true }
@@ -73,7 +72,6 @@ La quantité relative d'un ingrédient se cible elle-même (`@farine{50% of @far
 Une référence pure (`&nom`) ou un ingrédient référençable (`@&nom`) pointe vers un élément qui n'a jamais été enregistré en amont de la recette. **Correction** : introduisez l'ingrédient (sans `&`) avant de le référencer, ou corrigez la faute de frappe.
 
 ### `REFERENCE_TO_INGREDIENT`
-<Since v="1.6.0" />
 
 Une référence (`&farine`) désigne un ingrédient brut déjà écrit (`@farine{500 g}`) et non une préparation : `&` renvoie à ce qu'une étape ou une section produit (`->&pâte`), `@&` à une nouvelle mention d'un ingrédient. La recette compile comme avant. **Correction** : écrivez `@&farine` ; `data.suggestion` le contient, et la correction rapide du serveur de langage ajoute le `@`. Une préparation qui porte le nom d'un ingrédient (`Dorer le @poulet{1} ->&poulet.` puis `&poulet`), ou un nom importé par `@use … as &nom`, ne déclenche rien.
 
@@ -85,8 +83,8 @@ Un `Timer` (minuteur) ou une `Temperature` a été écrit sans unité explicite 
 - **Unités de temps ou de température** : le mot qui suit un nombre dans un `Timer` ou une ancre de section n'est pas une unité de temps reconnue (`~{3 bananes}`), ou une `Temperature` utilise une unité autre que Celsius ou Fahrenheit. **Correction** : utilisez une unité de temps reconnue (`h`, `min`, `heures`, `hr`…), et `°C` ou `°F` pour les températures.
 - **Quantités juxtaposées sans opérateur** : l'unité d'un ingrédient juxtapose deux quantités sans opérateur (`@farine{1 cup 5 tbsp}` ou `@farine{1 kg 200 g}`), sans quoi `cup 5 tbsp` passerait pour une seule unité inconnue sans masse. **Correction** : écrivez une [somme de quantités](/fr/docs/reference/syntax/ingredients/#sommes-de-quantités) (`@farine{1 kg + 200 g}`) ; `data.suggestion` fournit la forme corrigée pour les actions rapides de l'éditeur. Les mentions descriptives comme `@tomates{1 boîte de 400 g}` restent valides.
 - **Mot avant le nombre** : une unité commence par un mot qui précède la quantité (`@farine{environ 200g}`), alors que toute quantité doit débuter par son nombre. **Correction** : écrivez `@farine{200g}` et laissez « environ » dans la phrase. Les quantités textuelles sans nombre (`{une pincée}`, `{au goût}`) sont acceptées.
-- **Séparateur de Cooklang** <Since v="1.6.0" /> : un `%` entre le nombre et une unité de masse ou de volume (`@farine{200%g}`, `reason: "cooklangSeparator"`), qui passerait sinon pour une unité inconnue `%g`, sans masse. **Correction** : écrivez `@farine{200 g}` ; `data.suggestion` donne l'unité (`g`) et la correction rapide du serveur de langage remplace le `%` par une espace. Un `%` devant un autre mot (`{70 % cacao}`) ne déclenche rien.
-- **Nombre resté au bout de l'unité** <Since v="1.6.3" /> : tout ce qui suit le premier nombre d'un ingrédient devient son unité. Dans `@œufs{2 à 3}`, l'unité est donc `à 3`, et ce `3` n'est jamais lu, mis à l'échelle ni compté (`reason: "numberInUnit"`). L'avertissement ne dépend pas des mots placés avant ce nombre, quelle que soit la langue (`{2 to 3}`, `{2 bis zu 3}`, `{2 ou 3}`). **Correction** : une fourchette s'écrit avec `-`, le seul signe de fourchette, dans toutes les langues : `@œufs{2-3}`. Quand les nombres vont croissant, `data.suggestion` donne cette fourchette (`2-3`). Une unité qui continue après le nombre (`{1 sachet de 7.5 g}`, `{2 à 3 g}`) ne déclenche rien pour l'instant.
+- **Séparateur de Cooklang** : un `%` entre le nombre et une unité de masse ou de volume (`@farine{200%g}`, `reason: "cooklangSeparator"`), qui passerait sinon pour une unité inconnue `%g`, sans masse. **Correction** : écrivez `@farine{200 g}` ; `data.suggestion` donne l'unité (`g`) et la correction rapide du serveur de langage remplace le `%` par une espace. Un `%` devant un autre mot (`{70 % cacao}`) ne déclenche rien.
+- **Nombre resté au bout de l'unité** : tout ce qui suit le premier nombre d'un ingrédient devient son unité. Dans `@œufs{2 à 3}`, l'unité est donc `à 3`, et ce `3` n'est jamais lu, recalculé ni compté (`reason: "numberInUnit"`). L'avertissement ne dépend pas des mots placés avant ce nombre, quelle que soit la langue (`{2 to 3}`, `{2 bis zu 3}`, `{2 ou 3}`). **Correction** : une fourchette s'écrit avec `-`, le seul signe de fourchette, dans toutes les langues : `@œufs{2-3}`. Quand les nombres vont croissant, `data.suggestion` donne cette fourchette (`2-3`). Une unité qui continue après le nombre (`{1 sachet de 7.5 g}`, `{2 à 3 g}`) ne déclenche rien pour l'instant.
 
 ### `INVALID_QUANTITY`
 
@@ -116,9 +114,8 @@ Notice informative lorsqu'`oz` suit un volume dans une somme (`@eau{1 cup + 2 oz
 Des espaces autour de l'opérateur composite (`@zeste de citron{1} < @citron{2}`, ou un espace d'un seul côté). Avec eux, la ligne se lit comme deux ingrédients distincts séparés par un `<` dans le texte : le citron s'achète en plus de l'entrée du zeste, soit deux citrons de trop sur la liste de courses. La recette compile quand même, telle qu'elle est écrite. **Correction** : collez `<` aux deux ingrédients (`@zeste de citron{1}<@citron{2}`) ; `data.suggestion` contient l'opérateur collé au parent (`<@citron`), que la correction rapide du serveur de langage écrit à la place de l'écart, et `gram format` fait la même réparation.
 
 ### `ALIAS_AFTER_BLANK`
-<Since v="1.6.0" />
 
-Un blanc après les deux-points d'un alias (`@sel: fin{2 g}`, `@vin blanc sec: vin{10 ml}`, `#grande poêle: chaude{}`). Depuis la 1.6.0, le nom d'affichage se colle aux deux-points : le blanc ferme le nom, si bien que la ligne se lit comme l'ingrédient nu `sel` (ou `vin`) suivi de texte, et la quantité entre accolades échappe à la liste de courses comme à la nutrition. Jusqu'à la 1.5, la même ligne se lisait comme un alias. La recette compile quand même, telle qu'elle est écrite. **Correction** : collez le nom d'affichage aux deux-points (`@sel:fin{2 g}`) ; `data` contient le nom complet (`name`), le nom d'affichage (`alias`) et la graphie corrigée (`suggestion`). La correction rapide du serveur de langage retire les blancs autour des deux-points, et `gram check --fix` l'applique. Des deux-points suivis de texte sans accolades (`Chauffez la #poêle: puis versez l'huile.`) ne lèvent rien.
+Un blanc après les deux-points d'un alias (`@sel: fin{2 g}`, `@vin blanc sec: vin{10 ml}`, `#grande poêle: chaude{}`). Comme le nom d'affichage doit se coller aux deux-points, un blanc ferme le nom : la ligne se lit comme l'ingrédient nu `sel` (ou `vin`) suivi de texte, et la quantité entre accolades échappe à la liste de courses comme à la nutrition. La recette compile quand même, telle qu'elle est écrite. **Correction** : collez le nom d'affichage aux deux-points (`@sel:fin{2 g}`) ; `data` contient le nom complet (`name`), le nom d'affichage (`alias`) et la graphie corrigée (`suggestion`). La correction rapide du serveur de langage retire les blancs autour des deux-points, et `gram check --fix` l'applique. Des deux-points suivis de texte sans accolades (`Chauffez la #poêle: puis versez l'huile.`) ne lèvent rien.
 
 ### `DURATION_OUT_OF_RANGE`
 
@@ -135,11 +132,11 @@ Un minuteur ou une ancre de section emploie des nombres et unités connus de Gra
 - **Ancres non prises en charge** : fourchettes (`~{-1-2j}`), secondes (`~{-1min30}`, `~{-5'}`) ou ancres proportionnelles (`reason: "anchorRatio"`).
 - **Limites des temps proportionnels** : multiplicateurs (`~{15 min / 500 g @&rôti * 2}`, `reason: "ratioMultiplication"`) ou cibles en fourchette (`~{15 min / 1-2 kg @&rôti}`, `reason: "ratioShape"`).
 
-**Correction** : suivez l'écriture suggérée dans `.message` (`~{1h30}`, `~{1:30 min}`, `~{1h30-2h}`). <Since v="1.6.0" /> Pour le séparateur de Cooklang (`~{15%min}`), `data.suggestion` donne la durée que Gram lit une fois le `%` remplacé par une espace (`15 min`), et la correction rapide du serveur de langage l'écrit entre les accolades. <Since v="1.6.3" /> Même chose pour une fourchette écrite en toutes lettres, quelle que soit la langue (`~{25 à 30 min}`, `~{2 to 3 hours}`) : `data.suggestion` donne la fourchette écrite avec `-` (`25-30 min`), si Gram sait la lire. Un mot inconnu après un nombre lève toujours `INVALID_UNIT`, et un nombre seul `MISSING_UNIT`.
+**Correction** : suivez l'écriture suggérée dans `.message` (`~{1h30}`, `~{1:30 min}`, `~{1h30-2h}`). Pour le séparateur de Cooklang (`~{15%min}`), `data.suggestion` donne la durée que Gram lit une fois le `%` remplacé par une espace (`15 min`), et la correction rapide du serveur de langage l'écrit entre les accolades. Même chose pour une fourchette écrite en toutes lettres, quelle que soit la langue (`~{25 à 30 min}`, `~{2 to 3 hours}`) : `data.suggestion` donne la fourchette écrite avec `-` (`25-30 min`), si Gram sait la lire. Un mot inconnu après un nombre lève toujours `INVALID_UNIT`, et un nombre seul `MISSING_UNIT`.
 
 ### `DEPRECATED_FRONTMATTER_KEY`
 
-<Since v="1.6.0" /> Le frontmatter utilise une clé dépréciée, retirée en 2.0.0 : `servings` (écrivez `portions`), `yield` ou `yields` (écrivez `makes`). L'avertissement est levé même si la clé à écrire est aussi présente (c'est elle qui l'emporte). Il n'a pas de `loc` (l'AST ne garde pas la position des clés du frontmatter), mais porte `data: { key, suggestion }` : le serveur de langage le barre sur la clé et propose de la renommer, ou de retirer sa ligne si la clé à écrire est déjà là. Levé par un module importé, `data.specifier` le nomme et le diagnostic reste sur sa ligne `@use`. **Correction** : renommez la clé comme l'indique le message. Voir [Fonctionnalités dépréciées](/fr/docs/how-to/deprecations/).
+Le frontmatter utilise une clé dépréciée, retirée en 2.0.0 : `servings` (écrivez `portions`), `yield` ou `yields` (écrivez `makes`). L'avertissement est levé même si la clé à écrire est aussi présente (c'est elle qui l'emporte). Il n'a pas de `loc` (l'AST ne garde pas la position des clés du frontmatter), mais porte `data: { key, suggestion }` : le serveur de langage le barre sur la clé et propose de la renommer, ou de retirer sa ligne si la clé à écrire est déjà là. Levé par un module importé, `data.specifier` le nomme et le diagnostic reste sur sa ligne `@use`. **Correction** : renommez la clé comme l'indique le message. Voir [Fonctionnalités dépréciées](/fr/docs/how-to/deprecations/).
 
 ### `SCOPE_CONFLICT`
 Deux sections déclarent un même nom de variable (`->&nom`). Les noms de variables doivent être uniques à l'échelle de toute la recette, pas juste de la section. **Correction** : renommez l'une des deux variables.
@@ -211,7 +208,7 @@ Une liaison de `@use` n'est jamais utilisée dans la recette. **Correction** : u
 
 ### `UNRESOLVED_MODULE_YIELD`
 
-La recette demande une quantité d'un intermédiaire importé (`&pate{300 g}`), mais le rendement du module ne se pèse pas : l'un de ses ingrédients n'a pas de masse connue. Le module ne peut donc pas être mis à l'échelle de la quantité demandée. **Correction** : donnez une masse à cet ingrédient, ou une densité ou un poids unitaire dans la base d'ingrédients.
+La recette demande une quantité d'un intermédiaire importé (`&pate{300 g}`), mais le rendement du module ne se pèse pas : l'un de ses ingrédients n'a pas de masse connue. Le module ne peut donc pas être adapté à la quantité demandée. **Correction** : donnez une masse à cet ingrédient, ou une densité ou un poids unitaire dans la base d'ingrédients.
 
 ### `ESTIMATED_MODULE_YIELD`
 
@@ -235,7 +232,7 @@ La recette importatrice et le module surchargent tous deux la densité du même 
 
 ### `MODULE_SURPLUS`
 
-Plusieurs liaisons d'un même `@use` sont demandées dans des quantités qui ne respectent pas les proportions du module : il est mis à l'échelle pour celle qui en demande le plus, et une autre en sort plus abondante que ce que la recette utilise. Le message donne l'excédent. **Correction** : simple information ; ajustez les quantités si l'excédent n'est pas voulu.
+Plusieurs liaisons d'un même `@use` sont demandées dans des quantités qui ne respectent pas les proportions du module : il est ajusté pour celle qui en demande le plus, et une autre en sort plus abondante que ce que la recette utilise. Le message donne l'excédent. **Correction** : simple information ; ajustez les quantités si l'excédent n'est pas voulu.
 
 ### `MODULE_SPECIFIER_INVALID`
 
@@ -263,7 +260,7 @@ Un module en stock est importé avec plusieurs liaisons (`as { &a, &b }`) : sa n
 
 ## Codes de la couche de lint
 
-<Since v="1.6.0" /> Le serveur de langage tire ses diagnostics de `@gram-lang/modules/lint` (expérimental, voir l'[API Modules](/fr/docs/reference/api/modules/#lint)) : on y retrouve les avertissements du compilateur ci-dessus, plus des vérifications propres, faites sur le texte source plutôt que sur la recette compilée. Leur sévérité peut aussi valoir `hint`, qui ne fait jamais échouer un build, même sous `--strict`. Chaque diagnostic renvoie vers sa section de cette page.
+Le serveur de langage tire ses diagnostics de `@gram-lang/modules/lint` (expérimental, voir l'[API Modules](/fr/docs/reference/api/modules/#lint)) : on y retrouve les avertissements du compilateur ci-dessus, plus des vérifications propres, faites sur le texte source plutôt que sur la recette compilée. Leur sévérité peut aussi valoir `hint`, qui ne fait jamais échouer un build, même sous `--strict`. Chaque diagnostic renvoie vers sa section de cette page.
 
 ### `PARSE_ERROR`
 
@@ -271,7 +268,7 @@ Le document ne se lit pas : le message est celui du parser, à l'endroit où il 
 
 ### `COMPILE_ERROR`
 
-Le document se lit, mais sa compilation ou son analyse a échoué (une mise à l'échelle impossible, par exemple). Le diagnostic s'affiche en tête de fichier. **Correction** : corrigez ce que nomme le message.
+Le document se lit, mais sa compilation ou son analyse a échoué (un ajustement de proportions impossible, par exemple). Le diagnostic s'affiche en tête de fichier. **Correction** : corrigez ce que nomme le message.
 
 ### `MISSING_TITLE`
 
@@ -303,7 +300,7 @@ Le fichier ouvre un bloc `---` avec des clés, mais la recette n'a aucune métad
 
 ## Configurer le lint
 
-<Since v="1.6.0" /> Un projet règle les vérifications de l'éditeur et de [`gram check`](/fr/docs/reference/tooling/cli/#gram-check-motif) dans `.gram/config.yaml` : un code peut être coupé, ou affiché avec une autre sévérité (`hint`, `info` ou `warning`). Une erreur (`error`) ne se coupe ni ne s'abaisse jamais, pour qu'une recette cassée ne puisse pas passer inaperçue.
+Un projet règle les vérifications de l'éditeur et de [`gram check`](/fr/docs/reference/tooling/cli/#gram-check-motif) dans `.gram/config.yaml` : un code peut être coupé, ou affiché avec une autre sévérité (`hint`, `info` ou `warning`). Une erreur (`error`) ne se coupe ni ne s'abaisse jamais, pour qu'une recette cassée ne puisse pas passer inaperçue.
 
 ```yaml
 lint:

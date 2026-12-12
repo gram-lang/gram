@@ -162,7 +162,7 @@ const scaled = applyScale(compiled, factor);
 
 `resolveScaleFactor` lève une sous-classe typée de `ScaleError` (portant un `.code` spécifique) lorsque la demande ne peut être résolue : `InvalidFactorError` (facteur non strictement positif ou quantité dépassant l'infini), `IngredientNotFoundError`, `NestedOnlyTargetError` (ingrédient présent uniquement dans une sous-recette composite), `AlternativeTargetError` (ingrédient faisant partie d'une alternative `@a|@b`), `FixedIngredientError` (quantité fixe annotée `@=` ou non numérique), `RelativeTargetError` (quantité dérivée d'un pourcentage `%`), `AmbiguousMultiUnitError` (unités hétérogènes et non convertibles dans la recette), `NonNumericTargetError`, `UnitMismatchError`.
 
-La fonction `applyScale` est pure : elle ne modifie jamais son entrée. Le même `CompilationResult` peut donc être mis à l'échelle de multiples fois sans dérive cumulative. Elle garantit l'invariant mathématique suivant : `applyScale(compile(ast), factor) ≡ compile(ast, { scaleFactor: factor })`.
+La fonction `applyScale` est pure : elle ne modifie jamais son entrée. Le même `CompilationResult` peut donc être recalculé autant de fois que nécessaire sans dérive cumulative. Elle garantit l'invariant mathématique suivant : `applyScale(compile(ast), factor) ≡ compile(ast, { scaleFactor: factor })`.
 
 ## Liste de courses et ordonnancement (bas niveau)
 

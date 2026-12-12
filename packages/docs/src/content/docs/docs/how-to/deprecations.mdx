@@ -347,7 +347,7 @@ for (const { rule, count } of listChanges(changes)) {
 
 **Deprecated:** the `lowercasedIds` count of `FormatterChanges` in `@gram-lang/format`. **Recommended replacement:** none, stop reading it.
 
-Since 1.6.4, the formatter keeps an ingredient's case as written (`@Carambar{15}` stays `@Carambar{15}`), because that case is the name the recipe shows. `lowercasedIds` is therefore always `0`, and `listChanges` never reports it. The field stays in `FormatterChanges` until 2.0.0.
+The formatter preserves an ingredient's casing as written (`@Parmigiano{50g}` stays `@Parmigiano{50g}`), because that casing is the name the recipe displays. `lowercasedIds` is therefore always `0`, and `listChanges` never reports it. The field stays in `FormatterChanges` until 2.0.0.
 
 ```typescript
 // Before

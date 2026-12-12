@@ -7,7 +7,7 @@ import { Steps, LinkCard, CardGrid } from '@astrojs/starlight/components';
 
 Si vous utilisez Gram pour du *meal prep* ou du *batch cooking*, vous avez sans doute plusieurs fichiers `.gram` éparpillés dans un dossier.
 
-Générer une liste de courses consolidée à partir de plusieurs recettes est pris en charge directement par la CLI. Le compilateur `@gram-lang/kitchen` regroupe les ingrédients d'un fichier à l'autre et fusionne les quantités dès que possible.
+Générer une liste de courses consolidée à partir de plusieurs recettes est pris en charge directement par la CLI. Gram regroupe les ingrédients d'un fichier à l'autre et fusionne les quantités dès que possible.
 
 ## La commande `gram shop`
 
@@ -21,9 +21,9 @@ gram shop "menus/semaine-1/*.gram"
 ### Sous le capot de l'agrégation
 
 <Steps>
-1. **Correspondance des ID** : le compilateur regroupe tous les ingrédients qui partagent le même ID de base (ex. : toutes les occurrences de `@beurre`).
-2. **Résolution des alias** : si votre base de données déclare `beurre doux` comme alias de `beurre`, Gram fusionne `@beurre doux{50 g}` et `@beurre{50 g}` en une seule ligne de `100 g`, regroupée en interne sous l'identifiant canonique `beurre`. Le nom *affiché* n'est pour autant pas écrasé par `beurre` : il reprend la formulation de la première recette traitée (et ne pioche le nom propre de la base de données que si la recette utilisait déjà le terme canonique). Voir [Agrégation de la liste de courses](/fr/docs/explanation/shopping-list-aggregation) pour l'explication complète.
-3. **Normalisation des unités** : si une recette exige `@lait{200 ml}` et qu'une autre réclame `@lait{1 tasse}`, l'analyseur s'appuie sur la base de données pour les normaliser (généralement en grammes, ou toute autre unité d'affichage configurée).
+1. **Correspondance des noms** : Gram regroupe tous les ingrédients qui partagent le même nom de base (ex. : toutes les occurrences de `@beurre`).
+2. **Résolution des alias** : si votre base de données déclare `beurre doux` comme alias de `beurre`, Gram fusionne `@beurre doux{50 g}` et `@beurre{50 g}` en une seule ligne de `100 g` tout en conservant la formulation de votre recette (voir [Agrégation de la liste de courses](/fr/docs/explanation/shopping-list-aggregation)).
+3. **Normalisation des unités** : si une recette exige `@lait{200 ml}` et qu'une autre réclame `@lait{1 tasse}`, Gram s'appuie sur votre base de données pour les normaliser (généralement en grammes).
 4. **Catégorisation** : la liste de courses finale est regroupée par rayons (ex. : *Produits laitiers*, *Fruits & légumes*, *Épicerie*) en se basant sur les données de `ingredients.yaml`, ce qui facilite grandement la navigation au supermarché.
 </Steps>
 
@@ -53,7 +53,7 @@ gram shop "menus/*.gram" --format md --output liste-de-courses.md
 gram shop "menus/*.gram" --format json --output liste-de-courses.json
 ```
 
-En plus du texte formaté (`qty`), `--format json` expose des champs numériques (`amount`, `unit`, `range`, `parts`) pour qu'un script ou une application puisse trier, additionner ou comparer les quantités sans analyser de texte. Consultez la [référence de la CLI](/fr/docs/reference/tooling/cli/#gram-shop-motif) pour le schéma complet.
+Avec `--format json`, chaque entrée inclut des quantités numériques structurées en plus du texte formaté afin que vos scripts ou applications puissent trier ou additionner les articles sans analyser de texte. Consultez la [référence de la CLI](/fr/docs/reference/tooling/cli/#gram-shop-motif) pour le schéma complet.
 
 ## Ressources associées
 

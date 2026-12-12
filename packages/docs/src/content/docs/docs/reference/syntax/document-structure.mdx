@@ -30,13 +30,8 @@ The Gram parser accepts **any** key-value pair in this block: a key Gram does no
 *   `language`: The language the recipe is written in, as a [BCP 47](https://www.rfc-editor.org/info/bcp47) tag (see below).
 
 ### Recipe language (`language`)
-<Since v="1.6.0" />
 
-`language: fr` (or `en`, `fr-CA`, `pt-BR`…) says which language the recipe is written in. Gram reads the unit words of that language (`c. à s.`, `pincée`) when it scales, converts and analyzes the recipe, in the editor, in the CLI and in the playground alike; the printed recipe carries it as the page's `lang`. In the editor, the preview and the hints are written in it too.
-
-It is the language of the recipe, not of the person reading it. The labels of a view follow the reader: the language of the site in the playground, the project's `language:` in [`config.yaml`](/docs/reference/tooling/cli#configyaml-settings) for `gram view`. A French recipe opened in an English playground keeps its French units, under English labels.
-
-When a recipe has no `language:`, the CLI and the editor fall back on the project's `language:` in `config.yaml`, and the playground on none. Declare it when the recipe is not in the project's language, when it has no project (a file shared on its own, the playground), or when it uses unit words that are not English.
+`language: fr` (or `en`, `fr-CA`, `pt-BR`…) declares the language the recipe is written in, so Gram recognizes its local unit words (`c. à s.`, `pincée`) during scaling, conversion, and analysis. It is independent from the reader's interface language: a French recipe opened in an English playground keeps its French units under English headings. When omitted, the CLI and editor fall back to the project's `language` setting in [`config.yaml`](/docs/reference/tooling/cli#configyaml-settings).
 
 ### Deprecated keys
 <Since v="1.6.0" type="deprecated" />

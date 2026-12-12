@@ -12,7 +12,7 @@ Afin de répondre aussi bien à la rigueur d'une cuisson au four qu'à la souple
 
 ## Températures exactes
 
-Les températures exactes précisent une valeur numérique suivie d'une unité reconnue : `C` ou `F` (insensible à la casse, avec ou sans le signe degré `°`). Le compilateur harmonise automatiquement toutes les variantes sous la forme canonique `°C`/`°F` dans ses données de sortie.
+Les températures exactes précisent une valeur numérique (positive, négative ou en plage) suivie de `C` ou `F`, sans distinction de casse, avec ou sans le signe degré `°`. Pour une température négative, collez le signe moins au nombre (`^{-18°C}`, `^{-20 - -18°C}`) : un espace après `-` fait basculer la température en texte sémantique. Le compilateur normalise toutes les formes valides en `°C` ou `°F`.
 
 <Tabs>
   <TabItem label="Température exacte standard">
@@ -20,6 +20,8 @@ Les températures exactes précisent une valeur numérique suivie d'une unité r
 [Préchauffer] Le #four à ^{180°C}.
 
 [Cuire] À ^{350°F} jusqu'à coloration bien dorée.
+
+[Congeler] À ^{-18°C} pendant ~_{4h}.
 ```
   </TabItem>
   <TabItem label="Température associée à un appareil">
@@ -27,21 +29,11 @@ Les températures exactes précisent une valeur numérique suivie d'une unité r
 
 ```gram
 [Préchauffer] Le #four à ^four{180°C}.
+
+[Congeler] À ^congélateur{-18°C} pendant ~_{4h}.
 ```
   </TabItem>
 </Tabs>
-
-### Sous zéro <Since v="1.7.0" />
-
-Pour congeler, refroidir ou turbiner, collez le signe moins au nombre :
-
-```gram
-[Congeler] À ^congélateur{-18°C} pendant au moins ~{4h}.
-
-[Conserver] Entre ^{-20 - -18°C}.
-```
-
-Une température négative est exacte comme les autres : son unité est validée et elle se convertit dans l'unité du lecteur. Dans une plage, c'est le premier tiret après un nombre qui sépare les bornes : `^{-20--18°C}` se lit donc de la même façon, mais la forme espacée reste plus lisible. Le signe moins typographique (`−18°C`) fonctionne aussi. Un signe suivi d'une espace (`^{- 18°C}`) ne fait pas partie du nombre : toute la température reste sémantique.
 
 ## Températures sémantiques
 
@@ -77,7 +69,7 @@ Comme pour les ingrédients et le matériel, gardez la parenthèse ouvrante coll
 
 ## Afficher les températures dans votre unité <Since v="1.7.0" />
 
-Écrivez chaque température dans l'unité de la recette d'origine : c'est le lecteur qui choisit comment la voir. Avec le réglage `temperatureUnit` sur `celsius` ou `fahrenheit`, la recette et le plan de marche affichent toutes les températures exactes dans cette unité, avec une décimale au plus :
+Les recettes conservent les températures telles que leur auteur les a écrites, et chaque lecteur choisit de les afficher en `celsius`, `fahrenheit` ou `source` (telles qu'écrites, par défaut). Les valeurs converties gardent une décimale au plus (sans arrondi vers un palier de four), les températures sémantiques restent intactes, et survoler une température convertie à l'écran affiche la valeur d'origine :
 
 | Écrit | Celsius | Fahrenheit |
 | :--- | :--- | :--- |
@@ -87,7 +79,9 @@ Comme pour les ingrédients et le matériel, gardez la parenthèse ouvrante coll
 | `^{-18°C}` | -18 °C | -0,4 °F |
 | `^{feu vif}` | feu vif | feu vif |
 
-Une température déjà dans l'unité choisie s'affiche telle qu'écrite. À l'écran, survoler une température convertie la montre telle que la recette l'écrit. Par défaut (`source`), toutes les températures restent telles qu'écrites. Voir [Afficher les températures dans votre unité](/fr/docs/how-to/show-temperatures-in-your-unit/) pour la CLI, l'éditeur et le playground.
+- **Terminal** : passez `--temperature-unit celsius` (ou `fahrenheit`, ou `source`) à `gram view`, `gram export`, `gram print`, `gram plan` ou `gram cook`, ou enregistrez une valeur par défaut pour le projet avec `gram config set temperatureUnit celsius`.
+- **Éditeur** : réglez `gram.temperatureUnit` sur `celsius` ou `fahrenheit` (les aperçus suivent ce réglage et les températures écrites dans l'autre échelle affichent leur conversion en ligne). Survoler une température exacte montre toujours l'autre échelle, et des actions rapides permettent de convertir une ou toutes les températures d'un fichier.
+- **Playground** : ouvrez **Affichage** et choisissez **Températures** (telles qu'écrites, Celsius ou Fahrenheit).
 
 ## Gestion des erreurs
 

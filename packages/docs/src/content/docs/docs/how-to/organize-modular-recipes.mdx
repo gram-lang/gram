@@ -251,34 +251,6 @@ In your main recipe, destructured imports let you bind both components cleanly i
 [Top] With sliced @pears{3} and bake at ^{350°F} for ~_{35min}.
 ```
 
-<TryInPlayground
-  demo="pear-bourdaloue-tart"
-  entry="pear-bourdaloue-tart.gram"
-  title="Pear Bourdaloue Tart"
-  files={{
-    "pear-bourdaloue-tart.gram": `@use "@/components/bases/tart-elements.gram" as { &crust, &frangipane }
-
-## Assembly
-
-[Line] The #tart ring{} with the &crust{400g}.
-
-[Spread] The &frangipane{400g} evenly over the base.
-
-[Top] With sliced @pears{3} and bake at ^{350°F} for ~_{35min}.`,
-    "components/bases/tart-elements.gram": `---
-title: 'Tart Elements'
----
-
-## Sweet Pastry ->&crust
-
-[Mix] @flour{200g}, @butter{100g}, @sugar{50g}, and @water{50ml}. Chill for ~_{1h}.
-
-## Frangipane Cream ->&frangipane
-
-[Cream] @almond flour{100g}, @butter{100g}, @sugar{100g}, and @eggs{100g}.`,
-  }}
-/>
-
 :::tip[Local renaming]
 If a module's export names clash with variables in your own recipe, rename them with `as`:
 ```gram

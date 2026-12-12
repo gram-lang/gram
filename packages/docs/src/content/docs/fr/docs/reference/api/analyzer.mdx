@@ -96,7 +96,7 @@ Toutes les options d'enrichissement sont activées par défaut (via des vérific
 | `portions` | `number` | Remplace le nombre de portions du frontmatter pour le diviseur de `metrics.nutrition.perPortion`. |
 | `lang` | `string` | Code de langue (ex. : `'en'`, `'fr'`) pour la normalisation des unités et le tri des catégories. |
 
-<Since v="1.7.0" /> Des options invalides lèvent une `TypeError` qui nomme chaque clé fautive : un drapeau qui n'est pas un booléen, un `bakersReference` ou un `lang` qui n'est pas une chaîne, un `portions` qui n'est pas un nombre positif et fini. Les clés inconnues sont ignorées.
+Des options invalides lèvent une `TypeError` qui nomme chaque clé fautive : un drapeau qui n'est pas un booléen, un `bakersReference` ou un `lang` qui n'est pas une chaîne, ou un `portions` qui n'est pas un nombre positif et fini. Les clés inconnues sont ignorées.
 
 ## `validateIngredientDatabase`
 
@@ -159,7 +159,7 @@ La structure `NutritionMetrics` expose le profil nutritionnel sous trois référ
 
 ```typescript
 interface NutritionMetrics {
-  total: Macros;          // l'ensemble de la recette, selon ses proportions compilées ou mises à l'échelle
+  total: Macros;          // l'ensemble de la recette, selon ses proportions compilées ou ajustées
   perPortion?: Macros;    // calculé dès que le nombre de portions est renseigné
   per100g?: Macros;       // pour 100 g de préparation ayant contribué aux macros
   portions?: number;      // le diviseur appliqué pour calculer perPortion
@@ -174,7 +174,7 @@ Chaque référentiel est calculé directement à partir des sommes non arrondies
 
 L'inventaire des nutriments gérés, leurs unités et leurs règles d'arrondi proviennent d'une table unique exportée `NUTRIENTS`, assurant une parité stricte entre `gram db enrich`, `gram db lint`, `gram db search`, l'infobulle du serveur LSP et l'ensemble des moteurs de rendu.
 
-Le sous-chemin `@gram-lang/analyzer/nutrients` exporte cette table sans le reste de l'analyseur, pour un bundle de navigateur. <Since v="1.7.0" /> Il regroupe aussi les règles d'une étiquette nutritionnelle, que toutes les vues appliquent de la même façon :
+Le sous-chemin `@gram-lang/analyzer/nutrients` exporte cette table sans le reste de l'analyseur, pour un bundle de navigateur, ainsi que les règles d'étiquette nutritionnelle que toutes les vues appliquent de la même façon :
 
 | Export | Règle |
 |---|---|

@@ -119,7 +119,6 @@ export default defineConfig({
                 { label: 'Organize modular recipes', translations: { fr: 'Organiser des recettes modulaires' }, slug: 'docs/how-to/organize-modular-recipes' },
                 { label: 'Scale recipes dynamically', translations: { fr: 'Ajuster les proportions' }, slug: 'docs/how-to/scale-recipes' },
                 { label: 'Plan a meal', translations: { fr: 'Planifier un repas' }, slug: 'docs/how-to/plan-a-meal' },
-                { label: 'Show temperatures in your unit', translations: { fr: 'Afficher les températures dans votre unité' }, slug: 'docs/how-to/show-temperatures-in-your-unit', badge: { text: 'v1.7.0', variant: 'default' } },
                 { label: 'Generate shopping list', translations: { fr: 'Générer la liste de courses' }, slug: 'docs/how-to/weekly-shopping-list' },
                 { label: 'Manage database', translations: { fr: 'Gérer la base de données' }, slug: 'docs/how-to/manage-database' },
                 { label: 'Configure AI provider', translations: { fr: "Configurer l'IA" }, slug: 'docs/how-to/configure-ai' }
