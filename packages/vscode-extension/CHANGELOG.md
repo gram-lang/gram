@@ -1,5 +1,35 @@
 # @gram-lang/vscode-extension
 
+## 1.7.0
+
+### Minor Changes
+
+- 5cc4e1b: **Parser, Kitchen, Renderer & CLI**: Display, convert, and edit temperatures in `°C` or `°F`, including below zero:
+    - Added the `temperatureUnit` setting (`source`, `celsius`, `fahrenheit`) across all views, `.gram/config.yaml`, and `--temperature-unit` on `gram view`, `export`, `print`, `plan`, and `cook`, with source tooltips and en-dash ranges (`350–375 °F`).
+    - Added below-zero temperature parsing (`^{-18°C}`, `^{-20 - -18°C}`), canonical `celsius` / `celsiusRange` fields on compiled temperatures, and Celsius comparison in `diffRecipes`.
+    - Added editor hover conversion, `°C`/`°F` completion, quick-fix refactors (convert one or all temperatures), and `gram.temperatureUnit` inlay hints.
+- 5cc4e1b: **Language Server & Format**: Faster editing and French localization in VS Code:
+    - Reuses the parsed AST across edits and formatting (`formatGram(source, { ast })`), cutting refresh time roughly in half on long recipes.
+    - Localized VS Code extension commands, settings, and messages in French and English.
+    - Published `@gram-lang/language-server/protocol` types and `listChanges()` in `@gram-lang/format`.
+  
+  **Deprecated**
+    - `@gram-lang/format`: `summarizeChanges` is removed in 2.0.0. Use `listChanges()` instead.
+    - `@gram-lang/format`: `FormatterChanges.lowercasedIds` is removed in 2.0.0 (always `0` since the formatter preserves ingredient case).
+
+### Patch Changes
+
+- Updated dependencies [5cc4e1b]
+- Updated dependencies [5cc4e1b]
+- Updated dependencies [5cc4e1b]
+- Updated dependencies [5cc4e1b]
+- Updated dependencies [5cc4e1b]
+- Updated dependencies [5cc4e1b]
+- Updated dependencies [5cc4e1b]
+- Updated dependencies [5cc4e1b]
+  - @gram-lang/renderer@1.7.0
+  - @gram-lang/language-server@1.7.0
+
 ## 1.6.4
 
 ### Patch Changes

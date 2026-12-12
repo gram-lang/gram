@@ -2,7 +2,7 @@
   "name": "gram-lang",
   "displayName": "%displayName%",
   "description": "%description%",
-  "version": "1.6.4",
+  "version": "1.7.0",
   "private": true,
   "qna": false,
   "publisher": "gram-lang",

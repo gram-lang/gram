@@ -1,5 +1,43 @@
 # @gram-lang/renderer
 
+## 1.7.0
+
+### Minor Changes
+
+- 5cc4e1b: **Parser, Kitchen, Renderer & CLI**: Display, convert, and edit temperatures in `°C` or `°F`, including below zero:
+    - Added the `temperatureUnit` setting (`source`, `celsius`, `fahrenheit`) across all views, `.gram/config.yaml`, and `--temperature-unit` on `gram view`, `export`, `print`, `plan`, and `cook`, with source tooltips and en-dash ranges (`350–375 °F`).
+    - Added below-zero temperature parsing (`^{-18°C}`, `^{-20 - -18°C}`), canonical `celsius` / `celsiusRange` fields on compiled temperatures, and Celsius comparison in `diffRecipes`.
+    - Added editor hover conversion, `°C`/`°F` completion, quick-fix refactors (convert one or all temperatures), and `gram.temperatureUnit` inlay hints.
+- 5cc4e1b: **Kitchen, Analyzer & Modules**: Stabilized compiled and analyzed JSON contracts with official JSON Schemas (`conformance/schema/`), without changing the JSON output:
+    - Added `tokenKind(token, section)` and `isUsage(token)` to distinguish ingredients from cookware even when both share an id (`@pan{1}` and `#pan`).
+    - Added documented `usageId` on mentions and `usageIds` on shopping entries, with `mentionCopies()` and `alignCopies()` to keep step copies in sync.
+    - Tightened TypeScript types to match the JSON output (`Usage` is now a union, omitted fields are optional, and analysis fields move to `@gram-lang/analyzer` types such as `AnalyzedUsage` and `AnalyzedShoppingEntry`).
+  
+  **Deprecated**
+    - `@gram-lang/kitchen`: Telling an ingredient mention from a cookware mention by its missing `type` or via `registry.cookware` (`json-mention-without-type`) is removed in 2.0.0. Use `tokenKind(token, section)`; from 2.0.0 every mention carries `type: "ingredient"` or `"cookware"`.
+    - `@gram-lang/kitchen`: `_usageId` on a mention and `_usageIds` on a shopping entry (`json-internal-usage-ids`) are removed in 2.0.0. Read `usageId` and `usageIds` instead.
+    - `@gram-lang/kitchen`: Analysis fields (`normalizedMass`, `conversionMethod`, `isEstimate`, `purchasingMass`, `bakersPercentage`) on `Usage`, `ShoppingListItem`, and `CompositeItem` are removed in 2.0.0. Read them on `@gram-lang/analyzer` types (`AnalyzedUsage`, `AnalyzedShoppingListItem`, `AnalyzedCompositeItem`, `AnalyzedShoppingEntry`).
+    - `@gram-lang/renderer` & `@gram-lang/analyzer`: Reading an alternative group typed `"group"` is removed in 2.0.0. Type alternative groups `"alternative"`.
+- 5cc4e1b: **Kitchen & Renderer**: Multi-term shopping list entries now keep the author's original terms in `parts` alongside the total (`formatUsageQuantity()` formats them as written; `{ buying: true }` and `termsToBuy()` use the total).
+
+### Patch Changes
+
+- 5cc4e1b: **Kitchen, Renderer & CLI**: An ingredient and a piece of cookware sharing a name (`@pan{1}` next to `#pan`) are no longer confused in overlap warnings, recipe/run-sheet styling, or `gram cook` (which also stops listing declarations like `->&sauce` as ingredients).
+- 5cc4e1b: **CLI & Renderer**: `gram cook` and the mise en place of the run sheet now name alternative groups by their options ("butter or oil", "pan or skillet") instead of printing "alternative", and separate cookware groups no longer merge into one line.
+- 5cc4e1b: **Renderer**: Run-sheet waits now use locale-appropriate colon spacing ("Dough: Rise" in English, "Pâte : Pousse" in French), and intermediates, timers, and temperatures stay attached to preceding characters ("l'insert", "(10 min)").
+- Updated dependencies [5cc4e1b]
+- Updated dependencies [5cc4e1b]
+- Updated dependencies [5cc4e1b]
+- Updated dependencies [5cc4e1b]
+- Updated dependencies [5cc4e1b]
+- Updated dependencies [5cc4e1b]
+- Updated dependencies [5cc4e1b]
+  - @gram-lang/parser@1.7.0
+  - @gram-lang/kitchen@1.7.0
+  - @gram-lang/analyzer@1.7.0
+  - @gram-lang/i18n@1.7.0
+  - @gram-lang/scheduler@1.7.0
+
 ## 1.6.4
 
 ### Patch Changes

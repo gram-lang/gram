@@ -1,5 +1,23 @@
 # @gram-lang/audit
 
+## 1.7.0
+
+### Patch Changes
+
+- Updated dependencies [5cc4e1b]
+- Updated dependencies [5cc4e1b]
+- Updated dependencies [5cc4e1b]
+- Updated dependencies [5cc4e1b]
+- Updated dependencies [5cc4e1b]
+- Updated dependencies [5cc4e1b]
+- Updated dependencies [5cc4e1b]
+- Updated dependencies [5cc4e1b]
+  - @gram-lang/parser@1.7.0
+  - @gram-lang/kitchen@1.7.0
+  - @gram-lang/analyzer@1.7.0
+  - @gram-lang/format@1.7.0
+  - @gram-lang/i18n@1.7.0
+
 ## 1.6.4
 
 ### Patch Changes
