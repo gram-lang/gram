@@ -1,5 +1,7 @@
 // Internal: not re-exported by the package index.
 
+import { own } from "./own";
+
 /**
  * How a reader of a language writes a canonical unit Gram brings in itself
  * (a scaled amount recomposed into a spoon the author never wrote): `càs`
@@ -21,7 +23,7 @@ export function spellingIn(
 	lang?: string,
 ): string | undefined {
 	const base = baseOf(lang);
-	return base ? UNIT_SPELLINGS[base]?.[canonical] : undefined;
+	return base ? own(own(UNIT_SPELLINGS, base), canonical) : undefined;
 }
 
 /**

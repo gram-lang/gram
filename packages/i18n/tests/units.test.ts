@@ -286,3 +286,16 @@ describe("unitSpelling", () => {
 		expect(unitSpelling("tbsp", "")).toBe("tbsp");
 	});
 });
+
+describe("Object.prototype keys (#464)", () => {
+	it.each([
+		"constructor",
+		"__proto__",
+		"toString",
+		"hasOwnProperty",
+	])("reads %s as an unknown unit, in any language", (word) => {
+		expect(normalizeUnit(word)).toBe(word.toLowerCase());
+		expect(normalizeUnit(word, "fr")).toBe(word.toLowerCase());
+		expect(unitSpelling(word, "fr")).toBe(word);
+	});
+});

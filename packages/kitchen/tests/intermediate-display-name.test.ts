@@ -43,4 +43,13 @@ describe("intermediateLabel", () => {
 	it("falls back to the name when the registry has no entry", () => {
 		expect(intermediateLabel({}, "tofu$dough")).toBe("tofu$dough");
 	});
+
+	it.each([
+		"constructor",
+		"toString",
+		"__proto__",
+	])("reads %s as its own name on a compiled registry (#464)", (name) => {
+		expect(intermediateLabel({}, name)).toBe(name);
+		expect(intermediateLabel(new Map(), name)).toBe(name);
+	});
 });

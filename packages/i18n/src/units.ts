@@ -1,4 +1,5 @@
 import { compileDictionary, type LanguageDict } from "./dictionary";
+import { own } from "./own";
 import { spellingIn } from "./unit-spellings";
 
 const en: LanguageDict = {
@@ -272,17 +273,13 @@ export function normalizeUnit(
 	if (!rawUnit) return "";
 	const clean = rawUnit.toLowerCase().trim();
 
-	if (lang && UNIT_BY_LANG[lang]?.[clean]) {
-		return UNIT_BY_LANG[lang][clean];
-	}
-	if (UNIT_GLOBAL[clean]) return UNIT_GLOBAL[clean];
+	const byLang = lang ? own(UNIT_BY_LANG, lang) : undefined;
+	const exact = own(byLang, clean) || own(UNIT_GLOBAL, clean);
+	if (exact) return exact;
 
 	const key = unitKey(clean);
-	return (
-		(lang && UNIT_BY_LANG_FOLDED[lang]?.[key]) ||
-		UNIT_GLOBAL_FOLDED[key] ||
-		clean
-	);
+	const byLangFolded = lang ? own(UNIT_BY_LANG_FOLDED, lang) : undefined;
+	return own(byLangFolded, key) || own(UNIT_GLOBAL_FOLDED, key) || clean;
 }
 
 /**

@@ -1,4 +1,5 @@
 import { compileDictionary, type LanguageDict } from "./dictionary";
+import { own } from "./own";
 
 const en: LanguageDict = {
 	d: ["day", "days"],
@@ -36,9 +37,6 @@ export const resolveTimeUnit = (
 	if (!unit) return "";
 	const clean = unit.trim().toLowerCase();
 
-	if (lang && TIME_BY_LANG[lang]?.[clean]) {
-		return TIME_BY_LANG[lang][clean];
-	}
-
-	return TIME_GLOBAL[clean] || clean;
+	const byLang = lang ? own(TIME_BY_LANG, lang) : undefined;
+	return own(byLang, clean) || own(TIME_GLOBAL, clean) || clean;
 };

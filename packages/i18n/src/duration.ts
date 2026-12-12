@@ -14,6 +14,7 @@
  * reads without knowing the language of the recipe.
  */
 
+import { own } from "./own";
 import { TIME_GLOBAL, TIME_TO_MINUTES } from "./time";
 
 /** A canonical time unit: day, hour, minute, second. */
@@ -151,7 +152,7 @@ const ISO_8601 =
 	/^p(?=\d|t\d)(\d+([.,]\d+)?[ymwd])*(t(\d+([.,]\d+)?[hms])+)?$/i;
 
 const resolveUnit = (word: string): DurationUnit | undefined => {
-	const unit = TIME_GLOBAL[word];
+	const unit = own(TIME_GLOBAL, word);
 	return unit !== undefined && unit in TIME_TO_MINUTES
 		? (unit as DurationUnit)
 		: undefined;

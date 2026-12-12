@@ -56,3 +56,13 @@ describe("CATEGORY_KEYS / getCategoryLabels / isCategoryKey", () => {
 		expect(isCategoryKey("not-a-category")).toBe(false);
 	});
 });
+
+describe("Object.prototype keys (#464)", () => {
+	it.each([
+		"constructor",
+		"__proto__",
+		"toString",
+	])("falls back to English labels for %s", (lang) => {
+		expect(getCategoryLabels(lang)).toEqual(getCategoryLabels("en"));
+	});
+});

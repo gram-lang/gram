@@ -81,3 +81,13 @@ describe("localeOf", () => {
 		}
 	});
 });
+
+describe("getDictionary with Object.prototype keys (#464)", () => {
+	it.each([
+		"constructor",
+		"__proto__",
+		"toString",
+	])("returns English for %s", (lang) => {
+		expect(getDictionary(lang)).toBe(getDictionary("en"));
+	});
+});

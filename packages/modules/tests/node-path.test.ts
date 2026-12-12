@@ -43,6 +43,20 @@ describe("resolveProjectPath (POSIX)", () => {
 	});
 
 	it.each([
+		"toString",
+		"constructor",
+		"hasOwnProperty",
+		"__proto__",
+	])("throws on an alias named like an Object.prototype key (%s)", (alias) => {
+		expect(() => resolve(`@${alias}/x.gram`)).toThrow(
+			`"@${alias}/" is not declared`,
+		);
+		expect(() =>
+			resolve(`@${alias}/x.gram`, entry, { bases: "./shared/bases" }),
+		).toThrow(`"@${alias}/" is not declared`);
+	});
+
+	it.each([
 		["../outside.gram"],
 		["./sub/../../outside.gram"],
 		["./a/../../outside.gram"],

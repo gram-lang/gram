@@ -136,7 +136,8 @@ function resolveUnderProject(
 				specifier,
 			);
 		}
-		const aliasDir = paths?.[alias!];
+		const aliasDir =
+			paths && Object.hasOwn(paths, alias!) ? paths[alias!] : undefined;
 		if (aliasDir === undefined) {
 			throw new Error(
 				`"@${alias}/" is not declared. Add it to "paths:" in .gram/config.yaml (e.g. paths: { ${alias}: ./some/dir }).`,

@@ -46,7 +46,9 @@ export function intermediateLabel(
 		typeof (ingredients as ReadonlyMap<string, RegistryEntry>).get ===
 		"function"
 			? (ingredients as ReadonlyMap<string, RegistryEntry>).get(id)
-			: (ingredients as Readonly<Record<string, RegistryEntry>>)[id];
+			: Object.hasOwn(ingredients, id)
+				? (ingredients as Readonly<Record<string, RegistryEntry>>)[id]
+				: undefined;
 	return entry?.name ?? name;
 }
 

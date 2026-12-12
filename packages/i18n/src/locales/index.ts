@@ -1,3 +1,4 @@
+import { own } from "../own";
 import { en, type GramLocale } from "./en";
 import { fr } from "./fr";
 
@@ -46,7 +47,7 @@ export function localeOf(lang?: string): string {
 
 export function getDictionary(lang?: string): GramLocale {
 	const code = localeOf(lang).split("-")[0]?.toLowerCase() ?? "en";
-	return dictionaries[code] || en;
+	return own(dictionaries, code) || en;
 }
 
 export type { GramLocale };

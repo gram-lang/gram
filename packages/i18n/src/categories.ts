@@ -1,3 +1,5 @@
+import { own } from "./own";
+
 export const CATEGORY_KEYS = [
 	"vegetables",
 	"fruits",
@@ -72,7 +74,7 @@ const CATEGORY_LABELS: Record<string, Record<CategoryKey, string>> = {
  * key (`CategoryKey`) instead, and translate to a label only at display time.
  */
 export function getCategoryLabels(lang = "en"): Record<CategoryKey, string> {
-	return CATEGORY_LABELS[lang] ?? CATEGORY_LABELS.en!;
+	return own(CATEGORY_LABELS, lang) ?? CATEGORY_LABELS.en!;
 }
 
 export function isCategoryKey(value: string): value is CategoryKey {

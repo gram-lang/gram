@@ -82,3 +82,14 @@ describe("TIME_DICTIONARIES", () => {
 		expect(collisions).toEqual([]);
 	});
 });
+
+describe("Object.prototype keys (#464)", () => {
+	it.each([
+		"constructor",
+		"__proto__",
+		"toString",
+	])("reads %s as an unknown time unit", (word) => {
+		expect(resolveTimeUnit(word)).toBe(word.toLowerCase());
+		expect(resolveTimeUnit(word, "fr")).toBe(word.toLowerCase());
+	});
+});
