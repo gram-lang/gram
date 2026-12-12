@@ -1,6 +1,7 @@
 import { shareText } from "./formula-text";
 import { warnAliasesAfterBlank } from "./alias-after-blank";
 import { warnSpacedComposites } from "./spaced-composite";
+import { withNamePunctuation } from "./name-punctuation";
 import {
 	minifyQuantity,
 	createCleanUsage,
@@ -1601,7 +1602,7 @@ export function processSections(
 				const stepContentObjects: StepToken[] = [];
 				ctx.intermediateDecl = null;
 
-				block.children.forEach((item) => {
+				withNamePunctuation(block.children).forEach((item) => {
 					const processed = processBlockItem(
 						item,
 						ctx,
