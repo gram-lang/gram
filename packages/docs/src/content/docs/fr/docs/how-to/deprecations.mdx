@@ -32,11 +32,11 @@ Pour vérifier l'état de votre code applicatif, reportez-vous à la section [Id
 
 <Since v="1.6.0" type="deprecated" />
 
-Seule la vue HTML de la recette lisait `servings`, `yield` et `yields` : elle les affichait, mais la mise à l'échelle, la nutrition par portion et les autres vues les ignoraient, et `yield` désigne déjà le rendement physique dans Gram. Depuis la 1.6.0, `portions` et `makes` sont les seules clés pour dire ce que donne une recette :
+Seule la vue HTML de la recette lisait `servings`, `yield` et `yields` : elle les affichait, mais l'ajustement des proportions, la nutrition par portion et les autres vues les ignoraient, et `yield` désigne déjà le rendement physique dans Gram. Depuis la 1.6.0, `portions` et `makes` sont les seules clés pour dire ce que donne une recette :
 
 | Clé dépréciée | Remplaçante |
 |---|---|
-| `servings` | `portions` : le nombre de portions, que lisent la mise à l'échelle et la nutrition par portion |
+| `servings` | `portions` : le nombre de portions, que lisent l'ajustement des proportions et la nutrition par portion |
 | `yield`, `yields` | `makes` : ce que donne la recette, en toutes lettres |
 
 ```gram title="Avant"
@@ -264,7 +264,7 @@ La recette HTML présente désormais sa nutrition sous forme de tableau, toutes 
 
 **Déprécié :** l'option `interactiveScaling` de `toHTML()` (`@gram-lang/renderer`), ainsi que les textes `decreasePortions`, `increasePortions` et `editPortions` de `@gram-lang/i18n` qui l'accompagnent. **Remplacement :** mettre la recette à l'échelle avant de l'afficher.
 
-L'option dessine un sélecteur de portions (− 4 +) dans l'en-tête de la recette HTML. Comme la vue n'embarque aucun script, ses boutons ne marchent que si la page qui l'accueille s'en charge : dans un fichier exporté ou l'aperçu d'un éditeur, ils ne feraient rien. La vue se contente désormais de montrer les portions, et le facteur d'une recette mise à l'échelle (`6 portions ×1,5`) ; les régler revient à la surface, comme pour tous les autres réglages.
+L'option dessine un sélecteur de portions (− 4 +) dans l'en-tête de la recette HTML. Comme la vue n'embarque aucun script, ses boutons ne marchent que si la page qui l'accueille s'en charge : dans un fichier exporté ou l'aperçu d'un éditeur, ils ne feraient rien. La vue se contente désormais de montrer les portions, et le facteur d'une recette ajustée (`6 portions ×1,5`) ; les régler revient à la surface, comme pour tous les autres réglages.
 
 Avant :
 
@@ -347,7 +347,7 @@ for (const { rule, count } of listChanges(changes)) {
 
 **Déprécié :** le compte `lowercasedIds` de `FormatterChanges` dans `@gram-lang/format`. **Remplacement recommandé :** aucun, cessez simplement de le lire.
 
-Depuis la 1.6.4, le formateur conserve la casse d'un ingrédient telle qu'écrite (`@Carambar{15}` reste `@Carambar{15}`), car c'est le nom qu'affiche la recette. `lowercasedIds` vaut donc toujours `0`, et `listChanges` ne le renvoie jamais. Le champ reste dans `FormatterChanges` jusqu'à la 2.0.0.
+Le formateur conserve la casse d'un ingrédient telle qu'écrite (`@Parmigiano{50g}` reste `@Parmigiano{50g}`), car c'est le nom qu'affiche la recette. `lowercasedIds` vaut donc toujours `0`, et `listChanges` ne le renvoie jamais. Le champ reste dans `FormatterChanges` jusqu'à la 2.0.0.
 
 ```typescript
 // Avant

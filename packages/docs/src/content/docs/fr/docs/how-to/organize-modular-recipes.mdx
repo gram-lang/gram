@@ -253,36 +253,6 @@ Dans votre recette principale, la syntaxe de déstructuration vous permet de ré
 [Plier] Donner 2 tours doubles espacés de ~_{1h} au #frigo.
 ```
 
-<TryInPlayground
-  demo="galette-des-rois"
-  entry="galette-des-rois.gram"
-  title="Galette des rois"
-  files={{
-    "galette-des-rois.gram": `@use "@/composants/bases/elements-feuilletage-inverse.gram" as { &détrempe, &beurre manié{} }
-
-## Tourage
-
-[Enchâsser] la &détrempe au centre du &beurre manié{}.
-
-[Plier] Donner 2 tours doubles espacés de ~_{1h} au #frigo.`,
-    "composants/bases/elements-feuilletage-inverse.gram": `---
-title: 'Éléments pour feuilletage inversé'
----
-
-## Détrempe ->&détrempe
-
-[Mélanger] La @farine{250g}, l'@eau{120ml}, le @sel{5g} et le @beurre{50g}(fondu) pendant ~{5min}. [Former] un carré.
-
-[Réserver] Au ^{frais} pour ~_{2h}.
-
-## Beurre de tourage manié ->&beurre manié{}
-
-[Malaxer] Le @beurre{300g}(froid) avec la @farine{100g} pour obtenir un bloc homogène et souple.
-
-[Étaler] En rectangle et bloquer au ^{froid} pour ~_{1h}.`,
-  }}
-/>
-
 :::tip[Renommage local]
 Si un nom exporté entre en conflit avec une variable de votre recette, renommez-le à la volée avec le mot-clé `as` :
 ```gram

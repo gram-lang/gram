@@ -4,7 +4,6 @@ description: "Comment générer des fichiers .gram par des scripts ou des modèl
 ---
 
 import { Steps, LinkCard, CardGrid } from '@astrojs/starlight/components';
-import Since from '../../../../../../components/Since.astro';
 
 Cette page s'adresse aux outils qui *génèrent* des fichiers `.gram` (scripts d'import, scrapers ou modèles d'IA convertissant une recette depuis un site web, un scan de livre ou un JSON-LD), plutôt qu'aux humains qui les rédigent. La commande `gram import` transmet à son modèle un *prompt* système (`packages/cli/src/prompts/gram-spec.ts`) synchronisé avec ces directives ; cette page en est la version lisible.
 
@@ -74,7 +73,7 @@ Un `@ingrédient` ou `#matériel` composé de plusieurs mots requiert obligatoir
 ❌  #bol{grand}       →   ✅  #bol(grand)
 ❌  #four{180°C}      →   ✅  ^four{180°C}
 ```
-Les accolades du `#matériel` n'acceptent que des nombres entiers. Dimensions, matériaux et descriptions vont toujours entre parenthèses (voir [Matériel](/fr/docs/reference/syntax/cookware)). Une température s'écrit à part, en [température](/fr/docs/reference/syntax/temperatures) : `^` suivi du nom de l'appareil. Depuis la 1.6.0, l'erreur de lecture de `#four{180°C}` le dit.
+Les accolades du `#matériel` n'acceptent que des nombres entiers. Dimensions, matériaux et descriptions vont toujours entre parenthèses (voir [Matériel](/fr/docs/reference/syntax/cookware)). Une température utilise sa propre [syntaxe de température](/fr/docs/reference/syntax/temperatures), `^` suivi du nom de l'appareil (l'erreur de lecture sur `#four{180°C}` le rappelle).
 
 ### Texte libre là où un nombre est requis
 
@@ -88,13 +87,12 @@ Les accolades du `#matériel` n'acceptent que des nombres entiers. Dimensions, m
 Les quantités et les minuteurs ont besoin d'un vrai nombre (ou d'accolades vides quand aucune quantité n'est donnée) ; les préfixes flous comme « environ » déclenchent des avertissements du compilateur (`INVALID_UNIT` / `INVALID_DURATION`), et le texte libre dans un minuteur fait perdre la durée calculée pour l'ordonnancement. Gram n'a pas de séparateur des milliers : `{1,000 g}` est lu comme `1 g` et lève `AMBIGUOUS_NUMBER`. De même, une décimale dans un minuteur reste une fraction de l'unité (`~{1,30 h}` vaut 1 h 18 min) : écrivez `~{1h30}` pour une heure et demie.
 
 ### Le `%` de Cooklang entre le nombre et l'unité
-<Since v="1.6.0" />
 
 ```gram
 ❌  @farine{200%g}      →   ✅  @farine{200 g}
 ❌  ~{15%minutes}       →   ✅  ~{15 minutes}
 ```
-Cooklang sépare le nombre de l'unité par un `%`, Gram par une espace. Sur un ingrédient, `%g` passerait pour une unité inconnue, sans masse. Gram signale désormais les deux cas (`INVALID_UNIT`, `INVALID_DURATION`) et propose la forme corrigée : `gram check` les repère dans une recette générée.
+Cooklang sépare le nombre de l'unité par un `%`, Gram par une espace. Sur un ingrédient, `%g` passerait pour une unité inconnue, sans masse. Gram signale les deux cas (`INVALID_UNIT`, `INVALID_DURATION`) et propose la forme corrigée : `gram check` les repère dans une recette générée.
 
 ### Un espace entre les accolades et la préparation
 
@@ -134,7 +132,7 @@ Balisez les repères visuels ou sensoriels donnés par la source en [états atte
 ❌  Rôtir ~{36 min} (15 min par 500 g).                →   ✅  Rôtir ~{15 min / 500 g @&rôti}.
 ❌  Ajouter @œufs{1/100g @&farine}.                   →   ✅  Ajouter @œufs{1 / 100 g @&farine}.
 ```
-Lorsque la source formule une règle proportionnelle (« pour 100 g », « par litre », « par pièce »), écrivez-la en [proportion avec unités](/fr/docs/reference/syntax/relative-quantities/#proportions-avec-unités) pour qu'elle suive la mise à l'échelle. Espacez toujours `/`, écrivez l'unité seule devant la cible (jamais `100 g de @&farine`), et n'ajoutez pas de multiplicateur après un temps proportionnel.
+Lorsque la source formule une règle proportionnelle (« pour 100 g », « par litre », « par pièce »), écrivez-la en [proportion avec unités](/fr/docs/reference/syntax/relative-quantities/#proportions-avec-unités) pour qu'elle suive l'ajustement des proportions. Espacez toujours `/`, écrivez l'unité seule devant la cible (jamais `100 g de @&farine`), et n'ajoutez pas de multiplicateur après un temps proportionnel.
 
 ### Utiliser `@&` dès la première occurrence
 
@@ -155,7 +153,7 @@ Lorsque la source formule une règle proportionnelle (« pour 100 g », « par l
 ❌  Étaler la @&pâte.                          // @& suppose un ingrédient de la liste de courses
 ✅  Étaler la &pâte.                           // & = référence à la variable intermédiaire déclarée
 ```
-Voir [Variables intermédiaires](/fr/docs/reference/syntax/intermediate-variables) pour la distinction complète. Depuis la 1.6.0, Gram signale la première erreur (`REFERENCE_TO_INGREDIENT`) quand l'ingrédient brut a été écrit plus haut : `gram check` la repère dans une recette générée. Sans aucun ingrédient de ce nom, `&poulet` lève `UNDEFINED_REFERENCE`. Plus généralement, dès qu'une étape transforme un ingrédient en un nouveau produit référencé par son nom dans les étapes suivantes (« le poulet assaisonné », « la pâte »), le déclarer avec `->&nom` élimine cette ambiguïté.
+Voir [Variables intermédiaires](/fr/docs/reference/syntax/intermediate-variables) pour la distinction complète. Gram signale la première erreur (`REFERENCE_TO_INGREDIENT`) quand l'ingrédient brut a été écrit plus haut : `gram check` la repère dans une recette générée. Sans aucun ingrédient de ce nom, `&poulet` lève `UNDEFINED_REFERENCE`. Plus généralement, dès qu'une étape transforme un ingrédient en un nouveau produit référencé par son nom dans les étapes suivantes (« le poulet assaisonné », « la pâte »), le déclarer avec `->&nom` élimine cette ambiguïté.
 
 ### Des étapes autonomes qui ne font que préparer un ingrédient
 

@@ -5,7 +5,6 @@ description: "Support officiel (VS Code, Open VSX et Zed) et configurations comm
 
 import { LinkCard, CardGrid } from '@astrojs/starlight/components';
 import { Code } from 'astro:components';
-import Since from '../../../../../../components/Since.astro';
 import neovim from '@editors/neovim/gram.lua?raw';
 import neovimTreeSitter from '@editors/neovim/gram-treesitter.lua?raw';
 import neovimBuildParser from '@editors/neovim/build-parser.sh?raw';
@@ -15,32 +14,24 @@ import sublimeLsp from '@editors/sublime/LSP.sublime-settings?raw';
 import sublimeComments from '@editors/sublime/Comments.tmPreferences?raw';
 import jetbrains from '@editors/jetbrains/init-options.json?raw';
 
-<Since v="1.6.0" />
-
 Gram fonctionne dans tout éditeur qui parle le Language Server Protocol, avec deux niveaux de prise en charge.
 
 ## Deux niveaux de prise en charge
 
 - **Support officiel** : [VS Code et ses dérivés](#vs-code-et-ses-dérivés), avec l'extension publiée sur le VS Code Marketplace et sur Open VSX, et [Zed](#zed), disponible en installation manuelle en attendant sa revue dans le catalogue d'extensions de Zed. Ces intégrations sont maintenues et vérifiées par le projet.
-- **Configurations LSP communautaires** : [Neovim](#neovim), [Helix](#helix), [Emacs](#emacs), [Sublime Text](#sublime-text) et les [IDE JetBrains](#ide-jetbrains). Elles ne reposent que sur le protocole standard : l'éditeur lance `gram-language-server --stdio` et envoie `views: false`. Chacune fournit une base fonctionnelle de départ, sans maintenance dédiée par éditeur. Retours et pull requests de celles et ceux qui utilisent ces éditeurs sont les bienvenus, sur le [suivi des tickets](https://git.gram-lang.org/gram-lang/gram/issues) ou directement dans le dossier `editors/` du dépôt.
-
-Les configurations communautaires ne sont pas toutes vérifiées de la même façon :
-
-- chacune passe un test de contrat à chaque modification (`editors.test.ts` : la commande, `views: false`, l'extension `.gram` et les commentaires, le même commit de la grammaire Tree-sitter pour Helix et Neovim), et le serveur lui-même est testé tel que le voit n'importe quel client LSP ;
-- **Neovim et Emacs** sont en plus pilotés par leur propre client LSP dans un conteneur (`editors/smoke/run.sh` : diagnostics, complétion, survol, formatage, renommage), et **Helix** y vérifie qu'il lit la configuration et trouve le serveur. Helix et Neovim y compilent aussi la grammaire Tree-sitter, et Neovim vérifie les couleurs et les replis qu'elle donne ;
-- **Sublime Text et les IDE JetBrains** sont fournis tels quels, sans banc d'essai dans l'éditeur lui-même. Leurs écrans de réglages changent d'une version à l'autre : c'est leur propre documentation qui fait foi pour l'emplacement de chaque champ.
+- **Configurations LSP communautaires** : [Neovim](#neovim), [Helix](#helix), [Emacs](#emacs), [Sublime Text](#sublime-text) et les [IDE JetBrains](#ide-jetbrains). Elles ne reposent que sur le protocole standard : l'éditeur lance `gram-language-server --stdio` et envoie `views: false`. Chacune fournit une base fonctionnelle de départ, sans maintenance dédiée par éditeur (Sublime Text et les IDE JetBrains sont fournis tels quels ; référez-vous à leur documentation si les écrans de réglages évoluent). Retours et pull requests sont les bienvenus sur le [suivi des tickets](https://git.gram-lang.org/gram-lang/gram/issues) ou dans le dossier `editors/` du dépôt.
 
 ## Ce que chaque éditeur sait faire
 
-| Éditeur | Prise en charge | Coloration | Diagnostics | Complétion | Survol | Formatage | Renommage | Navigation | Aperçu |
-|---|---|---|---|---|---|---|---|---|---|
-| [VS Code et ses dérivés](#vs-code-et-ses-dérivés) | Officielle | Complète (grammaire TextMate et jetons sémantiques) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| [Zed](#zed) | Officielle (installation manuelle) | Complète (Tree-sitter) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | Dans le navigateur (`gram view --serve`) |
-| [Neovim](#neovim) | Communautaire, testée en conteneur | Complète avec Tree-sitter, partielle avec le serveur seul (jetons sémantiques) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | Dans le navigateur (`gram view --serve`) |
-| [Helix](#helix) | Communautaire, configuration vérifiée en conteneur | Complète (Tree-sitter) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | Dans le navigateur (`gram view --serve`) |
-| [Emacs](#emacs) | Communautaire, testée en conteneur | Commentaires seulement | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | Dans le navigateur (`gram view --serve`) |
-| [Sublime Text](#sublime-text) | Communautaire, telle quelle | Complète (grammaire TextMate) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | Dans le navigateur (`gram view --serve`) |
-| [IDE JetBrains](#ide-jetbrains) | Communautaire, telle quelle | Partielle (jetons sémantiques), complète avec le bundle TextMate | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | Dans le navigateur (`gram view --serve`) |
+| Éditeur | Prise en charge | Coloration | Fonctions LSP | Aperçu |
+|---|---|---|---|---|
+| [VS Code et ses dérivés](#vs-code-et-ses-dérivés) | Officielle | Complète (TextMate + sémantique) | Diagnostics, complétion, survol, formatage, renommage, navigation | Panneau intégré |
+| [Zed](#zed) | Officielle (manuelle) | Complète (Tree-sitter) | Idem | `gram view --serve` |
+| [Neovim](#neovim) | Communautaire | Tree-sitter (ou sémantique) | Idem | `gram view --serve` |
+| [Helix](#helix) | Communautaire | Complète (Tree-sitter) | Idem | `gram view --serve` |
+| [Emacs](#emacs) | Communautaire | Commentaires seulement | Idem | `gram view --serve` |
+| [Sublime Text](#sublime-text) | Communautaire (telle quelle) | Complète (TextMate) | Idem | `gram view --serve` |
+| [IDE JetBrains](#ide-jetbrains) | Communautaire (telle quelle) | Sémantique (ou bundle TextMate) | Idem | `gram view --serve` |
 
 Les colonnes de fonctionnalités indiquent ce que le serveur envoie ; pour Sublime Text et les IDE JetBrains, elles ne sont pas vérifiées dans l'éditeur.
 
@@ -101,8 +92,6 @@ Un éditeur lancé depuis un menu ne voit pas toujours le `PATH` de votre termin
 
 Avec Neovim 0.10, les mêmes réglages passent par [nvim-lspconfig](https://github.com/neovim/nvim-lspconfig), qui n'a pas d'entrée pour Gram : cette configuration n'est pas maintenue pour lui.
 
-Testé avec Neovim 0.11.6 et 0.12.6, couleurs Tree-sitter et replis compris.
-
 #### Couleurs Tree-sitter et repli des sections
 
 Avec le serveur seul, quantités, durées et températures restent sans couleur. La grammaire tree-sitter-gram les colore dès l'ouverture du fichier, et permet de replier le frontmatter et chaque section. Pas besoin de plugin : Neovim charge la grammaire depuis votre dossier de configuration. Il faut `git` et un compilateur C.
@@ -143,8 +132,6 @@ cp ~/.config/helix/runtime/grammars/sources/gram/queries/helix/*.scm ~/.config/h
 - `hx --grammar fetch` récupère aussi toutes les autres grammaires que Helix connaît. Pour ne récupérer et compiler que celle de Gram, placez `use-grammars = { only = ["gram"] }` tout en haut de `languages.toml` : les autres grammaires restent alors telles quelles.
 - `hx --health gram` affiche ensuite `Highlight queries: ✓`. Il affiche aussi `Tree-sitter parser: ✓` avant même la compilation : c'est la présence de `~/.config/helix/runtime/grammars/gram.so` qui compte.
 
-Testé avec Helix 25.07 (configuration, serveur et requêtes vérifiés par `hx --health`, grammaire compilée en conteneur).
-
 ### Emacs
 
 À partir d'Emacs 29, avec eglot, livré avec Emacs. Ajoutez ceci à votre fichier d'initialisation :
@@ -155,8 +142,6 @@ Testé avec Helix 25.07 (configuration, serveur et requêtes vérifiés par `hx 
 - <kbd>M-x</kbd> `eglot` lance le serveur dans une recette ; ajoutez `(add-hook 'gram-mode-hook #'eglot-ensure)` pour qu'il démarre à chaque fichier `.gram`.
 - Les diagnostics passent alors par Flymake, le survol par la zone d'écho, la complétion par <kbd>C-M-i</kbd> (ou Corfu, Company), et <kbd>M-x</kbd> `eglot-format-buffer` et `eglot-rename` formatent et renomment.
 - Avec yasnippet, un ingrédient au nom de plusieurs mots arrive avec ses accolades et le curseur entre les deux ; sans lui, les accolades arrivent vides et le curseur se place après.
-
-Testé avec Emacs 30.2.
 
 ### Sublime Text
 

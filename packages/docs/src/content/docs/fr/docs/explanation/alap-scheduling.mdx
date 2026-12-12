@@ -53,7 +53,7 @@ Voici la chronologie optimisée générée par Gram :
 
 ```mermaid
 gantt
-    title Ordonnancement ALAP (Gram — Temps masqué optimisé)
+    title Ordonnancement ALAP (Gram : temps masqué)
     dateFormat  m
     axisFormat %M
     
@@ -97,7 +97,7 @@ L'étape `Préparer le pain` est automatiquement programmée pendant la cuisson 
 
 ## Ancrage modulaire (`@use ... ~{-1d}`)
 
-Lors de l'assemblage de recettes modulaires avec `@gram-lang/modules`, vous pouvez déclarer un décalage rétro-planning directement sur une directive d'importation :
+Lors de l'assemblage de recettes modulaires avec `@use`, vous pouvez déclarer un décalage rétro-planning directement sur une directive d'importation :
 
 ```gram
 @use "@/components/bases/levain.gram" as &levain ~{-2d}
@@ -128,7 +128,7 @@ Pour tirer parti de l'ordonnancement ALAP de Gram, appliquez ces recommandations
 
 ## De l'algorithme à la planification
 
-L'algorithme ALAP produit la chronologie de base (`layout()`). C'est cette ossature qui sert ensuite de socle à toutes les options de mise en scène :
+L'algorithme ALAP produit la chronologie de base. C'est cette ossature qui sert ensuite de socle à toutes les options de mise en scène :
 
 - **Organisation de la mise en place** : ordonnancement par section (en temps masqué), groupé au début, ou par journée.
 - **Recettes multi-jours** : découpage automatique grâce aux ancres calendaires (`~{-1d}`, `~{-2d}`).

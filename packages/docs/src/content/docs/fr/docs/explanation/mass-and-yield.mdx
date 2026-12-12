@@ -5,7 +5,7 @@ description: "Comment Gram convertit volumes et nombres en grammes, et calcule l
 
 import { Steps, LinkCard, CardGrid } from '@astrojs/starlight/components';
 
-Gram est profondément ancré dans la réalité physique. Contrairement aux *parseurs* Markdown basiques qui se contentent de formater du texte, `@gram-lang/analyzer` comprend qu'une « tasse de farine » et une « tasse d'eau » ont des poids radicalement différents.
+Gram est profondément ancré dans la réalité physique. Contrairement aux *parseurs* Markdown basiques qui se contentent de formater du texte, Gram comprend qu'une « tasse de farine » et une « tasse d'eau » ont des poids radicalement différents.
 
 Cette page explique le moteur physique derrière les calculs de masse et de rendement de Gram.
 
@@ -42,7 +42,7 @@ Lorsque l'analyseur rencontre un ingrédient, il le passe par un algorithme de p
 
 Une [somme de quantités](/fr/docs/reference/syntax/ingredients/#sommes-de-quantités) se pèse par famille d'unités. Les termes d'une même famille sont d'abord additionnés, puis convertis selon l'ordre de priorité ci-dessus : `@sucre{1 tasse - 2 càs}` pèse le même poids que `@sucre{14 càs}`, tandis que `@beurre{1 tasse + 30 g}` additionne la masse convertie de la tasse et les 30 g. Le rendement s'applique lui aussi par famille, car un `unit_weight` représente une masse brute tandis que les grammes de la recette sont nets.
 
-Si l'une des familles ne peut pas être pesée (`@riz{1 tasse + 20 g}` sans densité connue pour le riz), la somme ne reçoit **aucune** masse plutôt qu'une masse partielle ; sans quoi la fusion de la liste de courses risquerait de ne retenir que les 20 g en oubliant la tasse. Le terme en grammes reste néanmoins comptabilisé dans sa propre entrée de liste de courses, tandis qu'une somme invalide (`INVALID_QUANTITY`) est exclue de la nutrition.
+Si l'une des familles ne peut pas être pesée (`@riz{1 tasse + 20 g}` sans densité connue pour le riz), la somme ne reçoit **aucune** masse plutôt qu'une masse partielle ; sans quoi la fusion de la liste de courses risquerait de ne retenir que les 20 g en oubliant la tasse. Le terme en grammes reste néanmoins comptabilisé dans sa propre entrée de liste de courses, tandis qu'une somme invalide est exclue de la nutrition.
 
 ## Calcul du rendement (le facteur de déchet)
 
@@ -62,7 +62,7 @@ Voici deux scénarios pour un avocat (`unit_weight: 150g`, `yield: 0.70`) :
 **Scénario A : écrire en nombres (`@avocat{1}`)**
 <Steps>
 1. L'analyseur lit « 1 unité ».
-2. Il applique le `unit_weight` : `1 * 150 g = 150 g`. C'est la **masse brute** (l'avocat entier acheté), stockée en tant que `purchasingMass` de l'ingrédient.
+2. Il applique le `unit_weight` : `1 * 150 g = 150 g`. C'est la **masse brute** (l'avocat entier acheté), utilisée comme poids d'achat.
 3. Il applique le `yield` (rendement) vers l'avant pour trouver ce qui entre réellement dans la recette : `150 g * 0.70 = 105 g`. C'est la **masse nette**, utilisée pour la masse totale de la recette et les calculs de nutrition.
 </Steps>
 

@@ -1,78 +1,39 @@
 ---
-title: "Analyse approfondie : ajustement des proportions (Scaling)"
-description: "Comment le ScaleEngine de Gram gère l'ajustement global, l'ajustement par ingrédient repère et le pourcentage du boulanger."
+title: "Analyse approfondie : ajustement des proportions"
+description: "Comment Gram adapte les quantités par facteur global, par ingrédient repère, sur les sommes, les proportions, le pourcentage boulanger et les modules."
 ---
 
-import { Steps, LinkCard, CardGrid } from '@astrojs/starlight/components';
+import { LinkCard, CardGrid } from '@astrojs/starlight/components';
 
-Ajuster les proportions d'une recette (*scaling*) s'apparente à une simple multiplication, mais Gram gère en réalité trois mécanismes distincts. Tous aboutissent à un nombre unique (le **facteur d'ajustement**) qui est ensuite appliqué uniformément partout : liste de courses, mentions d'ingrédients dans les étapes et métadonnées des `portions`.
+Adapter les quantités d'une recette produit un unique **facteur d'ajustement** appliqué de manière cohérente partout : liste de courses, mentions d'ingrédients dans les étapes et métadonnées `portions`. Gram propose trois mécanismes :
 
-1. **Ajustement global** : un facteur fixe (`--scale 2`).
-2. **Ajustement par ingrédient repère (inversé)** : une quantité cible pour un ingrédient (`--scale farine=400g`), à partir de laquelle le facteur est dérivé.
-3. **Pourcentage du boulanger** : pas un ajustement de proportions à proprement parler, mais une transformation d'*affichage* qui montre chaque ingrédient en pourcentage de la masse d'un ingrédient de référence.
+1. **Ajustement global** : un multiplicateur fixe (`--scale 2`).
+2. **Ajustement par ingrédient repère** : une quantité cible pour un ingrédient (`--scale farine=400g`), à partir de laquelle Gram déduit le facteur pour le reste de la recette.
+3. **Pourcentage boulanger** : une transformation d'affichage plutôt qu'un changement d'échelle, qui exprime chaque ingrédient en pourcentage de la masse d'un ingrédient de référence.
 
-Ces trois éléments sont résolus et appliqués via un petit moteur centralisé `ScaleEngine` dans `@gram-lang/kitchen`, plutôt que de laisser chaque consommateur (CLI, Playground) réinventer ses propres règles.
+La CLI, l'aperçu VS Code et le Playground appliquent tous exactement les mêmes règles et garde-fous.
 
-## Pourquoi un moteur dédié
+## Ajustement par ingrédient repère et garde-fous
 
-L'ajustement par ingrédient repère paraît simple sur le papier (il suffit de diviser la quantité cible par la quantité actuelle de l'ingrédient). Pourtant, une implémentation naïve se trompe silencieusement sur un nombre surprenant de cas :
+Diviser la quantité souhaitée par la quantité d'origine paraît simple, mais plusieurs cas produiraient silencieusement des résultats faux sans vérification préalable. Gram valide la cible en amont et renvoie un message explicite au lieu de deviner :
 
-- Ajuster les proportions par rapport à `farine=1kg` quand la recette est écrite avec `500g` calcule un facteur de `0.002` au lieu de `2` si on ne réconcilie pas les unités d'abord.
-- Ajuster les proportions par rapport à un ingrédient marqué comme fixe (`@=`, ne s'ajuste jamais) produit un facteur qui ne décrit pas réellement ce qui arrive à la recette.
-- Ajuster les proportions par rapport à une quantité relative (`@eau{70% @&farine}`) est circulaire : sa valeur est *dérivée* d'un autre ingrédient, elle ne peut donc pas être la référence en même temps.
-- Si un ingrédient est utilisé avec deux unités incompatibles dans la même recette, seule sa quantité « primaire » figure dans la liste de courses agrégée. En déduire un facteur d'ajustement reviendrait à ignorer le reste silencieusement.
+- **Réconciliation des unités** : demander `farine=1kg` face à une recette écrite avec `500g` convertit d'abord les unités et calcule un facteur de `2` (jamais `0,002`). Passer d'une masse à un volume (par exemple `farine=1L` face à une recette en `g`) fonctionne dès qu'une densité est déclarée dans le frontmatter `densities:` ou présente dans la base d'ingrédients ; sinon Gram signale l'incompatibilité et indique comment la lever.
+- **Ingrédients fixes** : un ingrédient marqué fixe (`@=`) ou exprimé en texte (« une pincée ») ne change jamais de quantité et ne peut donc pas définir le facteur d'ajustement.
+- **Quantités relatives** : un ingrédient dérivé d'un autre (`@eau{70% @&farine}`) serait circulaire comme cible. Ajustez plutôt l'ingrédient de référence (`farine`).
+- **Ingrédients imbriqués ou alternatifs** : un sous-ingrédient qui n'existe qu'à l'intérieur d'un composite (comme le zeste dans `@citron{2}`) ne peut pas être ciblé seul (ajustez le composite parent). Une option au sein d'une alternative (`@beurre|@huile`) est également rejetée car ambiguë.
+- **Unités incompatibles** : si un même ingrédient apparaît dans deux unités incompatibles au fil de la recette (par exemple en grammes et en cuillères sans densité), son total ne se résume pas à un seul nombre et ne peut pas servir de cible.
 
-Exportée depuis `@gram-lang/kitchen`, la fonction `resolveScaleFactor()` valide tout cela en amont et lève une erreur fortement typée au lieu de renvoyer une valeur fantaisiste. Tous les consommateurs (l'option `--scale` de la CLI, l'aperçu VS Code et le Playground) appellent cette même fonction et bénéficient de ces garanties.
+## Précision sans dérive
 
-## Le contrat requête/résolution
+Réajuster une recette repart toujours des quantités d'origine intactes plutôt que de multiplier un résultat déjà adapté : déplacer un curseur de portions d'avant en arrière n'accumule jamais d'erreurs d'arrondi.
 
-```ts
-type ScaleRequest =
-  | { type: 'factor'; value: number }
-  | { type: 'target'; id: string; qty: number; unit: string | null };
+Les très petites quantités conservent toujours au moins deux chiffres significatifs : `20 g` de sel écrits `0,02 kg` puis divisés par 10 restent `0,002 kg` au lieu de tomber à `0`.
 
-function resolveScaleFactor(
-  compiled: CompilationResult | null,
-  request: ScaleRequest,
-  convertUnit?: (value: number, fromUnit: string, toUnit: string) => number | null,
-): { factor: number; resolvedFrom: 'factor' | 'target'; targetId?: string; unitConverted?: boolean };
-```
+## Ajuster une somme de quantités
 
-- **Le mode facteur (factor)** valide simplement que le nombre est positif et fini (`compiled` n'est même pas nécessaire, les appelants peuvent donc valider un facteur brut, ex. : venant d'un curseur dans le Playground, sans exécuter de pipeline).
-- **Le mode cible (target)** recherche l'ingrédient dans `compiled.shopping_list`, le fait passer par les règles de rejet ci-dessous, réconcilie les unités et renvoie le facteur dérivé.
-- **`convertUnit`** est optionnel et injecté par l'appelant. `@gram-lang/kitchen` ne connaît rien aux densités, bases de données d'ingrédients ou à la table `UNIT_CONVERSIONS` : tout cela vit dans `@gram-lang/analyzer` (qui en a de toute façon besoin pour la standardisation des masses). Le moteur l'appelle toujours sous la forme `convertUnit(valeur, de_unite, vers_unite)` ; sans cela, seules les correspondances d'unités exactes (après normalisation des alias, ex. : « gramme » → « g ») réussissent.
+Une [somme de quantités](/fr/docs/reference/syntax/ingredients/#sommes-de-quantités) s'adapte terme par terme. Sans ajustement, elle reste affichée telle qu'écrite ; une fois recalculée, Gram la reformule en mesures pratiques de cuisine :
 
-  La fonction `convertUnit(valeur, de_unite, vers_unite, densite?)` propre à `@gram-lang/analyzer` prend une densité (g/ml) optionnelle en 4e argument pour faire le pont entre masse et volume (ex. : `farine=1L` face à une recette en `g`) ; sans elle, elle ne convertit qu'au sein de la même famille (masse↔masse, volume↔volume), comme la table brute. L'*appelant* résout cette densité une fois via `resolveIngredientDensity(id, database, overrides)` (en vérifiant une surcharge `densities:` dans le frontmatter avant de chercher en base), puis la capture dans une fermeture (*closure*) avant de la passer à `resolveScaleFactor`. Le moteur lui-même ne voit jamais un id d'ingrédient, une base de données ou une densité, seulement une fonction à 3 arguments. La CLI et le Playground câblent tous deux cela de la même façon.
-
-### Règles de rejet (mode cible)
-
-| Code d'erreur | Pourquoi c'est rejeté | Ce que le message suggère |
-| :--- | :--- | :--- |
-| `INGREDIENT_NOT_FOUND` | Aucun ingrédient avec cet id dans la liste de courses | Une suggestion « vouliez-vous dire » en comparant avec les id réels de la recette |
-| `NESTED_ONLY_TARGET` | L'ingrédient n'existe qu'à l'intérieur du `usage[]` d'un composite/sous-recette, jamais au premier niveau | Ajustez les proportions du composite parent (son propre total, ex. : « 2 citrons », est une cible valide) |
-| `ALTERNATIVE_TARGET` | L'id est une option au sein d'un groupe d'ingrédients alternatifs | Choisissez un ingrédient différent et non ambigu (l'erreur liste les autres options) |
-| `FIXED_INGREDIENT` | Marqué `@=`, ou une `TextQuantity` comme « une pincée » (fixe par définition) | Ne s'ajuste jamais, ne peut donc pas décrire de facteur d'ajustement |
-| `RELATIVE_TARGET` | La quantité est dérivée par formule (`70% @&farine`) | Ajustez plutôt les proportions de la cible (`farine`), voir [Quantités relatives](/fr/docs/reference/syntax/relative-quantities) |
-| `AMBIGUOUS_MULTI_UNIT` | Le même ingrédient apparaît dans deux unités incompatibles dans la recette | Le total de la liste de courses ne peut pas être réduit à un seul nombre |
-| `UNIT_MISMATCH` | Les unités appartiennent à différentes familles (masse vs volume) et aucune densité n'a pu être résolue | Ajoutez une densité via `gram db enrich`, déclarez-en une dans le bloc `densities:` de la recette, ou faites correspondre les unités |
-| `INVALID_FACTOR` | Référence non-positive, non-finie, avec une quantité nulle, etc. | — |
-
-## Immuabilité
-
-La fonction qui applique réellement la multiplication sur chaque quantité, `applyScale(result, factor)`, est une fonction pure : elle clone l'entrée (`structuredClone`) avant toute modification, puis renvoie un nouveau `CompilationResult`. Cela offre deux avantages :
-
-- **Pas de cumul.** Réappliquer un facteur différent repart toujours du même original non modifié, il n'y a donc aucun risque d'appliquer un facteur deux fois sur une valeur `portions` déjà ajustée.
-- **Pas de corruption par référence partagée.** `compile()` lui-même clone défensivement l'objet `meta` de l'AST avant de le passer au résultat, donc ajuster les proportions d'une recette compilée ne modifie jamais l'AST de l'analyseur syntaxique, même lorsqu'un appelant (comme le Playground) met en cache l'AST et recompile à chaque mouvement du curseur.
-
-Une quantité mise à l'échelle est stockée avec deux décimales, mais jamais moins de deux chiffres significatifs (`roundQuantity` dans `@gram-lang/i18n`) : `20 g` de sel écrits `0,02 kg` puis divisés par 10 sont stockés `0,002 kg`, et non `0`. Le nombre de chiffres que voit le lecteur, lui, relève des vues (`formatAmount`).
-
-Le `CompilationResult` final porte un champ explicite `scaleFactor` (défini à `1` par défaut) qui consigne son ratio par rapport à l'original. C'est cette valeur que lisent les interfaces interactives (comme le Playground ou un sélecteur de portions) pour calculer leur base, évitant ainsi de s'appuyer sur des champs masqués.
-
-## Mettre à l'échelle une somme de quantités
-
-Une [somme de quantités](/fr/docs/reference/syntax/ingredients/#sommes-de-quantités) se met à l'échelle terme par terme : `applyScale` multiplie chacun de ses `parts`, puis recalcule le total. Le moteur de rendu conserve les sommes telles qu'écrites sans mise à l'échelle, puis les reformule en mesures pratiques une fois ajustées :
-
-| Écrit | Échelle | Affiché |
+| Écrit | Facteur | Affiché |
 | :--- | :--- | :--- |
 | `{1 kg + 200 g}` | × 2 | `2,4 kg` |
 | `{800 g + 200 g}` | × 1 | `1000 g` (pas `1 kg`) |
@@ -86,60 +47,48 @@ Une [somme de quantités](/fr/docs/reference/syntax/ingredients/#sommes-de-quant
 - **Unités métriques** : elles restent exprimées en décimales dans la plus grande unité écrite (`{800 g + 200 g}` donne `1000 g`, pas `1 kg`) ; seule la liste de courses convertit vers l'unité d'achat (`1500 g` → `1,5 kg`).
 - **Unités américaines et impériales** : elles ne sont recomposées qu'au besoin en fractions usuelles de tasses et cuillères doseuses (`¼`, `⅓`, `½`, `⅔`, `¾` de tasse ; `½` tbsp ; `⅛`, `¼`, `½` tsp…), sans dépasser la plus grande unité écrite et en gardant cuillères (`cup → tbsp → tsp`) et mesures liquides (`gal → qt → pt → fl oz`) séparées.
 - **Fourchettes** : la partie commune aux deux bornes est factorisée et l'écart reste sur le dernier terme.
-- **Systèmes mixtes** (`cup` et `ml`) : chaque terme reste à sa place.
+- **Systèmes mixtes** (`cup` et `ml`) : chaque terme s'adapte à sa place.
 
-**L'ajustement par ingrédient repère sur une somme** (`--scale farine=500g`) s'appuie sur le total lorsque tous les termes appartiennent à une même famille ; un volume mêlé à une masse produit deux entrées dans la liste de courses et lève `AMBIGUOUS_MULTI_UNIT`.
+L'ajustement par ingrédient repère sur une somme (`--scale farine=500g`) s'appuie sur le total lorsque tous les termes appartiennent à la même famille ; un volume mêlé à une masse produit deux entrées distinctes dans la liste de courses et est rejeté comme ambigu.
 
-## Mettre à l'échelle les proportions et les temps proportionnels
+## Proportions avec unités et temps proportionnels
 
-Une [proportion avec unités](/fr/docs/reference/syntax/relative-quantities/#proportions-avec-unités) n'est jamais multipliée directement par le facteur : `applyScale` ajuste d'abord les cibles, puis relance `resolveRatios` sur la formule d'origine. Ainsi, `@œufs{1 / 100 g @&farine}` suit la farine ajustée tandis qu'une cible figée (`@=poivre{2 g}`) reste immobile. La liste de courses est ensuite reconstruite depuis les sections ajustées afin de fusionner normalement usages fixes et proportionnels.
+Une [proportion avec unités](/fr/docs/reference/syntax/relative-quantities/#proportions-avec-unités) n'est jamais multipliée aveuglément par le facteur. Gram adapte d'abord les ingrédients cibles, puis recalcule chaque proportion à partir de sa formule d'origine : `@œufs{1 / 100 g @&farine}` suit la farine ajustée, tandis qu'une proportion liée à un ingrédient fixe (`@=poivre{2 g}`) reste immobile. La liste de courses est reconstruite depuis les sections adaptées afin que les usages fixes et proportionnels fusionnent proprement.
 
-Lorsqu'un [temps proportionnel](/fr/docs/reference/syntax/times/#temps-proportionnels) évolue (`~{15 min / 500 g @&rôti}` pour un rôti doublé), l'ordonnancement, le graphe de tâches, `metrics` et les `timings` dépréciés sont recalculés par les mêmes fonctions que `compile()`, comme si la source avait été réécrite. Les avertissements continuent de refléter la recette d'origine telle qu'écrite.
+Lorsqu'un [temps proportionnel](/fr/docs/reference/syntax/times/#temps-proportionnels) évolue (`~{15 min / 500 g @&rôti}` pour un rôti deux fois plus lourd), Gram recalcule le planning complet et les durées de cuisson pour refléter la recette adaptée.
 
-## Validation du pourcentage du boulanger
+## Pourcentage boulanger
 
-Le pourcentage du boulanger n'est pas un ajustement de proportions, mais il partage la même philosophie : « ne pas calculer un nombre faux silencieusement ». `@gram-lang/analyzer` le calcule sous la forme d'un champ `bakersPercentage` par article de la liste de courses et par mention d'ingrédient en ligne dans les étapes ; `@gram-lang/renderer` se contente d'afficher cette valeur précalculée sans la recalculer.
+Le pourcentage boulanger affiche chaque ingrédient en pourcentage de la masse d'un ingrédient de référence (marqué `@*`, ou choisi avec `--bakers-reference`).
 
-L'ingrédient de référence (marqué avec `@*`, ou forcé via `--bakers-reference`) doit être une ancre physique : si sa propre masse a elle-même été dérivée d'une quantité relative (`conversionMethod === 'relative'`), l'analyseur refuse de l'utiliser comme base de 100 % (ce serait circulaire) et émet un avertissement `INVALID_BAKERS_REFERENCE` sur le résultat, laissant les calculs du boulanger désactivés pour cette exécution plutôt que d'afficher des pourcentages par rapport à une cible mouvante.
+- **Ancre physique requise** : l'ingrédient de référence doit posséder une masse physique propre. Si sa quantité dérive elle-même d'une quantité relative, Gram refuse de le prendre comme base 100 % (ce qui serait circulaire) et émet un avertissement plutôt que d'afficher des pourcentages par rapport à une cible mouvante.
+- **Référence absente** : si le pourcentage boulanger est demandé sans ancre `@*` ni identifiant correspondant dans `--bakers-reference`, Gram émet un avertissement et laisse les pourcentages désactivés.
+- **Totaux cohérents par section** : lorsqu'un même ingrédient est ajouté à plusieurs étapes d'une section (par exemple du sucre en deux temps), sa masse et son pourcentage boulanger s'additionnent ensemble (deux ajouts de `100 g` / `10 %` apparaissent comme `200 g` / `20 %`).
 
-Si les calculs du boulanger ont été demandés (`--bakers-math` ou `--bakers-reference`) mais qu'aucun modificateur `@*` ni aucun id correspondant n'ont été trouvés, un avertissement `NO_BAKERS_REFERENCE` est émis de la même manière (vérifiez `result.warnings` plutôt qu'un `console.log`).
+## Ajustement des imports modulaires
 
-**L'agrégation reste cohérente avec la masse.** Si un même ingrédient est utilisé plusieurs fois dans une section (ex. : du sucre ajouté à deux étapes distinctes), la méthode `aggregateSectionIngredients` de `@gram-lang/kitchen` additionne à la fois sa `normalizedMass` et son `bakersPercentage`. Puisque le pourcentage est linéaire par rapport à la masse de référence, les deux valeurs concordent systématiquement (ex. : 100 g/10 % + 100 g/10 % donne bien 200 g/20 %, et non un aberrant 200 g/10 %). Tous les moteurs de rendu lisent cette valeur précalculée et agrégée sans jamais la recalculer de leur côté.
+Lorsqu'une recette importe une sous-recette via `@use` (par exemple `@use "./bases/pate.gram" as &pate`) et demande une masse précise (`&pate{300g}`) :
 
-## Ajustement des imports modulaires (`@gram-lang/modules`)
-
-Lorsqu'une recette importe une sous-base via `@use` (ex. : `@use "./bases/pate.gram" as &pate`), le scaling suit une évaluation basée sur le rendement :
-
-1. **Mesure du rendement** : `@gram-lang/modules` pré-analyse le sous-module pour déterminer sa masse totale (`resolveYield`), en sommant récursivement toutes ses sections contributrices.
-2. **Calcul du ratio** : lorsque la recette hôte précise une quantité (ex. : `&pate{300g}` pour une base qui produit `400g`), `computeScaleFactor()` calcule un facteur de `300 / 400 = 0.75`.
-3. **Pré-scaling de l'AST** : l'AST du sous-module est ajusté en amont (`scaleAst`) avant d'être greffé dans la recette hôte. Si plusieurs étapes demandent des quantités d'un même export, elles sont sommées ; si plusieurs exports sont importés, le ratio maximal est retenu.
-
-## Consommer ceci depuis un nouveau frontend
-
-<Steps>
-
-1. Compilez normalement (`compile()`, optionnellement `analyze()` si vous voulez la masse ou les données du boulanger).
-2. Construisez une `ScaleRequest` à partir des entrées de l'utilisateur (un nombre brut, ou un id + quantité + unité).
-3. Appelez `resolveScaleFactor(compiled, request, convertUnit?)`. Attrapez l'erreur `ScaleError` et faites un switch sur `.code` pour des messages spécifiques à l'interface utilisateur (chaque erreur porte déjà un message complet `.message` destiné à l'utilisateur).
-4. Appelez `applyScale(compiled, resolution.factor)` pour obtenir le résultat recalculé. Gardez le `compiled` d'origine de côté si vous devez réajuster les proportions plus tard (ex. : un curseur en direct) ; n'ajustez jamais un résultat déjà recalculé.
-</Steps>
+1. **Mesure du rendement** : Gram calcule la masse totale de la sous-recette en sommant toutes ses sections contributrices.
+2. **Calcul du ratio** : si la base produit `400 g` et que la recette hôte demande `300 g`, Gram déduit un facteur de `300 / 400 = 0,75`.
+3. **Ajustement avant composition** : la sous-recette est adaptée avant que ses sections ne soient intégrées dans la recette hôte. Si plusieurs étapes demandent des quantités d'une même base importée, ces demandes sont additionnées ; si plusieurs exports d'un même fichier sont utilisés, le ratio le plus élevé l'emporte.
 
 ## Ressources associées
 
 <CardGrid>
   <LinkCard
-    title="Ajustement dynamique des recettes"
-    description="Apprenez à utiliser les quantités relatives, les modificateurs d'ancre et le pourcentage du boulanger."
+    title="Adapter les quantités d'une recette"
+    description="Utiliser les quantités relatives, les ingrédients fixes et le pourcentage boulanger au quotidien."
     href="/fr/docs/how-to/scale-recipes/"
   />
   <LinkCard
     title="Syntaxe des quantités relatives"
-    description="Spécification détaillée des pourcentages (% @&farine) et des ingrédients fixes."
+    description="Spécification des pourcentages (% @&farine), des proportions et des ingrédients fixes."
     href="/fr/docs/reference/syntax/relative-quantities/"
   />
   <LinkCard
     title="Référence de l'API Kitchen"
-    description="Découvrez resolveScaleFactor(), applyScale() et les options de scaling du compilateur."
+    description="ScaleRequest, resolveScaleFactor(), applyScale(), codes ScaleError et intégration frontend."
     href="/fr/docs/reference/api/kitchen/"
   />
 </CardGrid>

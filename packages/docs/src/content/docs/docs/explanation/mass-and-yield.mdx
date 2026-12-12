@@ -5,7 +5,7 @@ description: "How Gram converts volumes and counts into grams, and calculates pu
 
 import { Steps, LinkCard, CardGrid } from '@astrojs/starlight/components';
 
-Gram is deeply rooted in physical reality. Unlike basic markdown parsers that just bold text, `@gram-lang/analyzer` understands that a "cup of flour" and a "cup of water" have completely different weights.
+Gram is deeply rooted in physical reality. Unlike basic markdown parsers that just bold text, Gram understands that a "cup of flour" and a "cup of water" have completely different weights.
 
 This page explains the physics engine behind Gram's mass and yield calculations.
 
@@ -42,7 +42,7 @@ When the analyzer encounters an ingredient, it runs it through a strict priority
 
 A [sum of quantities](/docs/reference/syntax/ingredients/#sums-of-quantities) is weighed by unit family. Terms in the same family are summed first, then converted using the priority order above: `@sugar{1 cup - 2 tbsp}` weighs the same as `@sugar{14 tbsp}`, while `@butter{1 cup + 30 g}` adds the converted cup weight to 30 g. Yield applies per family as well, since a `unit_weight` reflects gross mass whereas explicit grams are net.
 
-If any family cannot be weighed (such as `@rice{1 cup + 20 g}` without a density for rice), the sum receives **no** total mass rather than a partial one; otherwise shopping-list merging could keep the 20 g and lose the cup. The gram term still appears in its own shopping-list entry, while invalid sums (`INVALID_QUANTITY`) are excluded from nutrition totals.
+If any family cannot be weighed (such as `@rice{1 cup + 20 g}` without a density for rice), the sum receives **no** total mass rather than a partial one; otherwise shopping-list merging could keep the 20 g and lose the cup. The gram term still appears in its own shopping-list entry, while invalid sums are excluded from nutrition totals.
 
 ## Yield calculation (the waste factor)
 
@@ -64,7 +64,7 @@ Look at two scenarios for an avocado (`unit_weight: 150g`, `yield: 0.70`):
 **Scenario A: writing in counts (`@avocado{1}`)**
 <Steps>
 1. The analyzer reads "1 unit".
-2. It applies the `unit_weight`: `1 * 150g = 150g`. This is the **gross mass** (the whole purchased avocado), stored as the ingredient's `purchasingMass`.
+2. It applies the `unit_weight`: `1 * 150g = 150g`. This is the **gross mass** (the whole purchased avocado), used as the purchasing weight.
 3. It applies the `yield` forward to find what actually goes into the recipe: `150g * 0.70 = 105g`. This is the **net mass**, used for the recipe's total mass and nutrition calculation.
 </Steps>
 

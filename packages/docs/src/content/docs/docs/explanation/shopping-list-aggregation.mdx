@@ -5,97 +5,88 @@ description: "How Gram merges, deduplicates, and resolves units to build an accu
 
 import { Steps, LinkCard, CardGrid } from '@astrojs/starlight/components';
 
-When the `@gram-lang/kitchen` package processes an Abstract Syntax Tree (AST), one of its core responsibilities is generating the shopping list. 
+When Gram builds a shopping list from one or several recipes, it does more than concatenate ingredient lines. It normalizes names, reconciles units, resolves relative formulas, and deduplicates composite parts so the final list reflects what actually needs to be bought.
 
-This is not a simple concatenation of ingredients. The compiler performs a complex aggregation process to ensure the list is physically accurate and optimized for purchasing.
-
-## The aggregation pipeline
-
-When a recipe (or a batch of multiple recipes) is passed to the Kitchen for shopping list generation, the following pipeline executes:
+## How aggregation works
 
 ```mermaid
 flowchart TD
-    Raw["Raw Ingredients (.gram)"] --> KitchenGroup["@gram-lang/kitchen<br/>Group by Raw ID & Unit Scale"]
-    KitchenGroup --> HasDB{Ingredient DB Supplied?}
-    
-    HasDB -- Yes --> AliasRes["@gram-lang/analyzer<br/>Alias Resolution (e.g., beurre ➔ butter)"]
+    Raw["Ingredients in .gram"] --> Group["Group by name & unit scale"]
+    Group --> HasDB{Ingredient DB supplied?}
+
+    HasDB -- Yes --> AliasRes["Resolve aliases (e.g. beurre -> butter)"]
     HasDB -- No --> UnitsCheck
-    
-    AliasRes --> UnitsCheck{Identical Units?}
-    UnitsCheck -- Yes --> SumUnits["Direct Quantity Summation"]
-    UnitsCheck -- No (Mixed) --> DensityCheck{Density Available?}
-    
-    DensityCheck -- Yes --> ConvertGram["Convert to Mass (grams) & Merge"]
-    DensityCheck -- No --> MultiUnit["Fallback: multiUnit=true<br/>(Cluster Entries Under Single Heading)"]
+
+    AliasRes --> UnitsCheck{Compatible units?}
+    UnitsCheck -- Yes --> SumUnits["Sum quantities directly"]
+    UnitsCheck -- No --> DensityCheck{Density known?}
+
+    DensityCheck -- Yes --> ConvertGram["Convert to grams & merge"]
+    DensityCheck -- No --> MultiUnit["Keep separate under one heading"]
 ```
 
 <Steps>
-1. ### ID normalization and aliasing
-   `@gram-lang/kitchen` itself groups ingredients purely by the raw id it assigned during parsing (a slug of the name you wrote): it has no access to `ingredients.yaml` and can't know that `@butter` and `@beurre` refer to the same ingredient. On its own, kitchen's shopping list lists them as two separate entries.
+1. ### Name normalization and aliases
+   Without an ingredient database, Gram groups ingredients by their normalized name (a slug of what you wrote in the recipe). In that mode, `@butter` and `@beurre` stay two separate entries because Gram has no way to know they refer to the same product.
 
-   Alias resolution happens one layer up, in `@gram-lang/analyzer`, which does have access to the ingredient database. If `beurre` is listed as an alias of `butter` in `ingredients.yaml`, the analyzer re-groups kitchen's raw entries by this canonical id, merging `@butter` and `@beurre` into a single `butter` entry. **This step only runs when an ingredient database is supplied**; without one (compiling with `@gram-lang/kitchen` alone, or a CLI command run without a database), aliases are not resolved and the two ingredients stay separate.
+   When an ingredient database (`ingredients.yaml`) is supplied, Gram resolves aliases: if `beurre` is listed as an alias of `butter`, both mentions merge into a single shopping-list entry.
 
 2. ### Unit merging
-   `@gram-lang/kitchen` merges exact quantities without a database across three levels:
+   Even without an ingredient database, Gram merges exact quantities across three levels:
 
    - **Same unit**: `100g` and `50g` sum to `150g`, and spelling variants (`cup`/`cups`, `tbsp`/`tablespoon`) collapse together.
    - **Same scale**: units with exact integer conversions sum in the smallest unit written. US kitchen measures (`tsp`, `tbsp`, `fl oz`, `cup`, `pt`, `qt`, `gal`), imperial weights (`oz`, `lb`), metric weights (`mg`, `g`, `kg`), and metric volumes (`ml`, `cl`, `dl`, `l`) each form a scale: `1 cup` and `2 tbsp` sum to `18 tbsp` (formatted as `1 cup + 2 tbsp`), and `1 kg` and `200 g` sum to `1200 g` (formatted as `1.2 kg`).
-   - **Different systems or kinds** (`cup` and `ml`, or volume and weight): kept as separate entries flagged `multiUnit: true`. Imprecise measures like `pinch` and `dash` stay off every scale.
+   - **Different systems or kinds** (`cup` and `ml`, or volume and weight): kept as separate entries unless a density can convert them to grams. Imprecise measures like `pinch` and `dash` stay off every scale.
 
-   A [sum of quantities](/docs/reference/syntax/ingredients/#sums-of-quantities) behaves like separate mentions (`@milk{1 cup + 50 ml}` acts just like `@milk{1 cup}` followed by `@&milk{50 ml}`), so shopping lists never depend on how quantities were grouped. Ranges sum bound by bound (`2-3 g` and `200 g` yield `202-203 g`), while unrecognized units stay as written (`clove` and `cloves` remain distinct).
+   A [sum of quantities](/docs/reference/syntax/ingredients/#sums-of-quantities) behaves like separate mentions (`@milk{1 cup + 50 ml}` acts just like `@milk{1 cup}` followed by `@&milk{50 ml}`), so the shopping list never depends on how quantities were grouped. Ranges sum bound by bound (`2-3 g` and `200 g` yield `202-203 g`), while unrecognized units stay as written (`clove` and `cloves` remain distinct).
 
-   Entries in different kinds of units (e.g., `100g` and `1 cup`) can only be summed by converting through mass, which (like aliasing) depends on the ingredient database and therefore happens in `@gram-lang/analyzer`. If every contributing quantity resolves to a mass (density known, from the database or a recipe-level override), the analyzer converts them all to grams and merges them into a single entry.
+   Entries in different families (such as `100g` and `1 cup`) can only be summed by converting through mass. When a density is available from the ingredient database or a recipe's `densities:` frontmatter, Gram converts every contributing quantity to grams and merges them into one entry.
 
-   **Fallback: missing density.** If the density can't be resolved for at least one of the units involved, the analyzer can't produce a single reliable mass total. Rather than guessing, it keeps the entries separate, renames them to the canonical id, and flags all of them with `multiUnit: true`. Renderers use this flag to cluster the entries together under one heading (e.g. "⚠️ Mixed units") instead of scattering them across the list, making it clear to the cook that they're the same ingredient without silently mis-adding incompatible units.
+   **When a density is missing**: if at least one unit cannot be converted to mass, Gram refuses to guess. It keeps the quantities separate and clusters them together under a single ingredient heading (flagged as mixed units) so you immediately see they belong to the same ingredient without silently mis-adding incompatible units.
 
-   :::tip[Canonical id vs. displayed name]
-   The canonical id (e.g. `butter`) exists purely so entries can be grouped and merged: it is an internal key, not the label shown to the cook. The **name** displayed in a shopping-list entry follows one rule, applied identically everywhere (the Playground, `gram view`, `gram shop`, `gram export`):
+   :::tip[Matching key vs. displayed name]
+   The database key (such as `butter`) is only used to group and merge entries. The **name** shown on the shopping list follows one rule everywhere (Playground, `gram view`, `gram shop`, `gram export`):
 
-   | In recipe | Matched ID | Database `name` | Displayed name | Why? |
+   | In recipe | Database match | Database `name` | Displayed name | Why |
    | --- | --- | --- | --- | --- |
-   | `@flour` | `flour` (Exact) | Wheat Flour | **Wheat Flour** | Exact match = prefer database's enriched name. |
-   | `@farine` (FR) | `flour` (Alias) | Wheat Flour | **farine** | Alias match = keep recipe's wording to preserve language. |
-   | `@harina` (ES) | `flour` (Alias) | Wheat Flour | **harina** | The trick works with any language configured in your aliases. |
-   | `@moon dust`| *None* | *None* | **moon dust** | No match = keep recipe's wording. |
+   | `@flour` | `flour` (exact) | Wheat Flour | **Wheat Flour** | Exact match: uses the database's enriched name. |
+   | `@farine` (FR) | `flour` (alias) | Wheat Flour | **farine** | Alias match: keeps the recipe's wording to preserve its language. |
+   | `@harina` (ES) | `flour` (alias) | Wheat Flour | **harina** | Works for any language configured in your aliases. |
+   | `@moon dust` | *None* | *None* | **moon dust** | No match: keeps the recipe's wording. |
 
-   This is what makes Gram genuinely international. Whether you write a recipe in Spanish, French, or German, and compile it against a global database maintained in English, your shopping list will always preserve your local terminology (`harina`, `farine`, `Mehl`). Meanwhile, recipes using the database's native vocabulary still benefit from enriched names.
-
-   **No database, or no matching entry?** There's simply no canonical `name` to prefer, so the recipe's own wording is always used. This works with an empty database (`{}`), a database that has no entry at all for that ingredient, and with `@gram-lang/kitchen`'s `compile()` used on its own without ever calling `@gram-lang/analyzer`.
+   A recipe written in French, Spanish, or German against an English ingredient database still displays its local ingredient names (`farine`, `harina`, `Mehl`), while recipes using the database's native names benefit from enriched labels. Without a database or a matching entry, the recipe's wording is always kept.
    :::
 
 3. ### Relative quantities and unresolved formulas
    When a [relative quantity](/docs/reference/syntax/relative-quantities/) (`@water{50% @&flour}`) or a ratio with units (`@eggs{1 / 100 g @&flour}`) resolves to a concrete amount (using a known mass, matching unit, or database density), it merges directly into the shopping list alongside static ingredients.
 
-   If the target's mass or unit conversion cannot be resolved (for instance, missing density in `ingredients.yaml`), Gram keeps the static entries separate and preserves the unresolved formula (`50% of flour`) instead of guessing or dropping it, ensuring static totals stay accurate.
+   If the target's mass or unit conversion cannot be resolved (for instance, a missing density in `ingredients.yaml`), Gram keeps the static entries separate and preserves the unresolved formula (`50% of flour`) instead of guessing or dropping it.
 
-4. ### Resolving composites (MAX vs SUM)
-   The most complex part of the aggregation pipeline is handling composite ingredients (`<@`). 
+4. ### Resolving composites (MAX vs. SUM)
+   When multiple children reference the same parent [composite ingredient](/docs/reference/syntax/composite-ingredients/) (`<@`), Gram applies two rules to determine how many parent items to buy:
 
-   When multiple children point to the same parent, the compiler uses two distinct rules to figure out how many parents you need to buy:
-
-   1. **The MAX rule (non-destructive)**: 
-      If the children use *different parts* of the parent (e.g., lemon juice and lemon zest), you don't need two lemons. The compiler takes the maximum equivalent parent mass required by either child. If you need 3 lemons worth of juice, but only 1 lemon worth of zest, the shopping list will say `3 lemons`.
-   2. **The SUM rule (destructive)**:
-      If the children use the *same part* of the parent (e.g., chicken breast for a salad, and chicken breast for a soup), you cannot reuse the same chicken. The compiler sums the equivalent parent masses required by both children.
+   1. **MAX rule (different parts)**: if the children use *different parts* of the parent (such as lemon juice and lemon zest), they come from the same fruit. Gram takes the maximum equivalent parent count required by either child: juice from 3 lemons plus zest from 1 lemon lists `3 lemons`.
+   2. **SUM rule (same part)**: if the children use the *same part* of the parent (such as chicken breast for a salad and chicken breast for a soup), they cannot share the same cut. Gram sums the equivalent parent amounts required by both children.
 </Steps>
 
-## The final output
-The result is a highly optimized, deduplicated, and mathematically sound array of `ShoppingItem` objects, grouped by stable culinary categories (`CATEGORY_KEYS` from `@gram-lang/i18n`) and sorted according to localized category rules (`getCategoryLabels(lang)`), ready to be rendered in the terminal or a web UI.
+## Categorization and sorting
+
+Final shopping-list entries are grouped by culinary category (produce, dairy, bakery, pantry, and so on) and sorted according to the active locale so the list is ready to read in the terminal, in print, or in the browser.
 
 ## Kilograms to buy, grams to weigh
 
 The same amount is formatted differently depending on how you use it:
 
-- **What you buy, or read as a total**: starting at 1000 g (or 1000 ml), shopping lists, recipe and section totals, and nutrition reference weights switch to kilograms (`3.9 kg` instead of `3900 g`) and liters (`2.25 l` of milk), the units you actually buy at the store.
-- **What you weigh**: steps, section ingredient lists, and the run sheet stay in grams even past 1000 g (`1500 g` of flour). Kitchen scales usually read in grams, and rounding `1234 g` to `1.23 kg` loses precision.
+- **What you buy, or read as a total**: starting at 1000 g (or 1000 ml), shopping lists, recipe and section totals, and nutrition reference weights switch to kilograms (`3.9 kg` instead of `3900 g`) and liters (`2.25 l` of milk), the units you buy at the store.
+- **What you weigh**: steps, section ingredient lists, and the run sheet stay in grams even past 1000 g (`1500 g` of flour). Kitchen scales read in grams, and rounding `1234 g` to `1.23 kg` loses precision.
 
 Formatting rules:
 
-- Explicit units in steps stay as authored (`@flour{2kg}` shows as `2 kg`, and `@milk{1500ml}` stays `1500 ml`).
-- Only metric units move up (g and mg to kg, ml, cl and dl to l), never cups or ounces. Kilograms and liters keep three significant digits (`1.23 kg`, `12.3 kg`).
-- A quantity already in metric mass (`mg`, `g`, `kg`) is its own weight, so its standardized mass is not repeated.
+- Explicit units written in steps stay as authored (`@flour{2kg}` shows as `2 kg`, and `@milk{1500ml}` stays `1500 ml`).
+- Only metric units move up (`g` and `mg` to `kg`; `ml`, `cl`, and `dl` to `l`), never cups or ounces. Kilograms and liters keep three significant digits (`1.23 kg`, `12.3 kg`).
+- A quantity already written in metric mass (`mg`, `g`, `kg`) is its own weight, so its standardized mass is not repeated.
 
-Every surface follows this rule via `toLargerMetricUnit` (`@gram-lang/i18n`): the Playground recipe view, `gram view`, `gram export`, and `gram shop`, while `gram cook` keeps masses in grams.
+The Playground recipe view, `gram view`, `gram export`, and `gram shop` all follow this rule, while `gram cook` keeps masses in grams for weighing at the counter.
 
 ## Related resources
 
@@ -107,13 +98,12 @@ Every surface follows this rule via `toLargerMetricUnit` (`@gram-lang/i18n`): th
   />
   <LinkCard
     title="Composite ingredients syntax"
-    description="How parent-child relationships (<@) are authored and parsed in recipes."
+    description="How parent-child relationships (<@) are authored in recipes."
     href="/docs/reference/syntax/composite-ingredients/"
   />
   <LinkCard
-    title="Kitchen API reference"
-    description="Explore shopping list schemas, buildShoppingList(), and aggregation options."
-    href="/docs/reference/api/kitchen/"
+    title="Analyzer API reference"
+    description="Alias resolution, mass standardization, and multi-recipe shopping aggregation."
+    href="/docs/reference/api/analyzer/"
   />
 </CardGrid>
-

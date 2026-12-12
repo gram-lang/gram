@@ -362,9 +362,9 @@ portions: 8
 ### Ce qu'a réalisé le compilateur
 
 En lançant `gram view tarte-citron.gram`, le compilateur s'est chargé des calculs, du graphe de dépendances et du formatage :
-- **Temps et planification** : il a calculé `24 min 30 s` de temps actif (en excluant les 3 heures passives de réfrigérateur et de four) et `3 h 41 min` au total, avec la mise en place de chaque section planifiée juste avant elle (le comportement par défaut ; on peut aussi tout planifier au début, voir [Quand se fait la mise en place](/fr/docs/reference/syntax/times#quand-se-fait-la-mise-en-place)).
+- **Temps et planification** : il a calculé `24 min 30 s` de temps actif (en excluant les 3 heures passives de réfrigérateur et de four) et `3 h 41 min` au total.
 - **Graphe de dépendances** : il a relié `&pâte sucrée`, `&crémeux` et `&fond cuit` d'une section à l'autre, les a exclus de la liste de courses et en a déduit l'ordre d'exécution pour que `gram plan` puisse ordonnancer la recette automatiquement.
-- **Liste de courses et matériel** : il a extrait les 5 ustensiles, fusionné le beurre de la pâte et du crémeux (`235 g`), calculé les `3` citrons entiers nécessaires pour le zeste et le jus, et résolu `@sucre{125% @&jus de citron}` en `150 g` de sucre. L'aperçu s'appuie sur la base d'ingrédients du Playground : elle estime le poids de ce qui se compte ou se mesure à la cuillère (`~1,5 g` de sel) et sait qu'`œuf` et `œufs` désignent le même ingrédient (`200 g`). Sans base, `gram view` n'affiche aucune estimation et garde `œuf` et `œufs` séparés tant que vous ne les déclarez pas comme alias dans `ingredients.yaml` (voir [Gérer sa base de données d'ingrédients](/fr/docs/how-to/manage-database/)).
+- **Liste de courses et matériel** : il a extrait les 5 ustensiles, fusionné le beurre de la pâte et du crémeux (`235 g`), calculé les `3` citrons entiers nécessaires pour le zeste et le jus, résolu `@sucre{125% @&jus de citron}` en `150 g` de sucre et fusionné `œuf` et `œufs` (`200 g`) grâce à la base d'ingrédients du Playground (sans base, déclarez les alias singulier/pluriel dans `ingredients.yaml` ; voir [Gérer sa base de données d'ingrédients](/fr/docs/how-to/manage-database/)).
 
 Bravo ! Vous venez de concevoir une recette complète, structurée et adaptable.
 

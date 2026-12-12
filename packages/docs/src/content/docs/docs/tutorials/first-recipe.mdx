@@ -362,9 +362,9 @@ portions: 8
 ### What did the compiler do?
 
 By running `gram view lemon-tart.gram`, the compiler handled the math, dependency graph, and output formatting for you:
-- **Times and schedule**: It computed `24 min 30 s` of active time (excluding the 3 hours of passive fridge and oven time) and `3 h 41 min` total, with each section's mise en place planned right before it (the default; you can also plan it all at the start, see [When the mise en place happens](/docs/reference/syntax/times#when-the-mise-en-place-happens)).
+- **Times and schedule**: It computed `24 min 30 s` of active time (excluding the 3 hours of passive fridge and oven time) and `3 h 41 min` total.
 - **Dependency graph**: It linked `&pastry dough`, `&curd`, and `&baked shell` across sections, kept them off the shopping list, and derived the execution order so `gram plan` can schedule the recipe automatically.
-- **Shopping list and cookware**: It extracted the 5 cookware items, merged the butter across the dough and curd (`235 g`), calculated the `3` whole lemons needed for zest and juice, and resolved `@sugar{125% @&lemon juice}` into `150 g` of sugar. The preview uses the Playground's ingredient database: it estimates the weight of what is counted or measured in spoons (`~1.5 g` of salt) and knows that `egg` and `eggs` are the same ingredient (`200 g`). Without a database, `gram view` shows no estimate and keeps `egg` and `eggs` apart until you declare them as aliases in `ingredients.yaml` (see [Manage an ingredient database](/docs/how-to/manage-database/)).
+- **Shopping list and cookware**: It extracted the 5 cookware items, merged the butter across the dough and curd (`235 g`), calculated the `3` whole lemons needed for zest and juice, resolved `@sugar{125% @&lemon juice}` into `150 g` of sugar, and merged `egg` and `eggs` (`200 g`) via the Playground's ingredient database (without a database, declare singular/plural aliases in `ingredients.yaml`; see [Manage an ingredient database](/docs/how-to/manage-database/)).
 
 You've just written a complete, scalable, data-driven recipe!
 

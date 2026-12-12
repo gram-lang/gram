@@ -1,33 +1,16 @@
 ---
 title: "Serveur de langage (LSP)"
-description: "Comment le serveur de langage Gram implémente le LSP pour les diagnostics, jetons sémantiques et fonctionnalités d'éditeur."
+description: "Installer et utiliser le serveur de langage Gram (LSP) dans tout éditeur, et intégrer des volets d'aperçu."
 ---
 
-import { Steps, LinkCard, CardGrid } from '@astrojs/starlight/components';
+import { LinkCard, CardGrid } from '@astrojs/starlight/components';
 import Since from '../../../../../../components/Since.astro';
 
 Le serveur de langage Gram (`@gram-lang/language-server`) implémente le **Language Server Protocol (LSP)** pour fournir diagnostics, complétion, survol, formatage et navigation pour les fichiers `.gram` dans tout éditeur compatible, pas seulement VS Code.
 
-## Architecture
-
-Le serveur s'exécute comme un processus persistant en arrière-plan qui analyse vos fichiers `.gram` à l'aide des paquets `@gram-lang/parser`, `@gram-lang/kitchen` et `@gram-lang/scheduler`.
-
-**Flux de traitement en temps réel :**
-<Steps>
-1. **Éditeur** ➔ Transmet les modifications du document à chaque frappe au clavier.
-
-2. **Serveur de langage** ➔ Intercepte les deltas et sollicite la recompilation en mémoire de l'AST par le compilateur Kitchen.
-
-3. **Compilateur Gram** ➔ Analyse la structure, résout les dépendances, ordonnance le rétro-planning ALAP et émet les diagnostics d'intégrité et de planification.
-
-4. **Serveur de langage** ➔ Traduit ces données en charges utiles LSP standardisées (diagnostics, jetons sémantiques, inlay hints) et les renvoie à l'éditeur.
-</Steps>
-
 ## Utiliser le serveur dans n'importe quel éditeur
 
-<Since v="1.6.0" />
-
-Tout éditeur qui parle le LSP sur stdio peut faire tourner le serveur : Neovim, Helix, Emacs (eglot ou lsp-mode), [Zed](/fr/docs/reference/tooling/editors/#zed) (via l'extension `zed-gram`), Sublime Text… Installez-le, puis indiquez à l'éditeur l'une de ces deux commandes pour les fichiers `.gram` :
+Tout éditeur qui parle le LSP sur stdio peut faire tourner le serveur : Neovim, Helix, Emacs (`eglot` ou `lsp-mode`), [Zed](/fr/docs/reference/tooling/editors/#zed) (via `zed-gram`), Sublime Text ou les IDE JetBrains. Installez-le, puis indiquez à l'éditeur l'une de ces commandes pour les fichiers `.gram` :
 
 ```bash
 npm install -g @gram-lang/language-server
@@ -37,101 +20,104 @@ gram-language-server --stdio
 gram lsp
 ```
 
-Les deux lancent le même serveur. Stdio étant le transport par défaut, `--stdio` est facultatif ; il reste accepté pour les éditeurs qui l'ajoutent d'office. `gram-language-server --version` affiche la version et `--help` la liste des options, sans démarrer le serveur.
+Les deux commandes lancent le même serveur. Stdio étant le transport par défaut, `--stdio` est facultatif (accepté pour les éditeurs qui le passent d'office). `gram-language-server --version` affiche la version et `--help` liste les options sans démarrer le serveur.
 
-Dans la requête `initialize`, envoyez `initializationOptions: { views: false }`. L'éditeur profite alors de toutes les fonctionnalités standard décrites plus bas (diagnostics, complétion, survol, formatage, renommage, coloration sémantique…), sans rien recevoir qu'il ne saurait afficher : pas de rendu HTML à chaque frappe, pas de notification `gram/*`, pas de Code Lens. La page [Éditeurs pris en charge](/fr/docs/reference/tooling/editors/) donne la configuration toute prête pour Neovim, Helix, Emacs, Sublime Text et les IDE JetBrains.
+Pour les éditeurs sans panneaux d'aperçu en direct, passez `initializationOptions: { views: false }` dans `initialize` afin que le serveur se limite aux fonctionnalités LSP standard (aucun rendu HTML ni notification `gram/*`). La page [Éditeurs pris en charge](/fr/docs/reference/tooling/editors/) fournit des configurations prêtes à l'emploi.
 
-Le serveur n'envoie au client que les requêtes que celui-ci a déclaré comprendre :
+## Fonctionnalités dans l'éditeur
 
-- il n'enregistre sa surveillance de fichiers (`.gram/config.yaml`, `.gram/ingredients.yaml` et les fichiers `.gram`) que si le client annonce `workspace.didChangeWatchedFiles.dynamicRegistration` ; un client qui surveille lui-même ces fichiers peut toujours envoyer `workspace/didChangeWatchedFiles` ;
-- il ne lit les réglages `gram` que si le client annonce `workspace.configuration`, et s'en tient sinon aux valeurs par défaut ;
-- il ne rafraîchit les annotations en ligne (*inlay hints*) que si le client annonce `workspace.inlayHint.refreshSupport`.
+### Diagnostics et corrections rapides
 
-Un éditeur qui ne transmet que `rootUri`, sans dossiers d'espace de travail, trouve malgré tout la base d'ingrédients du projet.
+- **Diagnostics en temps réel** : signale les erreurs de syntaxe, les problèmes structurels (références introuvables, imports circulaires) et les avertissements de planification (`DAY_OVERFLOW`, `DURATION_OUT_OF_RANGE`, `TRACK_CONTENTION`). Chaque diagnostic renvoie vers la [référence des avertissements](/fr/docs/reference/api/warnings/) et suit les règles de `.gram/config.yaml` ainsi que les commentaires `// gram-ignore CODE`.
+- **Corrections rapides** : déclare une variable intermédiaire manquante, convertit un volume en masse, corrige une somme mal formée ou un `oz` après un volume (`fl oz`), et renomme en un clic les clés de frontmatter dépréciées (`servings`, `yield`, `yields`).
+- **Conversions de températures** : réécrit une température dans l'autre échelle (**Convertir en °C** / **Convertir en °F**) ou convertit d'un coup toutes les températures du fichier courant.
 
-Pour arrêter le serveur, envoyez `shutdown`, attendez sa réponse, puis seulement `exit` : le serveur s'arrête dès qu'il reçoit `exit` ou que son entrée standard se ferme, sans terminer les réponses en cours.
+### Autocomplétion et formatage
 
-### Les trois modes de vues
+- **Complétion contextuelle** : propose les ingrédients de la base, les unités canoniques (unités de temps dans `~{…}`, `°C`/`°F` dans `^{…}`, unités après `+`/`-` dans les sommes et après `/` dans les proportions), les variables intermédiaires, les chemins `@use` et exports de modules, les clés du frontmatter, ainsi que les ustensiles, minuteurs et pistes déjà nommés dans la recette.
+- **Formatage et coloration sémantique** : normalise la syntaxe sur place via `@gram-lang/format` et fournit des jetons sémantiques pilotés par l'AST pour les modificateurs, unités, températures, proportions et ingrédients composites.
 
-L'option `views` détermine ce que le serveur calcule en plus des fonctionnalités standard :
+### Survol et indications en ligne
 
-| `initializationOptions.views` | Ce que le serveur rend | Pour qui |
-|---|---|---|
-| `true` | Uniquement les sorties que le client déclare ouvertes, via le [protocole des vues](#protocole-des-vues). La réponse à `initialize` les liste dans `gramViews` et annonce le Code Lens. | Un éditeur doté de volets d'affichage, comme l'extension VS Code. |
-| `false` | Rien : seulement les fonctionnalités standard. | Un éditeur sans volet d'affichage. |
-| absente (ou toute autre valeur que `true` ou `false`) | <Since type="deprecated" v="1.4.0" /> L'aperçu de chaque document ouvert, affiché ou non, via les [notifications historiques](#notifications-pour-les-clients-antérieurs), jusqu'à la version 2.0.0. | Les clients écrits avant le protocole des vues. |
+- **Survol** : affiche les valeurs nutritionnelles et les conversions volume-masse sur les ingrédients, la durée interprétée sur les minuteurs, l'autre échelle sur les températures, les totaux résolus sur les sommes et proportions, l'anticipation sur les ancres de section et la description des clés du frontmatter.
+- **Annotations en ligne (*inlay hints*)** : indique la durée totale sur la ligne `title:` (selon `gram.miseEnPlace` et `gram.rests`), les valeurs calculées après les proportions avec unités et temps proportionnels (`= 16 g`, `= 24 min`), ainsi que la conversion des températures en ligne lorsque `gram.temperatureUnit` vaut `celsius` ou `fahrenheit`.
 
-Un client lancé avec `views: false` qui envoie ensuite `gram/setOpenViews` bascule sur le protocole des vues pour les sorties qu'il désigne.
+### Navigation et refactorisation
 
-## Fonctionnalités LSP prises en charge
-
-Le serveur de langage Gram implémente les capacités standardisées suivantes :
-
-| Capacité LSP | Implémentation Gram |
-|---|---|
-| **Diagnostics** | Remontée en temps réel des erreurs de syntaxe, des incohérences structurelles (dépendances circulaires) et des avertissements d'ordonnancement (`DAY_OVERFLOW`, `DURATION_OUT_OF_RANGE`, `TRACK_CONTENTION`). Chacun renvoie vers la section de son code dans la [référence des avertissements](/fr/docs/reference/api/warnings/), et un projet peut couper une vérification ou changer sa sévérité dans `.gram/config.yaml`, ou la faire taire pour une étape avec `// gram-ignore CODE` ([Configurer le lint](/fr/docs/reference/api/warnings/#configurer-le-lint)) <Since v="1.6.0" />. |
-| **Semantic Tokens** | Coloration sémantique pilotée par l'AST pour les modificateurs, unités, températures, opérateurs de proportion (`/`) et ingrédients composites. |
-| **Completion** | Autocomplétion contextuelle des ingrédients de la base, unités canoniques et variables intermédiaires. Propose uniquement les unités de temps dans `~{…}`, et seulement `°C` et `°F` dans `^{…}` <Since v="1.7.0" />, relance la complétion d'unités après `+` ou `-` dans les sommes, et suggère les cibles `@&` / `&` (et unités de poids après `/`) dans les proportions. Sur une ligne `@use`, complète le chemin de l'import, puis les exports du module : son export par défaut après `as &`, et dans `as { … }` les sections exportées qui ne sont pas encore importées <Since v="1.6.0" />. Dans le frontmatter, propose les clés que Gram connaît et qui manquent encore, chacune expliquée dans la langue de l'éditeur (jamais une clé dépréciée, et rien d'autre à cet endroit) ; après `#`, `^`, `~` et `~_`, les ustensiles, températures, minuteurs et pistes déjà nommés dans la recette, pour écrire une piste toujours de la même façon <Since v="1.6.0" />. |
-| **Hover** | Affiche le profil nutritionnel et les conversions volume-masse au survol des ingrédients. Sur un minuteur, indique la durée interprétée (`~{1h30}` → `1 h 30 min`) ; sur une température, sa valeur dans l'autre échelle (`^{180°C}` → `356 °F`, `^{350-375°F}` → `176,7–190,6 °C`) <Since v="1.7.0" /> ; sur une ancre de section, l'anticipation et l'ouverture d'une journée ; sur une somme ou une proportion, le total combiné (`{1 cup + 1 tbsp}` → `= 17 tbsp`) ou le détail par famille, la masse ou la raison d'un éventuel refus. Sur une clé du frontmatter, ce qu'elle veut dire et le type de valeur attendu, dans la langue de l'éditeur, avec sa remplaçante si elle est dépréciée <Since v="1.6.0" />. |
-| **Go to Definition** | Navigation directe depuis une référence intermédiaire (`&ref`, y compris dans une proportion) vers sa déclaration source (`->&ref`). |
-| **Find References** | Recherche toutes les utilisations d'une variable intermédiaire à travers le document (proportions comprises). |
-| **Rename** | Renommage atomique d'une variable intermédiaire dans tout le fichier (proportions comprises). |
-| **Document Highlight** | <Since v="1.6.0" /> Quand le curseur est sur un nom, met en évidence ses autres occurrences dans le fichier : toutes les mentions d'un ingrédient, reconnues comme le fait la compilation (alternatives, parent d'un composite et cibles `@&` des proportions et pourcentages compris), ou la déclaration d'une variable intermédiaire (`->&`, `@use … as &`) avec ses utilisations (`&ref`, cibles `&`). |
-| **Document Link** | <Since v="1.6.0" /> Transforme le chemin de chaque `@use "…"` en lien vers le module qu'il désigne (`Ctrl+Clic`), alias compris. Un module introuvable n'a pas de lien. |
-| **Code Actions** | Corrections rapides (*quick fixes* : déclaration d'une variable manquante, conversion volume-masse, insertion du `+` manquant ou application du total suggéré dans une somme, remplacement de `oz` après un volume par `fl oz`). Sur une température, les refactorisations **Convert to °C** / **Convert to °F** la réécrivent dans l'autre échelle avec une décimale au plus, en gardant son nom et sa précision ; à partir de deux températures dans la même échelle, **Convert all temperatures in file** les convertit d'un coup (les modules importés ne sont pas touchés) <Since v="1.7.0" />. La réécriture garde une décimale : `gram diff` voit donc `^{350°F}` → `^{176.7°C}` comme un changement (`176,67` contre `176,7 °C`). Une clé de frontmatter dépréciée (`servings`, `yield`, `yields`) est barrée sur sa ligne, et un clic la renomme en sa remplaçante en gardant sa valeur <Since v="1.6.0" />. |
-| **Document Formatting** | Normalisation syntaxique via `@gram-lang/format`. |
-| **Inlay Hints** | Affiche la durée totale sur la ligne `title:` (selon `gram.miseEnPlace` et `gram.rests`), ainsi que les valeurs résolues (`= 5`, `= 16 g`, `= 24 min`) après chaque proportion avec unités ou temps proportionnel. Avec `gram.temperatureUnit` sur `celsius` ou `fahrenheit`, chaque température écrite dans l'autre échelle reçoit sa conversion après sa précision (`^{350°F}(chaleur tournante) = 176,7 °C`) ; aucune par défaut <Since v="1.7.0" />. |
-| **Code Lens** | VS Code (`views: true`) uniquement : un bouton au-dessus du document ouvre l'aperçu en direct (`▶ Aperçu`, dans la langue de l'éditeur). |
-| **Document Symbol** | Alimente la vue Plan (*Outline*) pour naviguer entre les sections. |
-| **Folding Range** | Permet de replier le frontmatter YAML et les sections `##`. |
+- **Navigation sur les intermédiaires** : Aller à la définition (`&ref` vers `->&ref`), Rechercher les références et Renommage atomique dans tout le fichier (proportions comprises).
+- **Mise en évidence des occurrences** : surligne toutes les occurrences de l'ingrédient ou de la variable intermédiaire sous le curseur.
+- **Liens, plan et pliage** : transforme les chemins `@use "…"` en liens cliquables (`Ctrl+Clic`), alimente la vue Plan (*Outline*) avec les sections `##` et permet de replier le frontmatter et les sections.
+- **Code Lens** : dans les éditeurs dotés de panneaux d'aperçu (`views: true`), ajoute un bouton `▶ Aperçu` en haut du document.
 
 ## Réglages
 
-Le serveur lit la section de configuration `gram` (`workspace/configuration`) au démarrage, puis à chaque notification `workspace/didChangeConfiguration`. Toute valeur absente ou non reconnue bascule automatiquement sur sa valeur par défaut : une erreur de saisie ne rend donc jamais une vue vierge.
+Le serveur lit la section de configuration `gram` (`workspace/configuration`) au démarrage, puis à chaque notification `workspace/didChangeConfiguration`. Toute valeur absente ou non reconnue bascule sur sa valeur par défaut afin qu'une erreur de saisie ne rende jamais une vue vierge.
 
-- Les réglages de vue (`gram.miseEnPlace`, `gram.rests`, `gram.comments`, `gram.stepQuantities`, `gram.nutritionBasis`, `gram.bakersMathOnly`, `gram.clock`, `gram.temperatureUnit`) actualisent l'affichage des recettes ouvertes directement à partir de leur résultat de compilation.
-- Les réglages de l'analyseur (`gram.bakersMath`, `gram.massStandardization`, `gram.yieldCalculation`, `gram.nutritionEstimation`) déclenchent une nouvelle analyse des recettes ouvertes et mettent à jour les diagnostics associés.
+- Les réglages de vue (`gram.miseEnPlace`, `gram.rests`, `gram.comments`, `gram.stepQuantities`, `gram.nutritionBasis`, `gram.bakersMathOnly`, `gram.clock`, `gram.temperatureUnit`) réaffichent les recettes ouvertes à partir de leur résultat compilé.
+- Les réglages de l'analyseur (`gram.bakersMath`, `gram.massStandardization`, `gram.yieldCalculation`, `gram.nutritionEstimation`) relancent l'analyse complète et actualisent les diagnostics.
 - `gram.ingredientDatabase.path` recharge la base d'ingrédients depuis le disque.
 
-L'ensemble des options et valeurs par défaut correspond à la configuration de l'[extension VS Code](/fr/docs/reference/tooling/vscode-extension/), définie de façon centralisée dans le moteur de rendu (`VIEW_SETTINGS`, `RECIPE_SETTINGS`).
+Les valeurs possibles et défauts correspondent à ceux de l'[extension VS Code](/fr/docs/reference/tooling/vscode-extension/), centralisés dans le moteur de rendu (`VIEW_SETTINGS`, `RECIPE_SETTINGS`).
+
+## Intégration d'un client LSP
+
+Le serveur tourne en arrière-plan et réévalue en mémoire chaque modification du document via `@gram-lang/parser`, `@gram-lang/kitchen` et `@gram-lang/scheduler`. Il n'envoie au client que les requêtes que celui-ci a déclaré comprendre :
+
+- enregistre la surveillance de fichiers (`.gram/config.yaml`, `.gram/ingredients.yaml` et `.gram`) uniquement si `workspace.didChangeWatchedFiles.dynamicRegistration` est actif (un client qui surveille lui-même ces fichiers peut toujours envoyer `workspace/didChangeWatchedFiles`) ;
+- lit les réglages `gram` uniquement si `workspace.configuration` est actif, et utilise sinon les valeurs par défaut ;
+- rafraîchit les *inlay hints* uniquement si `workspace.inlayHint.refreshSupport` est actif.
+
+Un éditeur qui ne transmet que `rootUri` (sans dossiers d'espace de travail) trouve malgré tout la base d'ingrédients du projet. Pour arrêter le serveur proprement, envoyez `shutdown`, attendez sa réponse, puis envoyez `exit`.
+
+### Les trois modes de vues
+
+L'option `initializationOptions.views` détermine ce que le serveur calcule au-delà des fonctionnalités LSP standard :
+
+| `initializationOptions.views` | Ce que le serveur rend | Pour qui |
+|---|---|---|
+| `true` | Uniquement les sorties que le client déclare ouvertes, via le [protocole des vues](#protocole-des-vues). La réponse à `initialize` les liste dans `gramViews` et active le Code Lens. | Les éditeurs dotés de panneaux d'aperçu, comme l'extension VS Code. |
+| `false` | Rien : uniquement les fonctionnalités LSP standard. | Les éditeurs sans panneaux d'aperçu. |
+| absente (ou toute autre valeur) | <Since type="deprecated" v="1.4.0" /> L'aperçu de chaque document ouvert via les [notifications historiques](#notifications-pour-les-clients-antérieurs), jusqu'à la version 2.0.0. | Les clients écrits avant le protocole des vues. |
+
+Un client lancé avec `views: false` qui envoie ensuite `gram/setOpenViews` bascule sur le protocole des vues pour les sorties qu'il désigne.
 
 ## Protocole des vues
 
-En complément des requêtes standardisées du protocole LSP, le serveur génère directement les vues d'une recette (la recette, le plan de marche) ainsi que ses inspecteurs (l'AST et le JSON compilé) prêts à être affichés par l'éditeur. Le serveur ne calcule que les vues actuellement ouvertes dans le client : un panneau masqué n'induit aucun surcoût de calcul.
+En complément des capacités LSP standard, le serveur génère les vues d'une recette (recette, plan de marche) et ses inspecteurs (AST, JSON compilé) pour les panneaux de l'éditeur. Il ne calcule que les vues actuellement ouvertes dans le client : un panneau fermé n'induit aucun surcoût.
 
-Le client active ce protocole en transmettant `initializationOptions: { views: true }` lors de la requête `initialize`, puis dialogue avec le serveur via trois notifications spécifiques et deux requêtes :
+Le client active ce protocole en envoyant `initializationOptions: { views: true }` dans `initialize`, puis dialogue avec le serveur via trois notifications et deux requêtes :
 
-| Notification | Sens | Contenu |
+| Message | Sens | Contenu |
 |---|---|---|
-| `gram/setOpenViews` | Client ➔ Serveur | `{ uri, viewIds }` : ensemble complet des identifiants de vues ouvertes pour ce document (`[]` si aucun volet n'est ouvert). Le serveur émet immédiatement les contenus correspondants. |
-| `gram/setSession` | Client ➔ Serveur | `{ uri, serveAt?, scale?, stock?, bakersReference? }` : paramètres contextuels de la session de travail. `serveAt` est une date et heure locale (`"2026-10-11 13:00"`), `scale` spécifie un facteur `{ type: "factor", value }` ou une cible `{ type: "target", id, qty, unit }`, et `stock` liste les URI des modules déjà prêts en cuisine. Tout paramètre non reconnu est ignoré ; un objet vide réinitialise la session. |
-| `gram/viewUpdated` | Serveur ➔ Client | `{ uri, outputId, kind, state, ... }` : émis pour chaque sortie ouverte lors de son affichage initial, puis actualisé après chaque modification ou ajustement des réglages. |
-| `gram/serveTimes` (requête) | Client ➔ Serveur | `{ uri }` → `{ candidates, rejected, earliest }` ou `null` : les heures de service à proposer à côté d'un champ d'heure de service, comme le fait le Playground. `candidates` regroupe les heures qui conviennent sur les sept prochains jours aux heures de repas du projet (`mealTimes`, par défaut 12:30 et 20:00), les meilleures d'abord, chacune sous la forme `{ serveAt, label, title }` ; `rejected` explique en toutes lettres pourquoi les autres ne conviennent pas ; `earliest` vaut `{ serveAt, label, text }`, le moment le plus proche où la recette peut être prête si vous commencez maintenant. `null` si la recette n'a rien à planifier. Ne l'interrogez que lorsque les suggestions sont affichées : elle planifie quelques dizaines d'horaires. |
-| `gram/sessionChoices` (requête) | Client ➔ Serveur | `{ uri }` → `{ ingredients, imports, bakersMath, scaleError? }` ou `null` : ce que proposent les paramètres de session, lu sur la recette telle qu'elle est écrite pour que les choix ne bougent pas avec l'échelle. `ingredients` reprend la liste de courses (`{ id, name, qty?, unit? }`, pour une quantité visée ou la référence boulangère), `imports` tous les imports `@use`, y compris imbriqués (`{ uri, specifier }`, l'`uri` étant celle à placer dans `stock`), `bakersMath` indique si `gram.bakersMath` est actif, et `scaleError` explique pourquoi l'échelle de la session n'a pas pu s'appliquer. `null` tant que la recette ne compile pas. |
+| `gram/setOpenViews` | Client ➔ Serveur | `{ uri, viewIds }` : identifiants des sorties actives pour ce document (`[]` si aucun volet n'est ouvert). Le serveur émet immédiatement une mise à jour pour chaque sortie demandée. |
+| `gram/setSession` | Client ➔ Serveur | `{ uri, serveAt?, scale?, stock?, bakersReference? }` : paramètres de session en mémoire (`serveAt` en date/heure locale `"2026-10-11 13:00"`, `scale` en `{ type: "factor", value }` ou `{ type: "target", id, qty, unit }`, `stock` en liste d'URI de modules déjà prêts). Un objet vide réinitialise la session. |
+| `gram/viewUpdated` | Serveur ➔ Client | `{ uri, outputId, kind, state, ... }` : émis pour chaque sortie ouverte à l'ouverture, à la modification ou au changement de réglages. |
+| `gram/serveTimes` (requête) | Client ➔ Serveur | `{ uri }` → `{ candidates, rejected, earliest }` ou `null` : suggestions d'heures de service sur les sept prochains jours aux `mealTimes` du projet (`12:30` et `20:00` par défaut), plus `earliest` en partant maintenant. Renvoie `null` si la recette n'a rien à planifier. À n'interroger que lorsque les suggestions sont affichées. |
+| `gram/sessionChoices` (requête) | Client ➔ Serveur | `{ uri }` → `{ ingredients, imports, bakersMath, scaleError? }` ou `null` : options des contrôles de session lues sur la recette d'origine avant ajustement des quantités (`ingredients` de la liste de courses, `imports` `@use` imbriqués compris, indicateur `bakersMath` et éventuelle `scaleError`). Renvoie `null` tant que la recette ne compile pas. |
 
-La réponse à la requête `initialize` énumère l'ensemble des sorties disponibles dans `capabilities.experimental.gramViews` : `outputs` précise l'`id`, le `kind` et le `label` traduit de chaque vue (dans la langue de l'éditeur), ainsi que, pour une vue, ce qu'elle lit de l'ordonnancement (`needs` : une vue qui lit `runSheet` est calée dans le temps, et un client lui propose donc le choix de l'heure de service), tandis que `strings` fournit les libellés de l'interface environnante (`strings.serving` pour le champ d'heure de service et ses suggestions, `strings.session` pour l'échelle, la référence boulangère et le stock). Les identifiants correspondent aux sorties déclarées par le moteur de rendu : `recipe` et `runSheet` (`kind: "renderer"`), ainsi que `ast`, `json` et `json-tree` (`kind: "inspector"`). Un client qui construit dynamiquement son menu de vues à partir de cette liste prend ainsi en charge toute nouvelle vue ajoutée au moteur sans nécessiter de mise à jour spécifique.
+La réponse à `initialize` annonce les sorties disponibles dans `capabilities.experimental.gramViews` : `outputs` décrit l'`id`, le `kind`, le `label` traduit et les besoins `needs` de chaque vue (les vues ayant besoin de `runSheet` sont calées dans le temps et appellent les contrôles d'heure de service), tandis que `strings` fournit les libellés traduits des contrôles environnants (`strings.serving`, `strings.session`). Les identifiants correspondent au registre du moteur de rendu (`recipe` et `runSheet` en `kind: "renderer"` ; `ast`, `json` et `json-tree` en `kind: "inspector"`), ce qui permet à un client dynamique de prendre en charge toute nouvelle vue sans mise à jour.
 
-<Since v="1.7.0" /> Un client écrit en TypeScript peut lire les formes de ce protocole (`GramInitializationOptions`, `ViewsCapability`, `ViewUpdate`, `SessionChoices`...) depuis `@gram-lang/language-server/protocol`, sous forme de types uniquement : rien du serveur n'est chargé. Ces types renvoient à ceux de `@gram-lang/renderer` et de `@gram-lang/i18n`, que le client doit alors avoir parmi ses dépendances de développement.
+<Since v="1.7.0" /> Les clients TypeScript peuvent importer les types du protocole (`GramInitializationOptions`, `ViewsCapability`, `ViewUpdate`, `SessionChoices`…) depuis `@gram-lang/language-server/protocol` sans charger le serveur à l'exécution (nécessite `@gram-lang/renderer` et `@gram-lang/i18n` en dépendances de développement) :
 
 ```typescript
 import type { ViewUpdate, ViewsCapability } from '@gram-lang/language-server/protocol';
 ```
 
-- Lorsque `state: "ok"`, `payload` contient le code HTML rendu de la vue, ou `null` si la recette ne comporte aucun contenu correspondant (par exemple un plan de marche pour une recette dépourvue d'étapes minutées). Pour un inspecteur, `payload` contient `{ presentation, language, text }` : du texte formaté pour un volet de code (`presentation: "code"`, coloré en `json` ou en `scheme`), ou une structure HTML pour une arborescence interactive (`presentation: "tree"`).
-- Lorsque `state: "paused"`, les erreurs de compilation empêchent la génération des vues et `payload` est omis : l'éditeur doit conserver le dernier état valide affiché et signaler l'erreur via la propriété `error` (`title`, `description`, `code`, `message` et `range`). Le titre de l'erreur est traduit selon la locale de l'éditeur (`locale` d'`initialize`). Les détails complets de l'erreur demeurent accessibles via les diagnostics LSP habituels.
+- Lorsque `state: "ok"`, `payload` contient le HTML rendu de la vue (ou `null` si elle ne s'applique pas, par exemple un plan de marche pour une recette sans étapes minutées). Pour un inspecteur, `payload` vaut `{ presentation, language, text }` (`"code"` en `json`/`scheme`, ou `"tree"` en HTML interactif).
+- Lorsque `state: "paused"`, les erreurs de compilation omettent `payload` et exposent un objet `error` traduit (`title`, `description`, `code`, `message`, `range`). Le client doit conserver le dernier affichage valide tout en signalant l'erreur.
 
-La session est gérée par document en mémoire vive : elle est réinitialisée à la fermeture du fichier ou au redémarrage du serveur, et n'est jamais enregistrée dans les fichiers de configuration. Lorsqu'une heure de service est indiquée, le plan de marche est calé sur le calendrier dans le fuseau horaire du projet (`timezone` dans `.gram/config.yaml`, sinon celui du système) et selon ses disponibilités (`availability`, sinon toute la journée, y compris si le réglage est illisible) ; sans heure de service, il est présenté en jours relatifs avant dégustation. Les heures suivent `gram.clock` : en `auto`, le réglage `clock` de `.gram/config.yaml`, sinon la région de la locale du serveur (`LC_ALL`, puis `LC_TIME`, puis `LANG` ; sous Windows, la région du système). Les températures suivent `gram.temperatureUnit` : en `source`, le réglage `temperatureUnit` de `.gram/config.yaml`, sinon telles qu'écrites. Comme un éditeur envoie toujours sa valeur par défaut, il ne peut pas imposer `source` à un projet réglé sur `celsius` ou `fahrenheit`. Si des paramètres de session (`scale`, `stock` ou `bakersReference`) sont définis, les vues sont recompilées en intégrant ces options, tandis que les diagnostics, le survol et les annotations en ligne (*inlay hints*) continuent d'évaluer la recette telle qu'elle est rédigée. Si une mise à l'échelle ne peut pas être résolue, les vues conservent leurs proportions d'origine.
+La session vit uniquement en mémoire par document et est réinitialisée à la fermeture ou au redémarrage. Avec une heure de service, le plan de marche suit `timezone` et `availability` du projet (sinon l'heure système et toute la journée) ; sans heure de service, il s'affiche en jours relatifs. Les horaires suivent `gram.clock` (`auto` se rabat sur `.gram/config.yaml`, puis sur la locale système) et les températures suivent `gram.temperatureUnit` (`source` se rabat sur `.gram/config.yaml`, puis sur l'écriture d'origine). Les surcharges de session (`scale`, `stock`, `bakersReference`) n'affectent que les vues rendues ; les diagnostics, le survol et les *inlay hints* évaluent toujours la recette telle qu'elle est écrite sur disque.
 
 ### Notifications pour les clients antérieurs
 
-Les clients qui ne transmettent aucune option `views` et n'envoient jamais `gram/setOpenViews` continuent de recevoir les aperçus de chaque document ouvert via les notifications historiques ci-dessous sous la forme d'un objet `{ uri, html }`, que les volets soient affichés ou non dans l'éditeur. Le serveur consigne une seule fois un avertissement de dépréciation dans son journal.
+Les clients qui omettent `views` et n'envoient jamais `gram/setOpenViews` reçoivent les vues de chaque document ouvert via les notifications historiques `{ uri, html }`, et le serveur consigne une fois un avertissement de dépréciation dans son journal.
 
 | Notification | Contenu |
 |---|---|
-| `gram/previewUpdated` | <Since type="deprecated" v="1.4.0" /> Rendu HTML de l'aperçu en direct, ou panneau d'erreur lorsque la recette ne compile pas. Supprimée en version 2.0.0 : migrez vers `gram/viewUpdated` avec la sortie `recipe`. |
-| `gram/ganttUpdated` | <Since type="deprecated" v="1.4.0" /> Rendu HTML du diagramme de Gantt historique. Émis jusqu'en version 2.0.0 pour préserver la compatibilité avec les clients tiers (l'extension officielle VS Code ne l'écoute plus). |
+| `gram/previewUpdated` | <Since type="deprecated" v="1.4.0" /> Rendu HTML de l'aperçu en direct, ou panneau d'erreur en cas d'échec. Supprimée en version 2.0.0 : migrez vers `gram/viewUpdated` avec `recipe`. |
+| `gram/ganttUpdated` | <Since type="deprecated" v="1.4.0" /> Rendu HTML du diagramme de Gantt historique. Émis jusqu'en version 2.0.0 pour compatibilité tierce. |
 
-Pour sortir de ce mode sans adopter le protocole des vues, il suffit d'envoyer `initializationOptions: { views: false }` : le serveur cesse alors de calculer ces vues et d'émettre ces notifications, sans plus aucun avertissement.
+Envoyez `initializationOptions: { views: false }` pour désactiver ces notifications sans adopter le protocole des vues.
 
 ## Ressources associées
 
@@ -157,4 +143,3 @@ Pour sortir de ce mode sans adopter le protocole des vues, il suffit d'envoyer `
     href="/fr/docs/reference/api/warnings/"
   />
 </CardGrid>
-

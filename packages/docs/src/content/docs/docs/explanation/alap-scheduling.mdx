@@ -51,7 +51,7 @@ When the engine detects that `[Bake]` consumes both `&dough` and `&sauce`, it ca
 
 ```mermaid
 gantt
-    title ALAP scheduling (Gram — Masked time execution)
+    title ALAP scheduling (Gram: masked time execution)
     dateFormat  m
     axisFormat %M
     
@@ -95,7 +95,7 @@ gantt
 
 ## Modular anchoring (`@use ... ~{-1d}`)
 
-When assembling modular recipes with `@gram-lang/modules`, you can attach a retro-planning offset directly to an import directive:
+When assembling modular recipes with `@use`, you can attach a retro-planning offset directly to an import directive:
 
 ```gram
 @use "@/components/bases/sourdough-starter.gram" as &starter ~{-2d}
@@ -126,7 +126,7 @@ To maximize the efficiency of Gram's ALAP scheduling engine, follow these practi
 
 ## From algorithm to schedule
 
-ALAP scheduling produces the foundational timeline (`layout()`). This structure serves as the basis for all presentation and planning options:
+ALAP scheduling produces the foundational timeline. This structure serves as the basis for all presentation and planning options:
 
 - **Mise en place strategies**: by section (in masked time), upfront, or per working day.
 - **Multi-day recipes**: automated day division via day anchors (`~{-1d}`, `~{-2d}`).

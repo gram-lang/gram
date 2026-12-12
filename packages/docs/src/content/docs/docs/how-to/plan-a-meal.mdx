@@ -71,7 +71,7 @@ The recipe says **how** to do things. The run sheet says **when to come** and **
 
    A wait written as a range (`~_{12-72h}`) provides flexibility that Gram uses to adapt to your availability. A day anchor (`@use "..." as &sponge ~{-2d}` or `## Mousse ~{-1d}`) specifies the day on which a section or sub-recipe should be made.
 
-   ```gram id="entremets"
+   ```gram id="entremets" title="entremets.gram"
    ---
    title: Pistachio raspberry entremets
    portions: 6
@@ -93,6 +93,12 @@ The recipe says **how** to do things. The run sheet says **when to come** and **
 
    [Thaw] Thaw in the fridge for ~_{6h}.
    ```
+
+   <TryInPlayground
+     demo="entremets-recipe"
+     entry="entremets.gram"
+     files={entremetsFiles}
+   />
 
    <details>
    <summary>The three bases this recipe imports</summary>
