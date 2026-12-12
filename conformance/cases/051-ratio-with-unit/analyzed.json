@@ -75,7 +75,7 @@
       "qty": 5,
       "normalizedMass": 250,
       "isEstimate": true,
-      "conversionMethod": "estimate"
+      "conversionMethod": "unit_weight"
     },
     {
       "id": "garlic",
@@ -131,7 +131,7 @@
       "unit": "g",
       "normalizedMass": 7.5,
       "isEstimate": true,
-      "conversionMethod": "estimate"
+      "conversionMethod": "physical"
     },
     {
       "id": "roast",

@@ -112,7 +112,7 @@ portions: 10
   "shopping_list": [
     { "id": "flour", "name": "flour", "qty": 300, "unit": "g", "normalizedMass": 300, "conversionMethod": "physical" },
     // ...
-    { "type": "composite", "id": "eggs", "name": "eggs", "qty": 6, "usage": [ { "id": "egg-yolks", "qty": 6, "normalizedMass": 102 } ], "normalizedMass": 102, "conversionMethod": "estimate" }
+    { "type": "composite", "id": "eggs", "name": "eggs", "qty": 6, "usage": [ { "id": "egg-yolks", "qty": 6, "normalizedMass": 102 } ], "normalizedMass": 102, "conversionMethod": "unit_weight" }
   ],
   "sections": [
     {
@@ -2501,7 +2501,7 @@ Mix @flour{200g} and @milk{200ml}.
       "unit": "ml",
       "usageIds": ["2"],
       "normalizedMass": 206,
-      "conversionMethod": "estimate",
+      "conversionMethod": "density",
       "isEstimate": true
     }
   ],

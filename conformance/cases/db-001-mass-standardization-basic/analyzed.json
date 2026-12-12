@@ -28,7 +28,7 @@
       "unit": "cups",
       "normalizedMass": 250.78,
       "isEstimate": true,
-      "conversionMethod": "estimate"
+      "conversionMethod": "density"
     }
   ],
   "cookware": [],

@@ -58,7 +58,7 @@
       "unit": "gousses",
       "normalizedMass": 10,
       "isEstimate": true,
-      "conversionMethod": "estimate"
+      "conversionMethod": "unit_weight"
     }
   ],
   "cookware": [],

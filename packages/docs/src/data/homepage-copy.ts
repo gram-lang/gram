@@ -245,7 +245,7 @@ vanilla-extract:
       "qty": 1,
       "unit": "cup",
       "normalizedMass": 236.59,
-      "conversionMethod": "estimate"
+      "conversionMethod": "density"
     },
     {
       "id": "powdered-sugar",
@@ -253,7 +253,7 @@ vanilla-extract:
       "qty": 2,
       "unit": "tbsp",
       "normalizedMass": 15.08,
-      "conversionMethod": "estimate"
+      "conversionMethod": "density"
     },
     {
       "id": "vanilla-extract",
@@ -261,7 +261,7 @@ vanilla-extract:
       "qty": 1,
       "unit": "tsp",
       "normalizedMass": 3.99,
-      "conversionMethod": "estimate"
+      "conversionMethod": "density"
     }
   ],
   "metrics": {
@@ -661,7 +661,7 @@ extrait-de-vanille:
       "qty": 25,
       "unit": "cl",
       "normalizedMass": 250,
-      "conversionMethod": "estimate"
+      "conversionMethod": "density"
     },
     {
       "id": "sucre-glace",
@@ -669,7 +669,7 @@ extrait-de-vanille:
       "qty": 2,
       "unit": "c.à.s",
       "normalizedMass": 15.08,
-      "conversionMethod": "estimate"
+      "conversionMethod": "density"
     },
     {
       "id": "extrait-de-vanille",
@@ -677,7 +677,7 @@ extrait-de-vanille:
       "qty": 1,
       "unit": "c.à.c",
       "normalizedMass": 3.99,
-      "conversionMethod": "estimate"
+      "conversionMethod": "density"
     }
   ],
   "metrics": {

@@ -14,6 +14,7 @@ export * from "./shopping_aggregation";
 
 import type {
 	CompilationResult,
+	ConversionMethod,
 	Usage,
 	RegistryEntry,
 	PercentFormula,
@@ -598,6 +599,24 @@ function resolveShare(
 }
 
 /**
+ * The method a shopping entry reports for the mentions it adds up. When they
+ * were all weighed the same way, the entry keeps that method, the one the
+ * section gives each mention (`density`, `unit_weight`...); only mentions
+ * weighed in different ways fall back to a summary: `relative` if one of them
+ * comes from a formula (it can't anchor Baker's Math), else `estimate` or
+ * `physical`.
+ */
+function combinedMethod(
+	methods: readonly (ConversionMethod | undefined)[],
+	hasEstimate: boolean,
+): ConversionMethod {
+	if (methods.includes("relative")) return "relative";
+	const [first] = methods;
+	if (first && methods.every((m) => m === first)) return first;
+	return hasEstimate ? "estimate" : "physical";
+}
+
+/**
  * The mass a shopping entry holds of one usage. A usage is bought whole in
  * one entry, unless it is a sum over several ladders (`{1 cup + 20 g}`):
  * the shopping list then buys one entry per ladder (`byLadder` in kitchen),
@@ -762,6 +781,7 @@ function enrichShoppingList(
 				let totalMass = 0;
 				let totalPurchasing = 0;
 				let hasEstimate = false;
+				const methods: (ConversionMethod | undefined)[] = [];
 				// Same duplication as the section-level pass above (finding
 				// B6/I10): standardize each child through the one shared
 				// function instead of re-deriving the same sequence inline.
@@ -779,12 +799,13 @@ function enrichShoppingList(
 						totalMass += child.normalizedMass;
 						totalPurchasing += child.purchasingMass ?? child.normalizedMass;
 						if (child.isEstimate) hasEstimate = true;
+						methods.push(child.conversionMethod);
 					}
 				}
 				if (totalMass > 0) {
 					item.normalizedMass = roundQuantity(totalMass);
 					item.isEstimate = hasEstimate;
-					item.conversionMethod = hasEstimate ? "estimate" : "physical";
+					item.conversionMethod = combinedMethod(methods, hasEstimate);
 					if (Math.abs(totalPurchasing - totalMass) > 0.001) {
 						item.purchasingMass = roundQuantity(totalPurchasing);
 					}
@@ -830,7 +851,7 @@ function enrichShoppingList(
 				let totalMass = 0;
 				let totalPurchasing = 0;
 				let hasEstimate = false;
-				let hasRelativeResolved = false;
+				const methods: (ConversionMethod | undefined)[] = [];
 
 				usages.forEach((usage) => {
 					const u = shareOfEntry(
@@ -845,7 +866,7 @@ function enrichShoppingList(
 						totalMass += u.normalizedMass;
 						totalPurchasing += u.purchasingMass ?? u.normalizedMass;
 						if (u.isEstimate) hasEstimate = true;
-						if (u.conversionMethod === "relative") hasRelativeResolved = true;
+						methods.push(u.conversionMethod);
 					}
 				});
 
@@ -855,15 +876,11 @@ function enrichShoppingList(
 				if (totalMass > 0) {
 					stdItem.normalizedMass = roundQuantity(totalMass);
 					stdItem.isEstimate = hasEstimate;
-					// Preserve 'relative' provenance even if only some contributing
-					// usages were formula-derived: a mass partly built from another
+					// 'relative' wins even if only some contributing usages were
+					// formula-derived: a mass partly built from another
 					// ingredient's percentage can't be treated as a physical anchor
 					// (e.g. for Baker's Math reference validation below).
-					stdItem.conversionMethod = hasRelativeResolved
-						? "relative"
-						: hasEstimate
-							? "estimate"
-							: "physical";
+					stdItem.conversionMethod = combinedMethod(methods, hasEstimate);
 					if (Math.abs(totalPurchasing - totalMass) > 0.001) {
 						stdItem.purchasingMass = roundQuantity(totalPurchasing);
 					}

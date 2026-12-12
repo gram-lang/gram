@@ -27,7 +27,7 @@
       "qty": 1,
       "normalizedMass": 500,
       "isEstimate": true,
-      "conversionMethod": "estimate"
+      "conversionMethod": "unit_weight"
     }
   ],
   "cookware": [],
