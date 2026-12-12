@@ -160,9 +160,34 @@ const { factor } = resolveScaleFactor(compiled, { type: 'target', id: 'flour', q
 const scaled = applyScale(compiled, factor);
 ```
 
-`resolveScaleFactor` throws a typed subclass of `ScaleError` (carrying a specific `.code`) when the request cannot be resolved: `InvalidFactorError` (non-positive factor or infinite quantity), `IngredientNotFoundError`, `NestedOnlyTargetError` (ingredient only used inside a sub-recipe), `AlternativeTargetError` (ingredient inside an alternative group `@a|@b`), `FixedIngredientError` (fixed `@=` or non-numeric quantity), `RelativeTargetError` (percentage-derived quantity `%`), `AmbiguousMultiUnitError` (incompatible units across recipe), `NonNumericTargetError`, `UnitMismatchError`.
+`resolveScaleFactor` throws a typed subclass of `ScaleError` (carrying a specific `.code` and a user-facing `.message`) when the request cannot be resolved:
 
-The `applyScale` function is pure: it never mutates its input. The same `CompilationResult` can be scaled repeatedly without drift. It guarantees the mathematical invariant: `applyScale(compile(ast), factor) ≡ compile(ast, { scaleFactor: factor })`.
+| Error code | Subclass | Why it is rejected |
+| :--- | :--- | :--- |
+| `INGREDIENT_NOT_FOUND` | `IngredientNotFoundError` | No ingredient with that id in the shopping list (includes a "did you mean" suggestion) |
+| `NESTED_ONLY_TARGET` | `NestedOnlyTargetError` | Ingredient only exists inside a composite or sub-recipe's `usage[]` (scale the parent instead) |
+| `ALTERNATIVE_TARGET` | `AlternativeTargetError` | Ingredient is one option inside an alternative group (`@a\|@b`) |
+| `FIXED_INGREDIENT` | `FixedIngredientError` | Marked `@=` or a non-numeric `TextQuantity` such as "a pinch" |
+| `RELATIVE_TARGET` | `RelativeTargetError` | Quantity is formula-derived (`70% @&flour`); scale the referenced target instead |
+| `AMBIGUOUS_MULTI_UNIT` | `AmbiguousMultiUnitError` | Same ingredient appears in two incompatible units across the recipe |
+| `NON_NUMERIC_TARGET` | `NonNumericTargetError` | Target ingredient has no numeric quantity to divide by |
+| `UNIT_MISMATCH` | `UnitMismatchError` | Units belong to different families (mass vs. volume) and no density could be resolved |
+| `INVALID_FACTOR` | `InvalidFactorError` | Non-positive, non-finite, or zero-quantity reference |
+
+#### Unit conversion and density injection
+
+`@gram-lang/kitchen` has no dependency on densities, ingredient databases, or `UNIT_CONVERSIONS`. Without a `convertUnit` callback, `resolveScaleFactor` only accepts exact unit matches after alias normalization (such as `"gram"` to `"g"`). To bridge mass and volume (such as `flour=1L` against a recipe written in `g`), resolve the ingredient's density once with `resolveIngredientDensity(id, database, overrides)` from `@gram-lang/analyzer` and bind it into a 3-argument closure around `@gram-lang/analyzer`'s `convertUnit(value, fromUnit, toUnit, density?)`.
+
+#### Immutability and frontend integration
+
+`applyScale` is pure: it clones the input with `structuredClone` before mutating anything and returns a new `CompilationResult` carrying an explicit `scaleFactor` field (default `1`). `compile()` also clones the AST's `meta` object defensively, so scaling never mutates a cached AST. It guarantees the invariant `applyScale(compile(ast), factor) ≡ compile(ast, { scaleFactor: factor })`.
+
+Scaled quantities are rounded via `roundQuantity` from `@gram-lang/i18n` (two decimals, never fewer than two significant digits, so `0.02 kg` divided by 10 stays `0.002 kg`). Ratios with units are re-resolved via `resolveRatios` after targets are scaled, and proportional times trigger a schedule and metrics recomputation while preserving the original unscaled compiler warnings.
+
+In an interactive UI (such as a portions slider):
+1. Compile once with `compile()` (and optionally `analyze()` for mass or baker's percentage data) and keep the unscaled `CompilationResult`.
+2. Build a `ScaleRequest` from user input and call `resolveScaleFactor(compiled, request, convertUnit?)`, catching `ScaleError` to branch on `.code`.
+3. Call `applyScale(compiled, resolution.factor)` on the original `compiled` object, never on an already-scaled result.
 
 ## Shopping list & scheduling (low-level)
 

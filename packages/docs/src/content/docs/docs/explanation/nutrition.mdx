@@ -5,85 +5,68 @@ description: "How Gram estimates recipe nutrition from ingredient data, with tra
 
 import { Steps, LinkCard, CardGrid } from '@astrojs/starlight/components';
 
-The `@gram-lang/analyzer` is capable of automatically computing the macronutrient and micronutrient profile of any recipe.
+Gram can automatically compute the macronutrient and micronutrient profile of any recipe from your ingredient database.
 
-However, because nutritional data is sensitive and impacts dietary choices, Gram takes a **strict, mathematically conservative approach** to estimating nutrition. This page explains that logic.
+Because nutritional data informs dietary choices, Gram takes a **strict, conservative approach** to estimating nutrition: it never invents missing values and always shows how complete an estimate is.
 
 ## The calculation flow
 
 <Steps>
 
-1. **Mass standardization**: Before any nutritional calculation can occur, the analyzer converts every ingredient in the recipe into a standard mass in grams (see [Mass standardization](/docs/explanation/mass-and-yield)).
-2. **Database lookup**: The analyzer queries your `ingredients.yaml` database for the `nutrition` block of each ingredient. Database values must always represent the nutrients **per 100g** of the raw ingredient.
-3. **Proportional scaling**: The analyzer scales the per-100g database values to match the actual mass used in the recipe.
-4. **Aggregation**: The scaled values for all ingredients are summed to calculate the total recipe nutrition.
-5. **Serving bases**: The total recipe nutrition is then expressed on the bases a cook actually reads. If the recipe's frontmatter defines `portions: 4`, it is divided by 4 to give `perPortion`. It is also divided by the mass it was computed from to give `per100g`, which needs no `portions` at all so an unportioned recipe still gets a standardized figure.
+1. **Mass standardization**: Gram converts every ingredient in the recipe into a standard mass in grams (see [Mass standardization](/docs/explanation/mass-and-yield)).
+2. **Database lookup**: Gram reads the `nutrition` block for each ingredient from `ingredients.yaml`. Database values always represent nutrients **per 100 g** of the raw ingredient.
+3. **Proportional scaling**: Per-100 g values are scaled to match the actual mass used in the recipe.
+4. **Aggregation**: All scaled ingredient values are summed into the recipe's total nutrition.
+5. **Serving bases**: Total nutrition is expressed per portion (when `portions` is set in frontmatter) and per 100 g of the raw mixture, so even an unportioned recipe gets a standardized figure.
 </Steps>
 
 ## Transparent partial data reporting
 
-The most important philosophy of Gram's nutritional engine is: **never hide the estimate, but never let the user mistake it for the truth.**
+Gram follows one rule for nutrition: **never hide the estimate, and never let the reader mistake an incomplete estimate for a complete total.**
 
-If you are cooking a meal with 10 ingredients, and only 9 of them have nutritional data in your database, silently displaying the sum of those 9 ingredients would risk being read as a complete, precise total when it actually understates the real caloric content.
+If a recipe has 10 ingredients and only 9 have nutrition data in your database, displaying the sum of those 9 silently would understate the real caloric content. Instead, Gram surfaces the total alongside the signals needed to judge its reliability:
 
-Rather than withholding the total outright, Gram surfaces it alongside the information needed to judge its reliability:
-- The `total` (and `perPortion`, if `portions` is set, and `per100g`) is always computed and returned from whatever data is available; it is never blanked out.
-- A `coverage` ratio is always included (e.g. `0.9` for "90% of ingredients have data"), computed as the share of mass-bearing ingredients that had a `nutrition` block.
-- A `warnings` list flags exactly which ingredients are missing from the database, missing their `nutrition` block, or have an unresolvable mass, so the gap is attributable rather than a vague caveat.
-
-The reference HTML renderer reflects this directly: it always shows the nutrition panel whenever there is any data (or any warning) to show, with a `Coverage: X%` badge next to it. This gives the cook a useful number immediately, while making it clear at a glance how much of the recipe that number actually accounts for, rather than replacing a "90% accurate estimate" with nothing at all.
+- **Totals stay visible**: total, per-portion (when `portions` is set), and per-100 g values are always computed from whatever data is available rather than blanked out.
+- **Coverage percentage**: a coverage indicator (for example `Coverage: 90%`) shows the share of weighed ingredients that had nutrition data.
+- **Specific warnings**: Gram lists exactly which ingredients are missing from the database, missing a `nutrition` block, or lacking a resolvable mass, so every gap can be traced and fixed.
 
 ## What "per 100 g" means here
 
-Gram models **no cooking loss**. There is no evaporation, no reduction, and no bake loss: the `yield` field in the ingredient database is about trimming waste (peels, stems, bones), not about what happens in the pan.
+Gram models **no cooking loss**. There is no evaporation, no reduction, and no bake loss: the `yield` field in `ingredients.yaml` accounts for trimming waste (peels, stems, bones), not what happens in the pan.
 
-So `per100g` means *per 100 g of the raw assembled mixture*: the sum of the ingredient masses that actually contributed macros. For a stew that reduces by a third or a loaf that bakes off 12% of its water, that understates the finished dish against the label on a supermarket product.
+Per-100 g values therefore describe *100 g of the raw assembled mixture*: the sum of the ingredient masses that contributed nutrients. For a stew that reduces by a third or a loaf that bakes off 12% of its water, that understates the finished dish compared to a packaged supermarket label.
 
-Rather than hide that, the analyzer reports the denominator it used. For a bread dough:
+Rather than hide that denominator, Gram displays the reference weight alongside the per-100 g figures. For a dough with `@flour{500 g}` and `@water{330 ml}`, water is converted from volume using its density, giving a reference weight of `~830 g`. The prefix reflects how reliable that weight is:
 
-```gram id="dough"
-Mix @flour{500 g} and @water{330 ml}.
-```
+- **Exact (`830 g`)**: every ingredient was weighed directly in grams or kilograms.
+- **Estimated (`~830 g`)**: at least one mass came from a density or unit weight, so the reference weight is approximate.
+- **Incomplete (`>830 g`)**: at least one mass could not be resolved at all, so the reference weight is a **lower bound** and the per-100 g density is an **over**-estimate rather than an under-estimate.
 
-```json from="dough" stage="analyzed" path="metrics.nutrition"
-"basis": { "mass": 830, "massStatus": "estimated" }
-```
+The reference weight only counts ingredients that contributed nutrition data, not the recipe's entire raw weight (an ingredient with a known weight but no nutrition data has mass without calories, and including it in the denominator would artificially dilute the per-100 g values). Views spell out the difference directly:
 
-`massStatus` is the same three-way signal the mass metrics use, and it changes how the figure should be read:
-
-- `precise`: every ingredient's mass was known exactly.
-- `estimated`: some masses came from a density or a unit weight, so the denominator is approximate. Renderers show it as `~830 g`.
-- `incomplete`: some mass couldn't be resolved at all, so the denominator is a **lower bound** and the density is therefore an **over**-estimate, not an under-estimate. Renderers show it as `>830 g`.
-
-The denominator is the mass of the ingredients that contributed macros, not the recipe's `totalMass`. Those two can legitimately differ (an ingredient with a known weight but no nutrition data has mass but no calories), and dividing one by the other would silently understate the density in that case.
-
-Renderers say which of the two they mean, because at full coverage the denominator *is* the recipe's raw weight and at partial coverage it isn't:
-
-- `coverage` is 1 → "Based on 830 g of ingredients, before cooking"
-- `coverage` is below 1 → "Based on the 830 g with nutrition data, before cooking"
-
-The second wording is what stops a 830 g figure from reading as the weight of a recipe that actually weighs more.
+- At 100% coverage: *"Based on 830 g of ingredients, before cooking"*
+- Below 100% coverage: *"Based on the 830 g with nutrition data, before cooking"*
 
 ## Where the numbers come from
 
-Gram doesn't ship a reference nutrition/density database: these values are specific to each product, region, and country, so only you can really vouch for what's actually in your kitchen. `gram db enrich` can propose values via AI, but every proposal goes through an interactive review before it's written, and anything accepted without editing is tagged `# [LLM]` in `ingredients.yaml` so it stays visibly unverified.
+Gram does not ship a bundled nutrition or density database: values vary by product, brand, and country, so only you can vouch for what is in your kitchen. `gram db enrich` can propose values with AI, but every proposal goes through an interactive review before being saved, and anything accepted without editing is tagged `# [LLM]` in `ingredients.yaml` so it stays visibly unverified.
 
-For an in-depth look at the design decisions and reasons behind abandoning bundled reference tables like CIQUAL or the USDA, read the dedicated devlog: [Why Gram generates your ingredient database instead of bundling one](/blog/2026-08-16-why-gram-generates-database).
+For the design background behind generating a personal database instead of bundling CIQUAL or USDA tables, read [Why Gram generates your ingredient database instead of bundling one](/blog/2026-08-16-why-gram-generates-database).
 
 ## Handling modifiers
 
-Gram's syntax modifiers impact nutritional calculations in specific ways:
+Recipe modifiers affect nutritional calculations in specific ways:
 
-- **Optional ingredients (`?`)**: Ingredients marked as optional (e.g., `@?whipped cream`) are **excluded** from the base nutritional totals. The analyzer assumes the most conservative dietary baseline.
-- **Alternatives (`|`)**: When a recipe provides alternatives (e.g., `@butter{50g} | @oil{40g}`), the analyzer only calculates the nutrition for the **first (preferred) option**. It does not average them.
-- **Composite ingredients (`<@`)**: The nutrition of a composite ingredient is calculated purely from its children, each looked up independently in the database by its own id (e.g., `lemon juice` and `lemon zest` are two distinct entries with different macros). There is no fallback to the parent's own nutritional data: if a child ingredient has no `nutrition` block, it is treated the same as any other missing ingredient, contributing to the `MISSING_MACROS` warning and lowering `coverage`, rather than being estimated from the parent.
+- **Optional ingredients (`?`)**: ingredients marked optional (such as `@?whipped cream`) are **excluded** from base nutritional totals.
+- **Alternatives (`|`)**: when a recipe offers alternatives (such as `@butter{50g} | @oil{40g}`), Gram calculates nutrition for the **first (preferred) option** rather than averaging them.
+- **Composite ingredients (`<@`)**: nutrition is calculated strictly from the child ingredients, each looked up independently in the database (for example `lemon juice` and `lemon zest` have distinct macros). There is no fallback to the parent's own nutrition block: if a child has no nutrition data, it triggers a missing-nutrition warning and lowers coverage rather than being estimated from the parent.
 
 ## Related resources
 
 <CardGrid>
   <LinkCard
     title="Mass standardization & yield"
-    description="Understand how the analyzer standardizes raw ingredient quantities into grams before computing macros."
+    description="Understand how Gram standardizes raw ingredient quantities into grams before computing macros."
     href="/docs/explanation/mass-and-yield/"
   />
   <LinkCard
@@ -93,7 +76,7 @@ Gram's syntax modifiers impact nutritional calculations in specific ways:
   />
   <LinkCard
     title="Analyzer API reference"
-    description="Inspect nutritional profile types, coverage ratios, and analyzer diagnostics."
+    description="Inspect nutritional profile JSON fields, coverage ratios, and analyzer diagnostics."
     href="/docs/reference/api/analyzer/"
   />
 </CardGrid>

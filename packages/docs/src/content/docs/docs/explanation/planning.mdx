@@ -16,7 +16,7 @@ To understand how Gram handles time, consider three distinct dimensions:
 | Concept | Role | Changed by planning choices? |
 |---|---|---|
 | **Ingredients** | The raw materials required by each section and the consolidated shopping list. | No |
-| **Mise en place** | Upfront preparation work: measuring, washing, peeling, chopping. Each section reports its estimated cost (`miseEnPlace`). | No |
+| **Mise en place** | Upfront preparation work: measuring, washing, peeling, chopping. Each section reports its estimated preparation time. | No |
 | **Planning** | The chronological layout of tasks: relative timeline, total duration, and the run sheet. | **Yes**, this is the only dimension modified. |
 
 Gram automatically derives these aspects directly from your recipe markup. No manual calculations are needed.
@@ -51,7 +51,7 @@ Preparation for each section is placed as close as possible to its execution. Wh
 
 ```mermaid
 gantt
-    title By section — Masked time execution (1 h 00)
+    title By section: masked time execution (1 h 00)
     dateFormat  HH:mm
     axisFormat %H:%M
     todayMarker off
@@ -75,7 +75,7 @@ All measuring and chopping of raw ingredients takes place before starting any co
 
 ```mermaid
 gantt
-    title Upfront — Grouped preparation (1 h 03)
+    title Upfront: grouped preparation (1 h 03)
     dateFormat  HH:mm
     axisFormat %H:%M
     todayMarker off
@@ -111,9 +111,8 @@ Gram enforces a strict rule: a recipe contains no presentation flags or rigid sc
 | **CLI** (`gram view`, `plan`, `export`, `print`) | `--mise-en-place <per-section\|upfront\|per-day>` | `--rests <shortest\|balanced\|longest>` |
 | **VS Code** | Setting `gram.miseEnPlace` | Setting `gram.rests` |
 | **Playground** | "Mise en place" selector | "Rests" selector |
-| **Renderer** (`@gram-lang/renderer`) | Option `miseEnPlace` | Option `rests` |
 
-In compiled JSON, `schedule` contains the default timeline (by section, shortest rests). Alternative schedules are calculated on the fly from `tasks` using `@gram-lang/scheduler`'s pure `layout()` function, without recompiling the recipe.
+Switching modes or rest strategies never requires editing or recompiling the recipe. For the underlying task graph and programmatic API, see [The scheduling engine](/docs/explanation/engine/scheduler/) and the [Scheduler API reference](/docs/reference/api/scheduler/).
 
 ## Passive timers and elasticity
 
@@ -178,7 +177,7 @@ Day D    ▮ ~ 5 min       Serve
 When multiple sections occur on the same day, anchor only the last one (`## Tart ~{-1d}`). Preceding sections attach to it cleanly without timeline conflicts.
 :::
 
-Each working day fits within a theoretical 24-hour window. If an excessively long passive wait pushes active steps further back beyond this window, Gram emits a `DAY_OVERFLOW` compiler warning and suggests anchoring the section one day earlier (`~{-2d}`).
+Each working day fits within a theoretical 24-hour window. If an excessively long passive wait pushes active steps further back beyond this window, Gram emits a warning and suggests anchoring the section one day earlier (`~{-2d}`).
 
 ## Real-time calendar planning
 
@@ -250,19 +249,21 @@ Calendar projection provides all the operational data needed during cooking. The
 - **Passive waiting threads (`┆`)**: unattended tasks (baking, chilling, fermentation) progressing while you step out of the kitchen.
 - **Detailed mise en place**: for each visit, ingredients to measure, preparations to retrieve, and cookware to set up.
 
-Without a target serving time (`gram plan recipe.gram`), Gram outputs a relative countdown (`D-2`, `D-1`, `Day D`) showing estimated durations per day and the earliest possible tasting time (`earliestServe`) starting immediately. Margins and calendar adjustments only apply when a target serving time is set.
+Without a target serving time (`gram plan recipe.gram`), Gram outputs a relative countdown (`D-2`, `D-1`, `Day D`) showing estimated durations per day and the earliest possible serving time if you start immediately. Margins and calendar adjustments only apply when a target serving time is set.
 
 ### Diagnostics and unresolved constraints
 
-When real-world constraints cannot be met (availability too narrow, or a fixed timer forcing overnight work), Gram presents them under a **"To fix"** header:
+When real-world constraints cannot be met (availability too narrow, or a fixed timer forcing overnight work), Gram lists them under a **"To fix"** header:
 
-| Diagnostic | Meaning | Recommended action |
+| Situation | Meaning | Recommended action |
 |---|---|---|
-| `ACTIVE_OUTSIDE_AVAILABILITY` | Active work lands outside available hours, with no elastic timer capable of shifting it. | Expand availability windows or widen the elastic timer range. |
-| `ACTIVE_BLOCK_EXCEEDS_AVAILABILITY` | An unbroken active task block is longer than your largest availability window. | Lengthen available cooking hours to fit the uninterrupted task. |
-| `DAY_MISMATCH` | A task landed on a different date than intended (for example, unanchored work pushed to the day before). | Informational: the schedule remains valid, or explicitly anchor the section if desired. |
-| `START_IN_PAST` | The first step would have needed to start before the current time. | Push the serving time later or shorten waiting times. |
-| `MULTI_RECIPE_UNSUPPORTED` | Multiple recipes were supplied together; only the first was planned. | Plan recipes individually. |
+| **Active work outside available hours** | Active work lands outside available hours, with no elastic timer capable of shifting it. | Expand availability windows or widen the elastic timer range. |
+| **Uninterrupted work exceeds window** | An unbroken active task block is longer than your largest availability window. | Lengthen available cooking hours to fit the uninterrupted task. |
+| **Shifted to another day** | A task landed on a different date than intended (for example, unanchored work pushed to the day before). | Informational: the schedule remains valid, or explicitly anchor the section if desired. |
+| **Start time in the past** | The first step would have needed to start before the current time. | Push the serving time later or shorten waiting times. |
+| **Multiple recipes provided** | Multiple recipes were supplied together; only the first was planned. | Plan recipes individually. |
+
+For the corresponding machine-readable diagnostic codes, see the [Scheduler API reference](/docs/reference/api/scheduler/).
 
 :::note[Planning diagnostics vs compilation errors]
 These diagnostics depend strictly on **your calendar constraints**: they do not represent syntax or compilation errors in your `.gram` recipe file.

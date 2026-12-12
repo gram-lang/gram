@@ -16,7 +16,7 @@ Pour bien comprendre comment Gram articule le temps, trois aspects s'articulent 
 | Notion | Rôle | Modifié par la planification ? |
 |---|---|---|
 | **Ingrédients** | La matière première requise par chaque section et la liste de courses consolidée. | Non |
-| **Mise en place** | Le travail de préparation amont : peser, laver, éplucher, découper. Chaque section annonce son coût estimé (`miseEnPlace`). | Non |
+| **Mise en place** | Le travail de préparation amont : peser, laver, éplucher, découper. Chaque section annonce son temps de préparation estimé. | Non |
 | **Planning** | La disposition temporelle des tâches : chronologie relative, durée totale et plan de marche. | **Oui**, c'est l'unique dimension modifiée. |
 
 Gram déduit automatiquement ces éléments à partir de votre code source. Vous n'avez rien à recalculer manuellement.
@@ -51,7 +51,7 @@ La préparation de chaque section se place au plus près de son exécution. Dès
 
 ```mermaid
 gantt
-    title Par section — Temps masqué optimisé (1 h 00)
+    title Par section : temps masqué (1 h 00)
     dateFormat  HH:mm
     axisFormat %H:%M
     todayMarker off
@@ -75,7 +75,7 @@ L'ensemble des pesées et découpes des ingrédients bruts est regroupé avant d
 
 ```mermaid
 gantt
-    title Tout au début — Préparation groupée (1 h 03)
+    title Tout au début : préparation groupée (1 h 03)
     dateFormat  HH:mm
     axisFormat %H:%M
     todayMarker off
@@ -111,9 +111,8 @@ Gram applique une règle stricte : la recette ne contient aucune consigne d'affi
 | **CLI** (`gram view`, `plan`, `export`, `print`) | `--mise-en-place <per-section\|upfront\|per-day>` | `--rests <shortest\|balanced\|longest>` |
 | **VS Code** | Réglage `gram.miseEnPlace` | Réglage `gram.rests` |
 | **Playground** | Sélecteur « Mise en place » | Sélecteur « Repos » |
-| **Renderer** (`@gram-lang/renderer`) | Option `miseEnPlace` | Option `rests` |
 
-Dans le JSON compilé, `schedule` contient l'ordonnancement par défaut (par section, repos au plus court). Toute variante est calculée à la volée à partir de `tasks` via la fonction pure `layout()` de `@gram-lang/scheduler`, sans nécessiter de recompiler la recette.
+Changer de mode ou de stratégie de repos ne demande jamais de modifier ni de recompiler la recette. Pour le graphe de tâches et l'API sous-jacents, consultez [Le moteur d'ordonnancement](/fr/docs/explanation/engine/scheduler/) et la [référence de l'API scheduler](/fr/docs/reference/api/scheduler/).
 
 ## Fourchettes de repos et élasticité
 
@@ -178,7 +177,7 @@ Jour J   ▮ ~ 5 min       Service
 Lorsque plusieurs sections se suivent au cours de la même journée, ancrez uniquement la dernière (`## Tarte ~{-1d}`). Les sections précédentes s'y rattachent naturellement sans risque de conflit.
 :::
 
-Chaque journée de travail s'inscrit dans une fenêtre théorique de 24 heures. Si une très longue attente passive repousse les étapes actives d'une journée en amont de cette fenêtre, Gram émet l'avertissement de compilation `DAY_OVERFLOW` et conseille d'ancrer la section un jour plus tôt (`~{-2d}`).
+Chaque journée de travail s'inscrit dans une fenêtre théorique de 24 heures. Si une très longue attente passive repousse les étapes actives d'une journée en amont de cette fenêtre, Gram émet un avertissement et conseille d'ancrer la section un jour plus tôt (`~{-2d}`).
 
 ## Projection en heures réelles
 
@@ -250,19 +249,21 @@ La projection calendaire produit toutes les données nécessaires à l'action en
 - **Fils passifs d'attente (`┆`)** : les cuissons ou repos qui se poursuivent sans vous pendant que vous quittez la cuisine.
 - **Mise en place détaillée** : pour chaque passage, les ingrédients à peser, les préparations à sortir du réfrigérateur et le matériel requis.
 
-Sans heure de service (`gram plan recette.gram`), Gram génère un plan de marche relatif sous forme de compte à rebours (`J-2`, `J-1`, `Jour J`) avec les durées estimées par journée et l'heure de dégustation la plus précoce (`earliestServe`) si vous démarrez immédiatement. Les marges et ajustements horaires n'interviennent que lorsque vous fixez une heure de service.
+Sans heure de service (`gram plan recette.gram`), Gram génère un plan de marche relatif sous forme de compte à rebours (`J-2`, `J-1`, `Jour J`) avec les durées estimées par journée et l'heure de service la plus précoce si vous démarrez immédiatement. Les marges et ajustements horaires n'interviennent que lorsque vous fixez une heure de service.
 
 ### Diagnostics et contraintes non résolues
 
-Lorsque des contraintes réelles ne peuvent pas être satisfaites (disponibilités trop restreintes, durée d'attente fixe imposant du travail nocturne), Gram ne dissimule rien. Il affiche les alertes dans un bloc **« À régler »** :
+Lorsque des contraintes réelles ne peuvent pas être satisfaites (disponibilités trop restreintes, durée d'attente fixe imposant du travail nocturne), Gram les affiche dans un bloc **« À régler »** :
 
-| Diagnostic | Signification | Piste de résolution |
+| Situation | Signification | Piste de résolution |
 |---|---|---|
-| `ACTIVE_OUTSIDE_AVAILABILITY` | Du travail actif tombe hors de vos plages disponibles sans qu'aucun repos ne puisse être ajusté. | Élargir vos disponibilités ou assouplir la fourchette de repos. |
-| `ACTIVE_BLOCK_EXCEEDS_AVAILABILITY` | Un bloc de travail continu dépasse la taille de votre plage de disponibilité. | Prolonger votre plage de disponibilité pour accueillir ce geste ininterruptible. |
-| `DAY_MISMATCH` | Un travail a été décalé sur une autre date calendaire que celle prévue (par exemple du travail sans ancre glissé à la veille). | Informatif : le plan reste valide, ou ancrez explicitement la section si souhaité. |
-| `START_IN_PAST` | La première étape aurait dû débuter avant l'instant présent. | Décaler l'heure de service ou raccourcir les repos. |
-| `MULTI_RECIPE_UNSUPPORTED` | Plusieurs recettes ont été fournies simultanément ; seule la première est planifiée. | Planifier les recettes individuellement. |
+| **Travail actif hors disponibilités** | Du travail actif tombe hors de vos plages disponibles sans qu'aucun repos ne puisse être ajusté. | Élargir vos disponibilités ou assouplir la fourchette de repos. |
+| **Bloc continu trop long** | Un bloc de travail continu dépasse la taille de votre plage de disponibilité. | Prolonger votre plage de disponibilité pour accueillir ce geste ininterruptible. |
+| **Décalé sur un autre jour** | Un travail a été décalé sur une autre date calendaire que celle prévue (par exemple du travail sans ancre glissé à la veille). | Informatif : le plan reste valide, ou ancrez explicitement la section si souhaité. |
+| **Départ dans le passé** | La première étape aurait dû débuter avant l'instant présent. | Décaler l'heure de service ou raccourcir les repos. |
+| **Plusieurs recettes fournies** | Plusieurs recettes ont été fournies simultanément ; seule la première est planifiée. | Planifier les recettes individuellement. |
+
+Pour les codes de diagnostic correspondants dans l'API, consultez la [référence de l'API scheduler](/fr/docs/reference/api/scheduler/).
 
 :::note[Alertes de planning vs erreurs de recette]
 Ces diagnostics dépendent uniquement de **votre contexte calendaire** : ils n'indiquent aucune erreur dans le fichier `.gram` de la recette.

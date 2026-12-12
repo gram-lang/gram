@@ -78,7 +78,7 @@ Initialise un projet Gram dans le dossier courant :
 Vérifie sur npm si une version plus récente de `@gram-lang/cli` existe et demande confirmation avant d'exécuter `npm install -g @gram-lang/cli@latest`. Interroge toujours le registre directement, indépendamment de la vérification passive.
 
 #### `gram check [motif]`
-Vérifie vos fichiers `.gram` avec les mêmes diagnostics que le [serveur de langage](/fr/docs/reference/tooling/language-server/) : erreurs de syntaxe, erreurs de structure (références introuvables, cycles), avertissements du compilateur et d'écriture ([référence des avertissements](/fr/docs/reference/api/warnings/)), et ingrédients absents de la base.
+Vérifie vos fichiers `.gram` avec les mêmes diagnostics que le [serveur de langage](/fr/docs/reference/tooling/language-server/) : erreurs de syntaxe et de structure, avertissements du compilateur et d'écriture ([référence des avertissements](/fr/docs/reference/api/warnings/)), et ingrédients absents de la base.
 
 ```bash
 gram check                                # Tous les fichiers .gram du projet
@@ -88,86 +88,12 @@ gram check --format json > rapport.json   # Rapport structuré (CI, scripts, IA)
 gram check --fix                          # Applique les correctifs sûrs, puis signale le reste
 ```
 
-- **Dossiers en argument** : un chemin de dossier s'étend récursivement (`recettes/` = `recettes/**/*.gram`), comme dans `format`, `build`, `shop` et `db sync`.
-- **Format des diagnostics** : `ligne:colonne`, message et code (`-` pour tout le fichier). Un problème dans un module `@use` s'affiche sur la ligne `@use` avec un renvoi (`↳ see bases/pate.gram:3:5`).
-- **Base d'ingrédients** : utilise `--db`, `database:` dans `.gram/config.yaml` ou `.gram/ingredients.yaml` pour signaler `UNKNOWN_INGREDIENT` (avec le nom le plus proche), `MISSING_INGREDIENT`, `MISSING_MACROS` et `UNKNOWN_MASS`. `--skip-db` ignore la base.
-- **Règles de lint** : respecte la configuration `lint:` du projet et les commentaires `// gram-ignore` ([Configurer le lint](/fr/docs/reference/api/warnings/#configurer-le-lint)).
-- **Code de sortie** : `1` sur erreur uniquement. `--strict` fait aussi échouer sur `warning` et `info` (jamais sur `hint`).
-- **`--fix`** : applique sur place les correctifs préférés sans ambiguïté (`isPreferred` : `15%min`, composite espacé, `oz` après volume, `&farine` pour un ingrédient brut, clé de frontmatter dépréciée, ligne vide manquante entre deux étapes), sur 5 passes au plus, puis affiche `N fixes applied, M remaining` sous le rapport restant.
-  - Ne modifie jamais les modules `@use` ni `ingredients.yaml`, ne crée aucun fichier, ne renomme jamais un ingrédient inconnu et n'écrit chaque fichier qu'une fois s'il a changé.
-  - Respecte `lint.rules` et `// gram-ignore` ; le code de sortie reflète les diagnostics restants.
+- **Dossiers en argument** : un chemin de dossier s'étend récursivement (`recettes/` = `recettes/**/*.gram`), comme dans `format`, `build`, `shop` et `db sync`. Un problème dans un module `@use` s'affiche sur la ligne `@use` avec un renvoi (`↳ see bases/pate.gram:3:5`).
+- **Base et règles de lint** : vérifie via `--db`, `database:` dans `.gram/config.yaml` ou `.gram/ingredients.yaml` (`--skip-db` ignore la base), et respecte `lint:` et `// gram-ignore` ([Configurer le lint](/fr/docs/reference/api/warnings/#configurer-le-lint)).
+- **Code de sortie** : `1` sur erreur uniquement ; `--strict` fait aussi échouer sur `warning` et `info` (jamais sur `hint`).
+- **`--fix`** : applique sur place les correctifs préférés sans ambiguïté (5 passes au plus, en respectant `lint.rules` et `// gram-ignore`), ne touche jamais aux imports `@use` ni à `ingredients.yaml`, et affiche les diagnostics restants.
+- **`--format json`** : écrit un unique rapport `{ version: 1, files, diagnostics }` sur `stdout` (tout autre message part sur `stderr`), adapté à la CI (`npx @gram-lang/cli check --strict --format json`) ou aux scripts. Chaque entrée `files[]` porte `file`, `uri` et `fixed` (avec `--fix`) ; chaque diagnostic porte `file`, `uri`, les positions UTF-16 à partir de 1 (`line`, `col`, `endLine`, `endCol`, `loc`), `code`, `severity`, `message`, `docUrl`, et optionnellement `data`, `deprecated`, `related[]` et `fixes[]`.
 - Options : `--db <chemin>`, `--skip-db`, `--strict`, `--stock <spécificateurs>`, `--fix`, `--format <text|json>`.
-
-##### Rapport JSON
-
-`--format json` écrit un seul document JSON sur `stdout` (tout autre message part sur `stderr`), avec le même code de sortie qu'en texte. Si aucun fichier ne correspond, un rapport vide est écrit et la commande échoue. Avec `--fix`, `files[].fixed` indique le nombre de correctifs par fichier et `diagnostics` liste ce qui reste.
-
-```json check="off" reason="gram check report: CLI output, not checked from the docs"
-{
-  "version": 1,
-  "files": [{ "file": "brioche.gram", "uri": "file:///home/moi/recettes/brioche.gram" }],
-  "diagnostics": [
-    {
-      "file": "brioche.gram",
-      "line": 12,
-      "col": 10,
-      "endLine": 12,
-      "endCol": 19,
-      "code": "INVALID_DURATION",
-      "severity": "warning",
-      "message": "Timer duration \"15%min\" is not read: […] Did you mean ~{15 min}? […]",
-      "uri": "file:///home/moi/recettes/brioche.gram",
-      "loc": { "start": 231, "end": 240 },
-      "data": { "suggestion": "15 min" },
-      "docUrl": "https://gram-lang.org/docs/reference/api/warnings/#invalid_duration",
-      "fixes": [
-        {
-          "title": "Replace with {15 min}",
-          "edits": [
-            {
-              "kind": "patch",
-              "uri": "file:///home/moi/recettes/brioche.gram",
-              "patches": [{ "start": 233, "end": 239, "replacement": "15 min" }]
-            }
-          ],
-          "isPreferred": true
-        }
-      ]
-    }
-  ]
-}
-```
-
-| Champ | Contenu |
-| --- | --- |
-| `version` | `1` (un champ ajouté garde `1` ; un changement cassant passe à `2`). |
-| `files[]` | Fichiers vérifiés dans l'ordre : `file` relatif (avec `/`), `uri` (`file://`) et `fixed` (avec `--fix` uniquement). |
-| `diagnostics[]` | Diagnostics regroupés par fichier, dans l'ordre du texte. |
-| `file`, `uri` | Fichier vérifié dans lequel le diagnostic est signalé. |
-| `line`, `col`, `endLine`, `endCol` | Positions à partir de 1 en unités UTF-16 (absentes pour un diagnostic de fichier entier). |
-| `code`, `docUrl` | Code du diagnostic et lien vers la [référence des avertissements](/fr/docs/reference/api/warnings/). |
-| `severity` | `error`, `warning`, `info` ou `hint` après `lint.rules` (`--strict` ne change que le code de sortie). |
-| `message`, `loc`, `data`, `deprecated` | Message en anglais, offsets UTF-16 `{ start, end }`, métadonnées structurées et `true` pour les formes dépréciées. |
-| `related[]` | Position réelle dans un module `@use` (`file`, `line`, `col`, `endLine`, `endCol`, `uri`, `loc`, `message`). |
-| `fixes[]` | Correctifs proposés : `title`, `isPreferred` et `edits` (`patch` ou `createFile`). |
-
-##### En intégration continue
-
-```yaml
-# .forgejo/workflows/recettes.yaml (même syntaxe que GitHub Actions)
-on: [push, pull_request]
-jobs:
-  check:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-      - run: npx @gram-lang/cli check --strict --format json > gram-check.json
-      - if: failure()
-        run: jq -r '.diagnostics[] | "\(.file):\(.line // 1):\(.col // 1) \(.code) \(.message)"' gram-check.json
-```
 
 #### `gram build [motif]`
 Compile vos fichiers `.gram` en JSON minifié (avec calcul nutritionnel et standardisation des masses si une base est présente).
