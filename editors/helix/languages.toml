@@ -21,4 +21,4 @@ config = { views = false }
 #   cp ~/.config/helix/runtime/grammars/sources/gram/queries/helix/*.scm ~/.config/helix/runtime/queries/gram/
 [[grammar]]
 name = "gram"
-source = { git = "https://github.com/gram-lang/tree-sitter-gram", rev = "f5555570fb7234305d3bbc0b8eeee14338a0db2b" } # v0.1.1
+source = { git = "https://github.com/gram-lang/tree-sitter-gram", rev = "f17dbe78f9e8cd3b86f4b26cf5c2428fcd7a7af2" } # v0.1.2
