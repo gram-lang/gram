@@ -63,7 +63,7 @@ Analyzer computation settings (all enabled by default; pass `--no-<flag>` to dis
 - **`--nutrition-basis`** (alias `--nutrition`): selects the displayed basis (`auto` shows per 100 g and per portion side by side; see [Nutritional estimation](/docs/explanation/nutrition)).
 - **`--step-quantities`** (alias `--no-step-qty` for `hide`): shows or hides inline quantities inside step prose; section ingredient lists always show them.
 - **`--clock`**: formats run-sheet times as `12h` (`1:00 PM`), `24h` (`13:00`), or `auto` (reads project/global `clock`, else system locale region from `LC_ALL` / `LC_TIME` / `LANG`; regionless locales like `C` or `en` use 24h). Does not affect JSON or UTC iCalendar output.
-- **`--temperature-unit`**: shows exact temperatures as written (`source`), or converted to `celsius` or `fahrenheit` with at most one decimal (`350°F` → `176.7 °C`, ranges joined with `–`). Temperatures in words and below zero (`^{-18°C}`) stay as written. Default: project/global `temperatureUnit`, else `source`; an explicit `--temperature-unit source` wins over the config. Does not change JSON output, which always carries `celsius` ([data formats](/docs/reference/api/data-formats/)).
+- **`--temperature-unit`**: shows exact temperatures as written (`source`), or converted to `celsius` or `fahrenheit` with at most one decimal (`350°F` → `176.7 °C`, ranges joined with `–`). Temperatures in words stay as written. Default: project/global `temperatureUnit`, else `source`; an explicit `--temperature-unit source` wins over the config. Does not change JSON output, which always carries `celsius` ([data formats](/docs/reference/api/data-formats/)).
 
 ## Core commands
 

@@ -309,7 +309,7 @@ Simmer for ~{1h30}, then ~{1h30-2h}, or ~{1:30}.
 { "type": "timer", "raw": "1:30" }
 ```
 
-<Since v="1.7.0" /> A temperature token with a number and a unit Gram reads (`°C` or `°F`) carries `celsius`, its value in degrees Celsius (the middle of a range, like a timer's `minutes`), and on a range `celsiusRange` (`{ min, max }`, in the order written). Both are rounded to 0.01 °C, halves away from zero, never to a "round" oven setting. They are left out for a temperature in words, without a unit, with an unknown unit, or below zero (`^{-18°C}` is read as words). `quantity` and `unit` stay as written: compare two temperatures on `celsius`, show them from `quantity` and `unit`.
+<Since v="1.7.0" /> A temperature token with a number and a unit Gram reads (`°C` or `°F`) carries `celsius`, its value in degrees Celsius (the middle of a range, like a timer's `minutes`), and on a range `celsiusRange` (`{ min, max }`, in the order written). Both are rounded to 0.01 °C, halves away from zero, never to a "round" oven setting. They are left out for a temperature in words, without a unit, or with an unknown unit. A temperature below zero (`^{-18°C}`) has them like any other, negative. `quantity` and `unit` stay as written: compare two temperatures on `celsius`, show them from `quantity` and `unit`.
 
 ```gram id="temperatures"
 Bake at ^{350°F}, then ^{350-375°F}, or over ^{high heat}.

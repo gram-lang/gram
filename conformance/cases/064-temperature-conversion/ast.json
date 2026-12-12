@@ -411,7 +411,12 @@
                 "start": 269,
                 "end": 277
               },
-              "text": "-18°C"
+              "value": {
+                "type": "single",
+                "value": -18,
+                "text": "-18"
+              },
+              "unit": "°C"
             },
             {
               "type": "Text",

@@ -256,6 +256,7 @@ import {
 	unicodeFractionValue,
 	makeMixedFraction,
 	makeRange,
+	negateNumber,
 } from "./numbers";
 
 // Frontmatter looks like YAML, so its quotes read as YAML's do: inside single
@@ -871,6 +872,41 @@ semantics.addOperation("toAST", {
 			...refusedNumber(val, value),
 			loc: { start: this.source.startIdx, end: this.source.endIdx },
 		};
+	},
+
+	temperatureQuantity(
+		_lb,
+		_s1,
+		content,
+		_s3,
+		_rb,
+	): RelativeQuantityAST | QuantityAST {
+		return content.toAST();
+	},
+
+	// Same shape as `absoluteQuantity`: a positive temperature keeps its AST.
+	temperatureAmount(val, _s2, unit, _sUnit): QuantityAST {
+		const value = getOpt(val);
+		return {
+			type: ASTNodeType.Quantity,
+			value,
+			unit: getOpt(unit),
+			fixed: false,
+			...refusedNumber(val, value),
+			loc: { start: this.source.startIdx, end: this.source.endIdx },
+		};
+	},
+
+	signedNumber(sign, num): QuantityValueAST | null {
+		const value = num.toAST() as QuantityValueAST | null;
+		if (!value || sign.children.length === 0) return value;
+		return negateNumber(value, this.sourceString);
+	},
+
+	signedRange(n1, _s1, _, _s2, n2): QuantityValueAST | null {
+		const min = n1.toAST() as QuantityValueAST;
+		const max = n2.toAST() as QuantityValueAST;
+		return makeRange(min, max, this.sourceString);
 	},
 
 	cookwareQuantity(_lb, _s1, val, _s2, _rb): QuantityAST {

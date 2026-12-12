@@ -31,6 +31,18 @@ Just like with `~timers`, you can assign an appliance or process name to a tempe
   </TabItem>
 </Tabs>
 
+### Below zero <Since v="1.7.0" />
+
+For freezing, chilling or churning, put the minus sign right against the number:
+
+```gram
+[Freeze] At ^freezer{-18°C} for at least ~{4h}.
+
+[Store] Between ^{-20 - -18°C}.
+```
+
+A temperature below zero is exact like any other: validated, and converted in the reader's unit. In a range, the first hyphen after a number separates the bounds, so `^{-20--18°C}` reads the same, though the spaced form is easier to read. The typographic minus sign (`−18°C`) works too. A sign followed by a space (`^{- 18°C}`) is not read as part of the number: the whole temperature stays semantic.
+
 ## Semantic temperatures
 
 For stovetop cooking, searing, or subjective heat levels where exact degree values are impractical, you can write qualitative free-text strings:
@@ -43,7 +55,7 @@ For stovetop cooking, searing, or subjective heat levels where exact degree valu
 
 :::note[Parsing distinction]
 When the Gram compiler inspects a `^temperature` token:
-- If the text inside the braces starts with a digit, it is parsed as an **exact temperature** and validated against recognized temperature units.
+- If the text inside the braces starts with a digit, or a minus sign glued to a digit, it is parsed as an **exact temperature** and validated against recognized temperature units.
 - If it starts with non-numeric text, it is treated as a **semantic temperature** string.
 :::
 
@@ -72,13 +84,10 @@ Write each temperature in the unit of the recipe you are copying: readers choose
 | `^{180°C}` | 180 °C | 356 °F |
 | `^{350°F}` | 176.7 °C | 350 °F |
 | `^{350-375°F}` | 176.7–190.6 °C | 350–375 °F |
+| `^{-18°C}` | -18 °C | -0.4 °F |
 | `^{high heat}` | high heat | high heat |
 
 A temperature already in the chosen unit is shown exactly as written. On screen, hovering a converted temperature shows it as the recipe writes it. The default, `source`, shows every temperature as written. See [Show temperatures in your unit](/docs/how-to/show-temperatures-in-your-unit/) for the CLI, the editor and the playground.
-
-:::caution[Temperatures below zero]
-A minus sign is not read as part of a number: `^{-18°C}` is a semantic temperature, shown as written whatever the chosen unit.
-:::
 
 ## Error handling
 

@@ -31,6 +31,18 @@ Les températures exactes précisent une valeur numérique suivie d'une unité r
   </TabItem>
 </Tabs>
 
+### Sous zéro <Since v="1.7.0" />
+
+Pour congeler, refroidir ou turbiner, collez le signe moins au nombre :
+
+```gram
+[Congeler] À ^congélateur{-18°C} pendant au moins ~{4h}.
+
+[Conserver] Entre ^{-20 - -18°C}.
+```
+
+Une température négative est exacte comme les autres : son unité est validée et elle se convertit dans l'unité du lecteur. Dans une plage, c'est le premier tiret après un nombre qui sépare les bornes : `^{-20--18°C}` se lit donc de la même façon, mais la forme espacée reste plus lisible. Le signe moins typographique (`−18°C`) fonctionne aussi. Un signe suivi d'une espace (`^{- 18°C}`) ne fait pas partie du nombre : toute la température reste sémantique.
+
 ## Températures sémantiques
 
 Pour les cuissons sur le feu ou les indications qualitatives où une mesure précise en degrés n'est pas adaptée, vous pouvez saisir un texte descriptif libre :
@@ -43,7 +55,7 @@ Pour les cuissons sur le feu ou les indications qualitatives où une mesure pré
 
 :::note[Distinction lors de l'analyse]
 Lorsque le compilateur Gram traite un élément `^température` :
-- Si le texte entre accolades débute par un chiffre, il est analysé comme une **température exacte** et son unité est validée.
+- Si le texte entre accolades débute par un chiffre, ou par un signe moins collé à un chiffre, il est analysé comme une **température exacte** et son unité est validée.
 - S'il commence par une lettre ou un mot, l'ensemble du contenu est traité comme une **température sémantique**.
 :::
 
@@ -72,13 +84,10 @@ Comme pour les ingrédients et le matériel, gardez la parenthèse ouvrante coll
 | `^{180°C}` | 180 °C | 356 °F |
 | `^{350°F}` | 176,7 °C | 350 °F |
 | `^{350-375°F}` | 176,7–190,6 °C | 350–375 °F |
+| `^{-18°C}` | -18 °C | -0,4 °F |
 | `^{feu vif}` | feu vif | feu vif |
 
 Une température déjà dans l'unité choisie s'affiche telle qu'écrite. À l'écran, survoler une température convertie la montre telle que la recette l'écrit. Par défaut (`source`), toutes les températures restent telles qu'écrites. Voir [Afficher les températures dans votre unité](/fr/docs/how-to/show-temperatures-in-your-unit/) pour la CLI, l'éditeur et le playground.
-
-:::caution[Températures négatives]
-Le signe moins ne fait pas partie du nombre : `^{-18°C}` est une température sémantique, affichée telle qu'écrite quelle que soit l'unité choisie.
-:::
 
 ## Gestion des erreurs
 

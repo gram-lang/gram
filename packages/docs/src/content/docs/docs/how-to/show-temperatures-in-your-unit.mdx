@@ -51,7 +51,7 @@ Open **Display** and choose **Temperatures**: as written, Celsius or Fahrenheit.
 ## What is not converted
 
 - Temperatures in words (`^{high heat}`) stay as written.
-- A minus sign is not read as part of a number: `^{-18°C}` stays as written.
+- A minus sign followed by a space is not read as part of the number: `^{- 18°C}` stays as written, `^{-18°C}` is converted.
 - A conversion keeps at most one decimal and is never rounded to a "round" oven setting: `350°F` reads `176.7 °C`, not `180 °C`.
 
 <CardGrid>

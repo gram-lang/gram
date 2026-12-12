@@ -84,9 +84,21 @@ describe("describeTemperature", () => {
 		expect(formatTemperatureRange(1.5, 2, "°C", "fr")).toBe("1,5–2 °C");
 	});
 
-	it("leaves a temperature in words, a negative one and an unknown unit as written", () => {
+	it("converts a temperature below zero", () => {
+		expect(shown("^{-18°C}", "fahrenheit")).toBe("-0.4 °F");
+		expect(shown("^{-4°F}", "celsius", "fr")).toBe("-20 °C");
+		expect(shown("^{-20 - -18°C}", "fahrenheit")).toBe("-4–-0.4 °F");
+		expect(describeTemperature(tempOf("^{-18°C}"), "en", "fahrenheit")).toEqual(
+			{
+				value: "-0.4 °F",
+				original: "-18 °C",
+			},
+		);
+	});
+
+	it("leaves a temperature in words, a spaced sign and an unknown unit as written", () => {
 		expect(shown("^{vif}", "fahrenheit")).toBe("vif");
-		expect(shown("^{-18°C}", "fahrenheit")).toBe("-18°C");
+		expect(shown("^{- 5°C}", "fahrenheit")).toBe("- 5°C");
 		expect(shown("^{180K}", "fahrenheit")).toBe("180 K");
 		expect(describeTemperature(tempOf("^{180}"), "en", "fahrenheit")).toEqual({
 			value: "180",

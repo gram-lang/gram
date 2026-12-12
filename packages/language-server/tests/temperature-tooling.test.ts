@@ -99,8 +99,11 @@ describe("formatTemperatureForSource", () => {
 		expect(source("^{180,5 c}")).toBe("356.9°F");
 	});
 
-	it("refuses a negative result, which Gram would read as words", () => {
-		expect(source("^{0°F}")).toBeNull();
+	it("writes a result below zero with its sign, a range with one spaced", () => {
+		expect(source("^{0°F}")).toBe("-17.8°C");
+		expect(source("^{-18°C}")).toBe("-0.4°F");
+		expect(source("^{-4--0.4°F}")).toBe("-20 - -18°C");
+		expect(source("^{14-50°F}")).toBe("-10 - 10°C");
 	});
 
 	it("has nothing for words or an unknown unit", () => {
@@ -196,9 +199,17 @@ describe("temperature refactors", () => {
 		expect(formatGram(result).content).toBe(result);
 	});
 
-	it("offers nothing on words, a negative result, or away from a temperature", () => {
+	it("converts a temperature below zero, in a form Gram reads back", () => {
+		const [action] = actionsAt(recipe("Chill to ^{0°F}."), "^{");
+		const change = action!.edit!.changes![URI]![0]!;
+		expect(change.newText).toBe("-17.8°C");
+		const written = recipe("Chill to ^{-17.8°C}.");
+		expect(formatGram(written).content).toBe(written);
+	});
+
+	it("offers nothing on words or away from a temperature", () => {
 		expect(actionsAt(recipe("Sear over ^{vif}."), "^{")).toEqual([]);
-		expect(actionsAt(recipe("Chill to ^{0°F}."), "^{")).toEqual([]);
+		expect(actionsAt(recipe("Chill to ^{- 5°C}."), "^{")).toEqual([]);
 		expect(actionsAt(recipe("Bake at ^{180°C}."), "Bake")).toEqual([]);
 	});
 

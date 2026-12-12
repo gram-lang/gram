@@ -233,7 +233,13 @@
             "Freeze at ",
             {
               "type": "temperature",
-              "text": "-18°C"
+              "quantity": {
+                "type": "single",
+                "value": -18,
+                "text": "-18"
+              },
+              "unit": "°C",
+              "celsius": -18
             },
             "."
           ],

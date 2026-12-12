@@ -309,7 +309,7 @@ Laisser mijoter ~{1h30}, puis ~{1h30-2h}, ou ~{1:30}.
 { "type": "timer", "raw": "1:30" }
 ```
 
-<Since v="1.7.0" /> Un jeton de température qui porte un nombre et une unité que Gram lit (`°C` ou `°F`) porte aussi `celsius`, sa valeur en degrés Celsius (le milieu d'une plage, comme `minutes` pour un minuteur), et sur une plage `celsiusRange` (`{ min, max }`, dans l'ordre écrit). Les deux sont arrondis à 0,01 °C, demi à l'écart de zéro, jamais à un réglage de four « rond ». Ils sont absents pour une température en mots, sans unité, d'unité inconnue ou négative (`^{-18°C}` se lit comme des mots). `quantity` et `unit` restent tels qu'écrits : comparez deux températures sur `celsius`, affichez-les à partir de `quantity` et `unit`.
+<Since v="1.7.0" /> Un jeton de température qui porte un nombre et une unité que Gram lit (`°C` ou `°F`) porte aussi `celsius`, sa valeur en degrés Celsius (le milieu d'une plage, comme `minutes` pour un minuteur), et sur une plage `celsiusRange` (`{ min, max }`, dans l'ordre écrit). Les deux sont arrondis à 0,01 °C, demi à l'écart de zéro, jamais à un réglage de four « rond ». Ils sont absents pour une température en mots, sans unité ou d'unité inconnue. Une température négative (`^{-18°C}`) les porte comme les autres, négatifs. `quantity` et `unit` restent tels qu'écrits : comparez deux températures sur `celsius`, affichez-les à partir de `quantity` et `unit`.
 
 ```gram id="temperatures"
 Cuire à ^{350°F}, puis à ^{350-375°F}, ou sur ^{feu vif}.
