@@ -58,14 +58,7 @@ export function compile(
 
 	const shopping_list = generateShoppingList(sections, registry, options);
 
-	const globalCookware: Usage[] = [];
-	sections.forEach((sec) => {
-		sec.cookware.forEach((cw) => {
-			if (!cw.modifiers?.includes("reference")) {
-				globalCookware.push(cw);
-			}
-		});
-	});
+	const globalCookware = recipeCookware(sections);
 
 	// Frontmatter's `title` is conventionally a plain string; Meta's type
 	// (string | string[], see parser finding I3(3)) is wider only because
@@ -164,4 +157,55 @@ function keepOneBakersReference(
 			});
 		}
 	}
+}
+
+/**
+ * The recipe's cookware list names each piece of cookware once: `#pan` used
+ * in three steps is one pan. Merged mentions keep the largest count
+ * (`#bowl{2}` then `#bowl{3}`: three bowls, a mention without a count being
+ * one), the first mention's place in the list, and `optional` only when
+ * every mention is, like a shopping entry (#401). A repeated alternative
+ * (`#pan|#wok`) is listed once too, apart from a plain `#pan`. A section's
+ * own `cookware` keeps one entry per mention, like its `ingredients`.
+ */
+function recipeCookware(sections: ProcessedSection[]): Usage[] {
+	const merged = new Map<string, { entry: Usage; mentions: Usage[] }>();
+	for (const sec of sections) {
+		for (const cw of sec.cookware) {
+			if (cw.modifiers?.includes("reference")) continue;
+			const key =
+				cw.type === "alternative"
+					? `alternative:${(cw.options ?? [])
+							.map((o) =>
+								typeof o === "object" && "id" in o ? o.id : String(o),
+							)
+							.join("|")}`
+					: `cookware:${cw.id}`;
+			const seen = merged.get(key);
+			if (!seen) {
+				merged.set(key, { entry: cw, mentions: [cw] });
+				continue;
+			}
+			seen.mentions.push(cw);
+			if (cw.type !== "alternative" && count(cw) > count(seen.entry))
+				seen.entry = cw;
+		}
+	}
+	return [...merged.values()].map(({ entry, mentions }) => {
+		if (mentions.length === 1 || entry.type === "alternative") return entry;
+		// A copy: the section's entry and the step's token share the mention.
+		const copy: Usage = { ...entry };
+		const optional = mentions.every((m) => m.modifiers?.includes("optional"));
+		if (!optional && copy.modifiers?.includes("optional")) {
+			copy.modifiers = copy.modifiers.filter((m) => m !== "optional");
+			if (copy.modifiers.length === 0) delete copy.modifiers;
+		}
+		return copy;
+	});
+}
+
+/** A cookware mention's count: one without a count, none if not a number. */
+function count(cw: Usage): number {
+	if (cw.qty === undefined) return 1;
+	return typeof cw.qty === "number" ? cw.qty : Number.NaN;
 }

@@ -16,12 +16,6 @@
       "_usageId": "1",
       "usageId": "1",
       "fixed": false
-    },
-    {
-      "id": "oven",
-      "_usageId": "2",
-      "usageId": "2",
-      "fixed": false
     }
   ],
   "sections": [
