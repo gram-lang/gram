@@ -7,7 +7,7 @@ import { CodeTabs } from 'starlight-theme-nova/components';
 import { Steps, LinkCard, CardGrid } from '@astrojs/starlight/components';
 import Since from '../../../../../../components/Since.astro';
 
-La CLI officielle de Gram (`@gram-lang/cli`) valide, compile, met à l'échelle, planifie et exporte vos fichiers `.gram` en local. Les commandes cœur tournent hors-ligne et de manière 100 % déterministe ; seules `gram import`, `gram db enrich` et `gram db lint` font appel à un fournisseur d'IA (en option, avec votre propre clé API).
+La CLI officielle de Gram (`@gram-lang/cli`) valide, compile, adapte les quantités, planifie et exporte vos fichiers `.gram` en local. Les commandes cœur tournent hors-ligne et de manière 100 % déterministe ; seules `gram import`, `gram db enrich` et `gram db lint` font appel à un fournisseur d'IA (en option, avec votre propre clé API).
 
 ![Démonstration terminal de la CLI Gram montrant gram check, gram plan --find, gram scale et gram shop sur une recette de pizza napolitaine](/media/cli-demo.gif)
 
@@ -46,6 +46,7 @@ Réglages d'affichage :
 | `--bakers-math-only` | activé ou non | non | `view`, `print`, `export` |
 | `--step-quantities` | `show`, `hide` | `show` | `view`, `print`, `export` |
 | `--clock` | `auto`, `12h`, `24h` | `auto` | `view --serve`, `print`, `export`, `plan` |
+| `--temperature-unit` <Since v="1.7.0" /> | `source`, `celsius`, `fahrenheit` | `source` | `view`, `print`, `export`, `plan`, `cook` |
 
 Réglages de l'analyseur (tous activés par défaut ; passez `--no-<option>` pour en désactiver un) :
 
@@ -62,6 +63,7 @@ Réglages de l'analyseur (tous activés par défaut ; passez `--no-<option>` pou
 - **`--nutrition-basis`** (alias `--nutrition`) : choisit la base affichée (`auto` montre pour 100 g et par portion côte à côte ; voir [Estimation nutritionnelle](/fr/docs/explanation/nutrition)).
 - **`--step-quantities`** (alias `--no-step-qty` pour `hide`) : rappelle ou masque les quantités dans le texte des étapes ; les listes d'ingrédients par section les affichent toujours.
 - **`--clock`** : écrit les horaires du plan de marche en `12h` (`1:00 PM`), `24h` (`13:00`) ou `auto` (lit `clock` du projet ou global, sinon la région système via `LC_ALL` / `LC_TIME` / `LANG` ; une locale sans région comme `C` ou `en` donne 24 h). Sans effet sur le JSON ni sur l'iCalendar (en UTC).
+- **`--temperature-unit`** : affiche les températures exactes telles qu'écrites (`source`), ou converties en `celsius` ou `fahrenheit` avec une décimale au plus (`350°F` → `176,7 °C`, plages jointes par `–`). Les températures en mots restent telles qu'écrites. Par défaut : `temperatureUnit` du projet ou global, sinon `source` ; un `--temperature-unit source` explicite l'emporte sur la configuration. Sans effet sur la sortie JSON, qui porte toujours `celsius` ([formats de données](/fr/docs/reference/api/data-formats/)).
 
 ## Commandes principales
 
@@ -76,7 +78,7 @@ Initialise un projet Gram dans le dossier courant :
 Vérifie sur npm si une version plus récente de `@gram-lang/cli` existe et demande confirmation avant d'exécuter `npm install -g @gram-lang/cli@latest`. Interroge toujours le registre directement, indépendamment de la vérification passive.
 
 #### `gram check [motif]`
-Vérifie vos fichiers `.gram` avec les mêmes diagnostics que le [serveur de langage](/fr/docs/reference/tooling/language-server/) <Since v="1.6.0" /> : erreurs de syntaxe, erreurs de structure (références introuvables, cycles), avertissements du compilateur et d'écriture ([référence des avertissements](/fr/docs/reference/api/warnings/)), et ingrédients absents de la base.
+Vérifie vos fichiers `.gram` avec les mêmes diagnostics que le [serveur de langage](/fr/docs/reference/tooling/language-server/) : erreurs de syntaxe et de structure, avertissements du compilateur et d'écriture ([référence des avertissements](/fr/docs/reference/api/warnings/)), et ingrédients absents de la base.
 
 ```bash
 gram check                                # Tous les fichiers .gram du projet
@@ -86,86 +88,12 @@ gram check --format json > rapport.json   # Rapport structuré (CI, scripts, IA)
 gram check --fix                          # Applique les correctifs sûrs, puis signale le reste
 ```
 
-- **Dossiers en argument** : un chemin de dossier s'étend récursivement (`recettes/` = `recettes/**/*.gram`), comme dans `format`, `build`, `shop` et `db sync`.
-- **Format des diagnostics** : `ligne:colonne`, message et code (`-` pour tout le fichier). Un problème dans un module `@use` s'affiche sur la ligne `@use` avec un renvoi (`↳ see bases/pate.gram:3:5`).
-- **Base d'ingrédients** : utilise `--db`, `database:` dans `.gram/config.yaml` ou `.gram/ingredients.yaml` pour signaler `UNKNOWN_INGREDIENT` (avec le nom le plus proche), `MISSING_INGREDIENT`, `MISSING_MACROS` et `UNKNOWN_MASS`. `--skip-db` ignore la base.
-- **Règles de lint** : respecte la configuration `lint:` du projet et les commentaires `// gram-ignore` ([Configurer le lint](/fr/docs/reference/api/warnings/#configurer-le-lint)).
-- **Code de sortie** : `1` sur erreur uniquement. `--strict` fait aussi échouer sur `warning` et `info` (jamais sur `hint`).
-- **`--fix`** <Since v="1.6.0" /> : applique sur place les correctifs préférés sans ambiguïté (`isPreferred` : `15%min`, composite espacé, `oz` après volume, `&farine` pour un ingrédient brut, clé de frontmatter dépréciée, ligne vide manquante entre deux étapes), sur 5 passes au plus, puis affiche `N fixes applied, M remaining` sous le rapport restant.
-  - Ne modifie jamais les modules `@use` ni `ingredients.yaml`, ne crée aucun fichier, ne renomme jamais un ingrédient inconnu et n'écrit chaque fichier qu'une fois s'il a changé.
-  - Respecte `lint.rules` et `// gram-ignore` ; le code de sortie reflète les diagnostics restants.
+- **Dossiers en argument** : un chemin de dossier s'étend récursivement (`recettes/` = `recettes/**/*.gram`), comme dans `format`, `build`, `shop` et `db sync`. Un problème dans un module `@use` s'affiche sur la ligne `@use` avec un renvoi (`↳ see bases/pate.gram:3:5`).
+- **Base et règles de lint** : vérifie via `--db`, `database:` dans `.gram/config.yaml` ou `.gram/ingredients.yaml` (`--skip-db` ignore la base), et respecte `lint:` et `// gram-ignore` ([Configurer le lint](/fr/docs/reference/api/warnings/#configurer-le-lint)).
+- **Code de sortie** : `1` sur erreur uniquement ; `--strict` fait aussi échouer sur `warning` et `info` (jamais sur `hint`).
+- **`--fix`** : applique sur place les correctifs préférés sans ambiguïté (5 passes au plus, en respectant `lint.rules` et `// gram-ignore`), ne touche jamais aux imports `@use` ni à `ingredients.yaml`, et affiche les diagnostics restants.
+- **`--format json`** : écrit un unique rapport `{ version: 1, files, diagnostics }` sur `stdout` (tout autre message part sur `stderr`), adapté à la CI (`npx @gram-lang/cli check --strict --format json`) ou aux scripts. Chaque entrée `files[]` porte `file`, `uri` et `fixed` (avec `--fix`) ; chaque diagnostic porte `file`, `uri`, les positions UTF-16 à partir de 1 (`line`, `col`, `endLine`, `endCol`, `loc`), `code`, `severity`, `message`, `docUrl`, et optionnellement `data`, `deprecated`, `related[]` et `fixes[]`.
 - Options : `--db <chemin>`, `--skip-db`, `--strict`, `--stock <spécificateurs>`, `--fix`, `--format <text|json>`.
-
-##### Rapport JSON
-
-<Since v="1.6.0" /> `--format json` écrit un seul document JSON sur `stdout` (tout autre message part sur `stderr`), avec le même code de sortie qu'en texte. Si aucun fichier ne correspond, un rapport vide est écrit et la commande échoue. Avec `--fix`, `files[].fixed` indique le nombre de correctifs par fichier et `diagnostics` liste ce qui reste.
-
-```json
-{
-  "version": 1,
-  "files": [{ "file": "brioche.gram", "uri": "file:///home/moi/recettes/brioche.gram" }],
-  "diagnostics": [
-    {
-      "file": "brioche.gram",
-      "line": 12,
-      "col": 10,
-      "endLine": 12,
-      "endCol": 19,
-      "code": "INVALID_DURATION",
-      "severity": "warning",
-      "message": "Timer duration \"15%min\" is not read: […] Did you mean ~{15 min}? […]",
-      "uri": "file:///home/moi/recettes/brioche.gram",
-      "loc": { "start": 231, "end": 240 },
-      "data": { "suggestion": "15 min" },
-      "docUrl": "https://gram-lang.org/docs/reference/api/warnings/#invalid_duration",
-      "fixes": [
-        {
-          "title": "Replace with {15 min}",
-          "edits": [
-            {
-              "kind": "patch",
-              "uri": "file:///home/moi/recettes/brioche.gram",
-              "patches": [{ "start": 233, "end": 239, "replacement": "15 min" }]
-            }
-          ],
-          "isPreferred": true
-        }
-      ]
-    }
-  ]
-}
-```
-
-| Champ | Contenu |
-| --- | --- |
-| `version` | `1` (un champ ajouté garde `1` ; un changement cassant passe à `2`). |
-| `files[]` | Fichiers vérifiés dans l'ordre : `file` relatif (avec `/`), `uri` (`file://`) et `fixed` (avec `--fix` uniquement). |
-| `diagnostics[]` | Diagnostics regroupés par fichier, dans l'ordre du texte. |
-| `file`, `uri` | Fichier vérifié dans lequel le diagnostic est signalé. |
-| `line`, `col`, `endLine`, `endCol` | Positions à partir de 1 en unités UTF-16 (absentes pour un diagnostic de fichier entier). |
-| `code`, `docUrl` | Code du diagnostic et lien vers la [référence des avertissements](/fr/docs/reference/api/warnings/). |
-| `severity` | `error`, `warning`, `info` ou `hint` après `lint.rules` (`--strict` ne change que le code de sortie). |
-| `message`, `loc`, `data`, `deprecated` | Message en anglais, offsets UTF-16 `{ start, end }`, métadonnées structurées et `true` pour les formes dépréciées. |
-| `related[]` | Position réelle dans un module `@use` (`file`, `line`, `col`, `endLine`, `endCol`, `uri`, `loc`, `message`). |
-| `fixes[]` | Correctifs proposés : `title`, `isPreferred` et `edits` (`patch` ou `createFile`). |
-
-##### En intégration continue
-
-```yaml
-# .forgejo/workflows/recettes.yaml (même syntaxe que GitHub Actions)
-on: [push, pull_request]
-jobs:
-  check:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-      - run: npx @gram-lang/cli check --strict --format json > gram-check.json
-      - if: failure()
-        run: jq -r '.diagnostics[] | "\(.file):\(.line // 1):\(.col // 1) \(.code) \(.message)"' gram-check.json
-```
 
 #### `gram build [motif]`
 Compile vos fichiers `.gram` en JSON minifié (avec calcul nutritionnel et standardisation des masses si une base est présente).
@@ -196,7 +124,7 @@ gram view brioche.gram --scale farine=300g  # Ajusté pour farine = 300g
 
 ##### Aperçu en direct dans le navigateur
 
-<Since v="1.6.0" /> `--serve` ouvre la recette dans votre navigateur et rafraîchit la page à chaque sauvegarde : un aperçu en direct pour n'importe quel éditeur.
+`--serve` ouvre la recette dans votre navigateur et rafraîchit la page à chaque sauvegarde : un aperçu en direct pour n'importe quel éditeur.
 
 ```bash
 gram view brioche.gram --serve                    # Ouvre http://127.0.0.1:4173
@@ -241,7 +169,7 @@ gram shop "menus/*.gram" --scale 4    # Préparation par lots × 4
 ```
 
 - Convertit les volumes en grammes lorsque la densité est connue, fusionne les synonymes via les alias de la base (ex. `butter` / `beurre`), regroupe par `category` et agrège les micro-unités (`pincée`, `trait`, `goutte`) comme les ingrédients sans quantité (`@sel{}`).
-- `--scale <facteur>` applique un multiplicateur numérique uniforme (pas de mise à l'échelle par référence sur un lot). Les modules `@use` importés par d'autres recettes du lot sont exclus sauf avec `--include-modules`.
+- `--scale <facteur>` applique un multiplicateur numérique uniforme (pas d'ajustement par référence sur un lot). Les modules `@use` importés par d'autres recettes du lot sont exclus sauf avec `--include-modules`.
 - Options : `--format terminal|md|json`, `--output/-o <fichier>`, `--scale <facteur>`, `--db`, `--skip-db`, `--include-modules`, plus les [réglages](#les-réglages-en-ligne-de-commande) de l'analyseur.
 
 Avec `--format json`, chaque article inclut le texte lisible `qty` et des champs numériques structurés :
@@ -251,12 +179,12 @@ Avec `--format json`, chaque article inclut le texte lisible `qty` et des champs
 - `parts` : `[{ amount, unit }]` lorsque des unités incompatibles ne s'additionnent pas (`1 1/2 cups + 70 g`).
 - `unresolved` : fragments non résolus tels que `(2% de pâte ❓)`, exclus de `amount`.
 
-```json
+```json check="off" reason="gram shop item: CLI output, not checked from the docs"
 { "id": "sel", "name": "sel", "qty": "3 g + (2% of pâte ❓)", "amount": 3, "unit": "g", "unresolved": ["(2% of pâte ❓)"], "isEstimate": false, "category": "Épices", "recipes": ["brioche"] }
 ```
 
 #### `gram cook <fichier>`
-Guide de cuisine interactif pas à pas dans le terminal. Respecte `--mise-en-place`, `--rests` et les [réglages](#les-réglages-en-ligne-de-commande) de l'analyseur.
+Guide de cuisine interactif pas à pas dans le terminal. Respecte `--mise-en-place`, `--rests`, `--temperature-unit` et les [réglages](#les-réglages-en-ligne-de-commande) de l'analyseur.
 
 ```bash
 gram cook brioche.gram
@@ -361,7 +289,7 @@ gram plan pain.gram --find 2026-10-10/2026-10-14 --available 08:00-22:00
 - **`--format text|md|html|json`** : `json` renvoie `{ plan, runSheet }` (ou `{ runSheet, earliest }` sans `--serve`, ou candidats/rejets avec `--find` ; voir [Formats de données](/fr/docs/reference/api/data-formats/#5-le-plan-de-marche)).
 - **`--ics <fichier>`** : génère un fichier iCalendar (un événement UTC par passage, rappel 10 min avant, listes en description ; requiert `--serve` ; confirmation sur `stderr`).
 - **`--now <instant>`** : instant de référence pour signaler un premier passage déjà dépassé.
-- Accepte aussi `--scale`, `--stock`, `--mise-en-place`, `--rests`, `--comments`, `--clock`.
+- Accepte aussi `--scale`, `--stock`, `--mise-en-place`, `--rests`, `--comments`, `--clock`, `--temperature-unit`.
 
 #### `gram format [motif]`
 Formate vos fichiers `.gram` sur place de façon idempotente selon les 12 règles canoniques de [`@gram-lang/format`](/fr/docs/reference/api/format/).
@@ -374,7 +302,7 @@ gram format "recettes/**/*.gram" --check # Vérification CI (code 1 si reformata
 
 - Options : `--check`.
 
-#### `gram lsp` <Since v="1.6.0" />
+#### `gram lsp`
 Lance le [serveur de langage Gram](/fr/docs/reference/tooling/language-server/) sur stdio dans le processus de la CLI (aucune installation séparée de `@gram-lang/language-server` requise).
 
 ```bash
@@ -473,11 +401,12 @@ Ne versionnez jamais une clé API en clair dans `.gram/config.yaml` ; utilisez d
 ```yaml
 version: 1                     # Réservé aux futures migrations de configuration
 database: ".gram/ingredients.yaml"
-language: "fr"                 # Langue cible pour les contenus IA (en, fr, de, es, it, pt, nl, ja, zh)
+language: "fr"                 # Langue des recettes sans `language:` (CLI, LSP), des vues de la CLI et des contenus IA (en, fr, de, es, it, pt, nl, ja, zh)
 timezone: "Europe/Paris"       # Défaut de `gram plan --tz` (aussi `export`/`print --view run-sheet`)
 availability: ["08:00-22:00", "sat=09:00-23:00"] # Défaut de `--available` (et plan de marche LSP)
 mealTimes: ["12:30", "20:00"]  # Défaut de `gram plan --find` (24 h ou 12 h)
 clock: "auto"                  # auto | 12h | 24h (défaut de `--clock` et LSP `gram.clock: auto`)
+temperatureUnit: "source"      # source | celsius | fahrenheit (défaut de `--temperature-unit` et LSP `gram.temperatureUnit: source`)
 updateCheck: true              # false pour masquer la notification de mise à jour
 
 # Alias `@use` (`@use "@bases/pate.gram"` → `<racine>/partage/bases/pate.gram`)

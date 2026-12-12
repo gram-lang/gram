@@ -22,6 +22,9 @@
       "_usageIds": [
         "1"
       ],
+      "usageIds": [
+        "1"
+      ],
       "qty": 1,
       "unit": "boîte de 400 g",
       "multiUnit": true
@@ -30,6 +33,9 @@
       "id": "tomates",
       "name": "Tomates",
       "_usageIds": [
+        "2"
+      ],
+      "usageIds": [
         "2"
       ],
       "qty": 200,
@@ -43,6 +49,9 @@
       "id": "ail",
       "name": "Ail",
       "_usageIds": [
+        "3"
+      ],
+      "usageIds": [
         "3"
       ],
       "qty": 2,
@@ -60,12 +69,14 @@
         {
           "id": "tomates",
           "_usageId": "1",
+          "usageId": "1",
           "qty": 1,
           "unit": "boîte de 400 g"
         },
         {
           "id": "tomates",
           "_usageId": "2",
+          "usageId": "2",
           "qty": 200,
           "unit": "g",
           "conversionMethod": "physical",
@@ -75,6 +86,7 @@
         {
           "id": "ail",
           "_usageId": "3",
+          "usageId": "3",
           "qty": 2,
           "unit": "gousses",
           "conversionMethod": "unit_weight",
@@ -91,6 +103,7 @@
             {
               "id": "tomates",
               "_usageId": "1",
+              "usageId": "1",
               "qty": 1,
               "unit": "boîte de 400 g"
             },
@@ -98,21 +111,23 @@
             {
               "id": "tomates",
               "_usageId": "2",
+              "usageId": "2",
               "qty": 200,
               "unit": "g",
-              "normalizedMass": 200,
               "conversionMethod": "physical",
-              "isEstimate": false
+              "isEstimate": false,
+              "normalizedMass": 200
             },
             ", puis ",
             {
               "id": "ail",
               "_usageId": "3",
+              "usageId": "3",
               "qty": 2,
               "unit": "gousses",
-              "normalizedMass": 10,
               "conversionMethod": "unit_weight",
-              "isEstimate": true
+              "isEstimate": true,
+              "normalizedMass": 10
             },
             "."
           ],

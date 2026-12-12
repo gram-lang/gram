@@ -4,6 +4,7 @@ import type { IngredientData } from "@gram-lang/analyzer";
 import { compile } from "@gram-lang/kitchen";
 import { getAST } from "@gram-lang/parser";
 import { toHTML, toMarkdown, toText } from "../src/index";
+import { formatUsageQuantity } from "../src/shared/quantity";
 import { kitIngredients } from "../src/views/run-sheet/parts";
 
 const SOURCE =
@@ -50,6 +51,29 @@ describe("sums of quantities, as written or worked out", () => {
 		expect(list).toContain("**milk** (1 cup + 1-2 tbsp)");
 		// Not scaled: an amount that does not recompose exactly stays as is.
 		expect(list).toContain("**oats** (1.6 cup)");
+	});
+
+	it("writes a shopping entry's terms as written outside a shopping list (#440)", () => {
+		const list = build().shopping_list as Record<string, unknown>[];
+		const entry = (id: string) =>
+			list.find((i) => i.id === id) as Record<string, unknown>;
+		expect(formatUsageQuantity(entry("flour"))).toBe("1 cup + 3 tbsp");
+		expect(formatUsageQuantity(entry("sugar"))).toBe("1/2 cup − 2 tbsp");
+		expect(formatUsageQuantity(entry("milk"))).toBe("1 cup + 1-2 tbsp");
+		expect(formatUsageQuantity(entry("sugar"), { buying: true })).toBe(
+			"6 tbsp",
+		);
+		expect(formatUsageQuantity(entry("oats"))).toBe("1.6 cup");
+	});
+
+	it("works out an alternative's option from its own terms in a shopping list", () => {
+		const alt = compile(
+			getAST("## S\n\n[Add] @sugar{1 cup + 1 tbsp}|@honey{2 cup + 3 tbsp}.\n"),
+			{ scaleFactor: 0.5 },
+		);
+		expect(shoppingOf(toMarkdown(alt))).toContain(
+			"**sugar** (1/2 cup + 1/2 tbsp)",
+		);
 	});
 
 	it("works out each mention of a scaled section on its own", () => {

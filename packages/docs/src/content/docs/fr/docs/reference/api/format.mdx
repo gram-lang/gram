@@ -4,18 +4,24 @@ description: "Le formateur canonique des fichiers .gram : une passe déterminist
 ---
 
 import { Card, CardGrid, LinkCard, Tabs, TabItem } from '@astrojs/starlight/components';
+import Since from '../../../../../../components/Since.astro';
 
 Le formateur canonique des fichiers `.gram`. Il sert la commande `gram format` de la CLI, le formatage du serveur de langage (et donc de l'extension VS Code), et la sortie de l'importeur IA. Chaque règle ne touche que des espaces ou des graphies, et le relancer une seconde fois ne change plus rien. Trois d'entre elles (6, 7 et 8) peuvent aller plus loin, à dessein : elles réparent une étourderie courante pour retrouver la syntaxe voulue, si bien que la recette peut se lire autrement ensuite. Le compilateur signale la première avant tout formatage (`SPACED_COMPOSITE`).
 
 ## API
 
 ```typescript
-function formatGram(source: string): { content: string; changes: FormatterChanges }
+function formatGram(source: string, options?: FormatOptions): { content: string; changes: FormatterChanges }
 function hasChanges(changes: FormatterChanges): boolean
-function summarizeChanges(changes: FormatterChanges): string
+function listChanges(changes: FormatterChanges): FormatterChange[]
+function summarizeChanges(changes: FormatterChanges): string // déprécié
+
+interface FormatOptions {
+  ast?: RecipeAST; // l'AST de `source`, venu de @gram-lang/parser
+}
 
 interface FormatterChanges {
-  lowercasedIds: number;
+  lowercasedIds: number; // déprécié, toujours 0
   spacesBeforeBrace: number;
   spacesInsideBraces: number;
   trailingZeros: number;
@@ -29,9 +35,30 @@ interface FormatterChanges {
   trailingWhitespace: number;
   eofNewline: boolean;
 }
+
+type FormatterRule = keyof FormatterChanges;
+
+interface FormatterChange {
+  rule: FormatterRule;
+  count: number; // au moins 1 ; `eofNewline` compte 1
+}
 ```
 
-`formatGram` renvoie la source formatée et le nombre de modifications par règle. `hasChanges` indique si quelque chose a changé (ce sur quoi s'appuie `gram format --check`), et `summarizeChanges` écrit ces comptes sur une ligne (`2 trailing zeros removed · 2 sums spacing fixed`).
+`formatGram` renvoie la source formatée et le nombre de modifications par règle. Si l'appelant dispose déjà de l'AST de `source` via `getAST(source)` (comme le serveur de langage pour chaque document ouvert), il peut le passer dans `options.ast` pour éviter un second parse : l'AST n'est jamais modifié et est réutilisé tant que les réparations structurelles (règles 6 à 8) laissent le texte intact. `hasChanges` indique si quelque chose a changé (ce sur quoi s'appuie `gram format --check`).
+
+<Since v="1.7.0" /> `listChanges` renvoie les règles qui ont modifié la source, avec leurs comptes, dans l'ordre de `FormatterChanges` : des données sans mots, qu'un outil écrit dans sa propre langue (`gram format` affiche `2 trailing zeros removed · 2 sums spacing fixed`).
+
+```typescript
+listChanges(changes); // [{ rule: 'trailingZeros', count: 2 }, { rule: 'quantityOperatorSpacing', count: 2 }]
+```
+
+:::caution[Déprécié]
+<Since v="1.7.0" type="deprecated" /> `summarizeChanges`, qui écrit ces comptes sur une ligne en anglais, disparaît en 2.0.0. Utilisez `listChanges` et écrivez les comptes avec vos propres mots. Voir [Fonctionnalités dépréciées](/fr/docs/how-to/deprecations/#lexport-summarizechanges).
+:::
+
+:::caution[Déprécié]
+<Since v="1.7.0" type="deprecated" /> `lowercasedIds` vaut toujours `0`, puisque le formateur conserve la casse des ingrédients telle qu'écrite (règle 1). Ce compte disparaît en 2.0.0, et `listChanges` ne le renvoie jamais. Voir [Fonctionnalités dépréciées](/fr/docs/how-to/deprecations/#le-compte-lowercasedids).
+:::
 
 <Tabs>
   <TabItem label="Entrée non formatée">
@@ -82,7 +109,7 @@ Les règles 1 à 5 ne s’appliquent qu’aux éléments que trouve le parser (i
 
 <CardGrid>
   <Card title="Quantités" icon="star">
-    - **1. Casse des identifiants conservée** (`lowercasedIds`, toujours `0`) : `@Carambar` reste `@Carambar`, car la casse écrite est le nom qu'affiche la recette. Avant la 1.6.4, le formateur mettait les identifiants en minuscules.
+    - **1. Casse des identifiants conservée** (`lowercasedIds`, toujours `0`, déprécié) : `@Parmigiano` reste `@Parmigiano`, car la casse écrite est le nom qu'affiche la recette.
     - **2. Pas d’espace avant une accolade** (`spacesBeforeBrace`) : `@flour {200g}` → `@flour{200g}`.
     - **3. Pas d’espace dans les accolades** (`spacesInsideBraces`) : `{ 200g }` → `{200g}`.
     - **4. Zéros superflus** (`trailingZeros`) : `{500.0g}` → `{500g}`, `{1,50 kg}` → `{1,5 kg}`. `{1,000 g}` reste tel qu’écrit : le compilateur le signale (`AMBIGUOUS_NUMBER`).

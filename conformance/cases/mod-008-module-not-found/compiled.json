@@ -21,6 +21,7 @@
           "id": "m",
           "name": "m",
           "_usageId": "1",
+          "usageId": "1",
           "qty": 100,
           "unit": "g"
         }
@@ -36,6 +37,7 @@
               "id": "m",
               "name": "m",
               "_usageId": "1",
+              "usageId": "1",
               "qty": 100,
               "unit": "g"
             },

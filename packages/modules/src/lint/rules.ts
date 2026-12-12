@@ -1,5 +1,6 @@
 import { findClosestIngredients, isKnownIngredient } from "@gram-lang/analyzer";
 import type { RecipeAST } from "@gram-lang/parser";
+import { slugify } from "@gram-lang/kitchen";
 import {
 	collectIngredients,
 	collectIntermediates,
@@ -131,10 +132,20 @@ export function unknownIngredients(
 ): RuleDiagnostic[] {
 	if (!db || Object.keys(db).length === 0) return [];
 	const found: RuleDiagnostic[] = [];
+	// Both verdicts depend only on `slugify(name)`: a name mentioned many
+	// times (or spelled with another case) is looked up once. `null` marks
+	// a known ingredient, a string the suggestion, `undefined` none.
+	const lookups = new Map<string, string | null | undefined>();
 	for (const ingredient of collectIngredients(ctx.ast)) {
-		if (isKnownIngredient(ingredient.name, db)) continue;
-		const closest = findClosestIngredients(ingredient.name, db);
-		const suggestion = closest[0];
+		const slug = slugify(ingredient.name);
+		let suggestion = lookups.get(slug);
+		if (!lookups.has(slug)) {
+			suggestion = isKnownIngredient(ingredient.name, db)
+				? null
+				: findClosestIngredients(ingredient.name, db)[0];
+			lookups.set(slug, suggestion);
+		}
+		if (suggestion === null) continue;
 		const loc = ingredient.loc;
 		const fixes: LintFix[] = [];
 		if (suggestion && loc) {

@@ -28,6 +28,10 @@
         "1",
         "2"
       ],
+      "usageIds": [
+        "1",
+        "2"
+      ],
       "qty": 150,
       "unit": "g",
       "normalizedMass": 150,
@@ -43,6 +47,7 @@
         {
           "id": "egg",
           "_usageId": "1",
+          "usageId": "1",
           "qty": 100,
           "unit": "g",
           "conversionMethod": "physical",
@@ -59,11 +64,12 @@
             {
               "id": "egg",
               "_usageId": "1",
+              "usageId": "1",
               "qty": 100,
               "unit": "g",
-              "normalizedMass": 100,
               "conversionMethod": "physical",
-              "isEstimate": false
+              "isEstimate": false,
+              "normalizedMass": 100
             },
             "."
           ],
@@ -93,6 +99,7 @@
         {
           "id": "egg",
           "_usageId": "2",
+          "usageId": "2",
           "qty": 50,
           "unit": "g",
           "conversionMethod": "physical",
@@ -109,11 +116,12 @@
             {
               "id": "egg",
               "_usageId": "2",
+              "usageId": "2",
               "qty": 50,
               "unit": "g",
-              "normalizedMass": 50,
               "conversionMethod": "physical",
-              "isEstimate": false
+              "isEstimate": false,
+              "normalizedMass": 50
             },
             "."
           ],
@@ -145,6 +153,7 @@
           "id": "blancs",
           "name": "blancs",
           "_usageId": "3",
+          "usageId": "3",
           "qty": 100,
           "unit": "g",
           "conversionMethod": "physical",
@@ -163,11 +172,12 @@
               "id": "blancs",
               "name": "blancs",
               "_usageId": "3",
+              "usageId": "3",
               "qty": 100,
               "unit": "g",
-              "normalizedMass": 100,
               "conversionMethod": "physical",
-              "isEstimate": false
+              "isEstimate": false,
+              "normalizedMass": 100
             },
             "into stiff peaks."
           ],

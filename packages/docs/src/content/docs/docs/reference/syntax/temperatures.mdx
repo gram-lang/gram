@@ -4,6 +4,7 @@ description: "Define exact or semantic ^temperatures in Celsius or Fahrenheit, w
 ---
 
 import { CardGrid, LinkCard, Tabs, TabItem } from '@astrojs/starlight/components';
+import Since from '../../../../../components/Since.astro';
 
 You can declare thermal instructions in your recipes using the `^` symbol.
 
@@ -11,7 +12,7 @@ Gram supports two formats to accommodate both precise baking requirements and qu
 
 ## Exact temperatures
 
-Exact temperatures specify a numeric value accompanied by a recognized unit: `C` or `F`, case-insensitive, with or without a degree symbol (`°C`/`°F`). The compiler normalizes all valid variations to the canonical `°C`/`°F` format in its output.
+Exact temperatures specify a numeric value (positive, negative, or a range) followed by `C` or `F`, case-insensitive, with or without `°`. For temperatures below zero, keep the minus sign glued to the number (`^{-18°C}`, `^{-20 - -18°C}`); a space after `-` makes the token semantic. The compiler normalizes all valid forms to `°C` or `°F`.
 
 <Tabs>
   <TabItem label="Standard exact temperature">
@@ -19,6 +20,8 @@ Exact temperatures specify a numeric value accompanied by a recognized unit: `C`
 [Preheat] The #oven to ^{180°C}.
 
 [Bake] At ^{350°F} until golden brown.
+
+[Freeze] At ^{-18°C} for ~_{4h}.
 ```
   </TabItem>
   <TabItem label="Appliance-labeled temperature">
@@ -26,6 +29,8 @@ Just like with `~timers`, you can assign an appliance or process name to a tempe
 
 ```gram
 [Preheat] The #oven to ^oven{350°F}.
+
+[Freeze] At ^freezer{-18°C} for ~_{4h}.
 ```
   </TabItem>
 </Tabs>
@@ -42,7 +47,7 @@ For stovetop cooking, searing, or subjective heat levels where exact degree valu
 
 :::note[Parsing distinction]
 When the Gram compiler inspects a `^temperature` token:
-- If the text inside the braces starts with a digit, it is parsed as an **exact temperature** and validated against recognized temperature units.
+- If the text inside the braces starts with a digit, or a minus sign glued to a digit, it is parsed as an **exact temperature** and validated against recognized temperature units.
 - If it starts with non-numeric text, it is treated as a **semantic temperature** string.
 :::
 
@@ -61,6 +66,22 @@ Add a parenthetical note right after the closing brace to specify the oven mode,
 The note is always shown next to the temperature on screen and in print, and is preserved as written in your recipe's language without being parsed.
 
 As with ingredients and cookware, keep the opening `(` attached to `}` on the same line: with a space (`^{350°F} (preheated)`), the parentheses remain ordinary step text.
+
+## Showing temperatures in your unit <Since v="1.7.0" />
+
+Recipes keep the temperatures their author wrote, and each reader can choose to display them in `celsius`, `fahrenheit`, or `source` (as written, the default). Converted values keep at most one decimal (no rounding to a "round" oven setting), semantic temperatures stay untouched, and hovering a converted value on screen shows the original:
+
+| Written | Celsius | Fahrenheit |
+| :--- | :--- | :--- |
+| `^{180°C}` | 180 °C | 356 °F |
+| `^{350°F}` | 176.7 °C | 350 °F |
+| `^{350-375°F}` | 176.7–190.6 °C | 350–375 °F |
+| `^{-18°C}` | -18 °C | -0.4 °F |
+| `^{high heat}` | high heat | high heat |
+
+- **Terminal**: pass `--temperature-unit celsius` (or `fahrenheit`, or `source`) to `gram view`, `gram export`, `gram print`, `gram plan`, or `gram cook`, or save a project default with `gram config set temperatureUnit celsius`.
+- **Editor**: set `gram.temperatureUnit` to `celsius` or `fahrenheit` (previews follow it, and temperatures in the other scale show an inline conversion). Hovering any exact temperature always shows the other scale, and code actions can rewrite one or all temperatures in a file.
+- **Playground**: open **Display** and pick **Temperatures** (as written, Celsius, or Fahrenheit).
 
 ## Error handling
 

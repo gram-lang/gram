@@ -3,7 +3,13 @@ import { z } from "zod";
 // schema library into a browser bundle. The renderer and the VS Code webview
 // reach it through the package's `./nutrients` subpath for exactly that
 // reason — see packages/analyzer/package.json.
-import { NUTRIENTS, type NutrientDef, type NutrientKey } from "./nutrients";
+import {
+	NUTRIENTS,
+	type Macros,
+	type NutrientDef,
+	type NutrientKey,
+} from "./nutrients";
+import type { IngredientData } from "./types";
 
 export * from "./nutrients";
 
@@ -46,12 +52,20 @@ const nutritionShape = Object.fromEntries(
 
 export const NutritionSchema = z.object(nutritionShape);
 
-/**
- * One nutrient profile: per 100 g for a database entry, per whole recipe /
- * portion / 100 g for an analyzed one. Both sides share this shape by
- * construction — the aggregation multiplies the former into the latter.
- */
-export type Macros = z.infer<typeof NutritionSchema>;
+// `Macros` (in `./nutrients`, re-exported above) and the schema describe the
+// same shape: a nutrient added to the table changes both, and this check
+// fails to compile if they ever drift. Assignability both ways rather than
+// strict identity, which an intersection never has with zod's flat object.
+type SameShape<A, B> = [A] extends [B]
+	? [B] extends [A]
+		? true
+		: false
+	: false;
+const macrosMatchSchema: SameShape<
+	z.infer<typeof NutritionSchema>,
+	Macros
+> = true;
+void macrosMatchSchema;
 
 export const IngredientDataSchema = z.object({
 	name: z.string(),
@@ -72,3 +86,50 @@ export const IngredientDataSchema = z.object({
 	tags: z.array(z.string()).optional(),
 	category: z.string().optional(),
 });
+
+export interface IngredientValidationIssue {
+	key: string;
+	message: string;
+}
+
+export interface IngredientValidationResult {
+	data: Record<string, IngredientData>;
+	rejected: IngredientValidationIssue[];
+}
+
+/**
+ * Validates a raw ingredient database entry-by-entry rather than
+ * all-or-nothing: one malformed entry (a typo, a bad density value) no
+ * longer prevents every other valid ingredient from loading. Callers that
+ * need to report exactly what's wrong (e.g. `gram db validate`) can surface
+ * `rejected`; callers that just need a usable database (e.g. compiling a
+ * recipe) can use `data` and warn.
+ */
+export function validateIngredientDatabase(
+	rawDb: unknown,
+): IngredientValidationResult {
+	const data: Record<string, IngredientData> = {};
+	const rejected: IngredientValidationIssue[] = [];
+
+	if (rawDb === null || typeof rawDb !== "object") {
+		rejected.push({
+			key: "(root)",
+			message: "Ingredient database must be an object.",
+		});
+		return { data, rejected };
+	}
+
+	for (const [key, value] of Object.entries(rawDb as Record<string, unknown>)) {
+		const result = IngredientDataSchema.safeParse(value);
+		if (result.success) {
+			data[key] = result.data;
+		} else {
+			const message = result.error.issues
+				.map((issue) => `${issue.path.join(".") || "(root)"}: ${issue.message}`)
+				.join("; ");
+			rejected.push({ key, message });
+		}
+	}
+
+	return { data, rejected };
+}

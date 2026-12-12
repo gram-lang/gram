@@ -32,6 +32,14 @@ describe("formatNumber", () => {
 
 	it("falls back to English for a language tag it cannot read", () => {
 		expect(formatNumber(1.5, "not a language!")).toBe("1.5");
+		expect(formatNumber(1.5, "not a language!")).toBe("1.5");
+	});
+
+	it("lets English's refusal of the options surface, even behind a bad tag", () => {
+		expect(() => formatNumber(1.5, "en", 500)).toThrow(/maximumFractionDigits/);
+		expect(() => formatNumber(1.5, "not a language!", 500)).toThrow(
+			/maximumFractionDigits/,
+		);
 	});
 
 	it("forgets its oldest formatters instead of growing without bound", () => {

@@ -8,6 +8,7 @@ import {
 	views,
 } from "@gram-lang/renderer";
 import type { ArgDef } from "citty";
+import type { GramCLIError } from "../errors";
 import {
 	flagDefault,
 	flagValueList,
@@ -35,6 +36,7 @@ const VIEW_DESCRIPTIONS: Partial<Record<ViewSettingKey, string>> = {
 	comments: `Whether to show the comments of the recipe (// like this): ${flagValueList(VIEW_SETTINGS.comments)} (default: ${flagDefault(VIEW_SETTINGS.comments)}).`,
 	nutritionBasis: `Which nutrition basis to show: ${flagValueList(VIEW_SETTINGS.nutritionBasis)} (default: ${flagDefault(VIEW_SETTINGS.nutritionBasis)} — per portion when the recipe declares one, otherwise the whole recipe)`,
 	bakersMathOnly: "Only show the percentages and hide absolute weights.",
+	temperatureUnit: `Which unit to show the temperatures in: ${flagValueList(VIEW_SETTINGS.temperatureUnit)} (default: ${flagDefault(VIEW_SETTINGS.temperatureUnit)}, as written, or the \`temperatureUnit\` of .gram/config.yaml). A converted temperature has at most one decimal.`,
 	stepQuantities: `Whether ingredient quantities are repeated in step text: ${flagValueList(VIEW_SETTINGS.stepQuantities)} (default: ${flagDefault(VIEW_SETTINGS.stepQuantities)}). Quantities in a section's mise en place are always shown.`,
 };
 
@@ -119,11 +121,12 @@ type ParsedArgs = Record<string, unknown>;
 /**
  * The view settings given on the command line, each left out when its flag
  * is absent so the command's own default applies. An unknown value is
- * reported and ends the command.
+ * reported and ends the command, or goes to `fail` (see `parseChoiceFlag`).
  */
 export function readViewSettingArgs(
 	args: ParsedArgs,
 	keys: readonly ViewSettingKey[],
+	fail?: (error: GramCLIError) => never,
 ): Partial<ViewSettings> {
 	const out: Partial<Record<ViewSettingKey, unknown>> = {};
 	for (const key of keys) {
@@ -142,7 +145,7 @@ export function readViewSettingArgs(
 				? typeof raw === "boolean"
 					? raw
 					: undefined
-				: parseChoiceFlag(setting, flag, raw);
+				: parseChoiceFlag(setting, flag, raw, fail);
 		if (value !== undefined) out[key] = value;
 	}
 	// `--no-step-qty`, the name `--step-quantities hide` had first.

@@ -29,6 +29,9 @@
       "_usageIds": [
         "1"
       ],
+      "usageIds": [
+        "1"
+      ],
       "qty": 100,
       "unit": "g",
       "normalizedMass": 100,
@@ -44,6 +47,7 @@
         {
           "id": "honey",
           "_usageId": "1",
+          "usageId": "1",
           "qty": 100,
           "unit": "g",
           "conversionMethod": "physical",
@@ -60,11 +64,12 @@
             {
               "id": "honey",
               "_usageId": "1",
+              "usageId": "1",
               "qty": 100,
               "unit": "g",
-              "normalizedMass": 100,
               "conversionMethod": "physical",
-              "isEstimate": false
+              "isEstimate": false,
+              "normalizedMass": 100
             },
             "."
           ],
@@ -96,6 +101,7 @@
           "id": "glaze",
           "name": "glaze",
           "_usageId": "2",
+          "usageId": "2",
           "qty": 100,
           "unit": "g",
           "conversionMethod": "physical",
@@ -114,11 +120,12 @@
               "id": "glaze",
               "name": "glaze",
               "_usageId": "2",
+              "usageId": "2",
               "qty": 100,
               "unit": "g",
-              "normalizedMass": 100,
               "conversionMethod": "physical",
-              "isEstimate": false
+              "isEstimate": false,
+              "normalizedMass": 100
             },
             "."
           ],

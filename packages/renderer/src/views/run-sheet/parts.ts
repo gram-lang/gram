@@ -17,6 +17,7 @@ import type {
 	CommentsMode,
 	RenderableCompilationResult,
 	RenderContext,
+	TemperatureUnit,
 } from "../../types";
 import {
 	escapeHtml,
@@ -492,6 +493,8 @@ export function sectionSteps(
 		comments?: CommentsMode;
 		/** The caller's duration format, for the timers of the steps. */
 		formatDuration?: (minutes: number) => string;
+		/** The unit the temperatures are shown in. Since 1.7.0. */
+		temperatureUnit?: TemperatureUnit;
 	} = {},
 ): ProgramStep[] {
 	const source = data.sections?.[section];
@@ -501,8 +504,9 @@ export function sectionSteps(
 	const context: RenderContext = {
 		lang: options.lang,
 		registry: data.registry,
-		_cookware: source.cookware ?? [],
+		section: source,
 		formatDuration: options.formatDuration,
+		temperatureUnit: options.temperatureUnit,
 		hideIngredientQty: true,
 		icons: {
 			timer: "",

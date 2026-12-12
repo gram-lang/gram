@@ -36,6 +36,9 @@
       "_usageIds": [
         "1"
       ],
+      "usageIds": [
+        "1"
+      ],
       "qty": 100,
       "unit": "g"
     },
@@ -43,6 +46,9 @@
       "id": "c",
       "name": "C Module",
       "_usageIds": [
+        "4"
+      ],
+      "usageIds": [
         "4"
       ],
       "qty": 1
@@ -56,6 +62,7 @@
         {
           "id": "flour",
           "_usageId": "1",
+          "usageId": "1",
           "qty": 100,
           "unit": "g"
         }
@@ -69,6 +76,7 @@
             {
               "id": "flour",
               "_usageId": "1",
+              "usageId": "1",
               "qty": 100,
               "unit": "g"
             },
@@ -97,6 +105,7 @@
           "id": "b-d",
           "name": "b$d",
           "_usageId": "2",
+          "usageId": "2",
           "qty": 1
         }
       ],
@@ -111,6 +120,7 @@
               "id": "b-d",
               "name": "b$d",
               "_usageId": "2",
+              "usageId": "2",
               "qty": 1
             },
             "."
@@ -138,6 +148,7 @@
           "id": "b",
           "name": "b",
           "_usageId": "3",
+          "usageId": "3",
           "qty": 1
         },
         {
@@ -145,6 +156,7 @@
           "id": "c",
           "name": "c",
           "_usageId": "4",
+          "usageId": "4",
           "qty": 1
         }
       ],
@@ -159,6 +171,7 @@
               "id": "b",
               "name": "b",
               "_usageId": "3",
+              "usageId": "3",
               "qty": 1
             },
             "and ",
@@ -167,6 +180,7 @@
               "id": "c",
               "name": "c",
               "_usageId": "4",
+              "usageId": "4",
               "qty": 1
             },
             "."

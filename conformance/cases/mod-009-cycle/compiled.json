@@ -26,6 +26,7 @@
           "id": "a",
           "name": "a",
           "_usageId": "1",
+          "usageId": "1",
           "qty": 1
         }
       ],
@@ -40,6 +41,7 @@
               "id": "a",
               "name": "a",
               "_usageId": "1",
+              "usageId": "1",
               "qty": 1
             },
             "."
@@ -67,6 +69,7 @@
           "id": "a-b",
           "name": "a$b",
           "_usageId": "2",
+          "usageId": "2",
           "qty": 1
         }
       ],
@@ -81,6 +84,7 @@
               "id": "a-b",
               "name": "a$b",
               "_usageId": "2",
+              "usageId": "2",
               "qty": 1
             },
             "."
@@ -108,6 +112,7 @@
           "id": "a",
           "name": "a",
           "_usageId": "3",
+          "usageId": "3",
           "qty": 1
         }
       ],
@@ -122,6 +127,7 @@
               "id": "a",
               "name": "a",
               "_usageId": "3",
+              "usageId": "3",
               "qty": 1
             },
             "."

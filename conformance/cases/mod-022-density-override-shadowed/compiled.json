@@ -29,6 +29,9 @@
       "_usageIds": [
         "1"
       ],
+      "usageIds": [
+        "1"
+      ],
       "qty": 100,
       "unit": "g"
     }
@@ -41,6 +44,7 @@
         {
           "id": "honey",
           "_usageId": "1",
+          "usageId": "1",
           "qty": 100,
           "unit": "g"
         }
@@ -54,6 +58,7 @@
             {
               "id": "honey",
               "_usageId": "1",
+              "usageId": "1",
               "qty": 100,
               "unit": "g"
             },
@@ -82,6 +87,7 @@
           "id": "glaze",
           "name": "glaze",
           "_usageId": "2",
+          "usageId": "2",
           "qty": 100,
           "unit": "g"
         }
@@ -97,6 +103,7 @@
               "id": "glaze",
               "name": "glaze",
               "_usageId": "2",
+              "usageId": "2",
               "qty": 100,
               "unit": "g"
             },

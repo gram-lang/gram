@@ -2,6 +2,7 @@ import type {
 	QuantityValueAST,
 	RelativeQuantityAST,
 	RatioQuantityAST,
+	RatioTermAST,
 	TextQuantityAST,
 	Meta,
 	ImportDecl,
@@ -21,9 +22,9 @@ export interface RatioSpec {
 	 * The amount per target amount, in the unit written (`1`, `15 g`). On a
 	 * timer, its duration as read (`15 min`, `1:30 h` as `90 min`).
 	 */
-	numerator: { value: QuantityValueAST; unit: string | null };
+	numerator: { value: QuantityValueAST; unit?: string | null };
 	/** The target amount: `value` 1 when no number is written (`/ L`, `/ @&cutlet`). */
-	denominator: { value: number; unit: string | null };
+	denominator: { value: number; unit?: string | null };
 	/** The target as written (`flour`, `dough`). */
 	target: string;
 	/** The target's id: an ingredient's, or an intermediate's. */
@@ -38,11 +39,26 @@ export interface RatioSpec {
 }
 
 /**
+ * One side of a pending ratio, as the compiled JSON carries it: the parser's
+ * term, with `value` and `unit` absent where the parser writes `null` (the
+ * compiled result drops `null` fields). Since 1.7.0.
+ */
+export interface PendingRatioTerm extends Omit<RatioTermAST, "value" | "unit"> {
+	value?: QuantityValueAST | null;
+	unit?: string | null;
+}
+
+/**
  * A ratio not resolved yet, as `qty` keeps it: the parser's node without its
  * `loc`. It waits for the analyzer (a density, a unit weight), or never
- * resolves (a warning says why). Since 1.5.0.
+ * resolves (a warning says why). Since 1.5.0; its terms are
+ * `PendingRatioTerm` since 1.7.0.
  */
-export type PendingRatio = Omit<RatioQuantityAST, "loc">;
+export interface PendingRatio
+	extends Omit<RatioQuantityAST, "loc" | "numerator" | "denominator"> {
+	numerator: PendingRatioTerm;
+	denominator: PendingRatioTerm;
+}
 
 /** A share of another ingredient (`70% @&flour`), as 1.3.0 published it. */
 export interface PercentFormula {
@@ -125,12 +141,31 @@ export interface Context {
 	usedIntermediates: Set<string>;
 	currentSectionIntermediates: Set<string>;
 	globalScopes: Map<string, string>;
-	// Per-compilation counter for `_usageId` — must be created fresh for every
+	// Per-compilation counter for `usageId` — must be created fresh for every
 	// compile() call so ids stay deterministic and never leak across compilations.
 	usageCounter: { value: number };
 }
 
-export interface Usage {
+/**
+ * How `analyze()` (`@gram-lang/analyzer`) weighed a mention or a shopping
+ * entry: `compile` never sets it. Since 1.7.0.
+ */
+export type ConversionMethod =
+	| "physical"
+	| "density"
+	| "unit_weight"
+	| "default"
+	| "explicit"
+	| "estimate"
+	| "relative";
+
+/**
+ * The fields every mention can carry, whatever it is. The four kinds below
+ * all extend it, so reading `usage.qty` or `usage.options` on a `Usage`
+ * still type-checks; the kinds only narrow `type`, `id`, `name` and
+ * `options`. Since 1.7.0.
+ */
+export interface MentionFields {
 	id: string;
 	qty?:
 		| number
@@ -160,19 +195,85 @@ export interface Usage {
 	 * 1.5.0 a ratio (`ratio`). Tell them apart with `"percent" in formula`.
 	 */
 	formula?: PercentFormula | RatioFormula;
-	type?: string;
-	options?: StepToken[]; // For alternatives — recursively processed block results, not raw AST
-	name?: string;
+	/**
+	 * Identifies this mention within one compilation: the token in a step's
+	 * `content` and its entry in the section's `ingredients` or `cookware`
+	 * share it. Not stable across compilations: never store it. Since 1.7.0.
+	 */
+	usageId?: string;
+	/** @deprecated Since 1.7.0, will be removed in 2.0.0. Read `usageId` instead (same value). (Ref: json-internal-usage-ids) */
+	// @remove-in: 2.0.0 [json-internal-usage-ids]
 	_usageId?: string;
+	/** @deprecated Since 1.7.0, will be removed in 2.0.0. Set by analyze(): read it on the analyzer's types (AnalyzedUsage). (Ref: api-analyzed-fields-on-kitchen-types) */
+	// @remove-in: 2.0.0 [api-analyzed-fields-on-kitchen-types]
 	normalizedMass?: number;
-	conversionMethod?: string;
+	/** @deprecated Since 1.7.0, will be removed in 2.0.0. Set by analyze(): read it on the analyzer's types (AnalyzedUsage). (Ref: api-analyzed-fields-on-kitchen-types) */
+	// @remove-in: 2.0.0 [api-analyzed-fields-on-kitchen-types]
+	conversionMethod?: ConversionMethod;
+	/** @deprecated Since 1.7.0, will be removed in 2.0.0. Set by analyze(): read it on the analyzer's types (AnalyzedUsage). (Ref: api-analyzed-fields-on-kitchen-types) */
+	// @remove-in: 2.0.0 [api-analyzed-fields-on-kitchen-types]
 	isEstimate?: boolean;
+	/** @deprecated Since 1.7.0, will be removed in 2.0.0. Set by analyze(): read it on the analyzer's types (AnalyzedUsage). (Ref: api-analyzed-fields-on-kitchen-types) */
+	// @remove-in: 2.0.0 [api-analyzed-fields-on-kitchen-types]
 	purchasingMass?: number;
-	// Set by @gram-lang/analyzer, not by kitchen itself — declared here like
-	// the other analyzer-added fields above, since analyze() enriches the
-	// same Usage objects in place rather than producing a separate type.
+	/** @deprecated Since 1.7.0, will be removed in 2.0.0. Set by analyze(): read it on the analyzer's types (AnalyzedUsage). (Ref: api-analyzed-fields-on-kitchen-types) */
+	// @remove-in: 2.0.0 [api-analyzed-fields-on-kitchen-types]
 	bakersPercentage?: number;
 }
+
+/**
+ * An ingredient mention (`@flour{500g}`). It has no `type` in 1.7: tell it
+ * from a cookware mention with `tokenKind(token, section)`, never from the
+ * absence of `type` (deprecated, `json-mention-without-type`). Since 1.7.0.
+ */
+export interface IngredientUsage extends MentionFields {
+	// @remove-in: 2.0.0 [json-mention-without-type] becomes `type: "ingredient"`
+	type?: undefined;
+	options?: undefined;
+	name?: string;
+}
+
+/**
+ * A cookware mention (`#bowl`). Same shape as an ingredient mention in 1.7;
+ * see `IngredientUsage`. Since 1.7.0.
+ */
+export interface CookwareUsage extends MentionFields {
+	// @remove-in: 2.0.0 [json-mention-without-type] becomes `type: "cookware"`
+	type?: undefined;
+	options?: undefined;
+	name?: string;
+}
+
+/** A reference to an intermediate (`&dough{200g}`). Since 1.7.0. */
+export interface ReferenceUsage extends MentionFields {
+	type: "reference";
+	/** The name as written, trailing punctuation removed. */
+	name: string;
+	options?: undefined;
+}
+
+/**
+ * Interchangeable options (`@butter|@margarine`, `#whisk|#fork`): all
+ * ingredients or all cookware, never mixed. Every group shares the id
+ * `"alternative"` and has no `usageId`; its options are mentions with
+ * their own. Since 1.7.0.
+ */
+export interface AlternativeGroup extends MentionFields {
+	id: "alternative";
+	type: "alternative";
+	options: StepToken[];
+	name?: string;
+}
+
+/**
+ * Any mention: ingredient, cookware, reference or alternative group. Narrow
+ * it with `tokenKind(token, section)`.
+ */
+export type Usage =
+	| IngredientUsage
+	| CookwareUsage
+	| ReferenceUsage
+	| AlternativeGroup;
 
 export interface ProcessedComment {
 	type: "comment";
@@ -220,6 +321,19 @@ export interface ProcessedTemperature {
 	 * cook, never read by Gram. Omitted when there is none. Since 1.5.0.
 	 */
 	note?: string;
+	/**
+	 * The canonical value in degrees Celsius (the middle of a range, like
+	 * `ProcessedTimer.minutes`), rounded to 0.01 °C, halves away from zero.
+	 * Omitted for a temperature in words, without a number, or without a
+	 * recognized unit (`°C` or `°F`). Since 1.7.0.
+	 */
+	celsius?: number;
+	/**
+	 * The bounds of a range (`^{350-375°F}`) in degrees Celsius, in the order
+	 * written, rounded like `celsius`. Omitted for anything but a range.
+	 * Since 1.7.0.
+	 */
+	celsiusRange?: { min: number; max: number };
 }
 
 /**
@@ -256,9 +370,9 @@ export interface RetroPlanning {
 
 /**
  * A single element inside a processed step's `content` array. Plain narrative
- * text is a bare `string`; ingredients/cookware/references/alternatives share
- * the `Usage` shape (distinguished by their optional `.type`); everything else
- * carries its own `type` discriminant. These are the compiler's actual output
+ * text is a bare `string`; ingredients/cookware/references/alternatives are
+ * the `Usage` union; everything else carries its own `type` discriminant.
+ * Read the kind of any token with `tokenKind(token, section)`. These are the compiler's actual output
  * tokens — a deliberately separate, lowercase vocabulary from the parser's
  * PascalCase `ASTNodeType` (which only describes the input AST).
  */
@@ -282,7 +396,7 @@ export interface ProcessedStep {
 		activeDuration: number; // How long the cook is blocked on this step
 	};
 	/** @deprecated Since 1.4.0, will be removed in 2.0.0. Read the `passive` blocks of `schedule.blocks` instead. (Ref: kitchen-step-background-tasks) */
-	backgroundTasks: Array<{
+	backgroundTasks?: Array<{
 		name?: string; // E.g., "baking" or the timer name
 		duration: number; // In minutes
 		startOffset: number; // Relative to step start
@@ -294,7 +408,8 @@ export interface ProcessedStep {
 export type ProcessedStepItem = ProcessedStep | ProcessedComment;
 
 export interface ProcessedSection {
-	title: string | null;
+	/** Absent when the section has no title. */
+	title?: string | null;
 	ingredients: Usage[];
 	cookware: Usage[];
 	steps: ProcessedStepItem[];
@@ -325,8 +440,10 @@ export type {
 export interface CompilationResult {
 	/** Version of the compiler that produced this JSON: "@gram-lang/kitchen@<version>". */
 	generator: string;
-	title: string | null;
-	slug: string | null;
+	/** Absent when the recipe has no title. */
+	title?: string | null;
+	/** Absent when the recipe has no title. */
+	slug?: string | null;
 	meta: Meta;
 	scaleFactor?: number;
 	registry: {
@@ -346,11 +463,11 @@ export interface CompilationResult {
 		/** @deprecated Since 1.4.0, will be removed in 2.0.0. Use `schedule.totalTime` / `schedule.idleTime`. (Ref: kitchen-metrics-times) */
 		totalTime: number; // preparationTime + activeTime + idleTime
 		/** @deprecated Since 1.4.0, will be removed in 2.0.0. Use `miseEnPlace[].items` and `schedule.blocks`. (Ref: kitchen-metrics-breakdowns) */
-		activeBreakdown: TimeBreakdownItem[]; // Added for exact tooltip calculation
+		activeBreakdown?: TimeBreakdownItem[]; // Added for exact tooltip calculation
 		/** @deprecated Since 1.4.0, will be removed in 2.0.0. Use `miseEnPlace[].items` and `schedule.blocks`. (Ref: kitchen-metrics-breakdowns) */
-		prepBreakdown: TimeBreakdownItem[];
+		prepBreakdown?: TimeBreakdownItem[];
 		/** @deprecated Since 1.4.0, will be removed in 2.0.0. Use `miseEnPlace[].items` and `schedule.blocks`. (Ref: kitchen-metrics-breakdowns) */
-		totalBreakdown: TimeBreakdownItem[]; // The critical path
+		totalBreakdown?: TimeBreakdownItem[]; // The critical path
 	};
 	/** What preparing each section costs — independent of the chosen schedule. */
 	miseEnPlace: SectionMiseEnPlace[];

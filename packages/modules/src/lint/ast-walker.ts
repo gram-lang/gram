@@ -14,7 +14,9 @@ import {
 	type ReferenceAST,
 	type IngredientAST,
 	type TimerAST,
+	type TemperatureAST,
 	isIntermediateDecl,
+	isTemperature,
 	isTimer,
 	isReference,
 	isIngredient,
@@ -131,12 +133,27 @@ export function collectIngredients(ast: RecipeAST): IngredientAST[] {
 	return results;
 }
 
-export function collectTimers(ast: RecipeAST): TimerAST[] {
-	const results: TimerAST[] = [];
+type StepChild = StepAST["children"][number];
+
+/** Every child of every step of the recipe that `guard` keeps, in order. */
+export function collectStepChildren<T extends StepChild>(
+	ast: RecipeAST,
+	guard: (child: StepChild) => child is T,
+): T[] {
+	const results: T[] = [];
 	for (const step of iterAllSteps(ast)) {
-		for (const child of step.children) if (isTimer(child)) results.push(child);
+		for (const child of step.children) if (guard(child)) results.push(child);
 	}
 	return results;
+}
+
+export function collectTimers(ast: RecipeAST): TimerAST[] {
+	return collectStepChildren(ast, isTimer);
+}
+
+/** Every temperature of the steps (`^{180°C}`), in order. Since 1.7.0. */
+export function collectTemperatures(ast: RecipeAST): TemperatureAST[] {
+	return collectStepChildren(ast, isTemperature);
 }
 
 /** The target of a share or a ratio (`50% &dough`, `2 g / 100 g &dough`), where its name is written. */

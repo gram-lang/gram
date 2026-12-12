@@ -39,7 +39,7 @@ export type OgCardInput =
 			accent: OgAccent;
 	  }
 	| {
-			kind: "playground" | "changelog";
+			kind: "playground" | "changelog" | "tools";
 			locale: OgLocale;
 			title: string;
 			description: string;

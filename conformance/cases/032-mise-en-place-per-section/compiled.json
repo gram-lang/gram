@@ -60,6 +60,9 @@
       "_usageIds": [
         "1"
       ],
+      "usageIds": [
+        "1"
+      ],
       "qty": 500,
       "unit": "g"
     },
@@ -67,6 +70,9 @@
       "id": "water",
       "name": "water",
       "_usageIds": [
+        "2"
+      ],
+      "usageIds": [
         "2"
       ],
       "qty": 300,
@@ -78,6 +84,9 @@
       "_usageIds": [
         "3"
       ],
+      "usageIds": [
+        "3"
+      ],
       "qty": 5,
       "unit": "g"
     },
@@ -85,6 +94,9 @@
       "id": "onions",
       "name": "onions",
       "_usageIds": [
+        "5"
+      ],
+      "usageIds": [
         "5"
       ],
       "qty": 200,
@@ -96,6 +108,9 @@
       "_usageIds": [
         "6"
       ],
+      "usageIds": [
+        "6"
+      ],
       "qty": 30,
       "unit": "g"
     }
@@ -104,11 +119,13 @@
     {
       "id": "bowl",
       "_usageId": "4",
+      "usageId": "4",
       "fixed": false
     },
     {
       "id": "pan",
       "_usageId": "7",
+      "usageId": "7",
       "fixed": false
     }
   ],
@@ -119,18 +136,21 @@
         {
           "id": "flour",
           "_usageId": "1",
+          "usageId": "1",
           "qty": 500,
           "unit": "g"
         },
         {
           "id": "water",
           "_usageId": "2",
+          "usageId": "2",
           "qty": 300,
           "unit": "ml"
         },
         {
           "id": "yeast",
           "_usageId": "3",
+          "usageId": "3",
           "qty": 5,
           "unit": "g"
         }
@@ -139,6 +159,7 @@
         {
           "id": "bowl",
           "_usageId": "4",
+          "usageId": "4",
           "fixed": false
         }
       ],
@@ -150,6 +171,7 @@
             {
               "id": "flour",
               "_usageId": "1",
+              "usageId": "1",
               "qty": 500,
               "unit": "g"
             },
@@ -157,6 +179,7 @@
             {
               "id": "water",
               "_usageId": "2",
+              "usageId": "2",
               "qty": 300,
               "unit": "ml"
             },
@@ -164,6 +187,7 @@
             {
               "id": "yeast",
               "_usageId": "3",
+              "usageId": "3",
               "qty": 5,
               "unit": "g"
             },
@@ -171,6 +195,7 @@
             {
               "id": "bowl",
               "_usageId": "4",
+              "usageId": "4",
               "fixed": false
             },
             "."
@@ -221,6 +246,7 @@
         {
           "id": "onions",
           "_usageId": "5",
+          "usageId": "5",
           "qty": 200,
           "unit": "g",
           "preparation": "finely sliced"
@@ -228,6 +254,7 @@
         {
           "id": "butter",
           "_usageId": "6",
+          "usageId": "6",
           "qty": 30,
           "unit": "g",
           "preparation": "cut into cubes"
@@ -237,6 +264,7 @@
         {
           "id": "pan",
           "_usageId": "7",
+          "usageId": "7",
           "fixed": false
         }
       ],
@@ -248,6 +276,7 @@
             {
               "id": "onions",
               "_usageId": "5",
+              "usageId": "5",
               "qty": 200,
               "unit": "g",
               "preparation": "finely sliced"
@@ -256,6 +285,7 @@
             {
               "id": "butter",
               "_usageId": "6",
+              "usageId": "6",
               "qty": 30,
               "unit": "g",
               "preparation": "cut into cubes"
@@ -264,6 +294,7 @@
             {
               "id": "pan",
               "_usageId": "7",
+              "usageId": "7",
               "fixed": false
             },
             "."
@@ -284,13 +315,15 @@
           "type": "reference",
           "id": "filling",
           "name": "filling",
-          "_usageId": "8"
+          "_usageId": "8",
+          "usageId": "8"
         },
         {
           "type": "reference",
           "id": "dough",
           "name": "dough",
-          "_usageId": "9"
+          "_usageId": "9",
+          "usageId": "9"
         }
       ],
       "cookware": [],
@@ -303,14 +336,16 @@
               "type": "reference",
               "id": "filling",
               "name": "filling",
-              "_usageId": "8"
+              "_usageId": "8",
+              "usageId": "8"
             },
             "over ",
             {
               "type": "reference",
               "id": "dough",
               "name": "dough",
-              "_usageId": "9"
+              "_usageId": "9",
+              "usageId": "9"
             },
             ", then bake for ",
             {

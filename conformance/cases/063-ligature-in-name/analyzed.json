@@ -27,6 +27,10 @@
         "1",
         "3"
       ],
+      "usageIds": [
+        "1",
+        "3"
+      ],
       "qty": 150,
       "unit": "g",
       "normalizedMass": 150,
@@ -39,6 +43,9 @@
       "_usageIds": [
         "4"
       ],
+      "usageIds": [
+        "4"
+      ],
       "qty": 1
     }
   ],
@@ -46,6 +53,7 @@
     {
       "id": "bol",
       "_usageId": "2",
+      "usageId": "2",
       "fixed": false
     }
   ],
@@ -55,6 +63,7 @@
         {
           "id": "fine-farine",
           "_usageId": "1",
+          "usageId": "1",
           "qty": 100,
           "unit": "g",
           "conversionMethod": "physical",
@@ -64,6 +73,7 @@
         {
           "id": "fine-farine",
           "_usageId": "3",
+          "usageId": "3",
           "qty": 50,
           "unit": "g",
           "conversionMethod": "physical",
@@ -73,6 +83,7 @@
         {
           "id": "souffle-glace",
           "_usageId": "4",
+          "usageId": "4",
           "qty": 1
         }
       ],
@@ -80,6 +91,7 @@
         {
           "id": "bol",
           "_usageId": "2",
+          "usageId": "2",
           "fixed": false
         }
       ],
@@ -91,16 +103,18 @@
             {
               "id": "fine-farine",
               "_usageId": "1",
+              "usageId": "1",
               "qty": 100,
               "unit": "g",
-              "normalizedMass": 100,
               "conversionMethod": "physical",
-              "isEstimate": false
+              "isEstimate": false,
+              "normalizedMass": 100
             },
             "dans un ",
             {
               "id": "bol",
               "_usageId": "2",
+              "usageId": "2",
               "fixed": false
             },
             "."
@@ -118,16 +132,18 @@
             {
               "id": "fine-farine",
               "_usageId": "3",
+              "usageId": "3",
               "qty": 50,
               "unit": "g",
-              "normalizedMass": 50,
               "conversionMethod": "physical",
-              "isEstimate": false
+              "isEstimate": false,
+              "normalizedMass": 50
             },
             "et le ",
             {
               "id": "souffle-glace",
               "_usageId": "4",
+              "usageId": "4",
               "qty": 1
             },
             "."

@@ -21,6 +21,9 @@
       "_usageIds": [
         "1"
       ],
+      "usageIds": [
+        "1"
+      ],
       "qty": 5,
       "unit": "g"
     }
@@ -33,6 +36,7 @@
         {
           "id": "salt",
           "_usageId": "1",
+          "usageId": "1",
           "qty": 5,
           "unit": "g"
         }
@@ -46,6 +50,7 @@
             {
               "id": "salt",
               "_usageId": "1",
+              "usageId": "1",
               "qty": 5,
               "unit": "g"
             },

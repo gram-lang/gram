@@ -45,6 +45,9 @@
       "_usageIds": [
         "1"
       ],
+      "usageIds": [
+        "1"
+      ],
       "qty": 1,
       "unit": "cup",
       "multiUnit": true
@@ -53,6 +56,10 @@
       "id": "flour",
       "name": "flour",
       "_usageIds": [
+        "1",
+        "2"
+      ],
+      "usageIds": [
         "1",
         "2"
       ],
@@ -69,6 +76,9 @@
       "_usageIds": [
         "3"
       ],
+      "usageIds": [
+        "3"
+      ],
       "qty": 1,
       "unit": "cup",
       "multiUnit": true
@@ -77,6 +87,9 @@
       "id": "milk",
       "name": "milk",
       "_usageIds": [
+        "3"
+      ],
+      "usageIds": [
         "3"
       ],
       "qty": 50,
@@ -89,6 +102,9 @@
       "_usageIds": [
         "4"
       ],
+      "usageIds": [
+        "4"
+      ],
       "qty": 1,
       "unit": "head",
       "multiUnit": true
@@ -97,6 +113,9 @@
       "id": "garlic",
       "name": "garlic",
       "_usageIds": [
+        "4"
+      ],
+      "usageIds": [
         "4"
       ],
       "qty": 2,
@@ -109,14 +128,31 @@
       "_usageIds": [
         "5"
       ],
+      "usageIds": [
+        "5"
+      ],
       "qty": 14,
       "unit": "tbsp",
+      "parts": [
+        {
+          "qty": 1,
+          "unit": "cup"
+        },
+        {
+          "qty": 2,
+          "unit": "tbsp",
+          "minus": true
+        }
+      ],
       "multiUnit": true
     },
     {
       "id": "butter",
       "name": "butter",
       "_usageIds": [
+        "5"
+      ],
+      "usageIds": [
         "5"
       ],
       "qty": 30,
@@ -149,6 +185,7 @@
         {
           "id": "flour",
           "_usageId": "1",
+          "usageId": "1",
           "unit": "1 cup + 20 g",
           "parts": [
             {
@@ -164,6 +201,7 @@
         {
           "id": "flour",
           "_usageId": "2",
+          "usageId": "2",
           "qty": 50,
           "unit": "g",
           "conversionMethod": "physical",
@@ -173,6 +211,7 @@
         {
           "id": "milk",
           "_usageId": "3",
+          "usageId": "3",
           "qty": 286.59,
           "unit": "ml",
           "parts": [
@@ -189,6 +228,7 @@
         {
           "id": "garlic",
           "_usageId": "4",
+          "usageId": "4",
           "unit": "1 head + 2 cloves",
           "parts": [
             {
@@ -204,6 +244,7 @@
         {
           "id": "butter",
           "_usageId": "5",
+          "usageId": "5",
           "unit": "1 cup - 2 tbsp + 30 g",
           "parts": [
             {
@@ -231,6 +272,7 @@
             {
               "id": "flour",
               "_usageId": "1",
+              "usageId": "1",
               "unit": "1 cup + 20 g",
               "parts": [
                 {
@@ -247,11 +289,12 @@
             {
               "id": "flour",
               "_usageId": "2",
+              "usageId": "2",
               "qty": 50,
               "unit": "g",
-              "normalizedMass": 50,
               "conversionMethod": "physical",
-              "isEstimate": false
+              "isEstimate": false,
+              "normalizedMass": 50
             },
             "."
           ],
@@ -268,6 +311,7 @@
             {
               "id": "milk",
               "_usageId": "3",
+              "usageId": "3",
               "qty": 286.59,
               "unit": "ml",
               "parts": [
@@ -285,6 +329,7 @@
             {
               "id": "garlic",
               "_usageId": "4",
+              "usageId": "4",
               "unit": "1 head + 2 cloves",
               "parts": [
                 {
@@ -312,6 +357,7 @@
             {
               "id": "butter",
               "_usageId": "5",
+              "usageId": "5",
               "unit": "1 cup - 2 tbsp + 30 g",
               "parts": [
                 {
@@ -355,6 +401,7 @@
         {
           "id": "juice",
           "_usageId": "6",
+          "usageId": "6",
           "qty": 200,
           "unit": "ml",
           "composite": {
@@ -383,6 +430,7 @@
             {
               "id": "juice",
               "_usageId": "6",
+              "usageId": "6",
               "qty": 200,
               "unit": "ml",
               "composite": {

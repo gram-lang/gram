@@ -48,7 +48,7 @@ describe("a temperature's note in each format", () => {
 
 	it("HTML: outside the pill, in a group the line may break inside", () => {
 		expect(formatElement(exact, "html", { icons })).toBe(
-			'<span class="note-group"><span class="temp" data-value="160" data-unit="°C">T 160 °C</span> <span class="prep">(fan)</span></span>',
+			'<span class="note-group"><span class="temp" data-value="160" data-unit="°C" data-celsius="160">T 160 °C</span> <span class="prep">(fan)</span></span>',
 		);
 		expect(formatElement(inWords, "html", { icons })).toBe(
 			'<span class="note-group"><span class="temp" data-semantic="high">T high</span> <span class="prep">(covered)</span></span>',
@@ -67,7 +67,7 @@ describe("a temperature's note in each format", () => {
 	it("HTML: a temperature without a note keeps its single pill", () => {
 		const { note: _, ...plain } = exact;
 		expect(formatElement(plain, "html", { icons })).toBe(
-			'<span class="temp" data-value="160" data-unit="°C">T 160 °C</span>',
+			'<span class="temp" data-value="160" data-unit="°C" data-celsius="160">T 160 °C</span>',
 		);
 	});
 });

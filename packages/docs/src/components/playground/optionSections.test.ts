@@ -65,6 +65,9 @@ describe("display", () => {
 			true,
 		);
 		expect(isDisplayModified({ ...defaults(), clock: "12h" })).toBe(true);
+		expect(
+			isDisplayModified({ ...defaults(), temperatureUnit: "celsius" }),
+		).toBe(true);
 	});
 
 	it("resets all of them, leaving the other options", () => {
@@ -73,6 +76,7 @@ describe("display", () => {
 			comments: "hide",
 			stepQuantities: "hide",
 			clock: "24h",
+			temperatureUnit: "fahrenheit",
 			bakersMath: true,
 		});
 		expect(isDisplayModified(reset)).toBe(false);

@@ -28,12 +28,12 @@ Lorsque l'analyse aboutit, le parseur produit un AST sous forme d'un arbre d'obj
 
 <Tabs>
   <TabItem label="Source .gram">
-```gram
+```gram id="add-flour"
 Ajouter la @farine{200g}.
 ```
   </TabItem>
   <TabItem label="Nœud AST généré">
-```json
+```json from="add-flour" stage="ast" path="children.0.children.1"
 {
   "type": "Ingredient",
   "name": "farine",

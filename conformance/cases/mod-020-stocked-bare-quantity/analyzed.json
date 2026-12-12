@@ -21,6 +21,9 @@
       "_usageIds": [
         "1"
       ],
+      "usageIds": [
+        "1"
+      ],
       "qty": 1,
       "normalizedMass": 500,
       "isEstimate": true,
@@ -37,6 +40,7 @@
           "id": "pate",
           "name": "pate",
           "_usageId": "1",
+          "usageId": "1",
           "qty": 1,
           "conversionMethod": "unit_weight",
           "isEstimate": true,
@@ -54,10 +58,11 @@
               "id": "pate",
               "name": "pate",
               "_usageId": "1",
+              "usageId": "1",
               "qty": 1,
-              "normalizedMass": 500,
               "conversionMethod": "unit_weight",
-              "isEstimate": true
+              "isEstimate": true,
+              "normalizedMass": 500
             },
             "."
           ],

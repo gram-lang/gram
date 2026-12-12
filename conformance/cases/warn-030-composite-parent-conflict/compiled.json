@@ -1,0 +1,233 @@
+{
+  "meta": {},
+  "registry": {
+    "ingredients": {
+      "juice": {
+        "id": "juice",
+        "name": "juice",
+        "is_composite": true,
+        "parent": "orange"
+      },
+      "lemon": {
+        "id": "lemon",
+        "name": "lemon",
+        "is_composite": true
+      },
+      "orange": {
+        "id": "orange",
+        "name": "orange",
+        "is_composite": true
+      }
+    },
+    "cookware": {}
+  },
+  "shopping_list": [
+    {
+      "type": "composite",
+      "id": "lemon",
+      "name": "lemon",
+      "qty": 1,
+      "usage": [
+        {
+          "id": "juice",
+          "qty": 1
+        }
+      ]
+    },
+    {
+      "type": "composite",
+      "id": "orange",
+      "name": "orange",
+      "qty": 1,
+      "usage": [
+        {
+          "id": "juice",
+          "qty": 1
+        }
+      ]
+    }
+  ],
+  "cookware": [],
+  "sections": [
+    {
+      "title": "Zest",
+      "ingredients": [
+        {
+          "id": "juice",
+          "_usageId": "1",
+          "usageId": "1",
+          "qty": 1,
+          "composite": {
+            "parent": "lemon",
+            "quantity": 1
+          }
+        },
+        {
+          "id": "juice",
+          "_usageId": "2",
+          "usageId": "2",
+          "qty": 1,
+          "composite": {
+            "parent": "orange",
+            "quantity": 1
+          }
+        }
+      ],
+      "cookware": [],
+      "steps": [
+        {
+          "type": "step",
+          "content": [
+            "Squeeze the ",
+            {
+              "id": "juice",
+              "_usageId": "1",
+              "usageId": "1",
+              "qty": 1,
+              "composite": {
+                "parent": "lemon",
+                "quantity": 1
+              }
+            },
+            "and the ",
+            {
+              "id": "juice",
+              "_usageId": "2",
+              "usageId": "2",
+              "qty": 1,
+              "composite": {
+                "parent": "orange",
+                "quantity": 1
+              }
+            },
+            "."
+          ],
+          "timings": {
+            "start": 0,
+            "end": 2,
+            "activeDuration": 2
+          }
+        }
+      ]
+    }
+  ],
+  "warnings": [
+    {
+      "code": "COMPOSITE_PARENT_CONFLICT",
+      "message": "Composite child \"juice\" was already linked to parent \"lemon\" — using it with a different parent \"orange\" here means both will share the same database entry, which is very likely wrong.",
+      "loc": {
+        "start": 49,
+        "end": 69
+      }
+    }
+  ],
+  "metrics": {
+    "totalTime": 5,
+    "totalBreakdown": [
+      {
+        "label": "section_active:Zest",
+        "duration": 2
+      }
+    ],
+    "idleTime": 0,
+    "activeTime": 2,
+    "activeBreakdown": [
+      {
+        "label": "section_active:Zest",
+        "duration": 2
+      }
+    ],
+    "preparationTime": 3,
+    "prepBreakdown": [
+      {
+        "label": "ingredients_overhead",
+        "duration": 3
+      }
+    ]
+  },
+  "miseEnPlace": [
+    {
+      "section": 0,
+      "duration": 3,
+      "items": [
+        {
+          "kind": "gather",
+          "target": "ingredient",
+          "count": 3,
+          "duration": 3
+        }
+      ]
+    }
+  ],
+  "tasks": {
+    "tasks": [
+      {
+        "id": "s0.prep",
+        "kind": "prep",
+        "section": 0,
+        "duration": {
+          "nominal": 3
+        },
+        "items": [
+          {
+            "kind": "gather",
+            "target": "ingredient",
+            "count": 3,
+            "duration": 3
+          }
+        ],
+        "after": []
+      },
+      {
+        "id": "s0.0",
+        "kind": "step",
+        "section": 0,
+        "step": 0,
+        "duration": {
+          "nominal": 2
+        },
+        "after": []
+      }
+    ],
+    "sections": [
+      {
+        "day": 0
+      }
+    ]
+  },
+  "schedule": {
+    "miseEnPlace": "perSection",
+    "rests": "shortest",
+    "totalTime": 5,
+    "activeTime": 2,
+    "preparationTime": 3,
+    "idleTime": 0,
+    "blocks": [
+      {
+        "kind": "prep",
+        "task": "s0.prep",
+        "section": 0,
+        "start": 0,
+        "end": 3
+      },
+      {
+        "kind": "step",
+        "task": "s0.0",
+        "section": 0,
+        "step": 0,
+        "start": 3,
+        "end": 5
+      }
+    ],
+    "days": [
+      {
+        "day": 0,
+        "start": 0,
+        "end": 5,
+        "sections": [
+          0
+        ]
+      }
+    ]
+  }
+}

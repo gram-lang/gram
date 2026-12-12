@@ -36,6 +36,9 @@
       "_usageIds": [
         "1"
       ],
+      "usageIds": [
+        "1"
+      ],
       "qty": 100,
       "unit": "g",
       "normalizedMass": 100,
@@ -46,6 +49,9 @@
       "id": "c",
       "name": "C Module",
       "_usageIds": [
+        "4"
+      ],
+      "usageIds": [
         "4"
       ],
       "qty": 1,
@@ -62,6 +68,7 @@
         {
           "id": "flour",
           "_usageId": "1",
+          "usageId": "1",
           "qty": 100,
           "unit": "g",
           "conversionMethod": "physical",
@@ -78,11 +85,12 @@
             {
               "id": "flour",
               "_usageId": "1",
+              "usageId": "1",
               "qty": 100,
               "unit": "g",
-              "normalizedMass": 100,
               "conversionMethod": "physical",
-              "isEstimate": false
+              "isEstimate": false,
+              "normalizedMass": 100
             },
             "."
           ],
@@ -114,6 +122,7 @@
           "id": "b-d",
           "name": "b$d",
           "_usageId": "2",
+          "usageId": "2",
           "qty": 1
         }
       ],
@@ -128,6 +137,7 @@
               "id": "b-d",
               "name": "b$d",
               "_usageId": "2",
+              "usageId": "2",
               "qty": 1
             },
             "."
@@ -160,6 +170,7 @@
           "id": "b",
           "name": "b",
           "_usageId": "3",
+          "usageId": "3",
           "qty": 1
         },
         {
@@ -167,6 +178,7 @@
           "id": "c",
           "name": "c",
           "_usageId": "4",
+          "usageId": "4",
           "qty": 1,
           "conversionMethod": "unit_weight",
           "isEstimate": true,
@@ -184,6 +196,7 @@
               "id": "b",
               "name": "b",
               "_usageId": "3",
+              "usageId": "3",
               "qty": 1
             },
             "and ",
@@ -192,10 +205,11 @@
               "id": "c",
               "name": "c",
               "_usageId": "4",
+              "usageId": "4",
               "qty": 1,
-              "normalizedMass": 100,
               "conversionMethod": "unit_weight",
-              "isEstimate": true
+              "isEstimate": true,
+              "normalizedMass": 100
             },
             "."
           ],

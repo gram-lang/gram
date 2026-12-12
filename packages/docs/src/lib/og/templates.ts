@@ -111,6 +111,8 @@ function cardAccent(card: OgCardInput): OgAccent {
 			return "teal";
 		case "changelog":
 			return "blue";
+		case "tools":
+			return "orange";
 	}
 }
 
@@ -525,7 +527,7 @@ function renderDocsCard(
 }
 
 function renderSurfaceCard(
-	card: Extract<OgCardInput, { kind: "playground" | "changelog" }>,
+	card: Extract<OgCardInput, { kind: "playground" | "changelog" | "tools" }>,
 	logoDataUri: string,
 ): SatoriElement {
 	const accent = cardAccent(card);
@@ -534,9 +536,13 @@ function renderSurfaceCard(
 			? card.locale === "fr"
 				? "Bac à sable interactif"
 				: "Interactive Sandbox"
-			: card.locale === "fr"
-				? "Historique des versions"
-				: "Release History";
+			: card.kind === "tools"
+				? card.locale === "fr"
+					? "Outils & bibliothèques"
+					: "Tools & Libraries"
+				: card.locale === "fr"
+					? "Historique des versions"
+					: "Release History";
 
 	return h(
 		"div",
@@ -594,9 +600,13 @@ function renderSurfaceCard(
 					? card.locale === "fr"
 						? "/fr/play · Parseur, AST, Plan de marche"
 						: "/play · Parser, AST, Run sheet"
-					: card.locale === "fr"
-						? "/fr/changelog"
-						: "/changelog",
+					: card.kind === "tools"
+						? card.locale === "fr"
+							? "/fr/tools · CLI, Éditeurs, LSP, Paquets"
+							: "/tools · CLI, Editors, LSP, Packages"
+						: card.locale === "fr"
+							? "/fr/changelog"
+							: "/changelog",
 				"gram-lang.org",
 			),
 		],
@@ -623,6 +633,7 @@ export function buildOgElement(
 			break;
 		case "playground":
 		case "changelog":
+		case "tools":
 			inner = renderSurfaceCard(card, logoDataUri);
 			break;
 	}

@@ -30,7 +30,7 @@ const topics = [...new Set(englishPosts.map((post) => post.data.topic))];
       <p>No articles yet.</p>
     ) : (
       englishPosts.map(post => {
-        const slug = post.id.replace(/^en\//, '').replace(/\.md$/, '');
+        const slug = post.id.replace(/^en\//, '').replace(/\.mdx?$/, '');
         return (
           <ArticleCard
             post={post}

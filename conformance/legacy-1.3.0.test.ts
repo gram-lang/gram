@@ -49,13 +49,23 @@ const TIMER_ADDED_SINCE_1_3_0 = new Set(["raw", "minutes", "ratio"]);
 
 // Added after 1.3.0 inside a step's temperature token (1.5): the note glued
 // to its brace (`^{160°C}(fan)`). Left out when absent, so no case of the tag
-// moves; listed so a note never moves a digest.
-const TEMPERATURE_ADDED_SINCE_1_3_0 = new Set(["note"]);
+// moves; listed so a note never moves a digest. And the canonical value in
+// Celsius (1.7), `celsius` and `celsiusRange`, set on every numeric
+// temperature with a known unit.
+const TEMPERATURE_ADDED_SINCE_1_3_0 = new Set([
+	"note",
+	"celsius",
+	"celsiusRange",
+]);
 
 // Added after 1.3.0 on any ingredient, reference or composite parent (1.5):
 // the terms of a sum of quantities (`{1 cup + 1 tbsp}`). A sum did not parse
 // in 1.3.0, so no case of the tag has one; listed so a sum never moves a digest.
 const QUANTITY_ADDED_SINCE_1_3_0 = new Set(["parts"]);
+
+// Added after 1.3.0 on every mention and shopping entry (1.7): the public
+// name of `_usageId` / `_usageIds`, with the same value.
+const USAGE_ID_ADDED_SINCE_1_3_0 = new Set(["usageId", "usageIds"]);
 
 // Added after 1.3.0 on a shopping entry (1.5): the bounds of a total with a
 // range in it, next to its middle in `qty`. Left out only next to a numeric
@@ -73,6 +83,7 @@ function canonical(value: unknown): string {
 			.filter(([k]) => !(isTimer && TIMER_ADDED_SINCE_1_3_0.has(k)))
 			.filter(([k]) => !(isTemperature && TEMPERATURE_ADDED_SINCE_1_3_0.has(k)))
 			.filter(([k]) => !QUANTITY_ADDED_SINCE_1_3_0.has(k))
+			.filter(([k]) => !USAGE_ID_ADDED_SINCE_1_3_0.has(k))
 			.filter(([k]) => !isShoppingRange(value, k))
 			.sort(([a], [b]) => (a < b ? -1 : 1))
 			.map(([k, v]) => `${JSON.stringify(k)}:${canonical(v)}`);

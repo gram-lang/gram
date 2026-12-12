@@ -11,6 +11,7 @@ import { outputPaged } from "../ui/pager";
 import { terminalTextStyle } from "../ui/text-style";
 import { reportRejectedIngredients } from "../ui/diagnostics";
 import { resolveScaleArg, getScaleWarnings } from "../services/scaler";
+import { withConfiguredTemperatureUnit } from "../services/plan-flags";
 import { openInBrowser } from "../services/printer";
 import { startPreviewServer } from "../services/preview-server";
 import {
@@ -137,7 +138,7 @@ export default defineCommand({
 		const bakersReference =
 			(args["bakers-reference"] as string) ||
 			(args["bakers-math"] ? "" : undefined);
-		const settings = readViewSettingArgs(args, RECIPE_VIEW_SETTINGS);
+		let settings = readViewSettingArgs(args, RECIPE_VIEW_SETTINGS);
 		const recipe = readRecipeSettingArgs(args);
 		const stock = resolveStockFromConfig(args.stock, config);
 
@@ -145,6 +146,7 @@ export default defineCommand({
 		// a pager is only started on a terminal, where they are already on.
 		let viewed;
 		try {
+			settings = withConfiguredTemperatureUnit(settings, config);
 			viewed = await viewRecipe(file, {
 				db,
 				scaleFactor,

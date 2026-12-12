@@ -18,6 +18,10 @@ export function getChangelogOgSlug(locale: OgLocale): string {
 	return locale === "fr" ? "fr/changelog" : "changelog";
 }
 
+export function getToolsOgSlug(locale: OgLocale): string {
+	return locale === "fr" ? "fr/tools" : "tools";
+}
+
 export function getBlogIndexOgSlug(locale: OgLocale): string {
 	return locale === "fr" ? "fr/blog/index" : "blog/index";
 }
@@ -213,6 +217,28 @@ export async function getAllOgEntries(): Promise<OgEntry[]> {
 				version: GRAM_VERSION,
 			},
 		},
+		{
+			slug: getToolsOgSlug("en"),
+			card: {
+				kind: "tools",
+				locale: "en",
+				title: "Gram Tools",
+				description:
+					"CLI, browser playground, editor support, and modular JavaScript/TypeScript packages.",
+				version: GRAM_VERSION,
+			},
+		},
+		{
+			slug: getToolsOgSlug("fr"),
+			card: {
+				kind: "tools",
+				locale: "fr",
+				title: "Outils Gram",
+				description:
+					"CLI, playground navigateur, confort d'édition et bibliothèques JavaScript/TypeScript.",
+				version: GRAM_VERSION,
+			},
+		},
 	);
 
 	// 3. Blog index, topics, and posts (EN & FR)
@@ -258,7 +284,7 @@ export async function getAllOgEntries(): Promise<OgEntry[]> {
 	for (const { locale, posts } of topicGroups) {
 		const seenTopics = new Set<string>();
 		for (const post of posts) {
-			const postSlug = post.id.replace(/^(en|fr)\//, "").replace(/\.md$/, "");
+			const postSlug = post.id.replace(/^(en|fr)\//, "").replace(/\.mdx?$/, "");
 			const topicSlug = getTopicSlug(post.data.topic);
 			const topicInfo = getTopicInfo(topicSlug, post.data.topic);
 			const topicLabel = topicInfo.name[locale];

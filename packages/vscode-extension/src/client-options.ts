@@ -1,4 +1,4 @@
-import type { GramInitializationOptions } from "@gram-lang/language-server/src/protocol";
+import type { GramInitializationOptions } from "@gram-lang/language-server/protocol";
 import type { LanguageClientOptions } from "vscode-languageclient/node";
 
 /**

@@ -6,7 +6,7 @@ description: "Référence de l'API de @gram-lang/modules : loadModuleGraph, comp
 import { LinkCard, CardGrid } from '@astrojs/starlight/components';
 import Since from '../../../../../../components/Since.astro';
 
-Résout et compose les directives d'import `@use` réparties sur plusieurs fichiers en un AST unifié avant compilation. Ce package gère la traversée du graphe de dépendances, la détection des imports circulaires, le renommage hygiénique des variables intermédiaires, la mise à l'échelle par rendement et le mode stock (`--stock`).
+Résout et compose les directives d'import `@use` réparties sur plusieurs fichiers en un AST unifié avant compilation. Ce package gère la traversée du graphe de dépendances, la détection des imports circulaires, le renommage hygiénique des variables intermédiaires, l'ajustement des proportions par rendement et le mode stock (`--stock`).
 
 Comme tous les packages du cœur de Gram, `@gram-lang/modules` est pur et indépendant de l'environnement : il définit l'interface `ModuleHost` pour déléguer la lecture des fichiers et la résolution des chemins, sans jamais toucher au disque directement.
 
@@ -81,8 +81,6 @@ Les règles que tout hôte applique avant de résoudre quoi que ce soit : un che
 
 ### `resolveProjectPath`
 
-<Since v="1.6.0" />
-
 ```typescript
 import { resolveProjectPath } from '@gram-lang/modules/node';
 
@@ -97,7 +95,20 @@ function resolveProjectPath(
 
 L'arithmétique de chemins d'un `ModuleHost` sur disque, partagée par la CLI et le serveur de langage : `./` et `../` depuis le dossier de `fromPath`, `@/` depuis `projectRoot`, `@alias/` depuis son entrée dans `paths` (la table `paths:` de `.gram/config.yaml`). Elle lève une erreur si le résultat sort de `projectRoot` ou si l'alias n'est pas déclaré, erreur que `loadModuleGraph` transforme en diagnostic `MODULE_SPECIFIER_INVALID`. Elle ne lit rien sur le disque ; passez-lui `path.win32` ou `path.posix` pour appliquer les règles d'un autre système.
 
-Elle a son propre point d'entrée, `@gram-lang/modules/node`, parce qu'elle importe `node:path` : l'entrée principale reste sans module Node, pour le playground dans le navigateur.
+Elle a son propre point d'entrée, `@gram-lang/modules/node`, parce qu'elle importe `node:path` (et les fonctions qui suivent, `node:fs`) : l'entrée principale reste sans module Node, pour le playground dans le navigateur.
+
+### `findProjectRoot` et `searchProjectRoot`
+
+<Since v="1.7.0" />
+
+```typescript
+import { findProjectRoot, searchProjectRoot } from '@gram-lang/modules/node';
+
+function searchProjectRoot(start: string): string | null
+function findProjectRoot(start: string): string
+```
+
+Le projet auquel appartient un fichier, trouvé de la même façon par la CLI et par le serveur de langage : le dossier le plus proche, `start` compris, qui contient une entrée `.gram`. S'il n'y en a aucun, `searchProjectRoot` renvoie `null` et `findProjectRoot` se replie sur `start` lui-même, pour qu'une recette hors de tout projet résolve quand même ses imports relatifs. Les deux sont synchrones.
 
 ## `composeRecipe`
 
@@ -112,7 +123,7 @@ Fusionne un `ModuleGraph` résolu en un unique `RecipeAST` prêt pour la compila
 1. **Parcours ordonné** : traite les modules dans l'ordre topologique `graph.order`.
 2. **Identification des exports** : détecte les préparations intermédiaires exportées au niveau des sections (`computeExports`).
 3. **Mesure du rendement** : évalue au préalable la masse physique produite par chaque sous-recette (`resolveYield`) à l'aide de la base `options.db`.
-4. **Mise à l'échelle** : calcule le coefficient multiplicateur (`computeScaleFactor`) à appliquer à la sous-recette selon la quantité demandée par la recette hôte.
+4. **Ajustement des proportions** : calcule le coefficient multiplicateur (`computeScaleFactor`) à appliquer à la sous-recette selon la quantité demandée par la recette hôte.
 5. **Hygiène de renommage** : préfixe les variables intermédiaires internes (`&pate` → `&crust$pate`) pour éliminer tout risque de collision de noms entre fichiers distincts.
 6. **Mode stock (`--stock`)** : pour les modules signalés dans `options.stock`, retire les étapes de préparation de la chronologie tout en générant des ingrédients synthétiques (`syntheticIngredients`) qui préservent la masse et les apports nutritionnels exacts de la base.
 
@@ -169,6 +180,51 @@ const result = finalizeComposed(compiled, composed);
 // la base vient en dernier : une vraie entrée l'emporte sur une liaison --stock de même id
 const enrichedDb = { ...composed.syntheticIngredients, ...database };
 const { result: analyzed } = analyze(result, enrichedDb);
+```
+
+## `compileComposedGraph`
+
+<Since v="1.7.0" />
+
+```typescript
+function compileComposedGraph(
+  graph: ModuleGraph,
+  options?: {
+    db?: Record<string, IngredientData>;
+    recipeLanguageFallback?: string;
+    cache?: Map<string, AnalyzedCompilationResult>;
+    stock?: Set<string>;
+    compile?: CompilerOptions;
+    analyzer?: Omit<AnalyzerOptions, "lang"> | null;
+    scale?: (compiled: CompilationResult, db: Record<string, IngredientData>) => CompilationResult;
+  }
+): {
+  composed: ComposeResult;
+  compiled: ComposedCompilationResult;
+  analyzed: AnalysisResult | null;
+  usedStock: Set<string>;
+  recipeLanguage?: string;
+  scaleError?: string;
+}
+```
+
+Enchaîne tout le pipeline sur un graphe chargé, toujours dans le même ordre : `composeRecipe`, `compile`, le crochet `scale` s'il est fourni, `finalizeComposed`, puis `analyze`. Mieux vaut l'appeler que d'enchaîner les appels à la main :
+- **Langue de la recette** : le `language:` du frontmatter de l'entrée, à défaut `recipeLanguageFallback` (le réglage du projet), sinon aucune. Elle part vers la composition et l'analyzer, et revient dans `recipeLanguage`. `resolveRecipeLanguage(meta, fallback)` applique la même règle à part. La langue de votre interface n'y joue aucun rôle : c'est celle du lecteur, pas celle de la recette.
+- **Base d'ingrédients** : une vraie entrée de `db` l'emporte toujours sur un import en stock lié au même nom. Si aucun import en stock n'ajoute d'entrée, `db` est transmise telle quelle.
+- **Ajustement des proportions** : `scale` reçoit la recette compilée et la base que verra l'analyzer, de quoi calculer un facteur à partir d'une quantité cible. S'il lève une erreur, elle revient dans `scaleError` et la recette garde ses proportions d'origine. `compile.scaleFactor`, lui, ajuste les quantités dès la compilation.
+- **Analyse** : seulement si `analyzer` est fourni (`{}` pour les réglages par défaut).
+
+```typescript
+import { loadModuleGraph, compileComposedGraph } from '@gram-lang/modules';
+import { applyScale } from '@gram-lang/kitchen';
+
+const graph = await loadModuleGraph('/tarte.gram', host);
+const { analyzed, scaleError } = compileComposedGraph(graph, {
+  db: database,
+  recipeLanguageFallback: 'fr',
+  analyzer: {},
+  scale: (compiled) => applyScale(compiled, 2),
+});
 ```
 
 ## Utilitaires & fonctions avancées
@@ -238,7 +294,7 @@ function pushModuleWarning<K extends ModuleWarningCode>(
 
 ## Lint
 
-<Since v="1.6.0" /> Le point d'entrée `@gram-lang/modules/lint` réunit les vérifications d'écriture du serveur de langage : un seul appel donne tous les diagnostics d'un document (les avertissements du compilateur et les vérifications propres au lint), avec leur sévérité, un lien vers leur documentation et les correctifs qui s'appliquent. C'est un point d'entrée à part, que `@gram-lang/modules` ne réexporte pas : l'entrée principale reste aussi légère qu'avant.
+Le point d'entrée `@gram-lang/modules/lint` réunit les vérifications d'écriture du serveur de langage : un seul appel donne tous les diagnostics d'un document (les avertissements du compilateur et les vérifications propres au lint), avec leur sévérité, un lien vers leur documentation et les correctifs qui s'appliquent. C'est un point d'entrée à part, que `@gram-lang/modules` ne réexporte pas : l'entrée principale reste aussi légère qu'avant.
 
 :::caution[Expérimental]
 Tous les exports de `@gram-lang/modules/lint` sont marqués `@experimental` : leur forme peut encore changer dans une version mineure.
@@ -293,7 +349,7 @@ type FileEdit =
 Les positions se comptent en unités de code UTF-16, comme dans l'AST et en LSP. Un avertissement levé dans une dépendance s'ancre sur la ligne `@use` qui l'importe, sa vraie position partant dans `related`. Un correctif peut modifier un autre fichier que celui vérifié (une réexportation ajoutée à un module, par exemple).
 
 - **`allDiagnosticInfo()`** : tous les codes qu'un diagnostic peut porter, ceux du compilateur puis ceux du lint, avec leur sévérité, leur `origin` (`"compiler"` ou `"lint"`), leur drapeau `deprecated` et la forme de leur message. La table de la [page des avertissements](/fr/docs/reference/api/warnings/) en est générée.
-- **`docUrlOf(code)`** : l'adresse de la section d'un code sur la page des avertissements.
+- **`docUrlOf(code, readerLanguage?)`** : l'adresse de la section d'un code sur la page des avertissements. `readerLanguage` est la langue de la personne qui lit le diagnostic (la locale de l'éditeur, `fr-FR` par exemple), jamais celle de la recette : on obtient la page dans cette langue si le site l'a, sinon la page anglaise.
 - **`applyPreferredFixes(text, uri, diagnostics)`** : applique à `text` le correctif préféré de chaque diagnostic, comme une passe de `gram check --fix`, et renvoie `{ text, applied }` (`applied` : les paires `{ diagnostic, fix }` retenues). Fonction pure : elle n'écrit rien, et c'est à l'appelant de relancer le lint sur le résultat. Un correctif est écarté en entier s'il crée un fichier, touche un autre fichier que `uri`, n'a aucun patch ou en a un hors du texte, ou s'il chevauche un correctif déjà retenu (deux insertions au même point, ou une insertion au bord d'un remplacement, comptent comme un chevauchement). Les correctifs sont retenus dans l'ordre du texte et appliqués de la fin vers le début.
 - **`parseLintConfig(raw)`** : lit le bloc `lint:` d'un `.gram/config.yaml` déjà parsé, en laissant de côté ce qui ne se lit pas ; ne lève jamais. Voir [Configurer le lint](/fr/docs/reference/api/warnings/#configurer-le-lint).
 - **`EDITOR_HIDDEN_CODES`** : les codes du compilateur qu'un éditeur écarte quand ils n'ont pas de position (`MISSING_INGREDIENT`, `MISSING_MACROS`, `UNKNOWN_MASS`).

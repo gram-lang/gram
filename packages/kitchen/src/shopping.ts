@@ -13,8 +13,10 @@ import {
 	shoppingAmount,
 	termsOfComposite,
 	termsOfUsage,
+	type QuantityPart,
 	writeSum,
 } from "./terms";
+import { shoppingParts } from "./parts";
 import { detectCycles } from "./graph";
 import { ASTNodeType } from "@gram-lang/parser";
 import {
@@ -25,10 +27,16 @@ import {
 	type Term,
 	termsTotal,
 	termValueNumber,
-} from "@gram-lang/i18n";
-import type { ProcessedSection, Registry, Usage } from "./types";
+} from "@gram-lang/i18n/units";
+import type {
+	ConversionMethod,
+	ProcessedSection,
+	Registry,
+	Usage,
+} from "./types";
 import type { CompilerOptions } from "./core";
 import { isPurchasableReference } from "./registry";
+import { usageIdOf } from "./usage-id";
 
 export interface ShoppingListItem {
 	// Never actually set at construction — a plain aggregated ingredient has
@@ -51,24 +59,63 @@ export interface ShoppingListItem {
 	relative?: boolean;
 	multiUnit?: boolean;
 	modifiers?: string[];
-	// Internal fields for calculation
-	// No longer set: the sum is kept as terms, outside the item. Still declared
-	// so code that read it keeps type-checking.
+	/**
+	 * The terms of a total made of several, added up unit by unit, as the
+	 * author wrote them (`1 cup + 2 tbsp` next to `qty` 18 `tbsp`). Absent
+	 * when the total is a single term. Since 1.7.0.
+	 */
+	parts?: QuantityPart[];
+	/**
+	 * @deprecated Since 1.7.0, will be removed in 2.0.0. Never set. (Ref: api-shopping-item-working-fields)
+	 * @hidden Never in the JSON: left out of the JSON Schema.
+	 */
+	// @remove-in: 2.0.0 [api-shopping-item-working-fields]
 	otherUnits?: Record<string, number>;
+	/**
+	 * @deprecated Since 1.7.0, will be removed in 2.0.0. Never set on a built entry: read `variable_entries`. (Ref: api-shopping-item-working-fields)
+	 * @hidden Never in the JSON: left out of the JSON Schema.
+	 */
+	// @remove-in: 2.0.0 [api-shopping-item-working-fields]
 	variableParts?: string[];
+	/**
+	 * The `usageId` of every mention this entry gathers. Since 1.7.0.
+	 */
+	usageIds?: string[];
+	/** @deprecated Since 1.7.0, will be removed in 2.0.0. Read `usageIds` instead (same value). (Ref: json-internal-usage-ids) */
+	// @remove-in: 2.0.0 [json-internal-usage-ids]
 	_usageIds?: string[];
+	/**
+	 * @deprecated Since 1.7.0, will be removed in 2.0.0. Never set on a built entry: read `fixed`. (Ref: api-shopping-item-working-fields)
+	 * @hidden Never in the JSON: left out of the JSON Schema.
+	 */
+	// @remove-in: 2.0.0 [api-shopping-item-working-fields]
 	allFixed?: boolean;
+	/**
+	 * @deprecated Since 1.7.0, will be removed in 2.0.0. Never set on a built entry: read `relative`. (Ref: api-shopping-item-working-fields)
+	 * @hidden Never in the JSON: left out of the JSON Schema.
+	 */
+	// @remove-in: 2.0.0 [api-shopping-item-working-fields]
 	isRelative?: boolean;
-	// No longer set: the modifiers are merged into `modifiers` as they come.
-	// Still declared so code that read it keeps type-checking.
+	/**
+	 * @deprecated Since 1.7.0, will be removed in 2.0.0. Never set: read `modifiers`. (Ref: api-shopping-item-working-fields)
+	 * @hidden Never in the JSON: left out of the JSON Schema.
+	 */
+	// @remove-in: 2.0.0 [api-shopping-item-working-fields]
 	modifierSet?: Set<string>;
-	// Set by @gram-lang/analyzer, not by kitchen itself — same fields as
-	// Usage's own (see that type's comment), declared here too since
-	// analyze() enriches shopping-list items of every shape in place.
+	/** @deprecated Since 1.7.0, will be removed in 2.0.0. Set by analyze(): read it on the analyzer's types (AnalyzedShoppingListItem). (Ref: api-analyzed-fields-on-kitchen-types) */
+	// @remove-in: 2.0.0 [api-analyzed-fields-on-kitchen-types]
 	normalizedMass?: number;
-	conversionMethod?: string;
+	/** @deprecated Since 1.7.0, will be removed in 2.0.0. Set by analyze(): read it on the analyzer's types (AnalyzedShoppingListItem). (Ref: api-analyzed-fields-on-kitchen-types) */
+	// @remove-in: 2.0.0 [api-analyzed-fields-on-kitchen-types]
+	conversionMethod?: ConversionMethod;
+	/** @deprecated Since 1.7.0, will be removed in 2.0.0. Set by analyze(): read it on the analyzer's types (AnalyzedShoppingListItem). (Ref: api-analyzed-fields-on-kitchen-types) */
+	// @remove-in: 2.0.0 [api-analyzed-fields-on-kitchen-types]
 	isEstimate?: boolean;
+	/** @deprecated Since 1.7.0, will be removed in 2.0.0. Set by analyze(): read it on the analyzer's types (AnalyzedShoppingListItem). (Ref: api-analyzed-fields-on-kitchen-types) */
+	// @remove-in: 2.0.0 [api-analyzed-fields-on-kitchen-types]
 	purchasingMass?: number;
+	/** @deprecated Since 1.7.0, will be removed in 2.0.0. Set by analyze(): read it on the analyzer's types (AnalyzedShoppingListItem). (Ref: api-analyzed-fields-on-kitchen-types) */
+	// @remove-in: 2.0.0 [api-analyzed-fields-on-kitchen-types]
 	bakersPercentage?: number;
 }
 
@@ -94,18 +141,21 @@ export interface CompositeItem {
 	fixed?: boolean;
 	relative?: boolean;
 	modifiers?: string[];
-	// Set by @gram-lang/analyzer's Baker's Percentage pass, generic over
-	// every shopping-list entry shape — never actually meaningful for a
-	// composite parent in practice, but declared for the same reason as
-	// fixed/relative/multiUnit above.
-	bakersPercentage?: number;
-	// Set by @gram-lang/analyzer on the composite parent itself (summed from
-	// its children's own normalizedMass, not read off unit_weight) — see
-	// ShoppingListItem's identical fields for why they're declared here.
+	/** @deprecated Since 1.7.0, will be removed in 2.0.0. Set by analyze(): read it on the analyzer's types (AnalyzedCompositeItem). (Ref: api-analyzed-fields-on-kitchen-types) */
+	// @remove-in: 2.0.0 [api-analyzed-fields-on-kitchen-types]
 	normalizedMass?: number;
-	conversionMethod?: string;
+	/** @deprecated Since 1.7.0, will be removed in 2.0.0. Set by analyze(): read it on the analyzer's types (AnalyzedCompositeItem). (Ref: api-analyzed-fields-on-kitchen-types) */
+	// @remove-in: 2.0.0 [api-analyzed-fields-on-kitchen-types]
+	conversionMethod?: ConversionMethod;
+	/** @deprecated Since 1.7.0, will be removed in 2.0.0. Set by analyze(): read it on the analyzer's types (AnalyzedCompositeItem). (Ref: api-analyzed-fields-on-kitchen-types) */
+	// @remove-in: 2.0.0 [api-analyzed-fields-on-kitchen-types]
 	isEstimate?: boolean;
+	/** @deprecated Since 1.7.0, will be removed in 2.0.0. Set by analyze(): read it on the analyzer's types (AnalyzedCompositeItem). (Ref: api-analyzed-fields-on-kitchen-types) */
+	// @remove-in: 2.0.0 [api-analyzed-fields-on-kitchen-types]
 	purchasingMass?: number;
+	/** @deprecated Since 1.7.0, will be removed in 2.0.0. Set by analyze(): read it on the analyzer's types (AnalyzedCompositeItem). (Ref: api-analyzed-fields-on-kitchen-types) */
+	// @remove-in: 2.0.0 [api-analyzed-fields-on-kitchen-types]
+	bakersPercentage?: number;
 }
 
 /** What a shopping entry with a usage in a cycle of formulas says. */
@@ -186,6 +236,25 @@ interface CompositeAccumulator {
 	directTerms: Term[];
 }
 
+/**
+ * What `generateShoppingList` adds up for one plain entry, by ingredient and
+ * ladder, before `standardItem` builds the entry itself. Its working fields
+ * never reach the list.
+ */
+interface ShoppingAccumulator {
+	id: string;
+	name?: string;
+	unit: string;
+	usageIds: string[];
+	modifiers?: string[];
+	// Quantities that add up to no number (`{une pincée}`), as written.
+	variableParts: string[];
+	// Every contributing usage is protected (`@=` or a quantity in words).
+	allFixed?: boolean;
+	// At least one contributing usage comes from a formula.
+	isRelative?: boolean;
+}
+
 function newCompositeAccumulator(id: string): CompositeAccumulator {
 	return {
 		id,
@@ -227,7 +296,7 @@ export function generateShoppingList(
 	registry: Registry,
 	_options?: CompilerOptions,
 ): (ShoppingListItem | CompositeItem | Usage)[] {
-	const listMap = new Map<string, ShoppingListItem>();
+	const listMap = new Map<string, ShoppingAccumulator>();
 	// The `listMap` key each built standard entry comes from.
 	const keyOfStandard = new Map<ShoppingListItem, string>();
 	// The terms each entry of `listMap` adds up, by the same key: one ladder
@@ -297,8 +366,9 @@ export function generateShoppingList(
 
 			const subId = item.id;
 			// A child split by ladder (`byLadder`) draws on its parent once.
-			if (!item._usageId || !sharedParent.has(item._usageId)) {
-				if (item._usageId) sharedParent.add(item._usageId);
+			const usageId = usageIdOf(item);
+			if (!usageId || !sharedParent.has(usageId)) {
+				if (usageId) sharedParent.add(usageId);
 				const drawn = comp.subTerms.get(subId);
 				if (drawn) drawn.push(...draw);
 				else comp.subTerms.set(subId, [...draw]);
@@ -355,13 +425,14 @@ export function generateShoppingList(
 				name: name,
 				unit: unit,
 				variableParts: [],
-				_usageIds: [],
+				usageIds: [],
 			});
 		}
 
 		const existing = listMap.get(key)!;
-		if (item._usageId) {
-			existing._usageIds!.push(item._usageId);
+		const usageId = usageIdOf(item);
+		if (usageId) {
+			existing.usageIds.push(usageId);
 		}
 
 		// Track whether every contributing usage is protected (@= or a
@@ -384,15 +455,15 @@ export function generateShoppingList(
 			if (entryTerms) entryTerms.push(...terms);
 			else termsByKey.set(key, [...terms]);
 		} else {
-			existing.variableParts!.push(...variablePartsOf(item));
+			existing.variableParts.push(...variablePartsOf(item));
 		}
 		// Said once per entry, however many of its usages are in the cycle.
 		if (
 			!isGhost &&
 			item.isCircular &&
-			!existing.variableParts!.includes(CIRCULAR_MARKER)
+			!existing.variableParts.includes(CIRCULAR_MARKER)
 		) {
-			existing.variableParts!.push(CIRCULAR_MARKER);
+			existing.variableParts.push(CIRCULAR_MARKER);
 		}
 	}
 
@@ -402,13 +473,17 @@ export function generateShoppingList(
 		return res;
 	});
 
-	function standardItem(key: string, item: ShoppingListItem): ShoppingListItem {
+	function standardItem(
+		key: string,
+		item: ShoppingAccumulator,
+	): ShoppingListItem {
 		const res: ShoppingListItem = {
 			id: item.id,
 			name: item.name,
 		};
-		if (item._usageIds && item._usageIds.length > 0) {
-			res._usageIds = item._usageIds;
+		if (item.usageIds.length > 0) {
+			res._usageIds = [...item.usageIds]; // @remove-in: 2.0.0 [json-internal-usage-ids]
+			res.usageIds = item.usageIds;
 		}
 		if (item.allFixed) res.fixed = true;
 		if (item.isRelative) res.relative = true;
@@ -417,9 +492,11 @@ export function generateShoppingList(
 		const terms = termsByKey.get(key);
 		if (terms) {
 			Object.assign(res, shoppingAmount(termsTotal(terms), item.unit || null));
+			const parts = shoppingParts(terms);
+			if (parts) res.parts = parts;
 		}
 
-		if (item.variableParts && item.variableParts.length > 0) {
+		if (item.variableParts.length > 0) {
 			res.variable_entries = [...item.variableParts];
 		}
 

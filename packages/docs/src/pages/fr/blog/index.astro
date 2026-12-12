@@ -33,7 +33,7 @@ const topics = [...new Set(postsToDisplay.map((post) => post.data.topic))];
       postsToDisplay.map(post => {
         // We use the english post slug for the URL to keep URLs consistent across languages
         // if we prefer, or we can use the specific post id. Let's use the clean slug.
-        const slug = post.id.replace(/^(en|fr)\//, '').replace(/\.md$/, '');
+        const slug = post.id.replace(/^(en|fr)\//, '').replace(/\.mdx?$/, '');
         return (
           <ArticleCard
             post={post}

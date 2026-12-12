@@ -3,6 +3,14 @@
   "version": "1.6.4",
   "description": "LSP server for the Gram recipe language",
   "main": "dist/server.cjs",
+  "exports": {
+    ".": "./dist/server.cjs",
+    "./dist/server.cjs": "./dist/server.cjs",
+    "./protocol": {
+      "types": "./dist/protocol.d.ts"
+    },
+    "./package.json": "./package.json"
+  },
   "bin": {
     "gram-language-server": "./dist/server.cjs"
   },

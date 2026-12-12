@@ -20,6 +20,9 @@
       "_usageIds": [
         "1"
       ],
+      "usageIds": [
+        "1"
+      ],
       "qty": 1,
       "normalizedMass": 140,
       "isEstimate": true,
@@ -35,6 +38,7 @@
         {
           "id": "avocado",
           "_usageId": "1",
+          "usageId": "1",
           "qty": 1,
           "conversionMethod": "unit_weight",
           "isEstimate": true,
@@ -51,10 +55,11 @@
             {
               "id": "avocado",
               "_usageId": "1",
+              "usageId": "1",
               "qty": 1,
-              "normalizedMass": 140,
               "conversionMethod": "unit_weight",
               "isEstimate": true,
+              "normalizedMass": 140,
               "purchasingMass": 200
             },
             "."

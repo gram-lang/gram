@@ -42,7 +42,6 @@ const emit = defineEmits<{
 }>();
 
 const isDark = inject<Ref<boolean>>("isDark")!;
-// biome-ignore lint/correctness/noUnusedVariables: t is used in the <template> block below, which Biome's Vue support doesn't see.
 const { t } = useI18n();
 
 const editorContainer = ref<HTMLDivElement | null>(null);

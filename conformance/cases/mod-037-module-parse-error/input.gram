@@ -1,0 +1,5 @@
+@use "./bases/bad.gram" as &b
+
+## Section
+
+Use &b{1}.

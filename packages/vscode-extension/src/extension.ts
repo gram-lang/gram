@@ -9,7 +9,9 @@ import {
 } from "vscode-languageclient/node";
 import { ViewsController } from "./views/controller";
 import {
+	previewOf,
 	readViewsCapability,
+	runSheetOf,
 	type ServeSuggestions,
 	type SessionChoices,
 	type ViewUpdate,
@@ -77,11 +79,17 @@ export async function activate(context: ExtensionContext): Promise<void> {
 		}
 	} catch (error) {
 		vscode.window.showErrorMessage(
-			`The Gram language server failed to start: ${error instanceof Error ? error.message : String(error)}`,
+			vscode.l10n.t(
+				"The Gram language server failed to start: {0}",
+				error instanceof Error ? error.message : String(error),
+			),
 		);
 	}
 
-	const open = (outputId: string) => views?.open(outputId);
+	const open = (outputId: string | undefined) =>
+		outputId === undefined ? undefined : views?.open(outputId);
+	const openPreview = () => views && open(previewOf(views.outputs)?.id);
+	const openRunSheet = () => views && open(runSheetOf(views.outputs)?.id);
 	let warnedGanttCommand = false;
 
 	context.subscriptions.push(
@@ -93,17 +101,15 @@ export async function activate(context: ExtensionContext): Promise<void> {
 					description: output.kind === "inspector" ? output.id : undefined,
 					outputId: output.id,
 				})),
-				{ placeHolder: "Show a view of the recipe" },
+				{ placeHolder: vscode.l10n.t("Show a view of the recipe") },
 			);
 			if (picked) open(picked.outputId);
 		}),
-		vscode.commands.registerCommand("gram.showPreview", () => open("recipe")),
+		vscode.commands.registerCommand("gram.showPreview", openPreview),
 		vscode.commands.registerCommand("gram.showNutrition", () =>
-			open("recipe")?.showMacros(),
+			openPreview()?.showMacros(),
 		),
-		vscode.commands.registerCommand("gram.showRunSheet", () =>
-			open("runSheet"),
-		),
+		vscode.commands.registerCommand("gram.showRunSheet", openRunSheet),
 		// The Gantt chart is gone from the editor: the command still works for
 		// anyone who bound a key to it, and opens the run sheet.
 		// @remove-in: 2.0.0 [vscode-show-gantt]
@@ -111,10 +117,12 @@ export async function activate(context: ExtensionContext): Promise<void> {
 			if (!warnedGanttCommand) {
 				warnedGanttCommand = true;
 				vscode.window.showInformationMessage(
-					"The Gantt chart has been replaced by the run sheet. `Gram: Gantt Chart` opens it for now and will be removed in 2.0.0: use `Gram: Run Sheet`.",
+					vscode.l10n.t(
+						"The Gantt chart has been replaced by the run sheet. `Gram: Gantt Chart` opens it for now and will be removed in 2.0.0: use `Gram: Run Sheet`.",
+					),
 				);
 			}
-			open("runSheet");
+			openRunSheet();
 		}),
 	);
 }

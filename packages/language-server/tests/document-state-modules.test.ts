@@ -87,3 +87,73 @@ describe("parseDocument with a module graph", () => {
 		).toBe(true);
 	});
 });
+
+describe("parseDocument through compileComposedGraph", () => {
+	const BASE = "## Base\n\n[Mix] the @flour{200g} and @water{140g}.\n";
+	const ENTRY =
+		'@use "./base.gram" as &base\n\n## Montage\n\n[Use] the &base{340g}.\n';
+	const graphOf = (entry: string) =>
+		loadModuleGraph(
+			"/tarte.gram",
+			createFakeHost({ "/base.gram": BASE, "/tarte.gram": entry }),
+		);
+	const flourOf = (state: ReturnType<typeof parseDocument>) =>
+		state.compilation?.shopping_list.find((i) => i.id === "flour")?.qty;
+
+	it("reads the recipe language from the frontmatter, then the project, then none", async () => {
+		const own = `---\nlanguage: fr\n---\n\n${ENTRY}`;
+		const withOwn = parseDocument(own, {}, 1, {
+			graph: await graphOf(own),
+			recipeLanguageFallback: "en",
+		});
+		expect(withOwn.recipeLanguage).toBe("fr");
+
+		const withProject = parseDocument(ENTRY, {}, 1, {
+			graph: await graphOf(ENTRY),
+			recipeLanguageFallback: "fr",
+		});
+		expect(withProject.recipeLanguage).toBe("fr");
+
+		const withNone = parseDocument(ENTRY, {}, 1, {
+			graph: await graphOf(ENTRY),
+		});
+		expect(withNone.recipeLanguage).toBeUndefined();
+	});
+
+	it("without a graph, reads the frontmatter alone: there is no project to fall back on", () => {
+		expect(
+			parseDocument("---\nlanguage: fr\n---\n\n## A\n\nMix @flour{200g}.\n")
+				.recipeLanguage,
+		).toBe("fr");
+		expect(
+			parseDocument("## A\n\nMix @flour{200g}.\n").recipeLanguage,
+		).toBeUndefined();
+	});
+
+	it("applies the session's scale to the composed recipe", async () => {
+		const state = parseDocument(
+			ENTRY,
+			{},
+			1,
+			{ graph: await graphOf(ENTRY) },
+			undefined,
+			{ scale: { type: "factor", value: 2 } },
+		);
+		expect(flourOf(state)).toBe(400);
+		expect(state.scaleError).toBeNull();
+	});
+
+	it("keeps the written size on a scale it cannot apply, without blocking", async () => {
+		const state = parseDocument(
+			ENTRY,
+			{},
+			1,
+			{ graph: await graphOf(ENTRY) },
+			undefined,
+			{ scale: { type: "target", id: "sugar", qty: 3, unit: "g" } },
+		);
+		expect(flourOf(state)).toBe(200);
+		expect(state.scaleError).toContain("sugar");
+		expect(state.compileError).toBeNull();
+	});
+});

@@ -46,8 +46,10 @@ When the compiler resolves a relative quantity, it follows four strict scoping a
 | :--- | :--- | :--- |
 | **Section scoping** | Current section only | You cannot directly target a base `@ingredient` declared in a different section. To bridge sections, capture the result into a globally scoped `&variable`. |
 | **Accumulation** | Sums all occurrences | If the target `@ingredient` appears multiple times within the same section, the percentage applies to their **cumulative total**. |
-| **Mass-based** | Evaluated in grams | A percentage is always a share of the target's **physical mass**, and its result is always a mass in grams, even when the target is written in `ml` or in pieces: 50% of `@water{150 ml}` gives **75 g**, and 50% of "2 eggs" (50 g each) gives **50 g**, not 1 egg. For a result in another unit, write a [ratio](#ratios-with-units) (`@milk{50 ml / 100 ml @&water}` gives 75 ml). |
-| **Alternatives** | One option at a time | Each option in an alternative group computes independently (`@butter{10% @&flour}\|@oil{8% @&flour}` gives 20 g of butter or 16 g of oil for 200 g of flour). An option may also target an earlier option in the same group (`@butter{100g}\|@oil{80% @&butter}`). |
+| **Mass-based** | Evaluated in grams | Always computed as a share of the target's physical mass in grams, even when the target is written in volumes or counts. |
+| **Alternatives** | One option at a time | Each option in an alternative group computes independently and may target an earlier option in the same group. |
+
+For example, `50%` of `@water{150 ml}` gives **75 g** and `50%` of 2 eggs (50 g each) gives **50 g**, not 1 egg; to keep another unit, write a [ratio with units](#ratios-with-units) (`@milk{50 ml / 100 ml @&water}` gives 75 ml). In an alternative group, `@butter{10% @&flour}|@oil{8% @&flour}` resolves each option against flour, and `@butter{100g}|@oil{80% @&butter}` resolves oil against butter.
 
 ## Ratios with units
 
@@ -83,13 +85,13 @@ If a ratio cannot be resolved, it remains as written in views and shopping lists
 ### Scope, intermediates & scaling
 
 - **Same scope as percentages**: target an `@&ingredient` declared earlier in the section (repeated uses sum up), an earlier option in an alternative group, or an `&intermediate`.
-- **Whole intermediates**: if a section consumes an intermediate without a quantity (`Roll out the &dough`), ratios and percentages (`@salt{2 g / 100 g &dough}`, `@sugar{5% &dough}`) resolve against the total mass of the section that produces it, provided only that section consumes it. An intermediate made by a step (`Mix … ->&dough`) has no mass of its own: write the amount used (`&dough{800 g}`), or make it in its own section.
+- **Whole intermediates**: when a single section consumes an intermediate without a quantity (`Roll out the &dough`), ratios and percentages (`@salt{2 g / 100 g &dough}`, `@sugar{5% &dough}`) resolve against the producing section's total mass. A step-level intermediate (`Mix … ->&dough`) has no mass of its own: pass an explicit amount (`&dough{800 g}`) or give it its own section.
 - **References & composites**: ratios and percentages work on homemade intermediate references (`&stock{250 ml / 100 g @&rice}`), but are not yet supported on composite parents (`@eggs{1}<@box{1 / 100 g @&flour}>`).
 - **Scaling**: scaling a recipe recalculates ratios from the scaled targets (unless the target is fixed with `@=`). Marking a ratio itself with `=` is not allowed.
 
 ## Mass calculation rules
 
-A percentage needs the mass of its target in grams. The analyzer (`@gram-lang/analyzer`) finds it from the way the target is written, and never guesses one (it does not treat an unknown liquid as water):
+A percentage needs the mass of its target in grams. Gram finds it from the way the target is written, and never guesses one (it does not treat an unknown liquid as water):
 
 | Target written in | Classification | What it needs | Example |
 | :--- | :--- | :--- | :--- |
@@ -112,14 +114,14 @@ Because relative quantities are mathematical expressions (e.g. `125% of lemon ju
   <TabItem label="Fully resolved (standard)">
 When the mass of the target is known (see [Mass calculation rules](#mass-calculation-rules)), the formula is evaluated completely. The resulting weight is merged automatically with other purchases of the same ingredient:
 
-```text
+```text check="off" reason="a schematic line of the shopping list, not the output of a recipe"
 - Sugar: 156g
 ```
   </TabItem>
   <TabItem label="Unresolved fallback (hybrid)">
 If the mass of the target cannot be found (a volume or a count with no density or unit weight, or with mass standardization turned off), Gram outputs a hybrid representation combining any fixed amounts with the unresolved formula:
 
-```text
+```text check="off" reason="a schematic line of the shopping list, not the output of a recipe"
 - Sugar: 20g + (125% of lemon juice)
 ```
 
@@ -149,7 +151,7 @@ Because a relative quantity's value is derived dynamically from another ingredie
   />
   <LinkCard
     title="Deep dive: scaling"
-    description="Understand how the ScaleEngine resolves relative quantities and reference scaling."
+    description="How Gram scales recipes globally, by target ingredient, and across relative quantities and ratios."
     href="/docs/explanation/scaling/"
   />
   <LinkCard

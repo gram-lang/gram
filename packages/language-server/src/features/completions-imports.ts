@@ -8,8 +8,7 @@ import {
 	type ModuleHost,
 	validateSpecifier,
 } from "@gram-lang/modules";
-import { resolveProjectDir } from "@gram-lang/modules/node";
-import { findProjectRootSync } from "../utils/project-root";
+import { findProjectRoot, resolveProjectDir } from "@gram-lang/modules/node";
 import { readProjectConfigSync } from "../utils/project-config";
 
 const USE_SPECIFIER_RE = /^\s*@use\s+"([^"]*)$/;
@@ -66,7 +65,7 @@ export function provideImportPathCompletions(
 	// `validateSpecifier` refuses them wherever they stand in the path.
 	if (partial.includes("\\") || partial.includes("\0")) return [];
 	const fromPath = fileURLToPath(uri);
-	const projectRoot = findProjectRootSync(dirname(fromPath));
+	const projectRoot = findProjectRoot(dirname(fromPath));
 	const { paths } = readProjectConfigSync(projectRoot);
 	// The folder typed so far, as an import would resolve it: nothing for a
 	// folder outside the project, an undeclared alias, a backslash or a null

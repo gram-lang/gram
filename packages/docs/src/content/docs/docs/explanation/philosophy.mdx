@@ -33,7 +33,7 @@ Gram brings five core ideas to recipe authoring:
 Gram stays readable as plain text while packing structured data underneath. Here is a classic French pastry recipe (Bordeaux cannelés) alongside what Gram produces from it:
 
 <CodeTabs>
-```gram title="canneles.gram"
+```gram title="canneles.gram" id="canneles"
 ---
 title: 'Cannelés'
 portions: 10
@@ -63,13 +63,13 @@ portions: 10
 
 [Cook] Lower the temperature to ^{360°F} and continue for ~_baking{30 min - 1 h}, until ={dark mahogany}.
 ```
-```markdown title="Rendered recipe (excerpt)"
+```markdown from="canneles" view="recipe" title="Rendered recipe (excerpt)"
 # Cannelés
 
 > **Metadata**
-> - **Total time**: 2 d
-> - **Active time**: 14 min
-> - **Prep time**: 18 min (est.)
+> - **Total time**: 1 d 1 h
+> - **Active time**: 14 min
+> - **Prep time**: 21 min (est.)
 > - portions: 10
 
 ## Shopping List
@@ -77,12 +77,12 @@ portions: 10
 - **flour** (300 g)
 - **sugar** (500 g)
 - **salt** (3 g)
-- **milk** (1 l)
+- **milk** (1 l, ~1.03 kg)
 - **butter** (100 g)
-- **vanilla bean** (1)
-- **eggs** (6) **(Composite)**:
-  - **egg yolks** (6)
-- **rum** (100 ml)
+- **vanilla bean** (1, ~3 g)
+- **rum** (100 ml, ~94 g)
+- **eggs** (6, ~102 g) **(Composite)**:
+  - **egg yolks** (6, ~102 g)
 
 ## Cookware
 
@@ -90,15 +90,15 @@ portions: 10
 - *large saucepan*
 - *plastic wrap*
 - *oven*
-- *cannelé molds* (38) — lunch/4.5cm
+- *cannelé molds* (38)
 ```
-```json title="Compiled JSON (excerpt)"
+```json title="Compiled JSON (excerpt)" from="canneles" stage="analyzed"
 {
   "title": "Cannelés",
   "meta": { "portions": "10" },
   "generator": "@gram-lang/kitchen@1.6.0",
   "metrics": {
-    "preparationTime": 18,
+    "preparationTime": 21,
     "totalMass": 2132,
     "nutrition": {
       "total": { "calories": 4927, "protein": 80.2, "carbs": 781.6, "fat": 145.6 }
@@ -107,22 +107,22 @@ portions: 10
   "schedule": {
     "miseEnPlace": "perSection",
     "rests": "shortest",
-    "totalTime": 2901,
+    "totalTime": 1506,
     "activeTime": 14,
-    "preparationTime": 18,
-    "blocks": [ /* ... */ ]
+    "preparationTime": 21,
+    "blocks": [ ... ]
   },
   "shopping_list": [
     { "id": "flour", "name": "flour", "qty": 300, "unit": "g", "normalizedMass": 300, "conversionMethod": "physical" },
     // ...
-    { "type": "composite", "id": "eggs", "name": "eggs", "qty": 6, "usage": [ { "id": "egg-yolks", "name": "egg yolks", "qty": 6, "normalizedMass": 102 } ] }
+    { "type": "composite", "id": "eggs", "name": "eggs", "qty": 6, "usage": [ { "id": "egg-yolks", "qty": 6, "normalizedMass": 102 } ], "normalizedMass": 102, "conversionMethod": "estimate" }
   ],
   "sections": [
     {
       "title": "Batter",
       "retro_planning": { "raw": "-1d", "sign": -1, "value": 1, "unit": "d", "minutes": -1440 },
       "intermediate_preparation": "batter",
-      "steps": [ /* ... */ ]
+      "steps": [ ... ]
     },
     {
       "title": "Baking",

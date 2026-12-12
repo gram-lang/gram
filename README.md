@@ -98,6 +98,8 @@ const result = compile(ast);
 console.log(result.shopping_list);
 ```
 
+`compile()` already includes the shopping list and a default schedule. The other packages build on its result, see [Project structure](#project-structure).
+
 ### Run the docs and playground locally
 
 Contributing to the monorepo requires [Bun](https://bun.sh) (see [CONTRIBUTING.md](./CONTRIBUTING.md)):

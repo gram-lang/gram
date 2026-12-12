@@ -1,9 +1,14 @@
+import {
+	type StepToken,
+	temperatureCelsius,
+	tokenKind,
+} from "@gram-lang/kitchen";
 import type { RenderContext, TextStyle } from "../types";
 import {
 	escapeHtml,
 	escapeMarkdownHtml,
 	getQty,
-	formatTemperature,
+	describeTemperature,
 	formatTimerDuration,
 	largerAmount,
 	isWrittenInMetricMass,
@@ -549,7 +554,11 @@ const strategies: Record<
 			(format === "html"
 				? DEFAULT_ICONS.html.thermometer
 				: DEFAULT_ICONS.md.thermometer);
-		const value = formatTemperature(item, context.lang);
+		const { value, original } = describeTemperature(
+			item,
+			context.lang,
+			context.temperatureUnit,
+		);
 		// The note (`^{160°C}(fan)`, 1.5) is an instruction: always in the
 		// sentence, on paper too, never only in a tooltip.
 		const note = item.note ? String(item.note) : "";
@@ -560,11 +569,26 @@ const strategies: Record<
 			return `${termIcon}${escapeMarkdownHtml(value)}${noteSuffix(note, format)}`;
 		}
 		const className = context.classes?.temperature || "temp";
+		// The data stay the temperature as written, for a stable machine
+		// reading; `data-celsius` gives its canonical value (1.7).
+		const celsius = item.text ? null : temperatureCelsius(item);
 		const data = item.text
 			? `data-semantic="${escapeHtml(item.text)}"`
-			: `data-value="${escapeHtml((item.quantity || { value: "" }).value)}" data-unit="${escapeHtml(item.unit || "")}"`;
+			: `data-value="${escapeHtml((item.quantity || { value: "" }).value)}" data-unit="${escapeHtml(item.unit || "")}"${celsius ? ` data-celsius="${celsius.celsius}"` : ""}`;
+		// Converted: a tooltip gives the temperature the recipe writes.
+		const t = getDictionary(context.lang);
+		const tip =
+			original !== undefined
+				? tooltipCardAttrs(
+						{
+							title: value,
+							rows: [{ label: t.renderer.recipeTemperature, value: original }],
+						},
+						t.renderer.colon,
+					)
+				: "";
 		return withNote(
-			`<span class="${className}" ${data}>${iconed(termIcon, escapeHtml(value))}</span>`,
+			`<span class="${className}" ${data}${tip}>${iconed(termIcon, escapeHtml(value))}</span>`,
 			note,
 			context,
 		);
@@ -761,6 +785,7 @@ const strategies: Record<
 	},
 
 	// "group" AST nodes render identically to "alternative" ones.
+	// @remove-in: 2.0.0 [renderer-alternative-group-type]
 	group: (item, format, context) => {
 		return strategies.alternative!(item, format, context);
 	},
@@ -782,37 +807,22 @@ const strategies: Record<
 	},
 };
 
-// A mention written in this cookware list: a copy sharing its `_usageId`
-// (a step token and its entry in `cookware`), options of a group included.
-function inCookware(usageId: unknown, list: readonly unknown[]): boolean {
-	if (usageId === undefined) return false;
-	for (const item of list) {
-		if (typeof item !== "object" || item === null) continue;
-		const entry = item as { _usageId?: unknown; options?: unknown };
-		if (entry._usageId === usageId) return true;
-		if (Array.isArray(entry.options) && inCookware(usageId, entry.options))
-			return true;
-	}
-	return false;
-}
-
 /**
- * Ingredient or cookware, for a mention that carries no `type`. The registry
- * cannot tell when both share an id (`@pan{1}` and `#pan`): the mention is
- * looked up by `_usageId` in the cookware list it was found next to
- * (`context._cookware`), and in the registry only when there is none. A
- * mention missing from that list (a shopping-list entry, an aggregated
- * ingredient) is an ingredient.
+ * Ingredient or cookware, for a mention that carries no `type`: read from
+ * where it was found (`context.section`), else guessed from the registry.
  */
 function mentionKind(
-	mention: Record<string, unknown>,
+	mention: object,
 	context: RenderContext,
 ): "ingredient" | "cookware" {
-	if (context._cookware)
-		return inCookware(mention._usageId, context._cookware)
+	if (context.section)
+		return tokenKind(mention as StepToken, context.section) === "cookware"
 			? "cookware"
 			: "ingredient";
-	const id = mention.id as string | undefined;
+	// The registry is wrong when an ingredient and a piece of cookware share
+	// an id (`@pan{1}` and `#pan`); from 2.0 every mention carries its `type`.
+	// @remove-in: 2.0.0 [json-mention-without-type]
+	const id = (mention as { id?: string }).id;
 	return id && context.registry?.cookware?.[id] ? "cookware" : "ingredient";
 }
 

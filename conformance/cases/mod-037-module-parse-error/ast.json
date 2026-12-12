@@ -1,0 +1,87 @@
+{
+  "type": "Recipe",
+  "meta": {},
+  "imports": [
+    {
+      "type": "ImportDecl",
+      "specifier": "./bases/bad.gram",
+      "bindings": [
+        {
+          "exported": "default",
+          "local": "b",
+          "loc": {
+            "start": 27,
+            "end": 29
+          }
+        }
+      ],
+      "retroPlanning": null,
+      "loc": {
+        "start": 0,
+        "end": 30
+      }
+    }
+  ],
+  "children": [
+    {
+      "type": "Section",
+      "title": "Section",
+      "retroPlanning": null,
+      "intermediateDecl": null,
+      "children": [
+        {
+          "type": "Step",
+          "action": null,
+          "children": [
+            {
+              "type": "Text",
+              "value": "Use ",
+              "loc": {
+                "start": 43,
+                "end": 47
+              }
+            },
+            {
+              "type": "Reference",
+              "name": "b",
+              "quantity": {
+                "type": "Quantity",
+                "value": {
+                  "type": "single",
+                  "value": 1,
+                  "text": "1"
+                },
+                "unit": null,
+                "fixed": false,
+                "loc": {
+                  "start": 50,
+                  "end": 51
+                }
+              },
+              "loc": {
+                "start": 47,
+                "end": 52
+              }
+            },
+            {
+              "type": "Text",
+              "value": ".",
+              "loc": {
+                "start": 52,
+                "end": 53
+              }
+            }
+          ],
+          "loc": {
+            "start": 43,
+            "end": 54
+          }
+        }
+      ],
+      "loc": {
+        "start": 31,
+        "end": 54
+      }
+    }
+  ]
+}

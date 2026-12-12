@@ -21,12 +21,17 @@ const TEST_BODY_WRAPPERS = new Set([
 export function classifyCallExpectation(node: ts.CallExpression): Expectation {
 	let current: ts.Node = node;
 	let innerFn: ts.ArrowFunction | ts.FunctionExpression | undefined;
+	// Another call between the raw-source call and its wrapping function, as in
+	// `expect(() => resolveScaleFactor(compile(getAST(x)))).toThrow(...)`: the
+	// throw asserted is that outer call's, so the source has to parse to reach it.
+	let nestedInCall = false;
 
 	while (current.parent) {
 		if (ts.isArrowFunction(current.parent) || ts.isFunctionExpression(current.parent)) {
 			innerFn = current.parent;
 			break;
 		}
+		if (ts.isCallExpression(current.parent)) nestedInCall = true;
 		current = current.parent;
 	}
 
@@ -72,7 +77,7 @@ export function classifyCallExpectation(node: ts.CallExpression): Expectation {
 			ts.isCallExpression(propAccess.parent) &&
 			propAccess.parent.expression === propAccess
 		) {
-			return "must-throw";
+			return nestedInCall ? "must-parse" : "must-throw";
 		}
 		// expect(() => call(...)) not immediately chained with .toThrow/.not.toThrow
 		// — could be `.toBeDefined()`, etc. Don't guess.

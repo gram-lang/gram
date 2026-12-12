@@ -26,6 +26,9 @@
       "_usageIds": [
         "1"
       ],
+      "usageIds": [
+        "1"
+      ],
       "qty": 500,
       "unit": "g",
       "normalizedMass": 500,
@@ -36,6 +39,9 @@
       "id": "milk",
       "name": "milk",
       "_usageIds": [
+        "2"
+      ],
+      "usageIds": [
         "2"
       ],
       "qty": 250,
@@ -50,6 +56,7 @@
         {
           "id": "flour",
           "_usageId": "1",
+          "usageId": "1",
           "qty": 500,
           "unit": "g",
           "conversionMethod": "physical",
@@ -59,6 +66,7 @@
         {
           "id": "milk",
           "_usageId": "2",
+          "usageId": "2",
           "qty": 250,
           "unit": "ml"
         }
@@ -72,16 +80,18 @@
             {
               "id": "flour",
               "_usageId": "1",
+              "usageId": "1",
               "qty": 500,
               "unit": "g",
-              "normalizedMass": 500,
               "conversionMethod": "physical",
-              "isEstimate": false
+              "isEstimate": false,
+              "normalizedMass": 500
             },
             "and ",
             {
               "id": "milk",
               "_usageId": "2",
+              "usageId": "2",
               "qty": 250,
               "unit": "ml"
             },

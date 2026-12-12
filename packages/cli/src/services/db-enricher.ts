@@ -10,14 +10,11 @@ import {
 	NutritionSchema,
 	type IngredientData,
 } from "@gram-lang/analyzer";
-import {
-	getAiLanguageInstruction,
-	getCategoryLabels,
-	CATEGORY_KEYS,
-} from "@gram-lang/i18n";
+import { getCategoryLabels, CATEGORY_KEYS } from "@gram-lang/i18n";
 import { withFileLock, atomicWrite } from "../core/lock";
 import { resolveDbPath } from "../core/db";
 import { setProvenancedField } from "../core/db-writer";
+import { getAiLanguageInstruction } from "../prompts/language";
 import {
 	MAX_DENSITY,
 	MIN_DENSITY,

@@ -36,6 +36,9 @@
       "_usageIds": [
         "1"
       ],
+      "usageIds": [
+        "1"
+      ],
       "qty": 200,
       "unit": "g"
     },
@@ -43,6 +46,9 @@
       "id": "milk",
       "name": "milk",
       "_usageIds": [
+        "2"
+      ],
+      "usageIds": [
         "2"
       ],
       "qty": 200,
@@ -53,6 +59,7 @@
     {
       "id": "pan",
       "_usageId": "4",
+      "usageId": "4",
       "fixed": false
     }
   ],
@@ -63,12 +70,14 @@
         {
           "id": "flour",
           "_usageId": "1",
+          "usageId": "1",
           "qty": 200,
           "unit": "g"
         },
         {
           "id": "milk",
           "_usageId": "2",
+          "usageId": "2",
           "qty": 200,
           "unit": "ml"
         }
@@ -82,6 +91,7 @@
             {
               "id": "flour",
               "_usageId": "1",
+              "usageId": "1",
               "qty": 200,
               "unit": "g"
             },
@@ -89,6 +99,7 @@
             {
               "id": "milk",
               "_usageId": "2",
+              "usageId": "2",
               "qty": 200,
               "unit": "ml"
             },
@@ -110,13 +121,15 @@
           "type": "reference",
           "id": "batter",
           "name": "batter",
-          "_usageId": "3"
+          "_usageId": "3",
+          "usageId": "3"
         }
       ],
       "cookware": [
         {
           "id": "pan",
           "_usageId": "4",
+          "usageId": "4",
           "fixed": false
         }
       ],
@@ -129,12 +142,14 @@
               "type": "reference",
               "id": "batter",
               "name": "batter",
-              "_usageId": "3"
+              "_usageId": "3",
+              "usageId": "3"
             },
             "into a ",
             {
               "id": "pan",
               "_usageId": "4",
+              "usageId": "4",
               "fixed": false
             },
             "and cook."

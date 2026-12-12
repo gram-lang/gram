@@ -57,6 +57,7 @@
         {
           "id": "egg-whites",
           "_usageId": "1",
+          "usageId": "1",
           "qty": 2,
           "composite": {
             "parent": "eggs",
@@ -73,6 +74,7 @@
             {
               "id": "egg-whites",
               "_usageId": "1",
+              "usageId": "1",
               "qty": 2,
               "composite": {
                 "parent": "eggs",
@@ -102,6 +104,7 @@
         {
           "id": "egg-yolks",
           "_usageId": "2",
+          "usageId": "2",
           "qty": 3,
           "composite": {
             "parent": "eggs",
@@ -118,6 +121,7 @@
             {
               "id": "egg-yolks",
               "_usageId": "2",
+              "usageId": "2",
               "qty": 3,
               "composite": {
                 "parent": "eggs",
@@ -147,6 +151,7 @@
         {
           "id": "eggs",
           "_usageId": "3",
+          "usageId": "3",
           "qty": 1
         }
       ],
@@ -159,6 +164,7 @@
             {
               "id": "eggs",
               "_usageId": "3",
+              "usageId": "3",
               "qty": 1
             },
             "into the bowl."

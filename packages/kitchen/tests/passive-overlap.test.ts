@@ -49,6 +49,23 @@ describe("PASSIVE_OVERLAP_SAME_COOKWARE", () => {
 		).toHaveLength(0);
 	});
 
+	it("is quiet when an ingredient shares the cookware's name", () => {
+		expect(
+			overlaps(`## Tarts
+
+[Bake] The tarts in the #pan for ~_{30min}.
+
+## Bread
+
+[Bake] Brush @pan{1} on the loaf, rest ~_{20min}.
+
+## Serve
+
+[Serve] Everything.
+`),
+		).toHaveLength(0);
+	});
+
 	it("is quiet for two different pieces of cookware", () => {
 		expect(
 			overlaps(`## Tarts
@@ -58,23 +75,6 @@ describe("PASSIVE_OVERLAP_SAME_COOKWARE", () => {
 ## Stock
 
 [Simmer] The stock in the #pot for ~_{20min}.
-
-## Serve
-
-[Serve] Everything.
-`),
-		).toHaveLength(0);
-	});
-
-	it("is quiet when an ingredient shares the cookware's id", () => {
-		expect(
-			overlaps(`## Tarts
-
-[Bake] The tarts with @pan{1} for ~_{30min}.
-
-## Bread
-
-[Bake] The loaf in the #pan for ~_{20min}.
 
 ## Serve
 

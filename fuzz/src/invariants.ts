@@ -4,6 +4,14 @@ import {
 	type LintDiagnostic,
 	type TextPatch,
 } from "@gram-lang/modules/lint";
+import {
+	type CompilationResult,
+	mentionCopies,
+	normalizeTemperatureUnit,
+	type ProcessedSection,
+	type ProcessedTemperature,
+	toCelsius,
+} from "@gram-lang/kitchen";
 import { GramParseError } from "@gram-lang/parser";
 import {
 	firstDifference,
@@ -23,7 +31,8 @@ export interface Violation {
 
 export interface Invariant {
 	id: string;
-	check(input: Prepared): Violation | null;
+	/** Asynchronous only when a stage it reads is (`compose-memory-host`). */
+	check(input: Prepared): Violation | null | Promise<Violation | null>;
 }
 
 function violation(
@@ -43,6 +52,32 @@ function describe(error: unknown): string {
 	return error instanceof Error
 		? `${error.name}: ${error.message}`
 		: String(error);
+}
+
+// JSON with its keys sorted: two copies match whatever their field order.
+function canonical(value: unknown): string {
+	return JSON.stringify(value, (_key, v) =>
+		v && typeof v === "object" && !Array.isArray(v)
+			? Object.fromEntries(
+					Object.entries(v).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)),
+				)
+			: v,
+	);
+}
+
+/** The first copy of a mention that differs from its section entry. */
+function strayCopy(
+	sections: readonly ProcessedSection[] | undefined,
+): string | null {
+	for (const section of sections ?? []) {
+		for (const { usageId, copies } of mentionCopies(section)) {
+			const [first, ...rest] = copies;
+			const expected = canonical(first);
+			if (rest.some((copy) => canonical(copy) !== expected))
+				return `${first?.id ?? "?"} (usageId ${usageId})`;
+		}
+	}
+	return null;
 }
 
 /** A stage that threw where it must not. */
@@ -228,6 +263,62 @@ function lineEndingsViolation(p: Prepared): Violation | null {
 	return null;
 }
 
+/** The lists of a `DiffResult` that are changes: all of them must be empty. */
+const DIFF_LISTS = [
+	"meta",
+	"ingredients",
+	"preparations",
+	"timings",
+	"sections",
+	"temperatures",
+	"timers",
+	"checkpoints",
+	"modules",
+] as const;
+
+/**
+ * The first temperature of `sections` whose canonical Celsius value is not
+ * what `toCelsius` gives from its quantity and unit (present exactly when
+ * the number is finite and the unit `°C` or `°F`, finite, and on a range
+ * its bounds too), described; `undefined` when every one is right.
+ */
+function wrongCelsius(sections: ProcessedSection[]): string | undefined {
+	for (const section of sections) {
+		for (const step of section.steps) {
+			if (step.type !== "step") continue;
+			for (const token of step.content) {
+				if (typeof token !== "object" || token?.type !== "temperature")
+					continue;
+				const temp = token as ProcessedTemperature;
+				const q = temp.quantity;
+				const numeric = q && Number.isFinite(q.value) ? q : undefined;
+				const known = normalizeTemperatureUnit(temp.unit) !== null;
+				const expected =
+					numeric && known ? toCelsius(numeric.value, temp.unit) : null;
+				const written = `^{${q?.text ?? temp.text ?? ""}${temp.unit ?? ""}}`;
+				if ((temp.celsius ?? null) !== expected)
+					return `${written} has celsius ${temp.celsius}, expected ${expected ?? "none"}`;
+				if (temp.celsius !== undefined && !Number.isFinite(temp.celsius))
+					return `${written} has a celsius that is not finite`;
+				const bounds =
+					expected !== null && numeric?.type === "range"
+						? [
+								toCelsius(numeric.range.min, temp.unit),
+								toCelsius(numeric.range.max, temp.unit),
+							]
+						: null;
+				const range =
+					bounds && bounds[0] !== null && bounds[1] !== null
+						? { min: bounds[0], max: bounds[1] }
+						: undefined;
+				if (canonical(temp.celsiusRange) !== canonical(range))
+					return `${written} has celsiusRange ${JSON.stringify(temp.celsiusRange)}, expected ${JSON.stringify(range) ?? "none"}`;
+			}
+		}
+	}
+	return undefined;
+}
+
 export const INVARIANTS: readonly Invariant[] = [
 	{
 		id: "parse-contract",
@@ -294,6 +385,39 @@ export const INVARIANTS: readonly Invariant[] = [
 				return violation(
 					"format-idempotent",
 					"second pass reported changes on an unchanged output",
+				);
+			}
+			return null;
+		},
+	},
+	{
+		// The AST an editor hands the formatter changes nothing: the output and
+		// the changes it reports are the ones of a formatter that parses alone.
+		id: "format-ast-equivalent",
+		check: (p) => {
+			const plain = p.format;
+			const withAst = p.formatWithAst;
+			if (!plain.ok || !withAst) return null;
+			if (!withAst.ok) {
+				return violation(
+					"format-ast-equivalent",
+					`formatGram with the source's AST threw ${describe(withAst.error)}`,
+					withAst.error,
+				);
+			}
+			if (withAst.value.content !== plain.value.content) {
+				return violation(
+					"format-ast-equivalent",
+					"formatGram gives another output with the source's AST",
+				);
+			}
+			if (
+				JSON.stringify(withAst.value.changes) !==
+				JSON.stringify(plain.value.changes)
+			) {
+				return violation(
+					"format-ast-equivalent",
+					"formatGram reports other changes with the source's AST",
 				);
 			}
 			return null;
@@ -403,6 +527,118 @@ export const INVARIANTS: readonly Invariant[] = [
 	{
 		id: "line-endings",
 		check: lineEndingsViolation,
+	},
+	{
+		id: "scale-no-throw",
+		check: (p) => {
+			const failed = p.scaled?.find(({ outcome }) => !outcome.ok);
+			return failed
+				? noThrow(
+						"scale-no-throw",
+						failed.outcome,
+						`applyScale ×${failed.factor}`,
+					)
+				: null;
+		},
+	},
+	{
+		id: "scheduler-modes-no-throw",
+		check: (p) => {
+			const failed = p.laidOut?.find(({ outcome }) => !outcome.ok);
+			return failed
+				? noThrow(
+						"scheduler-modes-no-throw",
+						failed.outcome,
+						`layout + runSheet (${failed.choice.miseEnPlace}, ${failed.choice.rests})`,
+					)
+				: null;
+		},
+	},
+	{
+		id: "diff-reflexive",
+		check: (p) => {
+			const diffed = p.selfDiff;
+			const thrown = noThrow("diff-reflexive", diffed, "diffRecipes");
+			if (thrown || !diffed?.ok) return thrown;
+			const diff = diffed.value;
+			const changed = [
+				...(diff.titleChanged ? ["title"] : []),
+				...DIFF_LISTS.filter((key) => diff[key].length > 0),
+			];
+			if (changed.length > 0)
+				return violation(
+					"diff-reflexive",
+					`diffRecipes(r, r) reports changes in ${changed.join(", ")}`,
+				);
+			if (diff.hasChanges)
+				return violation(
+					"diff-reflexive",
+					"diffRecipes(r, r) has hasChanges with every list empty",
+				);
+			return null;
+		},
+	},
+	{
+		id: "mention-copies",
+		check: (p) => {
+			const stages: [string, CompilationResult | undefined][] = [
+				["compile", p.compile?.ok ? p.compile.value : undefined],
+				...(p.scaled ?? []).map(
+					({ factor, outcome }) =>
+						[
+							`applyScale ×${factor}`,
+							outcome.ok ? outcome.value : undefined,
+						] as [string, CompilationResult | undefined],
+				),
+				[
+					"analyze",
+					p.analyze?.ok
+						? (p.analyze.value as { result: CompilationResult }).result
+						: undefined,
+				],
+			];
+			for (const [stage, result] of stages) {
+				const stray = result && strayCopy(result.sections);
+				if (stray)
+					return violation(
+						"mention-copies",
+						`after ${stage}, a copy of ${stray} differs from its section entry`,
+					);
+			}
+			return null;
+		},
+	},
+	{
+		id: "temperature-canonical",
+		check: (p) => {
+			const stages: [string, CompilationResult | undefined][] = [
+				["compile", p.compile?.ok ? p.compile.value : undefined],
+				[
+					"analyze",
+					p.analyze?.ok
+						? (p.analyze.value as { result: CompilationResult }).result
+						: undefined,
+				],
+			];
+			for (const [stage, result] of stages) {
+				const wrong = result && wrongCelsius(result.sections);
+				if (wrong)
+					return violation("temperature-canonical", `after ${stage}, ${wrong}`);
+			}
+			return null;
+		},
+	},
+	{
+		id: "compose-memory-host",
+		check: async (p) => {
+			const composed = await p.composed;
+			if (!composed || composed.ok) return null;
+			return violation(
+				"compose-memory-host",
+				`${composed.stage} threw ${describe(composed.error)} (${composed.shape})`,
+				composed.error,
+			);
+		},
 	},
 	{
 		id: "time-budget",

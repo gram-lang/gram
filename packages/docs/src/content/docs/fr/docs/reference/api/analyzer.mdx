@@ -6,6 +6,7 @@ description: "Enrichit les recettes compilées avec masses standardisées, rende
 import GeneratedTable from '../../../../../../components/GeneratedTable.astro';
 import { unitConversionsTable } from '../../../../../../data/api-reference';
 import { LinkCard, CardGrid } from '@astrojs/starlight/components';
+import Since from '../../../../../../components/Since.astro';
 
 Enrichit un `CompilationResult` (issu de `@gram-lang/kitchen`) avec des propriétés physiques (masse standardisée, rendement d'achat, estimations nutritionnelles et pourcentages du boulanger) en les croisant avec une base de données d'ingrédients. Il s'agit de la seule étape du pipeline qui requiert une base de données : l'analyse syntaxique et la compilation fonctionnent de manière pure sur n'importe quel texte `.gram`, sans la moindre dépendance externe.
 
@@ -36,6 +37,51 @@ const { result: analyzed, missingIngredients } = analyze(compiled, myIngredientD
 
 `analyze()` est une fonction pure qui ne modifie jamais son argument `result`. L'objet `AnalyzedCompilationResult` étend `CompilationResult` en y intégrant les propriétés physiques pour chaque utilisation d'ingrédient (`normalizedMass`, `conversionMethod`, `isEstimate`, `purchasingMass`, `bakersPercentage`), ainsi qu'un bloc de métriques `metrics.nutrition`. Consultez la page [Formats de données](/fr/docs/reference/api/data-formats) pour un exemple entièrement annoté.
 
+### Types analysés
+
+<Since v="1.7.0" /> Les champs qu'ajoute `analyze()` sont déclarés sur les types de l'analyzer, pour les mentions comme pour chaque entrée de la liste de courses :
+
+```typescript
+// ConversionMethod est exporté par @gram-lang/kitchen
+type ConversionMethod =
+  | "physical" | "density" | "unit_weight" | "default"
+  | "explicit" | "estimate" | "relative";
+
+interface AnalyzedMentionFields {
+  normalizedMass?: number;          // grammes
+  conversionMethod?: ConversionMethod;
+  isEstimate?: boolean;
+  purchasingMass?: number;          // grammes achetés, pertes comprises
+  bakersPercentage?: number;
+}
+
+// Un type analysé par nature de mention, chacun exporté :
+// AnalyzedIngredientUsage, AnalyzedCookwareUsage, AnalyzedReferenceUsage
+// et AnalyzedAlternativeGroup (la nature de kitchen plus AnalyzedMentionFields)
+type AnalyzedUsage =
+  | AnalyzedIngredientUsage
+  | AnalyzedCookwareUsage
+  | AnalyzedReferenceUsage
+  | AnalyzedAlternativeGroup;
+type AnalyzedShoppingListItem = ShoppingListItem & AnalyzedMentionFields;
+type AnalyzedCompositeItem = CompositeItem & AnalyzedMentionFields & {
+  usage: Partial<AnalyzedUsage>[];
+};
+type AnalyzedShoppingEntry =
+  | AnalyzedUsage
+  | AnalyzedShoppingListItem
+  | AnalyzedCompositeItem;
+
+interface AnalyzedCompilationResult
+  extends Omit<CompilationResult, "sections" | "metrics"> {
+  sections: AnalyzedSection[];      // ingredients et cookware : AnalyzedUsage[]
+  shopping_list: AnalyzedShoppingEntry[];
+  metrics: CompilationResult["metrics"] & MassMetrics & { nutrition?: NutritionMetrics };
+}
+```
+
+Ces champs se lisent sur le résultat d'`analyze()`, à travers ces types. Les types `Usage`, `ShoppingListItem` et `CompositeItem` de kitchen les déclarent encore jusqu'à la 2.0.0, dépréciés : `compile()` ne les remplit jamais (voir [`CompilationResult`](/fr/docs/reference/api/kitchen#compilationresult)).
+
 ### `AnalyzerOptions`
 
 Toutes les options d'enrichissement sont activées par défaut (via des vérifications internes `!== false`). Il suffit de transmettre la valeur explicite `false` pour désactiver une passe de calcul spécifique.
@@ -50,6 +96,8 @@ Toutes les options d'enrichissement sont activées par défaut (via des vérific
 | `portions` | `number` | Remplace le nombre de portions du frontmatter pour le diviseur de `metrics.nutrition.perPortion`. |
 | `lang` | `string` | Code de langue (ex. : `'en'`, `'fr'`) pour la normalisation des unités et le tri des catégories. |
 
+Des options invalides lèvent une `TypeError` qui nomme chaque clé fautive : un drapeau qui n'est pas un booléen, un `bakersReference` ou un `lang` qui n'est pas une chaîne, ou un `portions` qui n'est pas un nombre positif et fini. Les clés inconnues sont ignorées.
+
 ## `validateIngredientDatabase`
 
 ```typescript
@@ -60,6 +108,8 @@ function validateIngredientDatabase(rawDb: unknown): {
 ```
 
 Valide la base entrée par entrée plutôt que selon une approche tout-ou-rien : une entrée malformée n'interrompt pas le chargement des autres ingrédients valides. Transmettez `data` au pipeline et remontez les anomalies du tableau `rejected` à l'utilisateur (par exemple via la commande `gram db validate`). Consultez [Formats de données](/fr/docs/reference/api/data-formats) pour le schéma YAML détaillé de `IngredientData`.
+
+<Since v="1.7.0" /> `validateIngredientDatabase` et les schémas zod sur lesquels elle s'appuie (`IngredientDataSchema`, `NutritionSchema`, `AnalyzerOptionsSchema`) sont aussi disponibles sur le sous-chemin `@gram-lang/analyzer/schemas`. L'export racine les réexporte toujours, mais un bundle qui n'importe que `analyze` n'embarque plus zod.
 
 ## Utilitaires de masse
 
@@ -96,7 +146,7 @@ Facteurs de conversion par défaut employés par `standardizeMass` et `convertUn
 
 ```typescript
 function calculateNutrition(
-  ingredients: AnalyzedUsage[],
+  ingredients: NutritionItem[],     // AnalyzedShoppingEntry, ou un composite et ses enfants
   database: Record<string, IngredientData>,
   portions?: number,
   massStatus?: 'precise' | 'estimated' | 'incomplete',
@@ -109,7 +159,7 @@ La structure `NutritionMetrics` expose le profil nutritionnel sous trois référ
 
 ```typescript
 interface NutritionMetrics {
-  total: Macros;          // l'ensemble de la recette, selon ses proportions compilées ou mises à l'échelle
+  total: Macros;          // l'ensemble de la recette, selon ses proportions compilées ou ajustées
   perPortion?: Macros;    // calculé dès que le nombre de portions est renseigné
   per100g?: Macros;       // pour 100 g de préparation ayant contribué aux macros
   portions?: number;      // le diviseur appliqué pour calculer perPortion
@@ -123,6 +173,15 @@ interface NutritionMetrics {
 Chaque référentiel est calculé directement à partir des sommes non arrondies et fait l'objet d'un arrondi indépendant, évitant ainsi toute accumulation d'erreurs d'arrondi entre le total et la portion individuelle. La propriété `basis` représente le dénominateur de masse utilisé pour le calcul `per100g` (consultez le guide [Estimation nutritionnelle](/fr/docs/explanation/nutrition/) pour comprendre sa méthode de calcul en l'absence de perte hydrique à la cuisson).
 
 L'inventaire des nutriments gérés, leurs unités et leurs règles d'arrondi proviennent d'une table unique exportée `NUTRIENTS`, assurant une parité stricte entre `gram db enrich`, `gram db lint`, `gram db search`, l'infobulle du serveur LSP et l'ensemble des moteurs de rendu.
+
+Le sous-chemin `@gram-lang/analyzer/nutrients` exporte cette table sans le reste de l'analyseur, pour un bundle de navigateur, ainsi que les règles d'étiquette nutritionnelle que toutes les vues appliquent de la même façon :
+
+| Export | Règle |
+|---|---|
+| `saltFromSodium(sodiumMg)` | Le sel en grammes à partir du sodium en milligrammes (× 2,5), à deux décimales. |
+| `kcalToKj(kcal)` | Les kilojoules à partir des kilocalories (× 4,184), arrondis. |
+| `REFERENCE_INTAKES` | Les apports de référence d'un adulte type (2000 kcal), selon le règlement européen 1169/2011, par nutriment (`salt` à la place de `sodium`). |
+| `referenceIntakePercent(key, value)` | Une valeur en pourcentage entier de son apport de référence, ou `undefined` pour un nutriment qui n'en a pas (les fibres, par exemple). |
 
 ## `diffRecipes`
 

@@ -14,7 +14,6 @@ const emit = defineEmits<{
 
 const { t, lang } = useI18n();
 
-// biome-ignore lint/correctness/noUnusedVariables: error is used in the <template> block below, which Biome's Vue support doesn't see.
 const error = computed(() => describeError(props.diagnostics, lang.value));
 </script>
 

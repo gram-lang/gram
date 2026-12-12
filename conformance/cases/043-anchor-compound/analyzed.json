@@ -30,12 +30,18 @@
       "_usageIds": [
         "1"
       ],
+      "usageIds": [
+        "1"
+      ],
       "qty": 1
     },
     {
       "id": "flour",
       "name": "flour",
       "_usageIds": [
+        "2"
+      ],
+      "usageIds": [
         "2"
       ],
       "qty": 500,
@@ -50,6 +56,9 @@
       "_usageIds": [
         "3"
       ],
+      "usageIds": [
+        "3"
+      ],
       "qty": 20,
       "unit": "cl"
     }
@@ -62,6 +71,7 @@
         {
           "id": "chicken",
           "_usageId": "1",
+          "usageId": "1",
           "qty": 1
         }
       ],
@@ -74,6 +84,7 @@
             {
               "id": "chicken",
               "_usageId": "1",
+              "usageId": "1",
               "qty": 1
             },
             "."
@@ -106,6 +117,7 @@
         {
           "id": "flour",
           "_usageId": "2",
+          "usageId": "2",
           "qty": 500,
           "unit": "g",
           "conversionMethod": "physical",
@@ -122,11 +134,12 @@
             {
               "id": "flour",
               "_usageId": "2",
+              "usageId": "2",
               "qty": 500,
               "unit": "g",
-              "normalizedMass": 500,
               "conversionMethod": "physical",
-              "isEstimate": false
+              "isEstimate": false,
+              "normalizedMass": 500
             },
             "."
           ],
@@ -156,6 +169,7 @@
         {
           "id": "wine",
           "_usageId": "3",
+          "usageId": "3",
           "qty": 20,
           "unit": "cl"
         }
@@ -169,6 +183,7 @@
             {
               "id": "wine",
               "_usageId": "3",
+              "usageId": "3",
               "qty": 20,
               "unit": "cl"
             },

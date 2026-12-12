@@ -1,3 +1,5 @@
+import { scheduleALAP as scheduleALAPInPlace } from "./alap";
+
 export type {
 	PrepTask,
 	StepTask,
@@ -22,7 +24,17 @@ export type {
 } from "./types";
 export type { Timeline } from "./rebase";
 export { layout, type LayoutOptions, type LayoutResult } from "./layout";
-export { scheduleALAP } from "./alap";
+/**
+ * The backward pass of `layout`, which writes on the schedules it is given.
+ * Exported only for the deprecated legacy timings of kitchen, which go in
+ * 2.0.0 too.
+ *
+ * @internal
+ * @deprecated Since 1.7.0, will be removed in 2.0.0. (Ref: scheduler-schedule-alap-export)
+ * Call `layout()`, which runs it on schedules of its own and never modifies
+ * the task graph it is given.
+ */
+export const scheduleALAP: typeof scheduleALAPInPlace = scheduleALAPInPlace;
 export { serializeTracks } from "./tracks";
 export { computeTimeline } from "./rebase";
 export { cloneSchedules } from "./build";

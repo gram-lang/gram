@@ -11,7 +11,7 @@ import {
 	LINT_RULES,
 	lintDocument,
 } from "../../src/lint";
-import { ModuleWarningCode } from "../../src/warnings";
+import { allWarningInfo, ModuleWarningCode } from "../../src/warnings";
 
 const registered = new Set(allDiagnosticInfo().map((i) => i.code));
 
@@ -56,10 +56,52 @@ describe("allDiagnosticInfo", () => {
 			expect(info.summary.length).toBeGreaterThan(0);
 	});
 
+	it("keeps each written-out summary in step with its template", () => {
+		// Each template rendered with a stand-in payload whose every field reads
+		// as its own placeholder: the summary must say the same. Where that
+		// rendering goes wrong (a hint that has no text for "{reason}", a number
+		// that is not one), the summary is written by hand and only checked to
+		// begin like the template.
+		const placeholders = new Proxy(
+			{},
+			{ get: (_t, prop) => `{${String(prop)}}` },
+		) as never;
+		const byHand: Record<string, string> = {
+			RELATIVE_QUANTITY_UNKNOWN_MASS: "Cannot compute the amount of '{item}': ",
+			DAY_OVERFLOW: "Working day {day} (from section '{section}') starts ",
+		};
+		for (const { code, template } of allWarningInfo) {
+			const summary = diagnosticInfoOf(code).summary;
+			const prefix = byHand[code];
+			if (prefix === undefined) {
+				expect(`${code}: ${summary}`).toBe(
+					`${code}: ${template(placeholders)}`,
+				);
+			} else {
+				expect(template(placeholders).startsWith(prefix)).toBe(true);
+				expect(summary.startsWith(prefix)).toBe(true);
+			}
+		}
+	});
+
 	it("derives each code's docUrl from the code: its anchor on the warnings page", () => {
 		expect(docUrlOf("UNKNOWN_INGREDIENT")).toBe(
 			"https://gram-lang.org/docs/reference/api/warnings/#unknown_ingredient",
 		);
+	});
+
+	it("links to the page in the reader's language when the site has it", () => {
+		expect(docUrlOf("UNKNOWN_INGREDIENT", "fr")).toBe(
+			"https://gram-lang.org/fr/docs/reference/api/warnings/#unknown_ingredient",
+		);
+		expect(docUrlOf("UNKNOWN_INGREDIENT", "fr-CA")).toBe(
+			"https://gram-lang.org/fr/docs/reference/api/warnings/#unknown_ingredient",
+		);
+		for (const lang of ["en", "en-US", "de", "", undefined]) {
+			expect(docUrlOf("UNKNOWN_INGREDIENT", lang)).toBe(
+				"https://gram-lang.org/docs/reference/api/warnings/#unknown_ingredient",
+			);
+		}
 	});
 });
 

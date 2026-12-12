@@ -113,3 +113,65 @@ export const NUTRIENTS = [
 export type NutrientDef = (typeof NUTRIENTS)[number];
 export type NutrientKey = NutrientDef["key"];
 export type NutrientUnit = NutrientDef["unit"];
+
+type RequiredNutrientKey = Extract<NutrientDef, { required: true }>["key"];
+type OptionalNutrientKey = Exclude<NutrientKey, RequiredNutrientKey>;
+
+/**
+ * One nutrient profile: per 100 g for a database entry, per whole recipe /
+ * portion / 100 g for an analyzed one. A plain type over NUTRIENTS, without
+ * zod, so the JSON Schema generator can read it; `schemas.ts` checks that
+ * `NutritionSchema` validates exactly this shape. Re-exported by `./schemas`.
+ */
+export type Macros = { [K in RequiredNutrientKey]: number } & {
+	[K in OptionalNutrientKey]?: number;
+};
+
+/**
+ * Salt, in grams, from sodium in milligrams (salt = sodium × 2.5), rounded to
+ * two decimals: a pinch would read 0 at one.
+ *
+ * The database stores sodium, but a reader is shown salt, in every view and
+ * every language: it is what a French or European label shows, what a cook
+ * measures, and what the reference intakes below are expressed in. Showing
+ * sodium in one language and salt in another would make the same recipe read
+ * differently depending on who opens it.
+ */
+export function saltFromSodium(sodiumMg: number): number {
+	return Math.round(sodiumMg * 0.25) / 100;
+}
+
+/**
+ * The reference intakes of an average adult (8400 kJ / 2000 kcal), from the
+ * EU regulation on food information (1169/2011, annex XIII), keyed by the
+ * keys of `NUTRIENTS`, with `salt` in place of `sodium`. A nutrient with no
+ * reference intake there (fibre, the unsaturated fats, alcohol) has none here
+ * either.
+ */
+export const REFERENCE_INTAKES: Readonly<Record<string, number>> = {
+	calories: 2000,
+	fat: 70,
+	sat_fat: 20,
+	carbs: 260,
+	sugar: 90,
+	protein: 50,
+	salt: 6,
+};
+
+/**
+ * A value as a percentage of its reference intake, rounded to a whole
+ * percent, or undefined when the nutrient has none.
+ */
+export function referenceIntakePercent(
+	key: string,
+	value: number,
+): number | undefined {
+	const reference = REFERENCE_INTAKES[key];
+	if (!reference) return undefined;
+	return Math.round((value / reference) * 100);
+}
+
+/** Kilocalories to kilojoules, as a label shows energy (1 kcal = 4.184 kJ). */
+export function kcalToKj(kcal: number): number {
+	return Math.round(kcal * 4.184);
+}

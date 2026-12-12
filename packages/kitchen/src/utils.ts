@@ -16,7 +16,7 @@ import {
 	scaleTermValue,
 	termValueNumber,
 	TIME_TO_MINUTES,
-} from "@gram-lang/i18n";
+} from "@gram-lang/i18n/units";
 import type { CompilerOptions } from "./core";
 // Imported from "./scale/types" (not the "./scale" barrel) to avoid a cycle:
 // "./scale" re-exports engine.ts, which itself imports from this file.
@@ -106,7 +106,7 @@ export const minifyQuantity = (
 };
 
 /**
- * Generates a unique, deterministic `_usageId` for a Usage object. Shared by
+ * Generates a unique, deterministic `usageId` for a Usage object. Shared by
  * every ingredient/cookware/reference usage across the compiler so ids never
  * collide, and compilation is reproducible (no snapshot flakiness).
  *
@@ -129,7 +129,9 @@ export const createCleanUsage = (
 	counter: { value: number },
 	_options?: CompilerOptions,
 ): Usage => {
-	const obj: Usage = { id, _usageId: nextUsageId(counter) };
+	const usageId = nextUsageId(counter);
+	// @remove-in: 2.0.0 [json-internal-usage-ids]
+	const obj: Usage = { id, _usageId: usageId, usageId };
 	const qtyNode = item.quantity;
 	let cleanQty: number | QuantityValueAST | string | undefined;
 

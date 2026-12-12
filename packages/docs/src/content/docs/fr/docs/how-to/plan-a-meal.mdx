@@ -4,6 +4,62 @@ description: "Choisir l'heure du service, obtenir le plan de marche d'une recett
 ---
 
 import { Steps, LinkCard, CardGrid } from '@astrojs/starlight/components';
+import TryInPlayground from '../../../../../components/TryInPlayground.astro';
+
+export const entremetsPlan = {
+  serveAt: "2026-10-17T20:00",
+  timeZone: "Europe/Paris",
+  from: "08:00",
+  to: "22:00",
+};
+
+export const entremetsFiles = {
+  "entremets.gram": `---
+title: Entremets pistache framboise
+portions: 6
+---
+
+@use "./bases/biscuit-pistache.gram" as &biscuit ~{-2d}
+@use "./bases/insert-framboise.gram" as &insert ~{-2d}
+@use "./bases/glacage-blanc.gram" as &glaçage
+
+## Mousse ->&mousse ~{-1d}
+
+[Monter] Monter la @crème{250g} avec le @sucre{30g} et le @lait{100g} au #batteur{} pendant ~{10min}.
+
+[Superposer] Le &biscuit, l'&insert et la mousse dans le #cercle{}(20 cm), puis congeler pendant ~_{12-48h}.
+
+## Finition
+
+[Démouler] Démouler l'entremets et le napper avec le &glaçage.
+
+[Décongeler] Laisser décongeler au réfrigérateur ~_{6h}.`,
+  "bases/biscuit-pistache.gram": `---
+title: Biscuit pistache
+---
+
+## Biscuit ->&biscuit
+
+[Mélanger] Les @pistaches{80g}, les @œufs{3} et le @sucre{60g}.
+
+[Cuire] À ^{180°C} pendant ~{12min}.`,
+  "bases/insert-framboise.gram": `---
+title: Insert framboise
+---
+
+## Insert ->&insert
+
+[Cuire] Cuire les @framboises{200g} et le @sucre{40g} pendant ~{5min}.
+
+[Congeler] Laisser prendre au congélateur pour ~_{12-72h}.`,
+  "bases/glacage-blanc.gram": `---
+title: Glaçage blanc
+---
+
+## Glaçage ->&glaçage
+
+[Chauffer] Chauffer le @chocolat blanc{150g} et la @crème{100g} pendant ~{5min}.`,
+};
 
 Vous souhaitez servir un entremets pistache-framboise samedi à 20 h. Il nécessite trois jours de préparation, un biscuit et un insert confectionnés deux jours à l'avance, un glaçage que vous avez peut-être déjà au congélateur, et vous ne cuisinez qu'entre 8 h et 22 h. Ce guide vous montre comment transformer une recette en un plan de marche concret à suivre en cuisine ou à intégrer dans votre agenda.
 
@@ -15,7 +71,7 @@ La recette décrit **comment** réaliser chaque étape. Le plan de marche, lui, 
 
    Une attente définie sous forme de fourchette (`~_{12-72h}`) offre une marge de manœuvre dont Gram tire parti pour s'adapter à vos disponibilités. Une ancre temporelle (`@use "..." as &biscuit ~{-2d}` ou `## Mousse ~{-1d}`) indique quant à elle le jour où cette étape ou sous-recette doit être réalisée.
 
-   ```gram
+   ```gram id="entremets" title="entremets.gram"
    ---
    title: Entremets pistache framboise
    portions: 6
@@ -38,10 +94,16 @@ La recette décrit **comment** réaliser chaque étape. Le plan de marche, lui, 
    [Décongeler] Laisser décongeler au réfrigérateur ~_{6h}.
    ```
 
+   <TryInPlayground
+     demo="entremets-recette"
+     entry="entremets.gram"
+     files={entremetsFiles}
+   />
+
    <details>
    <summary>Les trois bases importées par cette recette</summary>
 
-   ```gram title="bases/biscuit-pistache.gram"
+   ```gram in="entremets" title="bases/biscuit-pistache.gram"
    ---
    title: Biscuit pistache
    ---
@@ -53,7 +115,7 @@ La recette décrit **comment** réaliser chaque étape. Le plan de marche, lui, 
    [Cuire] À ^{180C} pendant ~{12min}.
    ```
 
-   ```gram title="bases/insert-framboise.gram"
+   ```gram in="entremets" title="bases/insert-framboise.gram"
    ---
    title: Insert framboise
    ---
@@ -65,7 +127,7 @@ La recette décrit **comment** réaliser chaque étape. Le plan de marche, lui, 
    [Congeler] Laisser prendre au congélateur pour ~_{12-72h}.
    ```
 
-   ```gram title="bases/glacage-blanc.gram"
+   ```gram in="entremets" title="bases/glacage-blanc.gram"
    ---
    title: Glaçage blanc
    ---
@@ -81,7 +143,7 @@ La recette décrit **comment** réaliser chaque étape. Le plan de marche, lui, 
    Pour approfondir la syntaxe des durées et des ancres, consultez [Durées exactes et fourchettes](/fr/docs/reference/syntax/times/#durées-exactes-et-fourchettes) ainsi que [Jours et heures](/fr/docs/reference/syntax/times/#jours-et-heures).
 
    :::tip
-   **Nommez vos étapes avec une `[Action]`** : le plan de marche nomme les étapes et les fils d'attente d'après leur verbe d'action (ex. : `Mousse : Superposer 12h à 2j` dans la vue chronologique et pour les temps d'attente qui se poursuivent sans vous). Préfixer chaque étape minutée d'une `[Action]` garantit des intitulés explicites et parlants à ces endroits, plutôt que des durées isolées ou des libellés génériques comme `Repos`.
+   **Nommez vos étapes avec une `[Action]`** : le plan de marche nomme les étapes et les fils d'attente d'après leur verbe d'action (ex. : `Mousse : Superposer 12–48 h` dans la vue chronologique et pour les temps d'attente qui se poursuivent sans vous). Préfixer chaque étape minutée d'une `[Action]` garantit des intitulés explicites et parlants à ces endroits, plutôt que des durées isolées ou des libellés génériques comme `Repos`.
    :::
 
 2. ### Déterminer l'heure du service
@@ -93,7 +155,7 @@ La recette décrit **comment** réaliser chaque étape. Le plan de marche, lui, 
      --tz Europe/Paris --available 08:00-22:00
    ```
 
-   ```text
+   ```text from="entremets" view="runSheet" find="2026-10-15/2026-10-19" mealTimes="12:30,20:00" tz="Europe/Paris" available="08:00-22:00"
    jeudi 15 octobre 20:00 — début mar. 13:37 · 3 passages en cuisine · aucune attente ajustée
    vendredi 16 octobre 20:00 — début mer. 13:37 · 3 passages en cuisine · aucune attente ajustée
    samedi 17 octobre 20:00 — début jeu. 13:37 · 3 passages en cuisine · aucune attente ajustée
@@ -124,21 +186,31 @@ La recette décrit **comment** réaliser chaque étape. Le plan de marche, lui, 
    - Les heures peuvent aussi s'écrire en 12 heures : `--serve "2026-10-17 8:00 pm"`, `--available 8am-10pm`. Le plan de marche les écrit comme le fait la région de votre système ; `--clock 12h` ou `--clock 24h` impose un format, et `gram config set clock 12h` le garde pour le projet.
    - `--stock` : indique qu'une préparation (ici le glaçage) est déjà disponible au congélateur. Gram ne la replanifie pas et l'annote simplement comme étant « en stock ». La valeur est le chemin du `@use` tel qu'il est écrit dans la recette, **relatif au dossier depuis lequel vous lancez la commande** (et non à celui de la recette) : lancez donc `gram plan` depuis le dossier de `entremets.gram`.
 
-   ```text
+   ```text from="entremets" view="runSheet" serve="2026-10-17 20:00" stock="./bases/glacage-blanc.gram" tz="Europe/Paris" available="08:00-22:00"
    Plan de marche — Entremets pistache framboise
    Pour le samedi 17 octobre à 20:00 · 6 portions
-   3 jours · 3 passages en cuisine · 45min de travail en tout
+   3 jours · 3 passages en cuisine · 45 min de travail en tout
 
    JEU. 15  ▮ 13:35 – 14:00 Biscuit, Insert
-            ┆ Insert : Congeler 12h à 3j
+            ┆ Insert : Congeler 12–72 h
    VEN. 16  ▮ 13:40 – 14:00 Mousse
-            ┆ Mousse : Superposer 12h à 2j
+            ┆ Mousse : Superposer 12–48 h
    SAM. 17  ▮ 13:55 – 14:00 Finition
-            ┆ Finition : Décongeler 6h
+            ┆ Finition : Décongeler 6 h
             ★ 20:00         Servir
    ```
 
    Le glaçage, en stock, n'apparaît dans aucun passage. Les horaires sont arrondis aux cinq minutes.
+
+   <TryInPlayground
+     demo="entremets-plan-de-marche"
+     label="Ouvrir ce plan de marche dans le Playground"
+     entry="entremets.gram"
+     view="runSheet"
+     stocked={["bases/glacage-blanc.gram"]}
+     plan={entremetsPlan}
+     files={entremetsFiles}
+   />
 
 4. ### Décrypter le plan de marche
 
@@ -160,7 +232,7 @@ La recette décrit **comment** réaliser chaque étape. Le plan de marche, lui, 
    - **Possible dès... / Début non avançable** : la marge d'anticipation permise pour ce passage sans perturber le reste du calendrier.
    - **Ajustements de repos** : les éventuelles attentes passives que Gram a adaptées pour respecter vos plages de disponibilité.
 
-   ```text
+   ```text from="entremets" view="runSheet" serve="2026-10-17 20:00" stock="./bases/glacage-blanc.gram" tz="Europe/Paris" available="08:00-22:00"
    VENDREDI 16 OCTOBRE  13:40 → 14:00
      Possible dès 08:00.
      MOUSSE (Début : 13:50)
@@ -173,10 +245,10 @@ La recette décrit **comment** réaliser chaque étape. Le plan de marche, lui, 
          [ ] batteur
          [ ] cercle (20 cm)
        Exécution
-         1. [Monter] Monter la crème avec le sucre et le lait au batteur pendant 10 min.
-         2. [Superposer] Le biscuit, l'insert et la mousse dans le cercle, puis congeler pendant 12-48 h.
+         1. [Monter] Monter la crème avec le sucre et le lait au batteur pendant 10 min.
+         2. [Superposer] Le biscuit, l'insert et la mousse dans le cercle, puis congeler pendant 12–48 h.
      EN PARTANT
-       Mousse : Superposer 12h à 2j, jusqu'à 02:00
+       Mousse : Superposer 12–48 h, jusqu'à 02:00
      Prochain passage : samedi 13:55
    ```
 

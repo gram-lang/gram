@@ -12,6 +12,7 @@ const KEYS: ChoiceSettingKey[] = [
 	"rests",
 	"nutritionBasis",
 	"clock",
+	"temperatureUnit",
 ];
 
 describe("the words of the setting values", () => {

@@ -8,6 +8,9 @@ interface Props {
 	desc: string;
 	link: string;
 	learnMoreText: string;
+	filename?: string;
+	playgroundHref?: string;
+	playgroundLabel?: string;
 	inputCode: string;
 	outputCode: string;
 	gramLang: any;
@@ -20,6 +23,9 @@ const {
 	desc,
 	link,
 	learnMoreText,
+	filename = "input.gram",
+	playgroundHref,
+	playgroundLabel,
 	inputCode,
 	outputCode,
 	gramLang,
@@ -42,9 +48,23 @@ const descTail = lastSpace === -1 ? desc : desc.slice(lastSpace + 1);
 	</p>
 	<div class="feature-columns">
 		<div class="col-input">
-			<div class="code-block" role="region" aria-label="input.gram">
+			<div class="code-block" role="region" aria-label={filename}>
 				<div class="code-header">
-					<span class="filename">input.gram</span>
+					<span class="filename">{filename}</span>
+					{
+						playgroundHref && playgroundLabel && (
+							<a
+								href={playgroundHref}
+								class="playground-link"
+								data-umami-event="open-in-playground"
+								data-umami-event-source={id}
+							>
+								{playgroundLabel}
+								{title && <span class="sr-only">: {title}</span>}
+								<span aria-hidden="true"> &rarr;</span>
+							</a>
+						)
+					}
 				</div>
 				<Code code={inputCode} lang={gramLang} themes={codeThemes} />
 			</div>
@@ -98,7 +118,7 @@ const descTail = lastSpace === -1 ? desc : desc.slice(lastSpace + 1);
 					<div class="code-block json-block" role="region" aria-label="JSON Output">
 						<Code
 							code={outputCode}
-							lang="json"
+							lang="jsonc"
 							themes={codeThemes}
 						/>
 					</div>
@@ -173,6 +193,8 @@ const descTail = lastSpace === -1 ? desc : desc.slice(lastSpace + 1);
 		height: 42px;
 		display: flex;
 		align-items: center;
+		justify-content: space-between;
+		gap: 0.75rem;
 	}
 
 	.filename {
@@ -181,6 +203,31 @@ const descTail = lastSpace === -1 ? desc : desc.slice(lastSpace + 1);
 		font-variant-ligatures: none;
 		font-size: 0.85rem;
 		font-weight: bold;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	.playground-link {
+		font-size: 0.8rem;
+		font-weight: 600;
+		color: var(--sl-color-gray-2);
+		text-decoration: none;
+		white-space: nowrap;
+		flex-shrink: 0;
+		transition: color 0.15s ease;
+	}
+
+	.playground-link:hover {
+		color: var(--sl-color-text-accent);
+		text-decoration: underline;
+		text-underline-offset: 3px;
+	}
+
+	.playground-link:focus-visible {
+		outline: 2px solid var(--sl-color-accent);
+		outline-offset: 3px;
+		border-radius: 2px;
 	}
 
 	.code-block :global(pre) {

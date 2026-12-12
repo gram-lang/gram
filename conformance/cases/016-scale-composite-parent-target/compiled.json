@@ -42,6 +42,7 @@
         {
           "id": "egg-yolks",
           "_usageId": "1",
+          "usageId": "1",
           "qty": 4,
           "composite": {
             "parent": "eggs",
@@ -58,6 +59,7 @@
             {
               "id": "egg-yolks",
               "_usageId": "1",
+              "usageId": "1",
               "qty": 4,
               "composite": {
                 "parent": "eggs",

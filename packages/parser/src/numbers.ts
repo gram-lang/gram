@@ -126,3 +126,23 @@ export function makeRange(
 		text,
 	};
 }
+
+/**
+ * A number with a minus sign glued to it (`-18`, `−18`, `-1 1/2`): the value
+ * (and a fraction's numerator) negated, `text` as written. `-0` is `0`, as
+ * `roundTemperature` gives it. Only a temperature is signed. Since 1.7.0.
+ */
+export function negateNumber(
+	value: QuantityValueAST,
+	text: string,
+): QuantityValueAST {
+	const negate = (n: number) => (n === 0 ? 0 : -n);
+	if (value.type === "fraction")
+		return {
+			...value,
+			value: negate(value.value),
+			numerator: negate(value.numerator),
+			text,
+		};
+	return { ...value, value: negate(value.value), text } as QuantityValueAST;
+}

@@ -278,7 +278,15 @@ GRAM {
   // start with a space, as it could when the rule was syntactic: `^ {180°C}`
   // and `^oven {180°C}` read as before (`clean` drops the space). The note
   // since 1.5.0.
-  temperature = "^" name? (ingredientQuantity | textQuantity) preparation?
+  temperature = "^" name? (temperatureQuantity | textQuantity) preparation?
+  // An ingredientQuantity whose number may carry a minus sign glued to its
+  // first digit (`^{-18°C}`, `^{-20 - -18°C}`), ASCII or U+2212. Only a
+  // temperature is signed: `number` stays unsigned for every other quantity.
+  // A spaced sign (`^{- 5°C}`) is words, as before. Since 1.7.0.
+  temperatureQuantity = "{" space* (relativeQuantity | temperatureAmount) space* "}"
+  temperatureAmount = (signedRange | signedNumber)? space* (unit space*)?
+  signedNumber = ("-" | "−")? number
+  signedRange = signedNumber space* "-" space* signedNumber
 
   // Target state (a checkpoint in the AST): the state that ends a step
   // (`until ={ribbon stage}`), with an optional note glued to `}` that says

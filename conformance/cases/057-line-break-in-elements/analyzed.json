@@ -17,6 +17,9 @@
       "_usageIds": [
         "1"
       ],
+      "usageIds": [
+        "1"
+      ],
       "qty": 200,
       "unit": "ml"
     }
@@ -29,6 +32,7 @@
         {
           "id": "cream",
           "_usageId": "1",
+          "usageId": "1",
           "qty": 200,
           "unit": "ml"
         }
@@ -44,6 +48,7 @@
             {
               "id": "cream",
               "_usageId": "1",
+              "usageId": "1",
               "qty": 200,
               "unit": "ml"
             },

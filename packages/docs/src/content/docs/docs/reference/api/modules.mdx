@@ -81,8 +81,6 @@ The rules every host obeys before resolving anything: a relative path (`./`, `..
 
 ### `resolveProjectPath`
 
-<Since v="1.6.0" />
-
 ```typescript
 import { resolveProjectPath } from '@gram-lang/modules/node';
 
@@ -97,7 +95,20 @@ function resolveProjectPath(
 
 The path arithmetic of a filesystem `ModuleHost`, shared by the CLI and the language server: `./` and `../` against the directory of `fromPath`, `@/` against `projectRoot`, `@alias/` against its entry in `paths` (the `paths:` map of `.gram/config.yaml`). It throws when the result lies outside `projectRoot` or the alias is not declared, which `loadModuleGraph` turns into a `MODULE_SPECIFIER_INVALID` diagnostic. It reads nothing from disk; pass `path.win32` or `path.posix` to get another system's rules.
 
-It lives in its own entry point, `@gram-lang/modules/node`, because it imports `node:path`: the main entry stays free of Node built-ins, for the browser playground.
+It lives in its own entry point, `@gram-lang/modules/node`, because it imports `node:path` (and the functions below, `node:fs`): the main entry stays free of Node built-ins, for the browser playground.
+
+### `findProjectRoot` and `searchProjectRoot`
+
+<Since v="1.7.0" />
+
+```typescript
+import { findProjectRoot, searchProjectRoot } from '@gram-lang/modules/node';
+
+function searchProjectRoot(start: string): string | null
+function findProjectRoot(start: string): string
+```
+
+The project a file belongs to, found the same way by the CLI and the language server: the nearest folder, `start` included, that holds a `.gram` entry. `searchProjectRoot` returns `null` when there is none; `findProjectRoot` then falls back to `start` itself, so a recipe outside any project still resolves its relative imports. Both are synchronous.
 
 ## `composeRecipe`
 
@@ -171,6 +182,51 @@ const enrichedDb = { ...composed.syntheticIngredients, ...database };
 const { result: analyzed } = analyze(result, enrichedDb);
 ```
 
+## `compileComposedGraph`
+
+<Since v="1.7.0" />
+
+```typescript
+function compileComposedGraph(
+  graph: ModuleGraph,
+  options?: {
+    db?: Record<string, IngredientData>;
+    recipeLanguageFallback?: string;
+    cache?: Map<string, AnalyzedCompilationResult>;
+    stock?: Set<string>;
+    compile?: CompilerOptions;
+    analyzer?: Omit<AnalyzerOptions, "lang"> | null;
+    scale?: (compiled: CompilationResult, db: Record<string, IngredientData>) => CompilationResult;
+  }
+): {
+  composed: ComposeResult;
+  compiled: ComposedCompilationResult;
+  analyzed: AnalysisResult | null;
+  usedStock: Set<string>;
+  recipeLanguage?: string;
+  scaleError?: string;
+}
+```
+
+Runs the whole pipeline over a loaded graph, in one fixed order: `composeRecipe`, `compile`, the optional `scale` hook, `finalizeComposed`, then `analyze`. Use it instead of chaining the calls yourself:
+- **Recipe language**: the `language:` of the entry's frontmatter, else `recipeLanguageFallback` (the project's setting), else none. It is passed to the composition and to the analyzer, and returned as `recipeLanguage`. `resolveRecipeLanguage(meta, fallback)` applies the same rule on its own. The language of your interface plays no part: it is the reader's, not the recipe's.
+- **Database**: a real entry of `db` always wins over a stocked import bound to the same name. When no stocked import adds an entry, `db` is passed through as is.
+- **Scaling**: `scale` gets the compiled recipe and the database the analyzer will use, to compute a factor from a target quantity. If it throws, the error is returned as `scaleError` and the recipe stays unscaled. `compile.scaleFactor` scales during compilation instead.
+- **Analysis**: only when `analyzer` is given (`{}` for the defaults).
+
+```typescript
+import { loadModuleGraph, compileComposedGraph } from '@gram-lang/modules';
+import { applyScale } from '@gram-lang/kitchen';
+
+const graph = await loadModuleGraph('/tart.gram', host);
+const { analyzed, scaleError } = compileComposedGraph(graph, {
+  db: database,
+  recipeLanguageFallback: 'fr',
+  analyzer: {},
+  scale: (compiled) => applyScale(compiled, 2),
+});
+```
+
 ## Secondary utilities
 
 ### Export analysis & scaling
@@ -238,7 +294,7 @@ function pushModuleWarning<K extends ModuleWarningCode>(
 
 ## Lint
 
-<Since v="1.6.0" /> The `@gram-lang/modules/lint` entry point holds the writing checks of the language server: one call gives every diagnostic of a document, the compiler's warnings and the lint layer's own checks, with their severity, a link to their documentation and the fixes that apply. It is a separate entry point, not re-exported by `@gram-lang/modules`, so the main entry stays as light as it was.
+The `@gram-lang/modules/lint` entry point holds the writing checks of the language server: one call gives every diagnostic of a document, the compiler's warnings and the lint layer's own checks, with their severity, a link to their documentation and the fixes that apply. It is a separate entry point, not re-exported by `@gram-lang/modules`, so the main entry stays as light as it was.
 
 :::caution[Experimental]
 Every export of `@gram-lang/modules/lint` is marked `@experimental`: its shape may still change in a minor release.
@@ -293,7 +349,7 @@ type FileEdit =
 Offsets are UTF-16 code units, as in the AST and in LSP. A warning raised in a dependency is anchored on the `@use` line that imports it, its real position in `related`. A fix may edit another file than the checked one (a re-export added to a module, say).
 
 - **`allDiagnosticInfo()`**: every code a diagnostic can carry, the compiler's then the lint layer's, with its severity, `origin` (`"compiler"` or `"lint"`), `deprecated` flag and the shape of its message. The table of the [warnings page](/docs/reference/api/warnings/) is generated from it.
-- **`docUrlOf(code)`**: the address of a code's section on the warnings page.
+- **`docUrlOf(code, readerLanguage?)`**: the address of a code's section on the warnings page. `readerLanguage` is the language of whoever reads the diagnostic (an editor's locale such as `fr-FR`), never the recipe's: it returns the page in that language when the site has it, else the English one.
 - **`applyPreferredFixes(text, uri, diagnostics)`**: applies to `text` the preferred fix of each diagnostic, as one pass of `gram check --fix`, and returns `{ text, applied }` (`applied`: the `{ diagnostic, fix }` pairs kept). Pure: it writes nothing, and the caller lints the result again. A fix is left out whole when it creates a file, edits another file than `uri`, has no patch or one outside the text, or overlaps a fix already kept (two insertions at one point, or one at the edge of a replacement, count as an overlap); fixes are kept in text order and applied from the end back.
 - **`parseLintConfig(raw)`**: reads the `lint:` block of a parsed `.gram/config.yaml`, leaving out what does not read; never throws. See [Configure the lint](/docs/reference/api/warnings/#configure-the-lint).
 - **`EDITOR_HIDDEN_CODES`**: the compiler codes an editor leaves out when they carry no position (`MISSING_INGREDIENT`, `MISSING_MACROS`, `UNKNOWN_MASS`).

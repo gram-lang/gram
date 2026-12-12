@@ -1,5 +1,5 @@
-import { WarningCode } from "@gram-lang/kitchen";
 import { allWarningInfo } from "../warnings";
+import { compilerSummaries, moduleSummaries } from "./summaries";
 import type { LintSeverity } from "./types";
 
 /**
@@ -101,31 +101,30 @@ export interface DiagnosticInfo {
 export const DIAGNOSTICS_DOC_BASE =
 	"https://gram-lang.org/docs/reference/api/warnings/";
 
+/** The languages the docs site has besides English, at `/<language>/docs/`. */
+const TRANSLATED_DOC_LANGUAGES = new Set(["fr"]);
+
 /**
  * The address of a code's section on the warnings reference page: its anchor
  * is the code in lower case, as the page's `### \`CODE\`` heading gets it.
+ * `readerLanguage` is the language of whoever reads the diagnostic (an
+ * editor's locale, `fr-FR` say), never the recipe's: the page in that
+ * language when the site has it, else the English one.
  *
  * @experimental
  */
-export function docUrlOf(code: string): string {
-	return `${DIAGNOSTICS_DOC_BASE}#${code.toLowerCase()}`;
+export function docUrlOf(code: string, readerLanguage?: string): string {
+	const primary = readerLanguage?.split("-")[0]?.toLowerCase();
+	const base =
+		primary && TRANSLATED_DOC_LANGUAGES.has(primary)
+			? DIAGNOSTICS_DOC_BASE.replace("/docs/", `/${primary}/docs/`)
+			: DIAGNOSTICS_DOC_BASE;
+	return `${base}#${code.toLowerCase()}`;
 }
 
-// A compiler template rendered with a stand-in payload, so the summary shows
-// the message's shape ("Variable '{targetName}' not found.").
-const payloadProxy = new Proxy(
-	{},
-	{ get: (_t, prop) => `{${String(prop)}}` },
-) as never;
-
-// The templates whose logic a stand-in payload cannot run (a helper of the
-// reason, a duration formatted from minutes, a sum): their shape written by
-// hand, kept in step with `warningTemplates` in kitchen (#414).
-const summaryOverrides: Partial<Record<string, string>> = {
-	[WarningCode.RELATIVE_QUANTITY_UNKNOWN_MASS]:
-		"Cannot compute the amount of '{item}': {reason}",
-	[WarningCode.DAY_OVERFLOW]:
-		"Working day {day} (from section '{section}') starts {overflowMinutes} before its 24 h window opens: a long rest pushes it back. Anchor the section further back, for example ~{-{day + 1}d}, or shorten the rest.",
+const summaries: Record<string, string> = {
+	...compilerSummaries,
+	...moduleSummaries,
 };
 
 let cache: DiagnosticInfo[] | null = null;
@@ -140,12 +139,12 @@ let cache: DiagnosticInfo[] | null = null;
 export function allDiagnosticInfo(): DiagnosticInfo[] {
 	cache ??= [
 		...allWarningInfo.map(
-			({ code, severity, deprecated, template }): DiagnosticInfo => ({
+			({ code, severity, deprecated }): DiagnosticInfo => ({
 				code,
 				severity,
 				...(deprecated ? { deprecated } : {}),
 				origin: "compiler",
-				summary: summaryOverrides[code] ?? template(payloadProxy),
+				summary: summaries[code]!,
 			}),
 		),
 		...LINT_RULES.map(

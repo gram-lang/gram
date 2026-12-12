@@ -1,3 +1,4 @@
+// @remove-in: 2.0.0 [i18n-ai-language-instruction]
 import { describe, it, expect } from "bun:test";
 import { getAiLanguageInstruction } from "../src/ai";
 

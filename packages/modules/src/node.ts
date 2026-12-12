@@ -1,5 +1,6 @@
 /// <reference types="node" />
 // Node types for this entry only: the main entry stays free of Node built-ins.
+import { existsSync } from "node:fs";
 import nodePath from "node:path";
 
 /** `node:path`, or one of its flavors (`path.posix`, `path.win32`). */
@@ -154,4 +155,30 @@ function resolveUnderProject(
 		projectRoot,
 		specifier,
 	);
+}
+
+/**
+ * The project `start` belongs to: the nearest folder, `start` itself
+ * included, that holds a `.gram` entry; `null` when no folder up to the
+ * filesystem root does. Synchronous: a few `existsSync` calls, cheap enough
+ * for the language server's synchronous module resolution, and the one walk
+ * the CLI and the language server share.
+ */
+export function searchProjectRoot(start: string): string | null {
+	let dir = nodePath.resolve(start);
+	while (true) {
+		if (existsSync(nodePath.join(dir, ".gram"))) return dir;
+		const parent = nodePath.dirname(dir);
+		if (parent === dir) return null;
+		dir = parent;
+	}
+}
+
+/**
+ * The project root `@/` imports and `.gram/config.yaml` are read from:
+ * `searchProjectRoot(start)`, else `start` itself (resolved), so a recipe
+ * outside any project still resolves its relative imports.
+ */
+export function findProjectRoot(start: string): string {
+	return searchProjectRoot(start) ?? nodePath.resolve(start);
 }

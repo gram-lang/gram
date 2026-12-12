@@ -87,7 +87,7 @@ Si vous utilisez la *même* partie plusieurs fois à travers différentes étape
 ### 3. Agrégation de l'utilisation directe
 Si vous utilisez également l'ingrédient parent entier directement (ex. : couper un citron entier en quartiers pour décorer), Gram l'ajoute simplement au total optimisé.
 
-```gram
+```gram id="lemon"
 [Ajouter] Le @zeste de citron{1}<@citron.  // Couvert par le 1er citron
 
 [Ajouter] Le @jus de citron{1}<@citron.    // Couvert par le 1er citron
@@ -111,9 +111,9 @@ Ces trois règles additionnent des quantités d'une même unité, ou d'unités q
 
 La structure de la liste de courses générée prend nativement en charge ces ingrédients composites, ce qui permet aux applications *front-end* de les afficher sous forme de hiérarchie.
 
-Pour l'exemple ci-dessus, la sortie JSON ressemblerait à ceci :
+Pour les citrons de la règle 3 ci-dessus, la sortie JSON est la suivante :
 
-```json
+```json from="lemon" stage="analyzed" path="shopping_list.0"
 {
   "type": "composite",
   "id": "citron",
@@ -133,19 +133,23 @@ Un parent tiré dans une unité la porte dans `unit` (`"unit": "g"` ; sans `unit
 
 À l'inverse de la liste de courses globale, la liste d'ingrédients spécifique à une section reste plate. Néanmoins, elle mentionne clairement de quel parent provient un enfant composite (l'info est ajoutée entre parenthèses juste après le nom de l'enfant) :
 
-```md
+```md from="lemon" view="recipe"
 **Ingrédients** :
-- **zeste de citron** (citron)
-- **jus de citron** (citron)
+- **zeste de citron** (citron) (1, ~6 g)
+- **jus de citron** (citron) (1)
 ```
 
 Cette parenthèse fonctionne de la même façon quel que soit le nom donné à l'enfant : c'est elle qui garde un nom court (`@zeste`, `@jus`) traçable vers son parent si vous en utilisez un. Mais ce n'est qu'une aide d'*affichage* : elle ne change rien à l'identité de l'enfant dans la base de données, ce qui explique pourquoi le nom complet reste le choix par défaut le plus sûr (voir [Nommer l'enfant](#nommer-lenfant) ci-dessus).
 
 Si le parent lui-même a aussi une préparation `()` (ex. : `@jus de citron{150 ml}<@citron{1}(coupé en deux)`), elle est repliée dans la même parenthèse, après le nom du parent :
 
-```md
+```gram id="lemon-cut"
+[Presser] Le @jus de citron{150 ml}<@citron{1}(coupé en deux).
+```
+
+```md from="lemon-cut" view="recipe"
 **Ingrédients** :
-- **jus de citron** (citron, coupé en deux)
+- **jus de citron** (citron, coupé en deux) (150 ml, ~154,5 g)
 ```
 
 Notez que la préparation du parent n'apparaîtra **jamais** dans la liste de courses globale : au même titre que n'importe quelle autre note de préparation, il s'agit d'une consigne de recette, et non d'un attribut d'achat.

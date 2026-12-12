@@ -4,18 +4,24 @@ description: "The canonical code formatter for .gram files: one deterministic pa
 ---
 
 import { Card, CardGrid, LinkCard, Tabs, TabItem } from '@astrojs/starlight/components';
+import Since from '../../../../../components/Since.astro';
 
 The canonical code formatter for `.gram` files. It powers the `gram format` CLI command, the language server's formatting (and so the VS Code extension), and the AI importer's output. Every rule only changes whitespace or spelling, and running it twice changes nothing more. Three of them (6, 7 and 8) can go further, on purpose: they repair a common slip into the syntax the author meant, so the recipe may read differently afterwards. The compiler flags the first one before formatting (`SPACED_COMPOSITE`).
 
 ## API
 
 ```typescript
-function formatGram(source: string): { content: string; changes: FormatterChanges }
+function formatGram(source: string, options?: FormatOptions): { content: string; changes: FormatterChanges }
 function hasChanges(changes: FormatterChanges): boolean
-function summarizeChanges(changes: FormatterChanges): string
+function listChanges(changes: FormatterChanges): FormatterChange[]
+function summarizeChanges(changes: FormatterChanges): string // deprecated
+
+interface FormatOptions {
+  ast?: RecipeAST; // the AST of `source`, from @gram-lang/parser
+}
 
 interface FormatterChanges {
-  lowercasedIds: number;
+  lowercasedIds: number; // deprecated, always 0
   spacesBeforeBrace: number;
   spacesInsideBraces: number;
   trailingZeros: number;
@@ -29,9 +35,30 @@ interface FormatterChanges {
   trailingWhitespace: number;
   eofNewline: boolean;
 }
+
+type FormatterRule = keyof FormatterChanges;
+
+interface FormatterChange {
+  rule: FormatterRule;
+  count: number; // at least 1; `eofNewline` counts 1
+}
 ```
 
-`formatGram` returns the formatted source and a count of edits per rule. `hasChanges` tells whether anything changed (what `gram format --check` relies on), and `summarizeChanges` writes the counts as one line (`2 trailing zeros removed · 2 sums spacing fixed`).
+`formatGram` returns the formatted source and a count of edits per rule. When the caller already holds the AST of `source` from `getAST(source)` (for example, the language server caches one per open document), pass it via `options.ast` to skip re-parsing; the AST is never mutated and is used whenever the structural repairs (rules 6 to 8) leave the text unchanged. `hasChanges` tells whether anything changed (what `gram format --check` relies on).
+
+<Since v="1.7.0" /> `listChanges` returns the rules that changed the source, with their counts, in the order of `FormatterChanges`: data with no words, which a tool writes in its own language (`gram format` prints `2 trailing zeros removed · 2 sums spacing fixed`).
+
+```typescript
+listChanges(changes); // [{ rule: 'trailingZeros', count: 2 }, { rule: 'quantityOperatorSpacing', count: 2 }]
+```
+
+:::caution[Deprecated]
+<Since v="1.7.0" type="deprecated" /> `summarizeChanges`, which writes the counts as one English line, is removed in 2.0.0. Use `listChanges` and write the counts in your own words. See [Deprecated features](/docs/how-to/deprecations/#the-summarizechanges-export).
+:::
+
+:::caution[Deprecated]
+<Since v="1.7.0" type="deprecated" /> `lowercasedIds` is always `0`, since the formatter keeps an ingredient's case as written (rule 1). It is removed in 2.0.0, and `listChanges` never reports it. See [Deprecated features](/docs/how-to/deprecations/#the-lowercasedids-count).
+:::
 
 <Tabs>
   <TabItem label="Unformatted input">
@@ -82,7 +109,7 @@ Rules 1 to 5 touch the elements the parser finds (ingredients, references, cookw
 
 <CardGrid>
   <Card title="Quantities" icon="star">
-    - **1. Ids keep their case** (`lowercasedIds`, always `0`): `@Carambar` stays `@Carambar`, since the case written is the name the recipe shows. Before 1.6.4, the formatter lowercased ids.
+    - **1. Ids keep their case** (`lowercasedIds`, always `0`, deprecated): `@Parmigiano` stays `@Parmigiano`, since the case written is the name the recipe shows.
     - **2. No space before a brace** (`spacesBeforeBrace`): `@flour {200g}` → `@flour{200g}`.
     - **3. No space inside braces** (`spacesInsideBraces`): `{ 200g }` → `{200g}`.
     - **4. Trailing zeros** (`trailingZeros`): `{500.0g}` → `{500g}`, `{1,50 kg}` → `{1,5 kg}`. `{1,000 g}` is left as written: the compiler flags it (`AMBIGUOUS_NUMBER`).

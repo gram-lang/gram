@@ -26,6 +26,9 @@
       "_usageIds": [
         "1"
       ],
+      "usageIds": [
+        "1"
+      ],
       "qty": 200,
       "unit": "ml",
       "normalizedMass": 206,
@@ -41,6 +44,7 @@
         {
           "id": "milk",
           "_usageId": "1",
+          "usageId": "1",
           "qty": 200,
           "unit": "ml",
           "conversionMethod": "density",
@@ -57,11 +61,12 @@
             {
               "id": "milk",
               "_usageId": "1",
+              "usageId": "1",
               "qty": 200,
               "unit": "ml",
-              "normalizedMass": 206,
               "conversionMethod": "density",
-              "isEstimate": true
+              "isEstimate": true,
+              "normalizedMass": 206
             },
             "."
           ],
@@ -93,6 +98,7 @@
           "id": "batter",
           "name": "batter",
           "_usageId": "2",
+          "usageId": "2",
           "qty": 206,
           "unit": "g",
           "conversionMethod": "physical",
@@ -111,11 +117,12 @@
               "id": "batter",
               "name": "batter",
               "_usageId": "2",
+              "usageId": "2",
               "qty": 206,
               "unit": "g",
-              "normalizedMass": 206,
               "conversionMethod": "physical",
-              "isEstimate": false
+              "isEstimate": false,
+              "normalizedMass": 206
             },
             "."
           ],

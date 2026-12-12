@@ -29,14 +29,12 @@ const emit = defineEmits<{
 	doneRename: [];
 }>();
 
-// biome-ignore lint/correctness/noUnusedVariables: t is used in the <template> block below, which Biome's Vue support doesn't see.
 const { t } = useI18n();
 
 function label(path: string): string {
 	return path.startsWith("/") ? path.slice(1) : path;
 }
 
-// biome-ignore lint/correctness/noUnusedVariables: tabId is used in the <template> block below, which Biome's Vue support doesn't see.
 function tabId(path: string): string {
 	return `file-tab-${path.replace(/[^a-zA-Z0-9_-]/g, "_")}`;
 }
@@ -101,14 +99,12 @@ onBeforeUnmount(() => {
 	resizeObserver?.disconnect();
 });
 
-// biome-ignore lint/correctness/noUnusedVariables: setRenameInputRef is used in the <template> block below, which Biome's Vue support doesn't see.
 function setRenameInputRef(el: any) {
 	if (el) {
 		renameInput.value = el as HTMLInputElement;
 	}
 }
 
-// biome-ignore lint/correctness/noUnusedVariables: setTabRef is used in the <template> block below, which Biome's Vue support doesn't see.
 function setTabRef(path: string, el: unknown) {
 	if (el) tabRefs.value.set(path, el as HTMLElement);
 	else tabRefs.value.delete(path);
@@ -119,7 +115,6 @@ function focusAndSelectTab(path: string) {
 	nextTick(() => tabRefs.value.get(path)?.focus());
 }
 
-// biome-ignore lint/correctness/noUnusedVariables: onTabKeydown is used in the <template> block below, which Biome's Vue support doesn't see.
 function onTabKeydown(e: KeyboardEvent, path: string) {
 	const tabs = allTabs.value;
 	const idx = tabs.indexOf(path);
@@ -176,7 +171,6 @@ async function startRename(path: string) {
 	setTimeout(focusAndSelect, 50);
 }
 
-// biome-ignore lint/correctness/noUnusedVariables: commitRename is used in the <template> block below, which Biome's Vue support doesn't see.
 function commitRename(focusEditor = false) {
 	const oldPath = renamingPath.value;
 	if (!oldPath) return;
@@ -198,7 +192,6 @@ function commitRename(focusEditor = false) {
 	}
 }
 
-// biome-ignore lint/correctness/noUnusedVariables: cancelRename is used in the <template> block below, which Biome's Vue support doesn't see.
 function cancelRename(focusEditor = false) {
 	renamingPath.value = null;
 	if (focusEditor) {

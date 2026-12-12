@@ -1,5 +1,6 @@
 import type { Location } from "@gram-lang/parser";
 import type { Schedule } from "@gram-lang/scheduler";
+import { isUsage, tokenKind } from "./token-kind";
 import type { ProcessedSection, StepToken } from "./types";
 import { type Warning, WarningCode, pushWarning } from "./warnings";
 
@@ -15,9 +16,7 @@ interface Passive {
 }
 
 /**
- * The cookware a step cites: the same `#name`, whatever the section. An
- * ingredient may share its id (`@pan{1}` and `#pan`): only the tokens the
- * section lists as cookware count, matched by `_usageId`.
+ * The cookware a step cites: the same `#name`, whatever the section.
  */
 function cookwareOf(
 	section: ProcessedSection | undefined,
@@ -26,11 +25,10 @@ function cookwareOf(
 	const item = section?.steps[step];
 	const ids = new Set<string>();
 	if (!section || item?.type !== "step") return ids;
-	const usages = new Set<string>();
-	for (const c of section.cookware) if (c._usageId) usages.add(c._usageId);
 	for (const token of item.content as StepToken[]) {
-		if (typeof token === "string" || !("_usageId" in token)) continue;
-		if (token._usageId && usages.has(token._usageId)) ids.add(token.id);
+		// `tokenKind`, not the id: `@pan{1}` is no cookware, even next to `#pan`.
+		if (isUsage(token) && tokenKind(token, section) === "cookware")
+			ids.add(token.id);
 	}
 	return ids;
 }

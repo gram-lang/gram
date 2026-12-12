@@ -13,7 +13,7 @@ import type { IngredientData } from "../src/types";
 // A composite's children had the same duplicated-and-diverged sequence.
 //
 // Closure per the plan: an invariant that a section usage's normalizedMass
-// always matches its shopping-list counterpart at the same _usageId, so any
+// always matches its shopping-list counterpart at the same usageId, so any
 // future reintroduction of a third, unrounded code path fails a test instead
 // of silently shipping two numbers for one ingredient.
 
@@ -59,7 +59,7 @@ describe("normalizedMass consistency between sections and shopping_list", () => 
 		expect(juiceChild.normalizedMass).toBe(250.78);
 	});
 
-	it("propagates the same rounded value into the inline step-text token via _usageId sync", () => {
+	it("propagates the same rounded value into the inline step-text token via usageId sync", () => {
 		const compiled = compile(getAST("## Section\n\nMix @flour{2 cups}.\n"));
 		const { result } = analyze(compiled, database);
 

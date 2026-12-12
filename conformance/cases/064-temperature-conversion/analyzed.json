@@ -1,0 +1,510 @@
+{
+  "meta": {},
+  "registry": {
+    "ingredients": {},
+    "cookware": {}
+  },
+  "shopping_list": [],
+  "cookware": [],
+  "sections": [
+    {
+      "ingredients": [],
+      "cookware": [],
+      "steps": [
+        {
+          "type": "step",
+          "content": [
+            "#",
+            " Temperatures"
+          ],
+          "timings": {
+            "start": 0,
+            "end": 2,
+            "activeDuration": 2
+          }
+        }
+      ],
+      "metrics": {
+        "totalMass": 0,
+        "massStatus": "incomplete",
+        "missingMassIngredients": []
+      }
+    },
+    {
+      "title": "Bake",
+      "ingredients": [],
+      "cookware": [],
+      "steps": [
+        {
+          "type": "step",
+          "content": [
+            "Preheat the ",
+            {
+              "type": "temperature",
+              "name": "oven",
+              "quantity": {
+                "type": "single",
+                "value": 180,
+                "text": "180"
+              },
+              "unit": "°C",
+              "celsius": 180,
+              "note": "fan"
+            },
+            "."
+          ],
+          "timings": {
+            "start": 2,
+            "end": 4,
+            "activeDuration": 2
+          }
+        },
+        {
+          "type": "step",
+          "content": [
+            "Bake at ",
+            {
+              "type": "temperature",
+              "quantity": {
+                "type": "single",
+                "value": 350,
+                "text": "350"
+              },
+              "unit": "°F",
+              "celsius": 176.67
+            },
+            "for ",
+            {
+              "type": "timer",
+              "raw": "20 min",
+              "quantity": {
+                "type": "single",
+                "value": 20,
+                "text": "20"
+              },
+              "unit": "min",
+              "minutes": 20
+            },
+            "."
+          ],
+          "timings": {
+            "start": 4,
+            "end": 24,
+            "activeDuration": 20
+          }
+        },
+        {
+          "type": "step",
+          "content": [
+            "Hold at ",
+            {
+              "type": "temperature",
+              "quantity": {
+                "type": "single",
+                "value": 87.8,
+                "text": "87.8"
+              },
+              "unit": "°F",
+              "celsius": 31
+            },
+            ", then at ",
+            {
+              "type": "temperature",
+              "quantity": {
+                "type": "single",
+                "value": 54.5,
+                "text": "54.5"
+              },
+              "unit": "°C",
+              "celsius": 54.5
+            },
+            "."
+          ],
+          "timings": {
+            "start": 24,
+            "end": 26,
+            "activeDuration": 2
+          }
+        },
+        {
+          "type": "step",
+          "content": [
+            "Chill to ",
+            {
+              "type": "temperature",
+              "quantity": {
+                "type": "single",
+                "value": 0,
+                "text": "0"
+              },
+              "unit": "°F",
+              "celsius": -17.78
+            },
+            ", then to ",
+            {
+              "type": "temperature",
+              "quantity": {
+                "type": "single",
+                "value": 14,
+                "text": "14"
+              },
+              "unit": "°F",
+              "celsius": -10
+            },
+            "."
+          ],
+          "timings": {
+            "start": 26,
+            "end": 28,
+            "activeDuration": 2
+          }
+        },
+        {
+          "type": "step",
+          "content": [
+            "Drop to ",
+            {
+              "type": "temperature",
+              "quantity": {
+                "type": "single",
+                "value": 0.149,
+                "text": "0.149"
+              },
+              "unit": "°F",
+              "celsius": -17.7
+            },
+            ", a half rounded away from zero."
+          ],
+          "timings": {
+            "start": 28,
+            "end": 30,
+            "activeDuration": 2
+          }
+        },
+        {
+          "type": "step",
+          "content": [
+            "Roast at ",
+            {
+              "type": "temperature",
+              "quantity": {
+                "type": "range",
+                "value": 362.5,
+                "range": {
+                  "min": 350,
+                  "max": 375
+                },
+                "text": "350-375"
+              },
+              "unit": "°F",
+              "celsius": 183.61,
+              "celsiusRange": {
+                "min": 176.67,
+                "max": 190.56
+              }
+            },
+            "."
+          ],
+          "timings": {
+            "start": 30,
+            "end": 32,
+            "activeDuration": 2
+          }
+        },
+        {
+          "type": "step",
+          "content": [
+            "Sear over ",
+            {
+              "type": "temperature",
+              "text": "vif"
+            },
+            "."
+          ],
+          "timings": {
+            "start": 32,
+            "end": 34,
+            "activeDuration": 2
+          }
+        },
+        {
+          "type": "step",
+          "content": [
+            "Freeze at ",
+            {
+              "type": "temperature",
+              "quantity": {
+                "type": "single",
+                "value": -18,
+                "text": "-18"
+              },
+              "unit": "°C",
+              "celsius": -18
+            },
+            "."
+          ],
+          "timings": {
+            "start": 34,
+            "end": 36,
+            "activeDuration": 2
+          }
+        }
+      ],
+      "metrics": {
+        "totalMass": 0,
+        "massStatus": "incomplete",
+        "missingMassIngredients": []
+      }
+    }
+  ],
+  "warnings": [],
+  "metrics": {
+    "totalTime": 36,
+    "totalBreakdown": [
+      {
+        "label": "section_active:unnamed",
+        "duration": 2
+      },
+      {
+        "label": "section_active:Bake",
+        "duration": 34
+      }
+    ],
+    "idleTime": 0,
+    "activeTime": 36,
+    "activeBreakdown": [
+      {
+        "label": "section_active:unnamed",
+        "duration": 2
+      },
+      {
+        "label": "section_active:Bake",
+        "duration": 34
+      }
+    ],
+    "preparationTime": 0,
+    "totalMass": 0,
+    "massStatus": "incomplete",
+    "missingMassIngredients": [],
+    "nutrition": {
+      "total": {
+        "calories": 0,
+        "fat": 0,
+        "carbs": 0,
+        "protein": 0
+      },
+      "isEstimate": false,
+      "coverage": 0
+    }
+  },
+  "miseEnPlace": [],
+  "tasks": {
+    "tasks": [
+      {
+        "id": "s0.0",
+        "kind": "step",
+        "section": 0,
+        "step": 0,
+        "duration": {
+          "nominal": 2
+        },
+        "after": []
+      },
+      {
+        "id": "s1.0",
+        "kind": "step",
+        "section": 1,
+        "step": 0,
+        "duration": {
+          "nominal": 2
+        },
+        "after": []
+      },
+      {
+        "id": "s1.1",
+        "kind": "step",
+        "section": 1,
+        "step": 1,
+        "duration": {
+          "nominal": 20
+        },
+        "after": [
+          "s1.0"
+        ]
+      },
+      {
+        "id": "s1.2",
+        "kind": "step",
+        "section": 1,
+        "step": 2,
+        "duration": {
+          "nominal": 2
+        },
+        "after": [
+          "s1.1"
+        ]
+      },
+      {
+        "id": "s1.3",
+        "kind": "step",
+        "section": 1,
+        "step": 3,
+        "duration": {
+          "nominal": 2
+        },
+        "after": [
+          "s1.2"
+        ]
+      },
+      {
+        "id": "s1.4",
+        "kind": "step",
+        "section": 1,
+        "step": 4,
+        "duration": {
+          "nominal": 2
+        },
+        "after": [
+          "s1.3"
+        ]
+      },
+      {
+        "id": "s1.5",
+        "kind": "step",
+        "section": 1,
+        "step": 5,
+        "duration": {
+          "nominal": 2
+        },
+        "after": [
+          "s1.4"
+        ]
+      },
+      {
+        "id": "s1.6",
+        "kind": "step",
+        "section": 1,
+        "step": 6,
+        "duration": {
+          "nominal": 2
+        },
+        "after": [
+          "s1.5"
+        ]
+      },
+      {
+        "id": "s1.7",
+        "kind": "step",
+        "section": 1,
+        "step": 7,
+        "duration": {
+          "nominal": 2
+        },
+        "after": [
+          "s1.6"
+        ]
+      }
+    ],
+    "sections": [
+      {
+        "day": 0
+      },
+      {
+        "day": 0
+      }
+    ]
+  },
+  "schedule": {
+    "miseEnPlace": "perSection",
+    "rests": "shortest",
+    "totalTime": 36,
+    "activeTime": 36,
+    "preparationTime": 0,
+    "idleTime": 0,
+    "blocks": [
+      {
+        "kind": "step",
+        "task": "s0.0",
+        "section": 0,
+        "step": 0,
+        "start": 0,
+        "end": 2
+      },
+      {
+        "kind": "step",
+        "task": "s1.0",
+        "section": 1,
+        "step": 0,
+        "start": 2,
+        "end": 4
+      },
+      {
+        "kind": "step",
+        "task": "s1.1",
+        "section": 1,
+        "step": 1,
+        "start": 4,
+        "end": 24
+      },
+      {
+        "kind": "step",
+        "task": "s1.2",
+        "section": 1,
+        "step": 2,
+        "start": 24,
+        "end": 26
+      },
+      {
+        "kind": "step",
+        "task": "s1.3",
+        "section": 1,
+        "step": 3,
+        "start": 26,
+        "end": 28
+      },
+      {
+        "kind": "step",
+        "task": "s1.4",
+        "section": 1,
+        "step": 4,
+        "start": 28,
+        "end": 30
+      },
+      {
+        "kind": "step",
+        "task": "s1.5",
+        "section": 1,
+        "step": 5,
+        "start": 30,
+        "end": 32
+      },
+      {
+        "kind": "step",
+        "task": "s1.6",
+        "section": 1,
+        "step": 6,
+        "start": 32,
+        "end": 34
+      },
+      {
+        "kind": "step",
+        "task": "s1.7",
+        "section": 1,
+        "step": 7,
+        "start": 34,
+        "end": 36
+      }
+    ],
+    "days": [
+      {
+        "day": 0,
+        "start": 0,
+        "end": 36,
+        "sections": [
+          0,
+          1
+        ]
+      }
+    ]
+  }
+}

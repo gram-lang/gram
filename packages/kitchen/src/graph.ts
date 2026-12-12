@@ -1,3 +1,4 @@
+import { isUsage } from "./token-kind";
 import type { ProcessedSection } from "./types";
 import { slugify } from "./utils";
 
@@ -69,9 +70,9 @@ export function detectCycles(sections: ProcessedSection[]): Set<string> {
 			// An alternative's options can take a share too
 			// (`@butter{10% @&flour}|@oil{8% @&flour}`).
 			if (ing.type === "alternative") {
-				ing.options?.forEach((opt) => {
-					if (typeof opt !== "string" && "id" in opt && opt.id) addEdges(opt);
-				});
+				for (const opt of ing.options) {
+					if (isUsage(opt) && opt.id) addEdges(opt);
+				}
 			}
 		});
 		findCycles(graph).forEach((id) => {

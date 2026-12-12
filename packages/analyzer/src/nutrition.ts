@@ -12,6 +12,8 @@ import type {
 	NutritionMetrics,
 	IngredientData,
 	AnalyzedUsage,
+	AnalyzedShoppingEntry,
+	AnalyzedShoppingListItem,
 	MassMetrics,
 } from "./types";
 
@@ -24,9 +26,23 @@ import type {
  */
 type Totals = Partial<Record<NutrientKey, number>>;
 
-export type NutritionItem = AnalyzedUsage & {
-	usage?: NutritionItem[];
-};
+/**
+ * A composite parent of the shopping list (`<@lemon`), its children in
+ * `usage`. Since 1.7.0.
+ */
+export interface NutritionComposite {
+	type: "composite";
+	id: string;
+	name?: string;
+	modifiers?: string[];
+	usage?: AnalyzedUsage[];
+}
+
+/** One entry of the shopping list as `analyze()` leaves it. */
+export type NutritionItem = AnalyzedShoppingEntry | NutritionComposite;
+
+/** A usage whose mass counts: a mention, a composite's child, a plain entry. */
+type CountedUsage = Partial<AnalyzedUsage> | AnalyzedShoppingListItem;
 
 function emptyTotals(): Totals {
 	const totals: Totals = {};
@@ -91,10 +107,12 @@ export function calculateNutrition(
 	};
 
 	// Flatten composite ingredients and alternatives
-	const flatList: NutritionItem[] = [];
+	const flatList: CountedUsage[] = [];
 
 	ingredients.forEach((item) => {
-		if (item.type === "composite" && item.usage) {
+		if (item.type === "composite") {
+			// A plain entry's `type` is a free string: only a composite has `usage`.
+			if (!("usage" in item) || !item.usage) return;
 			// A composite parent marked optional takes its children with it.
 			if (item.modifiers?.includes("optional")) return;
 			flatList.push(...item.usage);
@@ -106,13 +124,13 @@ export function calculateNutrition(
 		// metrics apply exactly the same ones — the two totals disagreeing on
 		// what's "in" the recipe is what makes a kcal/100 g figure meaningless.
 		const contributing = resolveContributingUsage(item);
-		if (contributing) flatList.push(contributing as NutritionItem);
+		if (contributing) flatList.push(contributing);
 	});
 
 	flatList.forEach((rawItem) => {
 		// A composite child or alternative option can carry its own `optional`
 		// modifier even when the parent/group wasn't marked optional as a whole.
-		const item = resolveContributingUsage(rawItem) as NutritionItem | null;
+		const item = resolveContributingUsage(rawItem);
 		if (!item) return;
 
 		const id = item.id;

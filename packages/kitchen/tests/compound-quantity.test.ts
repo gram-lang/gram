@@ -19,7 +19,10 @@ const warnings = (body: string, code: string) =>
 /** The shopping list without the usage ids, for comparing two recipes. */
 const shopping = (body: string) =>
 	recipe(body).shopping_list.map((entry) => {
-		const { _usageIds, ...rest } = entry as { _usageIds?: string[] };
+		const { _usageIds, usageIds, ...rest } = entry as {
+			_usageIds?: string[];
+			usageIds?: string[];
+		};
 		return rest;
 	});
 

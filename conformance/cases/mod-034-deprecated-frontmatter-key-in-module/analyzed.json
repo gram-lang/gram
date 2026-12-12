@@ -36,6 +36,9 @@
       "_usageIds": [
         "1"
       ],
+      "usageIds": [
+        "1"
+      ],
       "qty": 200,
       "unit": "g",
       "normalizedMass": 200,
@@ -46,6 +49,9 @@
       "id": "butter",
       "name": "butter",
       "_usageIds": [
+        "2"
+      ],
+      "usageIds": [
         "2"
       ],
       "qty": 100,
@@ -60,6 +66,9 @@
       "_usageIds": [
         "4"
       ],
+      "usageIds": [
+        "4"
+      ],
       "qty": 4
     }
   ],
@@ -71,6 +80,7 @@
         {
           "id": "flour",
           "_usageId": "1",
+          "usageId": "1",
           "qty": 200,
           "unit": "g",
           "conversionMethod": "physical",
@@ -80,6 +90,7 @@
         {
           "id": "butter",
           "_usageId": "2",
+          "usageId": "2",
           "qty": 100,
           "unit": "g",
           "conversionMethod": "physical",
@@ -96,21 +107,23 @@
             {
               "id": "flour",
               "_usageId": "1",
+              "usageId": "1",
               "qty": 200,
               "unit": "g",
-              "normalizedMass": 200,
               "conversionMethod": "physical",
-              "isEstimate": false
+              "isEstimate": false,
+              "normalizedMass": 200
             },
             "and ",
             {
               "id": "butter",
               "_usageId": "2",
+              "usageId": "2",
               "qty": 100,
               "unit": "g",
-              "normalizedMass": 100,
               "conversionMethod": "physical",
-              "isEstimate": false
+              "isEstimate": false,
+              "normalizedMass": 100
             },
             "."
           ],
@@ -142,6 +155,7 @@
           "id": "pate",
           "name": "pate",
           "_usageId": "3",
+          "usageId": "3",
           "qty": 300,
           "unit": "g",
           "conversionMethod": "physical",
@@ -151,6 +165,7 @@
         {
           "id": "apple",
           "_usageId": "4",
+          "usageId": "4",
           "qty": 4
         }
       ],
@@ -165,16 +180,18 @@
               "id": "pate",
               "name": "pate",
               "_usageId": "3",
+              "usageId": "3",
               "qty": 300,
               "unit": "g",
-              "normalizedMass": 300,
               "conversionMethod": "physical",
-              "isEstimate": false
+              "isEstimate": false,
+              "normalizedMass": 300
             },
             "with ",
             {
               "id": "apple",
               "_usageId": "4",
+              "usageId": "4",
               "qty": 4
             },
             "."

@@ -26,6 +26,9 @@
       "_usageIds": [
         "1"
       ],
+      "usageIds": [
+        "1"
+      ],
       "qty": 200,
       "unit": "g",
       "normalizedMass": 200,
@@ -39,6 +42,10 @@
         "3",
         "4"
       ],
+      "usageIds": [
+        "3",
+        "4"
+      ],
       "qty": 1
     }
   ],
@@ -46,6 +53,7 @@
     {
       "id": "bowl",
       "_usageId": "2",
+      "usageId": "2",
       "fixed": false
     }
   ],
@@ -56,6 +64,7 @@
         {
           "id": "flour",
           "_usageId": "1",
+          "usageId": "1",
           "qty": 200,
           "unit": "g",
           "conversionMethod": "physical",
@@ -65,19 +74,22 @@
         {
           "id": "dough",
           "_usageId": "3",
+          "usageId": "3",
           "qty": 1
         },
         {
           "type": "reference",
           "id": "dough",
           "name": "dough",
-          "_usageId": "4"
+          "_usageId": "4",
+          "usageId": "4"
         }
       ],
       "cookware": [
         {
           "id": "bowl",
           "_usageId": "2",
+          "usageId": "2",
           "fixed": false
         }
       ],
@@ -89,16 +101,18 @@
             {
               "id": "flour",
               "_usageId": "1",
+              "usageId": "1",
               "qty": 200,
               "unit": "g",
-              "normalizedMass": 200,
               "conversionMethod": "physical",
-              "isEstimate": false
+              "isEstimate": false,
+              "normalizedMass": 200
             },
             "in a ",
             {
               "id": "bowl",
               "_usageId": "2",
+              "usageId": "2",
               "fixed": false
             },
             "and stir ",
@@ -137,6 +151,7 @@
             {
               "id": "dough",
               "_usageId": "3",
+              "usageId": "3",
               "qty": 1
             },
             "<",
@@ -160,7 +175,8 @@
               "type": "reference",
               "id": "dough",
               "name": "dough",
-              "_usageId": "4"
+              "_usageId": "4",
+              "usageId": "4"
             },
             "."
           ],

@@ -73,9 +73,15 @@ While the parser initially produces a raw Abstract Syntax Tree (AST), `@gram-lan
 
 2. ### Render the recipe: ingredients and instructions
 
-   Each entry in `sections` holds its own lists of ingredients (`ingredients`), cookware (`cookware`), and instructions (`steps`).
+   Each entry in `sections` holds its own lists of ingredients (`ingredients`), cookware (`cookware`), and instructions (`steps`). Here for a dough section:
 
-   ```json
+   ```gram id="dough"
+   ## Dough
+
+   [Mix] The @flour{500 g} and @water{350 ml}.
+   ```
+
+   ```json from="dough" stage="analyzed" path="sections.0"
    {
      "title": "Dough",
      "ingredients": [ ... ],
@@ -88,17 +94,18 @@ While the parser initially produces a raw Abstract Syntax Tree (AST), `@gram-lan
            "The ",
            {
              "id": "flour",
-             "_usageId": "1",
+             "usageId": "1",
              "qty": 500,
              "unit": "g",
              "normalizedMass": 500
            },
-           " and ",
+           "and ",
            {
              "id": "water",
-             "_usageId": "2",
+             "usageId": "2",
              "qty": 350,
-             "unit": "ml"
+             "unit": "ml",
+             "normalizedMass": 350
            },
            "."
          ]
@@ -109,16 +116,18 @@ While the parser initially produces a raw Abstract Syntax Tree (AST), `@gram-lan
 
    Rendering this in your UI consists of mapping over these arrays within your front-end components.
 
-   :::caution[`_usageId` is internal]
-   `_usageId` links a mention in the steps to its entry in the section's lists. The leading underscore marks it as internal: it may be renumbered whenever the recipe changes and an upcoming version replaces it with a public identifier. Use `id` to recognize an ingredient, and don't store `_usageId`. See [Data formats](/docs/reference/api/data-formats).
+   :::note[`usageId` changes with the recipe]
+   `usageId` links a mention in the steps to its entry in the section's lists. Mentions are numbered in the order they are written, so the numbers change whenever the recipe changes. Use `id` to recognize an ingredient, and don't store `usageId`. Before 1.7 the field was named `_usageId`, a name still written next to it until 2.0. See [Data formats](/docs/reference/api/data-formats).
    :::
 
    #### Example: recursive component in React
 
-   Here is an implementation illustrating how to render `steps` and their inline tokens with React:
+   Here is an implementation illustrating how to render `steps` and their inline tokens with React. Note that a string following a mention has its leading space stripped (`"and "`), so insert a space after each mention unless the next token starts with punctuation:
 
    ```tsx
-   function RecipeStep({ step }) {
+   import { tokenKind } from '@gram-lang/kitchen';
+
+   function RecipeStep({ step, section }) {
      // Comment node
      if (step.type === 'comment') {
        return <p className="text-gray-500 italic">{step.value}</p>;
@@ -130,7 +139,7 @@ While the parser initially produces a raw Abstract Syntax Tree (AST), `@gram-lan
          <li>
            {step.action && <strong>[{step.action}] </strong>}
            {step.content.map((token, i) => (
-             <StepToken key={i} token={token} />
+             <StepToken key={i} token={token} section={section} />
            ))}
          </li>
        );
@@ -138,25 +147,19 @@ While the parser initially produces a raw Abstract Syntax Tree (AST), `@gram-lan
    }
 
    // Polymorphic token component
-   function StepToken({ token, cookwareRegistry }) {
+   function StepToken({ token, section }) {
      // 1. Strings represent plain text
      if (typeof token === 'string') {
        return <span>{token}</span>;
      }
 
-     // 2. Ingredients and cookware are objects without a 'type' field, identified by 'id'.
-     if (!token.type && token.id) {
-       const isCookware = !!cookwareRegistry[token.id];
-       
-       if (isCookware) {
+     // 2. tokenKind tells an ingredient from cookware: neither has a 'type',
+     //    and the same id can name both (@pan{1} and #pan).
+     switch (tokenKind(token, section)) {
+       case 'cookware':
          return <span className="text-blue-600 font-bold">{token.id}</span>;
-       } else {
+       case 'ingredient':
          return <span className="text-green-600 font-bold">{token.id} ({token.qty}{token.unit})</span>;
-       }
-     }
-
-     // 3. Other tokens (timers, temperatures) have an explicit 'type' discriminator
-     switch (token.type) {
        case 'timer':
          return <span className="bg-yellow-100 px-1 rounded">{token.quantity?.value}{token.unit}</span>;
        case 'temperature':

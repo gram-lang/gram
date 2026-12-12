@@ -24,10 +24,12 @@ import {
 	type TermsTotal,
 	termsTotal,
 	termValueNumber,
-} from "@gram-lang/i18n";
+} from "@gram-lang/i18n/units";
 // Imported from "./scale/types" (not the "./scale" barrel) to avoid a cycle.
 import { InvalidFactorError } from "./scale/types";
+import { partOfTerm } from "./parts";
 import type { Usage } from "./types";
+import { usageIdOf } from "./usage-id";
 
 /** Re-exported for kitchen's callers (the analyzer, the language server). */
 export { familyOf };
@@ -39,7 +41,8 @@ export { familyOf };
  */
 export interface QuantityPart {
 	qty: TermValue;
-	unit: string | null;
+	/** Absent when the term has no unit. */
+	unit?: string | null;
 	minus?: true;
 }
 
@@ -65,15 +68,6 @@ export function termsOfParts(
 				]
 			: [],
 	);
-}
-
-/** A term as `parts` stores it: a single value as a plain number, like `qty`. */
-function partOfTerm(term: Term): QuantityPart {
-	const v = term.value;
-	const qty = typeof v === "object" && v.type === "single" ? v.value : v;
-	return term.minus
-		? { qty, unit: term.unit, minus: true }
-		: { qty, unit: term.unit };
 }
 
 /**
@@ -118,6 +112,33 @@ export function termsOfUsage(usage: QuantityHolder | null | undefined): Term[] {
 		);
 	}
 	return termsOfQuantity(usage.qty, usage.unit);
+}
+
+/**
+ * The terms a cook buys: for a shopping entry that keeps the terms its
+ * author wrote (`parts`, since 1.7.0), its total (`qty`, `unit`, `range`),
+ * so that what to buy is worked out from the sum, never from how it was
+ * written; otherwise `termsOfUsage`. A usage (an alternative's option, which
+ * has its `usageId`) keeps its own terms. Since 1.7.0.
+ */
+export function termsToBuy(
+	holder:
+		| (QuantityHolder & { usageId?: unknown; _usageId?: unknown })
+		| null
+		| undefined,
+): Term[] {
+	if (
+		holder?.parts?.length &&
+		typeof holder.qty === "number" &&
+		usageIdOf(holder) === undefined
+	) {
+		return termsOfUsage({
+			qty: holder.qty,
+			unit: holder.unit,
+			range: holder.range,
+		});
+	}
+	return termsOfUsage(holder);
 }
 
 /**

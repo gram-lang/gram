@@ -2,16 +2,16 @@ import { readFile } from "node:fs/promises";
 import { dirname, resolve as resolvePath } from "node:path";
 import { GramParseError, getAST, type RecipeAST } from "@gram-lang/parser";
 import { compile } from "@gram-lang/kitchen";
-import { analyze } from "@gram-lang/analyzer";
+import { analyze, type AnalyzerOptions } from "@gram-lang/analyzer";
 import {
 	DEFAULT_RECIPE_SETTINGS,
 	recipeSettingsToAnalyzerOptions,
 } from "@gram-lang/renderer";
 import {
+	compileComposedGraph,
 	loadModuleGraph,
-	composeRecipe,
-	finalizeComposed,
 	ModuleWarningCode,
+	resolveRecipeLanguage,
 	type ModuleGraph,
 } from "@gram-lang/modules";
 import type { CompilationResult } from "@gram-lang/kitchen";
@@ -78,7 +78,26 @@ async function loadEntry(
 	return { entryUri, projectRoot, content, graph, dependencies };
 }
 
-/** Composes, compiles and (with a database) analyzes a loaded recipe. */
+/** What the analyzer computes, the recipe language aside. */
+function analyzerOptionsOf(
+	opts: PipelineOptions,
+): Omit<AnalyzerOptions, "lang"> {
+	return {
+		...recipeSettingsToAnalyzerOptions(opts.recipe ?? DEFAULT_RECIPE_SETTINGS),
+		bakersReference: opts.bakersReference,
+	};
+}
+
+/** `--scale` as `compile()` takes it: nothing when there is no factor. */
+function compileOptionsOf(opts: PipelineOptions) {
+	return opts.scaleFactor ? { scaleFactor: opts.scaleFactor } : undefined;
+}
+
+/**
+ * Composes, compiles and (with a database) analyzes a loaded recipe, through
+ * the pipeline every surface shares (`compileComposedGraph`): the recipe
+ * language is the frontmatter's `language:`, else the project's.
+ */
 function compileEntry(
 	{ graph }: LoadedEntry,
 	opts: PipelineOptions,
@@ -87,41 +106,15 @@ function compileEntry(
 	analyzed: AnalysisResult | null;
 	usedStock: Set<string>;
 } {
-	const composed = composeRecipe(graph, {
+	const { compiled, analyzed, usedStock } = compileComposedGraph(graph, {
 		db: opts.db ?? {},
-		lang: opts.lang,
+		recipeLanguageFallback: opts.lang,
 		cache: opts.moduleCache,
 		stock: opts.stock,
+		compile: compileOptionsOf(opts),
+		analyzer: !opts.skipAnalyzer && opts.db ? analyzerOptionsOf(opts) : null,
 	});
-
-	const compiled = compile(
-		composed.ast,
-		opts.scaleFactor ? { scaleFactor: opts.scaleFactor } : undefined,
-	);
-	const tagged = finalizeComposed(compiled, composed);
-
-	const analyzed =
-		!opts.skipAnalyzer && opts.db
-			? analyze(
-					tagged,
-					// Real DB entries always win on id collision (§D.6's
-					// host-always-wins policy) — a stocked import whose binding
-					// name happens to slugify to an existing ingredient id
-					// (MODULE_BINDING_SHADOWS_INGREDIENT) must not silently
-					// override that ingredient's real nutrition/mass data for
-					// every other reference to it in the document.
-					{ ...composed.syntheticIngredients, ...opts.db },
-					{
-						...recipeSettingsToAnalyzerOptions(
-							opts.recipe ?? DEFAULT_RECIPE_SETTINGS,
-						),
-						bakersReference: opts.bakersReference,
-						lang: opts.lang,
-					},
-				)
-			: null;
-
-	return { compiled: tagged, analyzed, usedStock: composed.usedStock };
+	return { compiled, analyzed, usedStock };
 }
 
 /**
@@ -256,31 +249,28 @@ export async function runLintPipeline(
  * needs the same compile-and-analyze that every other command runs, and
  * re-implementing the three calls there would be a second definition of what
  * "run the pipeline" means. Synchronous — nothing here touches the disk.
+ *
+ * Kept out of `compileComposedGraph`, whose loaded graph is asynchronous:
+ * this text has no `@use` to resolve (the AI importer is never taught it),
+ * so nothing to compose, finalize or stock. The order is the same, and so
+ * is the recipe language (`resolveRecipeLanguage`).
  */
 export function runPipelineFromSource(
 	content: string,
 	opts: PipelineOptions = {},
 ): PipelineResult {
 	const ast = getAST(content);
-	const compiled = compile(
-		ast,
-		opts.scaleFactor ? { scaleFactor: opts.scaleFactor } : undefined,
-	);
+	const compiled = compile(ast, compileOptionsOf(opts));
+	const lang = resolveRecipeLanguage(ast.meta, opts.lang);
 
+	// No `portions` override: the analyzer reads the recipe's own `portions:`
+	// frontmatter (`applyScale` scales it too, so a scaled recipe keeps the
+	// right divisor).
 	const analyzed =
 		!opts.skipAnalyzer && opts.db
 			? analyze(compiled, opts.db, {
-					// No `portions` override: the analyzer reads the recipe's own
-					// `portions:` frontmatter. This used to pass `opts.scaleFactor`,
-					// which meant per-portion nutrition never appeared without
-					// --scale, and divided by the scale factor when it did.
-					// `applyScale` scales meta.portions too, so a scaled recipe
-					// keeps the right divisor on its own.
-					...recipeSettingsToAnalyzerOptions(
-						opts.recipe ?? DEFAULT_RECIPE_SETTINGS,
-					),
-					bakersReference: opts.bakersReference,
-					lang: opts.lang,
+					...analyzerOptionsOf(opts),
+					...(lang !== undefined && { lang }),
 				})
 			: null;
 

@@ -7,6 +7,7 @@ import { loadConfig } from "../core/config";
 import { loadDbSafe } from "../core/db";
 import { reportUnusedStock, resolveStockFromConfig } from "../core/stock";
 import { resolveScaleArg } from "../services/scaler";
+import { withConfiguredTemperatureUnit } from "../services/plan-flags";
 import { exportRecipe } from "../services/exporter";
 import { reportRejectedIngredients } from "../ui/diagnostics";
 import {
@@ -110,11 +111,12 @@ export default defineCommand({
 		const bakersReference =
 			(args["bakers-reference"] as string) ||
 			(args["bakers-math"] ? "" : undefined);
-		const settings = readViewSettingArgs(args, EXPORT_VIEW_SETTINGS);
+		let settings = readViewSettingArgs(args, EXPORT_VIEW_SETTINGS);
 		const recipe = readRecipeSettingArgs(args);
 		let view: ReturnType<typeof resolveExportView>;
 		let format: ReturnType<typeof resolveCliFormat>;
 		try {
+			settings = withConfiguredTemperatureUnit(settings, config);
 			view = resolveExportView(args, rawArgs, config);
 			format = resolveCliFormat(view.view, fmt, EXPORT_FORMATS);
 		} catch (err) {

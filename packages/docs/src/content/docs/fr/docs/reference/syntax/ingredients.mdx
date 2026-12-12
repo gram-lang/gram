@@ -5,7 +5,6 @@ description: "Comment déclarer les ingrédients avec le symbole @, préciser qu
 
 import { CodeTabs } from 'starlight-theme-nova/components';
 import { LinkCard, CardGrid } from '@astrojs/starlight/components';
-import Since from '../../../../../../components/Since.astro';
 
 Les ingrédients constituent la matière première de toute recette Gram.
 
@@ -30,7 +29,7 @@ Pour préciser une unité de mesure (poids, volume, etc.), glissez-la directemen
 [Placer] Les @tranches de bacon{1 kg} sur une plaque de cuisson et glacer avec du @sirop{1/2 c.à.s}.
 ```
 
-Une unité peut tenir en plusieurs mots (`{2 cuillères à soupe}`) et contenir des points ou des apostrophes (`{1 c.à.s}`, `{1 c. à s.}`). Toutes les graphies courantes d'une même unité sont reconnues comme équivalentes : `c.à.s`, `c.a.s` et `càs` désignent la cuillère à soupe. <Since v="1.6.3" /> Les formes avec espaces aussi : `c. à soupe` ou `c. à s` pour la cuillère à soupe, `c. à café` ou `c. à c` pour la cuillère à café.
+Une unité peut tenir en plusieurs mots (`{2 cuillères à soupe}`) et contenir des points ou des apostrophes (`{1 c.à.s}`, `{1 c. à s.}`). Toutes les graphies courantes d'une même unité sont reconnues comme équivalentes : `c.à.s`, `c.a.s`, `càs`, `c. à soupe` et `c. à s` désignent toutes la cuillère à soupe, et `c. à café` ou `c. à c` la cuillère à café.
 
 :::caution
 Une quantité entre accolades qui ne peut pas être lue (`@sel{1 g/l}`, ou une accolade jamais refermée) arrête la lecture avec une erreur qui pointe l'accolade fautive.
@@ -147,17 +146,17 @@ Vous pouvez surcharger le nom d'affichage d'un `@ingrédient` en utilisant les d
 
 **Format** : `@Vrai Nom:Nom d'Affichage{Quantité}`
 
-Le nom d'affichage se colle aux deux-points, sans espace. Suivis d'une espace, les deux-points redeviennent une simple ponctuation : dans `Faites fondre le @beurre: puis ajoutez les oignons.`, la suite `: puis ajoutez les oignons.` reste du texte <Since v="1.6.0" />. Si une quantité suit (`@sel: fin{2 g}`), Gram le signale ([`ALIAS_AFTER_BLANK`](/fr/docs/reference/api/warnings#alias_after_blank)) : l'éditeur recolle le nom d'affichage en un clic, et `gram check --fix` aussi.
+Le nom d'affichage se colle aux deux-points, sans espace. Suivis d'une espace, les deux-points redeviennent une simple ponctuation (dans `Faites fondre le @beurre: puis ajoutez les oignons.`, la suite reste du texte). Si une quantité suit (`@sel: fin{2 g}`), Gram le signale ([`ALIAS_AFTER_BLANK`](/fr/docs/reference/api/warnings#alias_after_blank)) pour que l'éditeur ou `gram check --fix` recolle le nom d'affichage en un clic.
 
 <CodeTabs>
-```gram title="Code"
+```gram id="deglaze" title="Code"
 [Déglacer] Avec le @vin blanc sec:vin{100 ml}.
 ```
-```markdown title="Recette rendue"
+```markdown from="deglaze" view="recipe" title="Recette rendue"
 1. **[Déglacer]** Avec le **vin** (100 ml).
 ```
-```markdown title="Liste de courses"
-- **vin blanc sec**: 100 ml
+```markdown from="deglaze" view="recipe" title="Liste de courses"
+- **vin blanc sec** (100 ml)
 ```
 </CodeTabs>
 
@@ -228,7 +227,7 @@ Quand une mesure associe plusieurs unités, écrivez-la en somme avec `+`, ou `-
 [Incorporer] Le @beurre{2 1/2 càs + ½ càc} et le @riz{1 tasse + 20 g}.
 ```
 
-Chaque terme est une quantité (nombre, fourchette ou fraction) suivie de son unité. Gram conserve la somme telle qu'écrite dans la recette d'origine et la recalcule en mesures pratiques lors de la mise à l'échelle (par exemple, `{1 cup + 1 tbsp}` doublé devient `2 cup + 2 tbsp`). Le modificateur `=` fige la somme entière (`@=sel{1,5 g + 1 pincée}`).
+Chaque terme est une quantité (nombre, fourchette ou fraction) suivie de son unité. Gram conserve la somme telle qu'écrite dans la recette d'origine et la recalcule en mesures pratiques lors de l'ajustement des proportions (par exemple, `{1 cup + 1 tbsp}` doublé devient `2 cup + 2 tbsp`). Le modificateur `=` fige la somme entière (`@=sel{1,5 g + 1 pincée}`).
 
 Dans la liste de courses, une somme équivaut à des mentions distinctes de l'ingrédient : les unités compatibles s'additionnent (tasses et cuillères, grammes et kilos), tandis qu'un volume et une masse (`{1 tasse + 20 g}`) ou des unités inconnues restent côte à côte.
 
@@ -239,7 +238,7 @@ Quelques règles garantissent la cohérence d'une somme :
 - **Soustraction au sein d'une même nature** : `{1 tasse - 2 càs}` est accepté, `{1 tasse - 20 g}` ne l'est pas, et le résultat doit rester positif (`{1 càs - 1 tasse}` est refusé).
 - **Pas de fourchette après `-`** : placez les fourchettes sur un terme ajouté (`{1 tasse + 1-2 càs}`), jamais sur un terme soustrait.
 
-Une somme invalide compile quand même avec un avertissement `INVALID_QUANTITY` indiquant le motif, et est exclue de la liste de courses et de la nutrition. Consultez [Mettre à l'échelle une somme de quantités](/fr/docs/explanation/scaling/#mettre-à-léchelle-une-somme-de-quantités) pour en savoir plus.
+Une somme invalide compile quand même avec un avertissement `INVALID_QUANTITY` indiquant le motif, et est exclue de la liste de courses et de la nutrition. Consultez [Ajuster une somme de quantités](/fr/docs/explanation/scaling/#ajuster-une-somme-de-quantités) pour en savoir plus.
 
 :::caution[`oz` désigne une masse]
 Dans `{1 cup + 2 oz}`, `oz` est interprété comme une once de poids, et non de volume (`OZ_AFTER_VOLUME`). Écrivez `fl oz` pour une once liquide.

@@ -342,6 +342,25 @@ describe("lintDocument — the rules moved from the language server", () => {
 		expect(two.fixes![0]!.isPreferred).toBeUndefined();
 	});
 
+	it("UNKNOWN_INGREDIENT reports every mention of a name looked up once", () => {
+		// The lookup is shared per slug: `@flur` and `@Flur` get the same
+		// verdict, each on its own mention; the known `@flour` stays silent.
+		const text = `${TITLE}Mix @flur{100 g} and @flour{1 g}.\n\nAdd @Flur{50 g} and @flur{5 g}.\n`;
+		const unknown = lintSource(text, { flour: entry("Flour") }).filter(
+			(x) => x.code === "UNKNOWN_INGREDIENT",
+		);
+		expect(unknown.map((d) => text.slice(d.loc!.start, d.loc!.end))).toEqual([
+			"@flur{100 g}",
+			"@Flur{50 g}",
+			"@flur{5 g}",
+		]);
+		expect(unknown.map((d) => d.data)).toEqual([
+			{ name: "flur", suggestion: "Flour" },
+			{ name: "Flur", suggestion: "Flour" },
+			{ name: "flur", suggestion: "Flour" },
+		]);
+	});
+
 	it("UNKNOWN_INGREDIENT needs a database", () => {
 		const codes = lintSource(`${TITLE}Mix @flur{100 g}.\n`).map((d) => d.code);
 		expect(codes).not.toContain("UNKNOWN_INGREDIENT");

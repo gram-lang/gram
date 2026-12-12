@@ -4,7 +4,6 @@ description: "Full reference of Warning codes, severities, and the --strict flag
 ---
 
 import GeneratedTable from '../../../../../components/GeneratedTable.astro';
-import Since from '../../../../../components/Since.astro';
 import { warningCodesTable } from '../../../../../data/api-reference';
 import { LinkCard, CardGrid } from '@astrojs/starlight/components';
 
@@ -25,7 +24,7 @@ interface Warning {
 
 `compile()` returns them on `CompilationResult.warnings`; `analyze()` carries those through and may push additional ones onto the same array on `AnalyzedCompilationResult.warnings`. Never a bare string: `.message` is always present.
 
-Certain codes also attach structured `data` so tools and language-server quick fixes can act without parsing `.message`. Only `INVALID_QUANTITY` (`{ reason, suggestion? }`), `OZ_AFTER_VOLUME` (`{ suggestion }`), `SPACED_COMPOSITE` (`{ suggestion }`), `DEPRECATED_FRONTMATTER_KEY` (`{ key, suggestion, specifier? }`, since 1.6.0), `REFERENCE_TO_INGREDIENT` (`{ suggestion }`, since 1.6.0), `ALIAS_AFTER_BLANK` (`{ name, alias, suggestion }`, since 1.6.0), a timer's `INVALID_DURATION` (`{ suggestion }` when Gram can tell, since 1.6.0) and ingredient `INVALID_UNIT` (`{ reason, suggestion? }`) populate `data`.
+Certain codes also attach structured `data` so tools and language-server quick fixes can act without parsing `.message`. Only `INVALID_QUANTITY` (`{ reason, suggestion? }`), `OZ_AFTER_VOLUME` (`{ suggestion }`), `SPACED_COMPOSITE` (`{ suggestion }`), `DEPRECATED_FRONTMATTER_KEY` (`{ key, suggestion, specifier? }`), `REFERENCE_TO_INGREDIENT` (`{ suggestion }`), `ALIAS_AFTER_BLANK` (`{ name, alias, suggestion }`), a timer's `INVALID_DURATION` (`{ suggestion }` when Gram can tell) and ingredient `INVALID_UNIT` (`{ reason, suggestion? }`) populate `data`.
 
 ## Severity & `--strict`
 
@@ -36,7 +35,7 @@ const warningSeverity: Record<WarningCode, WarningSeverity>;
 
 Structural integrity issues (a reference to something that doesn't exist, a naming collision, or an unresolvable module) are `error`. Recoverable gaps (estimation gaps, incomplete annotations) are `warning`, and contextual notifications (surplus quantities, batch scaling, resource contention) are `info`. This is the distinction the CLI's `gram check --strict` flag uses: without `--strict`, only `error`-severity codes fail the command; with it, every `warning` and `info` is promoted to `error` too. Build your own strict-mode logic on `warningSeverity[code]` the same way.
 
-<Since v="1.6.0" /> `warningInfo` holds the same severity with what else a tool needs to know of a code: `deprecated: true` marks a code that flags a deprecated form (`DEPRECATED_FRONTMATTER_KEY`), which the language server shows struck through. `warningInfoOf(code)`, exported by `@gram-lang/modules`, reads it for any code, module codes included.
+`warningInfo` holds the same severity with what else a tool needs to know of a code: `deprecated: true` marks a code that flags a deprecated form (`DEPRECATED_FRONTMATTER_KEY`), which the language server shows struck through. `warningInfoOf(code)`, exported by `@gram-lang/modules`, reads it for any code, module codes included.
 
 ```typescript
 interface WarningCodeInfo { severity: WarningSeverity; deprecated?: true }
@@ -72,7 +71,6 @@ An ingredient's relative quantity targets itself (`@flour{50% of @flour}`). **Fi
 A bare reference (`&name`) or a referenceable ingredient (`@&name`) points to something that was never registered earlier in the recipe. **Fix**: introduce the ingredient (without `&`) before referencing it, or check for a typo.
 
 ### `REFERENCE_TO_INGREDIENT`
-<Since v="1.6.0" />
 
 A reference (`&flour`) names a raw ingredient written earlier (`@flour{500 g}`), not an intermediate: `&` is for what a step or a section produces (`->&dough`), `@&` for a later mention of an ingredient. The recipe compiles as before. **Fix**: write `@&flour`; `data.suggestion` holds it, and the language server's quick fix adds the `@`. An intermediate that shares an ingredient's name (`Brown @chicken{1} ->&chicken.` then `&chicken`), or a `@use … as &name` binding, raises nothing.
 
@@ -84,8 +82,8 @@ Emitted in five situations:
 - **Time or temperature units**: a word after a number in a `Timer` or section anchor is not a recognized time unit (`~{3 bananas}`), or a `Temperature` uses a unit other than Celsius or Fahrenheit. **Fix**: use a recognized time unit (`h`, `hr`, `min`, `heures`…), or `°C` / `°F` for temperatures.
 - **Unjoined quantities in a unit**: an ingredient's unit looks like two quantities without an operator (`@flour{1 cup 5 tbsp}` or `@flour{1 kg 200 g}`), where `cup 5 tbsp` would otherwise be treated as one unknown unit with no mass. **Fix**: write it as a [sum](/docs/reference/syntax/ingredients/#sums-of-quantities) (`@flour{1 cup + 5 tbsp}`); `data.suggestion` provides the corrected unit (`cup + 5 tbsp`) for editor quick fixes. Descriptive unit text like `@tomatoes{1 tin of 400 g}` is unaffected.
 - **Leading prose before a number**: a unit hides a leading word before the number (`@flour{about 200g}`), since quantities must start with a number. **Fix**: write `@flour{200g}` and keep `"about"` in the prose. Pure text quantities (`{a pinch}`, `{to taste}`) raise nothing.
-- **Cooklang's separator** <Since v="1.6.0" />: a `%` between the number and a unit of mass or volume (`@flour{200%g}`, `reason: "cooklangSeparator"`), which would otherwise read as an unknown unit `%g` with no mass. **Fix**: write `@flour{200 g}`; `data.suggestion` holds the unit (`g`) and the language server's quick fix puts a space in place of the `%`. A `%` before any other word (`{70 % cacao}`) is left alone.
-- **Number left at the end of the unit** <Since v="1.6.3" />: everything after an ingredient's first number is its unit, so in `@eggs{2 à 3}` the unit is `à 3` and the `3` is never read, scaled or counted (`reason: "numberInUnit"`). Raised whatever the words before that number, in any language (`{2 to 3}`, `{2 bis zu 3}`, `{2 ou 3}`). **Fix**: a range is written with `-`, the only range sign in every language: `@eggs{2-3}`. When the numbers go up, `data.suggestion` holds that range (`2-3`). A unit that goes on after the number (`{1 sachet de 7.5 g}`, `{2 à 3 g}`) raises nothing for now.
+- **Cooklang's separator**: a `%` between the number and a unit of mass or volume (`@flour{200%g}`, `reason: "cooklangSeparator"`), which would otherwise read as an unknown unit `%g` with no mass. **Fix**: write `@flour{200 g}`; `data.suggestion` holds the unit (`g`) and the language server's quick fix puts a space in place of the `%`. A `%` before any other word (`{70 % cacao}`) is left alone.
+- **Number left at the end of the unit**: everything after an ingredient's first number is its unit, so in `@eggs{2 à 3}` the unit is `à 3` and the `3` is never read, scaled or counted (`reason: "numberInUnit"`). Raised whatever the words before that number, in any language (`{2 to 3}`, `{2 bis zu 3}`, `{2 ou 3}`). **Fix**: a range is written with `-`, the only range sign in every language: `@eggs{2-3}`. When the numbers go up, `data.suggestion` holds that range (`2-3`). A unit that goes on after the number (`{1 sachet de 7.5 g}`, `{2 à 3 g}`) raises nothing for now.
 
 ### `INVALID_QUANTITY`
 
@@ -115,9 +113,8 @@ Informational notice when `oz` follows a volume in a sum (`@water{1 cup + 2 oz}`
 Spaces around the composite operator (`@lemon zest{1} < @lemon{2}`, or a space on one side only). With them, the line reads as two separate ingredients with a `<` in the prose between them: the lemon is bought on top of the zest's own entry, two lemons too many on the shopping list. The recipe still compiles as written. **Fix**: glue `<` to both ingredients (`@lemon zest{1}<@lemon{2}`); `data.suggestion` holds the operator glued to the parent (`<@lemon`), which the language server's quick fix writes in place of the gap, and `gram format` makes the same repair.
 
 ### `ALIAS_AFTER_BLANK`
-<Since v="1.6.0" />
 
-A blank after the colon of an alias (`@salt: fine{2 g}`, `@dry white wine: wine{10 ml}`, `#big pan: hot{}`). Since 1.6.0 the display name is glued to the colon: the blank closes the name, so the line reads as the bare ingredient `salt` (or `dry`) followed by text, and the quantity in braces is lost to the shopping list and the nutrition. Up to 1.5, the same line was read as an alias. The recipe still compiles as written. **Fix**: glue the display name to the colon (`@salt:fine{2 g}`); `data` holds the whole name (`name`), the display name (`alias`) and the corrected spelling (`suggestion`). The language server's quick fix removes the blanks around the colon, and `gram check --fix` applies it. A colon followed by prose with no braces (`Heat the #pan: then add oil.`) raises nothing.
+A blank after the colon of an alias (`@salt: fine{2 g}`, `@dry white wine: wine{10 ml}`, `#big pan: hot{}`). Because the display name must be glued to the colon, a blank closes the name: the line reads as the bare ingredient `salt` (or `dry`) followed by text, and the quantity in braces is lost to the shopping list and the nutrition. The recipe still compiles as written. **Fix**: glue the display name to the colon (`@salt:fine{2 g}`); `data` holds the whole name (`name`), the display name (`alias`) and the corrected spelling (`suggestion`). The language server's quick fix removes the blanks around the colon, and `gram check --fix` applies it. A colon followed by prose with no braces (`Heat the #pan: then add oil.`) raises nothing.
 
 ### `DURATION_OUT_OF_RANGE`
 
@@ -134,11 +131,11 @@ A timer or section anchor uses numbers and units Gram recognizes, but in an ambi
 - **Unsupported anchors**: ranges (`~{-1-2d}`), seconds (`~{-1min30}`, `~{-5'}`), or proportional anchors (`reason: "anchorRatio"`).
 - **Proportional timer limits**: multipliers (`~{15 min / 500 g @&roast * 2}`, `reason: "ratioMultiplication"`) or ranged targets (`~{15 min / 1-2 kg @&roast}`, `reason: "ratioShape"`).
 
-**Fix**: follow the suggested format in `.message` (e.g. `~{1h30}`, `~{1:30 min}`, `~{1h30-2h}`). <Since v="1.6.0" /> For Cooklang's separator (`~{15%min}`), `data.suggestion` holds the duration Gram reads once the `%` is a space (`15 min`), which the language server's quick fix writes in the braces. <Since v="1.6.3" /> Likewise for a range written in words, whatever the language (`~{25 à 30 min}`, `~{2 to 3 hours}`): `data.suggestion` holds the range written with `-` (`25-30 min`), when Gram reads it. Unknown units after a number still raise `INVALID_UNIT`, and bare numbers raise `MISSING_UNIT`.
+**Fix**: follow the suggested format in `.message` (e.g. `~{1h30}`, `~{1:30 min}`, `~{1h30-2h}`). For Cooklang's separator (`~{15%min}`), `data.suggestion` holds the duration Gram reads once the `%` is a space (`15 min`), which the language server's quick fix writes in the braces. Likewise for a range written in words, whatever the language (`~{25 à 30 min}`, `~{2 to 3 hours}`): `data.suggestion` holds the range written with `-` (`25-30 min`), when Gram reads it. Unknown units after a number still raise `INVALID_UNIT`, and bare numbers raise `MISSING_UNIT`.
 
 ### `DEPRECATED_FRONTMATTER_KEY`
 
-<Since v="1.6.0" /> The frontmatter uses a deprecated key, removed in 2.0.0: `servings` (write `portions`), `yield` or `yields` (write `makes`). It is raised even when the key to write is also there (that one wins). The warning carries no `loc` (the AST keeps no position for the frontmatter's keys) but `data: { key, suggestion }`: the language server shows it struck through on the key and offers to rename it, or to remove its line when the key to write is already there. Raised by an imported module, `data.specifier` names it and the diagnostic stays on its `@use` line. **Fix**: rename the key as the message says. See [Deprecated features](/docs/how-to/deprecations/).
+The frontmatter uses a deprecated key, removed in 2.0.0: `servings` (write `portions`), `yield` or `yields` (write `makes`). It is raised even when the key to write is also there (that one wins). The warning carries no `loc` (the AST keeps no position for the frontmatter's keys) but `data: { key, suggestion }`: the language server shows it struck through on the key and offers to rename it, or to remove its line when the key to write is already there. Raised by an imported module, `data.specifier` names it and the diagnostic stays on its `@use` line. **Fix**: rename the key as the message says. See [Deprecated features](/docs/how-to/deprecations/).
 
 ### `SCOPE_CONFLICT`
 Two sections declare the same intermediate/global variable name (`->&name`). Variable names must be unique across the whole recipe, not just within a section. **Fix**: rename one of the two declarations.
@@ -262,7 +259,7 @@ A stocked module is imported with several bindings (`as { &a, &b }`): its nutrit
 
 ## Codes of the lint layer
 
-<Since v="1.6.0" /> The language server reads its diagnostics from `@gram-lang/modules/lint` (experimental, see the [Modules API](/docs/reference/api/modules/#lint)), which reports the compiler's warnings above and adds checks of its own, found in the source rather than in the compiled recipe. Their severity can also be `hint`, which never fails a build, even under `--strict`. Each diagnostic links to its section of this page.
+The language server reads its diagnostics from `@gram-lang/modules/lint` (experimental, see the [Modules API](/docs/reference/api/modules/#lint)), which reports the compiler's warnings above and adds checks of its own, found in the source rather than in the compiled recipe. Their severity can also be `hint`, which never fails a build, even under `--strict`. Each diagnostic links to its section of this page.
 
 ### `PARSE_ERROR`
 
@@ -302,7 +299,7 @@ The file opens a `---` block with keys, but the recipe has no metadata at all: a
 
 ## Configure the lint
 
-<Since v="1.6.0" /> A project tunes the checks of the editor and of [`gram check`](/docs/reference/tooling/cli/#gram-check-pattern) in `.gram/config.yaml`: a code can be turned off, or shown at another severity (`hint`, `info` or `warning`). An `error` is never turned off nor lowered, so a broken recipe cannot be hidden.
+A project tunes the checks of the editor and of [`gram check`](/docs/reference/tooling/cli/#gram-check-pattern) in `.gram/config.yaml`: a code can be turned off, or shown at another severity (`hint`, `info` or `warning`). An `error` is never turned off nor lowered, so a broken recipe cannot be hidden.
 
 ```yaml
 lint:

@@ -13,7 +13,7 @@ import {
 	termsTotal,
 	termValueNumber,
 	unitContainsQuantity,
-} from "@gram-lang/i18n";
+} from "@gram-lang/i18n/units";
 import { familyOf, termsByFamily, termsOfAst } from "./terms";
 
 /** Why a sum is refused (`INVALID_QUANTITY`). */

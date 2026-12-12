@@ -46,8 +46,7 @@
     "prepublishOnly": "npm run build"
   },
   "dependencies": {
-    "ohm-js": "^17.5.0",
-    "zod": "^4.4.3"
+    "ohm-js": "^17.5.0"
   },
   "type": "module"
 }

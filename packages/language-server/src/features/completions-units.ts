@@ -40,6 +40,24 @@ export function isInsideTimer(prefix: string): boolean {
 }
 
 /**
+ * True when the brace the cursor sits in opens a temperature (`^{`,
+ * `^oven{`): only `°C` and `°F` make sense there. Since 1.7.0.
+ */
+export function isInsideTemperature(prefix: string): boolean {
+	const braceIdx = prefix.lastIndexOf("{");
+	if (braceIdx === -1) return false;
+	return /\^[^\s~@#^&{}()[\]]*$/.test(prefix.slice(0, braceIdx));
+}
+
+/** The two units of a temperature. */
+const temperatureUnitCompletions = (): CompletionItem[] =>
+	["°C", "°F"].map((label, i) => ({
+		label,
+		kind: CompletionItemKind.Unit,
+		sortText: `${i}${label}`,
+	}));
+
+/**
  * The languages of a unit dictionary in the order completion ranks their
  * aliases: French first (Gram's primary locale), then English, then any
  * other, so time and quantity units rank the same way.
@@ -105,6 +123,7 @@ export function isAfterRatioSlash(prefix: string): boolean {
 
 export function provideUnitCompletions(prefix: string): CompletionItem[] {
 	if (!hasNumberBeforeCursor(prefix)) return [];
+	if (isInsideTemperature(prefix)) return temperatureUnitCompletions();
 	if (isInsideTimer(prefix) && !isAfterRatioSlash(prefix))
 		return timeUnitCompletions();
 	return unitCompletions(Object.keys(UNIT_DICTIONARIES.en), UNIT_DICTIONARIES);

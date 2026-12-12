@@ -46,6 +46,7 @@ View presentation settings:
 | `--bakers-math-only` | on or off | off | `view`, `print`, `export` |
 | `--step-quantities` | `show`, `hide` | `show` | `view`, `print`, `export` |
 | `--clock` | `auto`, `12h`, `24h` | `auto` | `view --serve`, `print`, `export`, `plan` |
+| `--temperature-unit` <Since v="1.7.0" /> | `source`, `celsius`, `fahrenheit` | `source` | `view`, `print`, `export`, `plan`, `cook` |
 
 Analyzer computation settings (all enabled by default; pass `--no-<flag>` to disable):
 
@@ -62,6 +63,7 @@ Analyzer computation settings (all enabled by default; pass `--no-<flag>` to dis
 - **`--nutrition-basis`** (alias `--nutrition`): selects the displayed basis (`auto` shows per 100 g and per portion side by side; see [Nutritional estimation](/docs/explanation/nutrition)).
 - **`--step-quantities`** (alias `--no-step-qty` for `hide`): shows or hides inline quantities inside step prose; section ingredient lists always show them.
 - **`--clock`**: formats run-sheet times as `12h` (`1:00 PM`), `24h` (`13:00`), or `auto` (reads project/global `clock`, else system locale region from `LC_ALL` / `LC_TIME` / `LANG`; regionless locales like `C` or `en` use 24h). Does not affect JSON or UTC iCalendar output.
+- **`--temperature-unit`**: shows exact temperatures as written (`source`), or converted to `celsius` or `fahrenheit` with at most one decimal (`350°F` → `176.7 °C`, ranges joined with `–`). Temperatures in words stay as written. Default: project/global `temperatureUnit`, else `source`; an explicit `--temperature-unit source` wins over the config. Does not change JSON output, which always carries `celsius` ([data formats](/docs/reference/api/data-formats/)).
 
 ## Core commands
 
@@ -76,7 +78,7 @@ Scaffolds a Gram project in the current directory:
 Checks npm for a newer `@gram-lang/cli` release and prompts before running `npm install -g @gram-lang/cli@latest`. Always performs a fresh registry lookup, independent of the passive background check.
 
 #### `gram check [pattern]`
-Validates `.gram` files using the same diagnostics as the [language server](/docs/reference/tooling/language-server/) <Since v="1.6.0" />: syntax errors, structural errors (undefined references, cycles), compiler and writing warnings ([warnings reference](/docs/reference/api/warnings/)), and unknown database ingredients.
+Validates `.gram` files using the same diagnostics as the [language server](/docs/reference/tooling/language-server/): syntax and structural errors, compiler and writing warnings ([warnings reference](/docs/reference/api/warnings/)), and unknown database ingredients.
 
 ```bash
 gram check                                # Every .gram file in the project
@@ -86,86 +88,12 @@ gram check --format json > report.json    # Machine-readable report (CI, scripts
 gram check --fix                          # Apply safe fixes, then report what remains
 ```
 
-- **Directory arguments**: a folder path expands recursively (`recipes/` = `recipes/**/*.gram`), as in `format`, `build`, `shop`, and `db sync`.
-- **Diagnostic format**: `line:col`, message, and code (`-` for file-wide diagnostics). Issues from an `@use` import appear on the `@use` line with a pointer (`↳ see bases/pate.gram:3:5`).
-- **Database checks**: uses `--db`, `database:` in `.gram/config.yaml`, or `.gram/ingredients.yaml` to flag `UNKNOWN_INGREDIENT` (with closest match), `MISSING_INGREDIENT`, `MISSING_MACROS`, and `UNKNOWN_MASS`. Pass `--skip-db` to skip database checks.
-- **Lint rules**: honors per-project `lint:` config and `// gram-ignore` comments ([Configure the lint](/docs/reference/api/warnings/#configure-the-lint)).
-- **Exit code**: `1` on errors only. `--strict` also fails on `warning` and `info` (never `hint`).
-- **`--fix`** <Since v="1.6.0" />: applies unambiguous preferred fixes (`isPreferred`) in place (e.g. `15%min`, spaced composites, `oz` after volume, `&flour` for a raw ingredient, deprecated frontmatter keys, missing blank lines between steps), up to 5 passes, and prints `N fixes applied, M remaining` below the remaining report.
-  - Never edits `@use` imports or `ingredients.yaml`, never creates files, never renames unknown ingredients, and writes each file once only if changed.
-  - Respects `lint.rules` and `// gram-ignore`; exit code reflects remaining diagnostics.
+- **Directory arguments**: a folder path expands recursively (`recipes/` = `recipes/**/*.gram`), as in `format`, `build`, `shop`, and `db sync`. Issues in an `@use` import appear on the `@use` line with a pointer (`↳ see bases/pate.gram:3:5`).
+- **Database & lint rules**: checks against `--db`, `database:` in `.gram/config.yaml`, or `.gram/ingredients.yaml` (`--skip-db` disables database checks), and honors `lint:` config and `// gram-ignore` ([Configure the lint](/docs/reference/api/warnings/#configure-the-lint)).
+- **Exit code**: `1` on errors only; `--strict` also fails on `warning` and `info` (never `hint`).
+- **`--fix`**: applies unambiguous preferred fixes in place (up to 5 passes, respecting `lint.rules` and `// gram-ignore`), never touches `@use` imports or `ingredients.yaml`, and reports remaining diagnostics.
+- **`--format json`**: writes a single `{ version: 1, files, diagnostics }` report to `stdout` (other messages go to `stderr`), suitable for CI (`npx @gram-lang/cli check --strict --format json`) or scripts. Each `files[]` entry carries `file`, `uri`, and optional `fixed` (with `--fix`); each diagnostic carries `file`, `uri`, 1-based UTF-16 positions (`line`, `col`, `endLine`, `endCol`, `loc`), `code`, `severity`, `message`, `docUrl`, and optional `data`, `deprecated`, `related[]`, and `fixes[]`.
 - Options: `--db <path>`, `--skip-db`, `--strict`, `--stock <specifiers>`, `--fix`, `--format <text|json>`.
-
-##### JSON report
-
-<Since v="1.6.0" /> `--format json` writes a single JSON document to `stdout` (all other messages go to `stderr`) with the same exit code as text mode. If no file matches, an empty report is printed and the command exits with an error. With `--fix`, `files[].fixed` records the fix count per file and `diagnostics` lists what remains.
-
-```json
-{
-  "version": 1,
-  "files": [{ "file": "brioche.gram", "uri": "file:///home/me/recipes/brioche.gram" }],
-  "diagnostics": [
-    {
-      "file": "brioche.gram",
-      "line": 12,
-      "col": 10,
-      "endLine": 12,
-      "endCol": 19,
-      "code": "INVALID_DURATION",
-      "severity": "warning",
-      "message": "Timer duration \"15%min\" is not read: […] Did you mean ~{15 min}? […]",
-      "uri": "file:///home/me/recipes/brioche.gram",
-      "loc": { "start": 231, "end": 240 },
-      "data": { "suggestion": "15 min" },
-      "docUrl": "https://gram-lang.org/docs/reference/api/warnings/#invalid_duration",
-      "fixes": [
-        {
-          "title": "Replace with {15 min}",
-          "edits": [
-            {
-              "kind": "patch",
-              "uri": "file:///home/me/recipes/brioche.gram",
-              "patches": [{ "start": 233, "end": 239, "replacement": "15 min" }]
-            }
-          ],
-          "isPreferred": true
-        }
-      ]
-    }
-  ]
-}
-```
-
-| Field | Content |
-| --- | --- |
-| `version` | `1` (additive changes keep `1`; breaking changes bump to `2`). |
-| `files[]` | Checked files in order: relative `file` (with `/`), `uri` (`file://`), and `fixed` (with `--fix` only). |
-| `diagnostics[]` | Diagnostics grouped by file, in source order. |
-| `file`, `uri` | Checked file where the diagnostic is reported. |
-| `line`, `col`, `endLine`, `endCol` | 1-based positions in UTF-16 code units (absent for file-wide diagnostics). |
-| `code`, `docUrl` | Diagnostic code and link to the [warnings reference](/docs/reference/api/warnings/). |
-| `severity` | `error`, `warning`, `info`, or `hint` after `lint.rules` (`--strict` only affects exit code). |
-| `message`, `loc`, `data`, `deprecated` | English message, `{ start, end }` UTF-16 offsets, structured metadata, and `true` for deprecated forms. |
-| `related[]` | Source location in an `@use` import (`file`, `line`, `col`, `endLine`, `endCol`, `uri`, `loc`, `message`). |
-| `fixes[]` | Suggested fixes: `title`, `isPreferred`, and `edits` (`patch` or `createFile`). |
-
-##### In CI
-
-```yaml
-# .forgejo/workflows/recipes.yaml (same syntax as GitHub Actions)
-on: [push, pull_request]
-jobs:
-  check:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-      - run: npx @gram-lang/cli check --strict --format json > gram-check.json
-      - if: failure()
-        run: jq -r '.diagnostics[] | "\(.file):\(.line // 1):\(.col // 1) \(.code) \(.message)"' gram-check.json
-```
 
 #### `gram build [pattern]`
 Compiles `.gram` files into minified JSON (with nutrition and mass standardization when a database is available).
@@ -196,7 +124,7 @@ gram view brioche.gram --scale flour=300g   # Scale to flour = 300g
 
 ##### Live preview in the browser
 
-<Since v="1.6.0" /> `--serve` opens the recipe in your browser and live-reloads on save, providing a preview for any editor.
+`--serve` opens the recipe in your browser and live-reloads on save, providing a preview for any editor.
 
 ```bash
 gram view brioche.gram --serve                    # Opens http://127.0.0.1:4173
@@ -251,12 +179,12 @@ With `--format json`, each item includes `qty` (human-readable) alongside struct
 - `parts`: `[{ amount, unit }]` when incompatible units cannot be summed (`1 1/2 cups + 70 g`).
 - `unresolved`: unresolvable expressions such as `(2% of dough ❓)`, excluded from `amount`.
 
-```json
+```json check="off" reason="gram shop item: CLI output, not checked from the docs"
 { "id": "salt", "name": "salt", "qty": "3 g + (2% of dough ❓)", "amount": 3, "unit": "g", "unresolved": ["(2% of dough ❓)"], "isEstimate": false, "category": "Spices", "recipes": ["brioche"] }
 ```
 
 #### `gram cook <file>`
-Interactive step-by-step cooking mode in the terminal. Respects `--mise-en-place`, `--rests`, and analyzer [settings flags](#settings-flags).
+Interactive step-by-step cooking mode in the terminal. Respects `--mise-en-place`, `--rests`, `--temperature-unit`, and analyzer [settings flags](#settings-flags).
 
 ```bash
 gram cook brioche.gram
@@ -361,7 +289,7 @@ gram plan bread.gram --find 2026-10-10/2026-10-14 --available 08:00-22:00
 - **`--format text|md|html|json`**: `json` emits `{ plan, runSheet }` (or `{ runSheet, earliest }` without `--serve`, or candidates/rejections with `--find`; see [the run sheet](/docs/reference/api/data-formats/#5-the-run-sheet)).
 - **`--ics <file>`**: writes an iCalendar file (one UTC event per kitchen visit, 10-min reminder, checklists in description; requires `--serve`; confirmation goes to `stderr`).
 - **`--now <instant>`**: reference time for detecting visits already in the past.
-- Also accepts `--scale`, `--stock`, `--mise-en-place`, `--rests`, `--comments`, `--clock`.
+- Also accepts `--scale`, `--stock`, `--mise-en-place`, `--rests`, `--comments`, `--clock`, `--temperature-unit`.
 
 #### `gram format [pattern]`
 Idempotently formats `.gram` files in place using the 12 canonical rules of [`@gram-lang/format`](/docs/reference/api/format/).
@@ -374,7 +302,7 @@ gram format "recipes/**/*.gram" --check  # CI check (exit code 1 if changes need
 
 - Options: `--check`.
 
-#### `gram lsp` <Since v="1.6.0" />
+#### `gram lsp`
 Starts the [Gram language server](/docs/reference/tooling/language-server/) over stdio in the CLI process (no separate `@gram-lang/language-server` install needed).
 
 ```bash
@@ -473,11 +401,12 @@ Never commit plaintext API keys in `.gram/config.yaml`; keep them in environment
 ```yaml
 version: 1                     # Reserved for future config migrations
 database: ".gram/ingredients.yaml"
-language: "en"                 # Target language for AI output (en, fr, de, es, it, pt, nl, ja, zh)
+language: "en"                 # Language of recipes with no `language:` (CLI, LSP), of CLI views, and of AI output (en, fr, de, es, it, pt, nl, ja, zh)
 timezone: "Europe/Paris"       # Default for `gram plan --tz` (also `export`/`print --view run-sheet`)
 availability: ["08:00-22:00", "sat=09:00-23:00"] # Default for `--available` (also LSP run sheet)
 mealTimes: ["12:30", "20:00"]  # Default for `gram plan --find` (24h or 12h)
 clock: "auto"                  # auto | 12h | 24h (default for `--clock` and LSP `gram.clock: auto`)
+temperatureUnit: "source"      # source | celsius | fahrenheit (default for `--temperature-unit` and LSP `gram.temperatureUnit: source`)
 updateCheck: true              # Set to false to disable update notices
 
 # Named `@use` aliases (`@use "@bases/shortcrust.gram"` → `<root>/shared/bases/shortcrust.gram`)

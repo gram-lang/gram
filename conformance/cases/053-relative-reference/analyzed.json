@@ -32,6 +32,9 @@
       "_usageIds": [
         "1"
       ],
+      "usageIds": [
+        "1"
+      ],
       "qty": 200,
       "unit": "g",
       "normalizedMass": 200,
@@ -44,6 +47,9 @@
       "_usageIds": [
         "2"
       ],
+      "usageIds": [
+        "2"
+      ],
       "qty": 2,
       "unit": "l"
     },
@@ -51,6 +57,9 @@
       "id": "butter",
       "name": "butter",
       "_usageIds": [
+        "5"
+      ],
+      "usageIds": [
         "5"
       ],
       "relative": true,
@@ -69,6 +78,7 @@
         {
           "id": "rice",
           "_usageId": "1",
+          "usageId": "1",
           "qty": 200,
           "unit": "g",
           "conversionMethod": "physical",
@@ -85,11 +95,12 @@
             {
               "id": "rice",
               "_usageId": "1",
+              "usageId": "1",
               "qty": 200,
               "unit": "g",
-              "normalizedMass": 200,
               "conversionMethod": "physical",
-              "isEstimate": false
+              "isEstimate": false,
+              "normalizedMass": 200
             },
             "."
           ],
@@ -113,6 +124,7 @@
         {
           "id": "water",
           "_usageId": "2",
+          "usageId": "2",
           "qty": 2,
           "unit": "l"
         }
@@ -126,6 +138,7 @@
             {
               "id": "water",
               "_usageId": "2",
+              "usageId": "2",
               "qty": 2,
               "unit": "l"
             },
@@ -155,6 +168,7 @@
           "id": "rice",
           "name": "rice",
           "_usageId": "3",
+          "usageId": "3",
           "qty": 200,
           "unit": "g",
           "conversionMethod": "physical",
@@ -166,6 +180,7 @@
           "id": "stock",
           "name": "stock",
           "_usageId": "4",
+          "usageId": "4",
           "qty": {
             "type": "single",
             "value": 500
@@ -205,6 +220,7 @@
         {
           "id": "butter",
           "_usageId": "5",
+          "usageId": "5",
           "qty": {
             "type": "single",
             "value": 50
@@ -256,11 +272,12 @@
               "id": "rice",
               "name": "rice",
               "_usageId": "3",
+              "usageId": "3",
               "qty": 200,
               "unit": "g",
-              "normalizedMass": 200,
               "conversionMethod": "physical",
-              "isEstimate": false
+              "isEstimate": false,
+              "normalizedMass": 200
             },
             "with ",
             {
@@ -268,6 +285,7 @@
               "id": "stock",
               "name": "stock",
               "_usageId": "4",
+              "usageId": "4",
               "qty": {
                 "type": "single",
                 "value": 500
@@ -308,6 +326,7 @@
             {
               "id": "butter",
               "_usageId": "5",
+              "usageId": "5",
               "qty": {
                 "type": "single",
                 "value": 50
@@ -342,10 +361,10 @@
                 },
                 "isGhost": false
               },
-              "unit": "g",
-              "normalizedMass": 50,
               "conversionMethod": "physical",
-              "isEstimate": false
+              "isEstimate": false,
+              "normalizedMass": 50,
+              "unit": "g"
             },
             "."
           ],
@@ -370,6 +389,7 @@
           "id": "rice",
           "name": "rice",
           "_usageId": "6",
+          "usageId": "6",
           "qty": 100,
           "unit": "g",
           "conversionMethod": "physical",
@@ -381,6 +401,7 @@
           "id": "stock",
           "name": "stock",
           "_usageId": "7",
+          "usageId": "7",
           "qty": {
             "type": "single",
             "value": 25
@@ -410,11 +431,12 @@
               "id": "rice",
               "name": "rice",
               "_usageId": "6",
+              "usageId": "6",
               "qty": 100,
               "unit": "g",
-              "normalizedMass": 100,
               "conversionMethod": "physical",
-              "isEstimate": false
+              "isEstimate": false,
+              "normalizedMass": 100
             },
             "with ",
             {
@@ -422,6 +444,7 @@
               "id": "stock",
               "name": "stock",
               "_usageId": "7",
+              "usageId": "7",
               "qty": {
                 "type": "single",
                 "value": 25

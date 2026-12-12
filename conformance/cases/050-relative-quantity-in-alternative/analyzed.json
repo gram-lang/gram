@@ -34,6 +34,9 @@
       "_usageIds": [
         "1"
       ],
+      "usageIds": [
+        "1"
+      ],
       "qty": 200,
       "unit": "g",
       "normalizedMass": 200,
@@ -47,6 +50,7 @@
         {
           "id": "beurre",
           "_usageId": "2",
+          "usageId": "2",
           "qty": {
             "type": "single",
             "value": 20
@@ -67,6 +71,7 @@
         {
           "id": "huile",
           "_usageId": "3",
+          "usageId": "3",
           "qty": {
             "type": "single",
             "value": 16
@@ -93,6 +98,7 @@
         {
           "id": "lait",
           "_usageId": "4",
+          "usageId": "4",
           "qty": 100,
           "unit": "g",
           "conversionMethod": "physical",
@@ -102,6 +108,7 @@
         {
           "id": "eau",
           "_usageId": "5",
+          "usageId": "5",
           "qty": {
             "type": "single",
             "value": 90
@@ -130,6 +137,7 @@
         {
           "id": "farine",
           "_usageId": "1",
+          "usageId": "1",
           "qty": 200,
           "unit": "g",
           "conversionMethod": "physical",
@@ -143,6 +151,7 @@
             {
               "id": "beurre",
               "_usageId": "2",
+              "usageId": "2",
               "qty": {
                 "type": "single",
                 "value": 20
@@ -163,6 +172,7 @@
             {
               "id": "huile",
               "_usageId": "3",
+              "usageId": "3",
               "qty": {
                 "type": "single",
                 "value": 16
@@ -189,6 +199,7 @@
             {
               "id": "lait",
               "_usageId": "4",
+              "usageId": "4",
               "qty": 100,
               "unit": "g",
               "conversionMethod": "physical",
@@ -198,6 +209,7 @@
             {
               "id": "eau",
               "_usageId": "5",
+              "usageId": "5",
               "qty": {
                 "type": "single",
                 "value": 90
@@ -227,11 +239,12 @@
             {
               "id": "farine",
               "_usageId": "1",
+              "usageId": "1",
               "qty": 200,
               "unit": "g",
-              "normalizedMass": 200,
               "conversionMethod": "physical",
-              "isEstimate": false
+              "isEstimate": false,
+              "normalizedMass": 200
             },
             "avec ",
             {
@@ -241,6 +254,7 @@
                 {
                   "id": "beurre",
                   "_usageId": "2",
+                  "usageId": "2",
                   "qty": {
                     "type": "single",
                     "value": 20
@@ -261,6 +275,7 @@
                 {
                   "id": "huile",
                   "_usageId": "3",
+                  "usageId": "3",
                   "qty": {
                     "type": "single",
                     "value": 16
@@ -299,15 +314,17 @@
                 {
                   "id": "lait",
                   "_usageId": "4",
+                  "usageId": "4",
                   "qty": 100,
                   "unit": "g",
-                  "normalizedMass": 100,
                   "conversionMethod": "physical",
-                  "isEstimate": false
+                  "isEstimate": false,
+                  "normalizedMass": 100
                 },
                 {
                   "id": "eau",
                   "_usageId": "5",
+                  "usageId": "5",
                   "qty": {
                     "type": "single",
                     "value": 90

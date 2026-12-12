@@ -21,6 +21,9 @@
       "_usageIds": [
         "1"
       ],
+      "usageIds": [
+        "1"
+      ],
       "qty": 10,
       "unit": "ml"
     }
@@ -33,6 +36,7 @@
         {
           "id": "huile-d-olive",
           "_usageId": "1",
+          "usageId": "1",
           "qty": 10,
           "unit": "ml"
         }
@@ -46,6 +50,7 @@
             {
               "id": "huile-d-olive",
               "_usageId": "1",
+              "usageId": "1",
               "qty": 10,
               "unit": "ml"
             },

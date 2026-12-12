@@ -54,6 +54,8 @@ export {
 	collectIntermediates,
 	collectReferences,
 	collectRelativeTargets,
+	collectStepChildren,
+	collectTemperatures,
 	collectTimers,
 	findNameAtOffset,
 	getStepSourceText,

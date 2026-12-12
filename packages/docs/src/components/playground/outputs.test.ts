@@ -4,7 +4,11 @@ import { compile } from "@gram-lang/kitchen";
 import { getAST } from "@gram-lang/parser";
 import { outputs, prepareViews } from "@gram-lang/renderer";
 import {
+	INITIAL_INSPECTOR_ID,
+	INITIAL_OUTPUT_ID,
+	TIMED_VIEW_ID,
 	formatFor,
+	isTimedView,
 	outputById,
 	inspectorOptions,
 	paneOf,
@@ -25,6 +29,27 @@ Mix @flour{200g}(sifted).
 
 Combine the pastry with @filling{300g}.
 `;
+
+describe("the outputs the playground opens", () => {
+	it("reads them from the registry", () => {
+		const first = outputById(INITIAL_OUTPUT_ID);
+		expect(first?.kind).toBe("renderer");
+		expect(first).toBe(outputs.find((o) => o.kind === "renderer"));
+		expect(outputById(INITIAL_INSPECTOR_ID)).toMatchObject({
+			kind: "inspector",
+			presentation: "tree",
+		});
+		expect(isTimedView(outputById(TIMED_VIEW_ID))).toBe(true);
+	});
+
+	it("tells a view laid out in time from the others", () => {
+		const timed = outputs.filter(isTimedView);
+		expect(timed.length).toBeGreaterThan(0);
+		expect(timed.every((o) => o.kind === "renderer")).toBe(true);
+		expect(isTimedView(outputById(INITIAL_OUTPUT_ID))).toBe(false);
+		expect(isTimedView(undefined)).toBe(false);
+	});
+});
 
 describe("the view tabs and the inspector menu", () => {
 	it("puts the views in the tabs and the inspectors apart, each output once", () => {

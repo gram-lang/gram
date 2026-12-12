@@ -87,7 +87,7 @@ If you use the *same* part multiple times across different steps of your recipe,
 ### 3. Direct usage aggregation
 If you also use the whole parent ingredient directly (e.g., cutting a whole lemon into wedges for garnish), Gram simply adds it to the optimized total.
 
-```gram
+```gram id="lemon"
 [Add] @lemon zest{1}<@lemon.  // Covered by the 1st lemon
 
 [Add] @lemon juice{1}<@lemon. // Covered by the 1st lemon
@@ -111,9 +111,9 @@ The three rules above add up amounts of one unit, or of units that convert into 
 
 The resulting shopping list structure handles composite ingredients gracefully, allowing front-end applications to display them hierarchically.
 
-For the example above, the JSON output would look like this:
+For the lemons of rule 3 above, the JSON output is:
 
-```json
+```json from="lemon" stage="analyzed" path="shopping_list.0"
 {
   "type": "composite",
   "id": "lemon",
@@ -133,19 +133,23 @@ A parent drawn in a unit carries it in `unit` (`"unit": "g"`; no `unit` means pi
 
 Unlike the shopping list, a section's own ingredient list is flat, not nested, but it still shows which parent a composite child came from, appended in parentheses right after the child's name:
 
-```md
+```md from="lemon" view="recipe"
 **Ingredients**:
-- **lemon zest** (lemon)
-- **lemon juice** (lemon)
+- **lemon zest** (lemon) (1, ~6 g)
+- **lemon juice** (lemon) (1)
 ```
 
 This parenthetical works the same regardless of how you named the child: it's what keeps a bare short name (`@zest`, `@juice`) traceable to its parent if you do use one. But it's a *display* aid only; it doesn't change the child's underlying database identity, which is why the full name is still the safer default (see [Naming the child](#naming-the-child) above).
 
 If the parent itself also has a `()` preparation (e.g. `@lemon juice{150ml}<@lemon{1}(cut in half)`), it's folded into the same parenthetical, after the parent's name:
 
-```md
+```gram id="lemon-cut"
+[Squeeze] The @lemon juice{150ml}<@lemon{1}(cut in half).
+```
+
+```md from="lemon-cut" view="recipe"
 **Ingredients**:
-- **lemon juice** (lemon, cut in half)
+- **lemon juice** (lemon, cut in half) (150 ml, ~154.5 g)
 ```
 
 The parent's preparation never appears in the shopping list: like any other preparation note, it's instructional context for the recipe, not a shopping-list attribute.

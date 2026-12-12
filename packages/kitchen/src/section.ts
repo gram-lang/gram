@@ -1,7 +1,19 @@
 import { mergeModifiers } from "./modifiers";
 import type { QuantityPart } from "./terms";
-import type { StepToken, Usage } from "./types";
+import type { ConversionMethod, StepToken, Usage } from "./types";
 import { round2 } from "./utils";
+
+/**
+ * A mention as `aggregateSectionIngredients` reads it: compiled, or analyzed
+ * with the fields `analyze()` sets (kitchen cannot import the analyzer's
+ * types). Not exported from the package.
+ */
+type MassCarrier = Usage & {
+	normalizedMass?: number;
+	conversionMethod?: ConversionMethod;
+	isEstimate?: boolean;
+	bakersPercentage?: number;
+};
 
 export interface AggregatedIngredient {
 	id: string;
@@ -108,15 +120,13 @@ function quantityOfMention(ing: Usage): SectionQuantity {
  * Grouping is done by `id` AND `preparation`.
  */
 export function aggregateSectionIngredients(
-	ingredients: Usage[],
+	ingredients: readonly MassCarrier[],
 ): AggregatedIngredient[] {
 	const measuredByKey = new Map<string, AggregatedIngredient>();
 	const unmeasuredByKey = new Map<string, AggregatedIngredient>();
 	const order: AggregatedIngredient[] = [];
 
 	for (const ing of ingredients) {
-		if (ing.type === "composite") continue;
-
 		if (ing.type === "alternative") {
 			// Every alternative group shares the literal id "alternative" (see
 			// processAlternative in kitchen/src/processor.ts), so it can't go

@@ -13,11 +13,15 @@ Cette page répertorie l'ensemble des éléments dépréciés dans Gram, organis
 | Profil d'utilisation | Actions à prévoir |
 |---|---|
 | Rédaction de recettes `.gram` via la CLI, le moteur de rendu ou le playground | Seulement si votre frontmatter utilise `servings`, `yield` ou `yields` : voir [Clés `servings`, `yield` et `yields` du frontmatter](#clés-servings-yield-et-yields-du-frontmatter). |
-| Consommation du JSON compilé (`gram build`, interface web personnalisée, scripts) | Consultez les sections [Champs du JSON compilé](#champs-du-json-compilé) et [Compatibilité avec les versions antérieures](#compatibilité-avec-les-versions-antérieures). |
+| Consommation du JSON compilé (`gram build`, interface web personnalisée, scripts) | Consultez les sections [Champs du JSON compilé](#champs-du-json-compilé), [Nature d'une mention déduite de l'absence de `type`](#nature-dune-mention-déduite-de-labsence-de-type), [Les champs `_usageId` et `_usageIds`](#les-champs-_usageid-et-_usageids) et [Compatibilité avec les versions antérieures](#compatibilité-avec-les-versions-antérieures). |
 | Rendu d'un diagramme de Gantt, commande VS Code ou notifications du serveur de langage | Voir [Remplacement du diagramme de Gantt et de ses composants](#remplacement-du-diagramme-de-gantt-et-de-ses-composants). |
 | Développement d'un client d'éditeur pour le serveur de langage | Voir [Notification d'aperçu du serveur de langage](#notification-daperçu-du-serveur-de-langage). |
-| Intégration programmatique de `@gram-lang/kitchen` ou `@gram-lang/analyzer` | Consultez [Champs du JSON compilé](#champs-du-json-compilé), [`calculatePreparationTime`](#la-fonction-calculatepreparationtime) et [Compatibilité avec les versions antérieures](#compatibilité-avec-les-versions-antérieures). |
+| Intégration programmatique de `@gram-lang/kitchen` ou `@gram-lang/analyzer` | Consultez [Champs du JSON compilé](#champs-du-json-compilé), [`calculatePreparationTime`](#la-fonction-calculatepreparationtime), [Champs de l'analyzer lus sur les types de kitchen](#champs-de-lanalyzer-lus-sur-les-types-de-kitchen) et [Compatibilité avec les versions antérieures](#compatibilité-avec-les-versions-antérieures). |
 | Rendu de la recette HTML avec les options de `toHTML()` (`@gram-lang/renderer`) | Consultez [L'option `interactiveNutrition`](#loption-interactivenutrition) et [L'option `interactiveScaling`](#loption-interactivescaling). |
+| Intégration programmatique de `@gram-lang/scheduler` | Voir [L'export `scheduleALAP`](#lexport-schedulealap). |
+| Rédaction de prompts d'IA avec `@gram-lang/i18n` | Voir [L'export `getAiLanguageInstruction`](#lexport-getailanguageinstruction). |
+| Compte rendu des modifications du formateur avec `@gram-lang/format` | Voir [L'export `summarizeChanges`](#lexport-summarizechanges) et [Le compte `lowercasedIds`](#le-compte-lowercasedids). |
+| Rendu ou analyse avec `@gram-lang/renderer` ou `@gram-lang/analyzer` d'un JSON produit par votre propre code | Voir [Groupes d'alternatives de type `group`](#groupes-dalternatives-de-type-group). |
 | Lecture des chaînes de `@gram-lang/i18n` pour construire une vue personnalisée | Consultez [La chaîne `runSheetRange`](#la-chaîne-runsheetrange) et [Libellés des vues du playground](#libellés-des-vues-du-playground). |
 
 Pour vérifier l'état de votre code applicatif, reportez-vous à la section [Identifier les usages dépréciés dans votre code](#identifier-les-usages-dépréciés-dans-votre-code).
@@ -28,11 +32,11 @@ Pour vérifier l'état de votre code applicatif, reportez-vous à la section [Id
 
 <Since v="1.6.0" type="deprecated" />
 
-Seule la vue HTML de la recette lisait `servings`, `yield` et `yields` : elle les affichait, mais la mise à l'échelle, la nutrition par portion et les autres vues les ignoraient, et `yield` désigne déjà le rendement physique dans Gram. Depuis la 1.6.0, `portions` et `makes` sont les seules clés pour dire ce que donne une recette :
+Seule la vue HTML de la recette lisait `servings`, `yield` et `yields` : elle les affichait, mais l'ajustement des proportions, la nutrition par portion et les autres vues les ignoraient, et `yield` désigne déjà le rendement physique dans Gram. Depuis la 1.6.0, `portions` et `makes` sont les seules clés pour dire ce que donne une recette :
 
 | Clé dépréciée | Remplaçante |
 |---|---|
-| `servings` | `portions` : le nombre de portions, que lisent la mise à l'échelle et la nutrition par portion |
+| `servings` | `portions` : le nombre de portions, que lisent l'ajustement des proportions et la nutrition par portion |
 | `yield`, `yields` | `makes` : ce que donne la recette, en toutes lettres |
 
 ```gram title="Avant"
@@ -160,14 +164,14 @@ Le diagramme de Gantt historique est officiellement remplacé par le [plan de ma
 | `toGanttHTML()`, `attachGanttInteractivity()`, `formatTime()`, `formatAxisTime()` et types `Gantt*` (`@gram-lang/renderer`) | Utilisez les fonctions de rendu du plan de marche (`runSheetToHTML()`, `runSheetToText()`, `runSheetToMarkdown()`, `runSheetToPrintHTML()`) sur l'objet `RunSheet` issu de `runSheet()`, ou concevez votre propre vue personnalisée à partir de ces données. |
 | `@gram-lang/renderer/gantt.css` | Non requis : les styles du plan de marche sont désormais intégrés directement dans `gram.css`. |
 | Clés `gantt_*` de `playground.views` (`@gram-lang/i18n`) | Non requis : le plan de marche s'appuie sur les clés `runSheet*` du dictionnaire du renderer. |
-| Commande `gram.showGantt`, `Gram: Gantt Chart` (VS Code) | Commande `gram.showRunSheet` (`Gram: Run Sheet`). L'ancienne commande ouvre la nouvelle vue tout en affichant un avertissement explicatif unique. |
+| Commande `gram.showGantt`, `Gram : Diagramme de Gantt` (VS Code) | Commande `gram.showRunSheet` (`Gram : Plan de marche`). L'ancienne commande ouvre la nouvelle vue tout en affichant un avertissement explicatif unique. |
 | Notification `gram/ganttUpdated` (serveur de langage) | Lisez `gram/viewUpdated` pour la sortie `runSheet` (voir [Notification d'aperçu du serveur de langage](#notification-daperçu-du-serveur-de-langage)), ou consommez directement les données de la recette compilée. |
 
 La fonction `toGanttHTML()` émet un avertissement unique dans la console lors de son exécution.
 
 Exemple de migration :
 
-```typescript
+```typescript deprecated="toGanttHTML attachGanttInteractivity"
 // Avant (déprécié) :
 import { toGanttHTML, attachGanttInteractivity } from '@gram-lang/renderer';
 container.innerHTML = toGanttHTML(compiled);
@@ -260,7 +264,7 @@ La recette HTML présente désormais sa nutrition sous forme de tableau, toutes 
 
 **Déprécié :** l'option `interactiveScaling` de `toHTML()` (`@gram-lang/renderer`), ainsi que les textes `decreasePortions`, `increasePortions` et `editPortions` de `@gram-lang/i18n` qui l'accompagnent. **Remplacement :** mettre la recette à l'échelle avant de l'afficher.
 
-L'option dessine un sélecteur de portions (− 4 +) dans l'en-tête de la recette HTML. Comme la vue n'embarque aucun script, ses boutons ne marchent que si la page qui l'accueille s'en charge : dans un fichier exporté ou l'aperçu d'un éditeur, ils ne feraient rien. La vue se contente désormais de montrer les portions, et le facteur d'une recette mise à l'échelle (`6 portions ×1,5`) ; les régler revient à la surface, comme pour tous les autres réglages.
+L'option dessine un sélecteur de portions (− 4 +) dans l'en-tête de la recette HTML. Comme la vue n'embarque aucun script, ses boutons ne marchent que si la page qui l'accueille s'en charge : dans un fichier exporté ou l'aperçu d'un éditeur, ils ne feraient rien. La vue se contente désormais de montrer les portions, et le facteur d'une recette ajustée (`6 portions ×1,5`) ; les régler revient à la surface, comme pour tous les autres réglages.
 
 Avant :
 
@@ -280,6 +284,154 @@ const html = toHTML(recipe); // affiche « 6 portions ×1,5 »
 
 L'option continue de fonctionner jusqu'à la 2.0.0. Dans le playground, les portions se règlent dans les réglages **Quantités**, qu'un clic sur les portions de la recette ouvre directement.
 
+### L'export `scheduleALAP`
+
+<Since v="1.7.0" type="deprecated" />
+
+**Déprécié :** l'export `scheduleALAP` de `@gram-lang/scheduler`. **Remplacement recommandé :** `layout()`.
+
+`scheduleALAP`, c'est la passe arrière de `layout()` : elle inscrit le début au plus tard de chaque étape directement dans les plannings qu'on lui passe. Elle n'était exportée que pour l'horodatage hérité des étapes de kitchen, qui disparaît lui aussi en 2.0.0. `layout(graph, options)` fait la même passe sur ses propres plannings, sans jamais toucher au graphe de tâches reçu. L'export reste disponible jusqu'à la 2.0.0.
+
+```typescript
+// Avant
+scheduleALAP(schedules, sections, diagnostics); // modifie schedules
+
+// Après
+import { layout } from '@gram-lang/scheduler';
+
+const { schedule, diagnostics } = layout(recipe.tasks, { miseEnPlace: 'upfront' });
+```
+
+### L'export `getAiLanguageInstruction`
+
+<Since v="1.7.0" type="deprecated" />
+
+**Déprécié :** l'export `getAiLanguageInstruction` de `@gram-lang/i18n`. **Remplacement recommandé :** construire la consigne de langue dans votre propre code de prompt.
+
+`getAiLanguageInstruction(lang)` renvoie la phrase qui demande à un modèle d'IA de répondre dans une langue donnée. Ce n'était qu'un détail des prompts de `gram import` et `gram db`, qui en gardent désormais leur propre copie, et cette phrase n'a pas sa place parmi les unités et les dictionnaires de `@gram-lang/i18n`. L'export reste disponible jusqu'à la 2.0.0.
+
+```typescript deprecated="getAiLanguageInstruction"
+// Avant
+import { getAiLanguageInstruction } from '@gram-lang/i18n';
+const instruction = getAiLanguageInstruction('fr');
+
+// Après
+const instruction = 'Respond exclusively in French.';
+```
+
+### L'export `summarizeChanges`
+
+<Since v="1.7.0" type="deprecated" />
+
+**Déprécié :** l'export `summarizeChanges` de `@gram-lang/format`. **Remplacement recommandé :** `listChanges`, qui renvoie chaque règle appliquée avec son compte, à écrire avec vos propres mots.
+
+`summarizeChanges(changes)` écrit les comptes du formateur sur une ligne en anglais. La formulation revient à chaque outil, dans sa propre langue : `@gram-lang/format` donne donc désormais les comptes sous forme de données. L'export reste disponible jusqu'à la 2.0.0.
+
+```typescript deprecated="summarizeChanges"
+// Avant
+import { formatGram, summarizeChanges } from '@gram-lang/format';
+const { changes } = formatGram(source);
+console.log(summarizeChanges(changes));
+
+// Après
+import { formatGram, listChanges } from '@gram-lang/format';
+const { changes } = formatGram(source);
+for (const { rule, count } of listChanges(changes)) {
+  console.log(`${rule}: ${count}`);
+}
+```
+
+### Le compte `lowercasedIds`
+
+<Since v="1.7.0" type="deprecated" />
+
+**Déprécié :** le compte `lowercasedIds` de `FormatterChanges` dans `@gram-lang/format`. **Remplacement recommandé :** aucun, cessez simplement de le lire.
+
+Le formateur conserve la casse d'un ingrédient telle qu'écrite (`@Parmigiano{50g}` reste `@Parmigiano{50g}`), car c'est le nom qu'affiche la recette. `lowercasedIds` vaut donc toujours `0`, et `listChanges` ne le renvoie jamais. Le champ reste dans `FormatterChanges` jusqu'à la 2.0.0.
+
+```typescript
+// Avant
+if (changes.lowercasedIds > 0) console.log(`${changes.lowercasedIds} ids en minuscules`);
+
+// Après : rien à lire, le formateur ne change plus la casse d'un identifiant
+```
+
+### Groupes d'alternatives de type `group`
+
+<Since v="1.7.0" type="deprecated" />
+
+**Déprécié :** la lecture par `@gram-lang/renderer` et `@gram-lang/analyzer` d'un groupe d'alternatives de type `"group"`. **Remplacement recommandé :** le type `"alternative"`, celui qu'écrit `@gram-lang/kitchen`.
+
+Dans le JSON compilé, un groupe d'alternatives (`@beurre|@margarine`) a le type `"alternative"`, dans la liste de courses comme dans les étapes. Le moteur de rendu et l'analyzer acceptent aussi `"group"`, un type que le JSON compilé ne définit pas. Le JSON compilé par Gram n'est pas concerné : seul un JSON produit ou modifié par votre propre code peut le porter. Tous deux le lisent encore jusqu'à la 2.0.0.
+
+```json title="Avant" check="off" reason="Hand-written shape a program may build, not an output"
+{ "type": "group", "options": [] }
+```
+
+```json title="Après" check="off" reason="Hand-written shape a program may build, not an output"
+{ "type": "alternative", "options": [] }
+```
+
+### Nature d'une mention déduite de l'absence de `type`
+
+<Since v="1.7.0" type="deprecated" />
+
+**Déprécié :** distinguer une mention d'ingrédient d'une mention d'ustensile du JSON compilé par l'absence de `type`, ou en cherchant son `id` dans `registry.cookware`. **Remplacement recommandé :** `tokenKind(token, section)` de `@gram-lang/kitchen`, qui regarde où figure la mention.
+
+Dans une étape, un ingrédient (`@poêle{1}`) et un ustensile (`#poêle`) n'ont ni l'un ni l'autre de `type` et peuvent partager le même identifiant, ici `poêle` : une recherche dans `registry.cookware` prend alors l'ingrédient pour un ustensile. Une référence garde son `type: "reference"` et un groupe d'alternatives son `type: "alternative"`. À partir de la 2.0.0, chaque mention porte son propre `type`, `"ingredient"` ou `"cookware"`, et la section devient inutile.
+
+```ts title="Avant"
+const estUstensile = !token.type && token.id in compiled.registry.cookware;
+```
+
+```ts title="Après"
+import { tokenKind } from '@gram-lang/kitchen';
+
+const estUstensile = tokenKind(token, section) === 'cookware'; // la section de l'étape
+```
+
+### Les champs `_usageId` et `_usageIds`
+
+<Since v="1.7.0" type="deprecated" />
+
+**Déprécié :** `_usageId` sur chaque mention et `_usageIds` sur chaque entrée de la liste de courses, dans le JSON compilé et analysé. **Remplacement recommandé :** `usageId` et `usageIds`.
+
+Le tiret bas désignait ces champs comme internes, alors qu'eux seuls relient une mention dans une étape à son entrée dans les listes de la section et dans la liste de courses. Depuis la 1.7.0, le JSON compilé écrit `usageId` et `usageIds` à côté d'eux, avec la même valeur. Les anciens noms restent jusqu'à la 2.0.0. Les valeurs ne valent que pour une compilation : elles changent dès que la recette change. Ne les stockez donc jamais, et reconnaissez un ingrédient à son `id`.
+
+```ts title="Avant"
+const entree = section.ingredients.find((item) => item._usageId === token._usageId);
+const achats = compiled.shopping_list.filter((item) => item._usageIds?.includes(token._usageId));
+```
+
+```ts title="Après"
+const entree = section.ingredients.find((item) => item.usageId === token.usageId);
+const achats = compiled.shopping_list.filter((item) => item.usageIds?.includes(token.usageId));
+```
+
+### Champs de l'analyzer lus sur les types de kitchen
+
+<Since v="1.7.0" type="deprecated" />
+
+**Déprécié :** lire `normalizedMass`, `conversionMethod`, `isEstimate`, `purchasingMass` ou `bakersPercentage` sur les types `Usage`, `ShoppingListItem` et `CompositeItem` de `@gram-lang/kitchen`. **Remplacement recommandé :** les types de l'analyzer, sur le résultat d'`analyze()` : `AnalyzedUsage`, `AnalyzedShoppingListItem`, `AnalyzedCompositeItem` et `AnalyzedShoppingEntry`, de `@gram-lang/analyzer`.
+
+`compile()` ne remplit jamais ces cinq champs : seul `analyze()` le fait. Déclarés sur les types de kitchen, ils laissent croire qu'une recette compilée les porte, alors qu'ils y valent toujours `undefined`. Le JSON ne change pas, seuls les types TypeScript changent : un éditeur signale désormais une lecture à travers un type de kitchen. Les champs restent déclarés sur les types de kitchen jusqu'à la 2.0.0.
+
+```ts title="Avant"
+import type { ShoppingListItem } from '@gram-lang/kitchen';
+
+const masse = (item: ShoppingListItem) => item.normalizedMass;
+```
+
+```ts title="Après"
+import { analyze, type AnalyzedShoppingEntry } from '@gram-lang/analyzer';
+
+const { result } = analyze(compiled, database);
+const masse = (item: AnalyzedShoppingEntry) => item.normalizedMass;
+result.shopping_list.map(masse);
+```
+
+Voir [Types analysés](/fr/docs/reference/api/analyzer#types-analysés).
+
 ### Compatibilité avec les versions antérieures
 
 <Since v="1.4.0" type="deprecated" />
@@ -295,7 +447,7 @@ Pour distinguer les deux formats, examinez la métadonnée `generator` : une rec
 Vous pouvez rechercher les identifiants dépréciés au sein de votre base de code. La déstructuration d'objets (`const { totalTime } = recipe.metrics`) est également ciblée par cette commande :
 
 ```bash
-grep -rnE "\b(timings|backgroundTasks|totalTime|idleTime|activeTime|activeBreakdown|prepBreakdown|totalBreakdown|calculatePreparationTime)\b" src/
+grep -rnE "\b(timings|backgroundTasks|totalTime|idleTime|activeTime|activeBreakdown|prepBreakdown|totalBreakdown|calculatePreparationTime|scheduleALAP)\b" src/
 ```
 
 Si vous développez en TypeScript, les champs et fonctions dépréciés de `@gram-lang/kitchen` sont signalés visuellement (texte barré) dans votre environnement avec l'alternative recommandée affichée dans l'infobulle.

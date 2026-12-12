@@ -31,12 +31,18 @@
       "_usageIds": [
         "1"
       ],
+      "usageIds": [
+        "1"
+      ],
       "qty": 2
     },
     {
       "id": "flour",
       "name": "flour",
       "_usageIds": [
+        "3"
+      ],
+      "usageIds": [
         "3"
       ],
       "qty": 100,
@@ -50,6 +56,7 @@
     {
       "id": "bowl",
       "_usageId": "2",
+      "usageId": "2",
       "fixed": false
     }
   ],
@@ -60,6 +67,7 @@
         {
           "id": "eggs",
           "_usageId": "1",
+          "usageId": "1",
           "qty": 2
         }
       ],
@@ -67,6 +75,7 @@
         {
           "id": "bowl",
           "_usageId": "2",
+          "usageId": "2",
           "fixed": false
         }
       ],
@@ -78,12 +87,14 @@
             {
               "id": "eggs",
               "_usageId": "1",
+              "usageId": "1",
               "qty": 2
             },
             "in a ",
             {
               "id": "bowl",
               "_usageId": "2",
+              "usageId": "2",
               "fixed": false
             },
             "."
@@ -109,6 +120,7 @@
         {
           "id": "flour",
           "_usageId": "3",
+          "usageId": "3",
           "qty": 100,
           "unit": "g",
           "conversionMethod": "physical",
@@ -125,11 +137,12 @@
             {
               "id": "flour",
               "_usageId": "3",
+              "usageId": "3",
               "qty": 100,
               "unit": "g",
-              "normalizedMass": 100,
               "conversionMethod": "physical",
-              "isEstimate": false
+              "isEstimate": false,
+              "normalizedMass": 100
             },
             "into the eggs."
           ],
@@ -157,7 +170,8 @@
           "type": "reference",
           "id": "batter",
           "name": "batter",
-          "_usageId": "4"
+          "_usageId": "4",
+          "usageId": "4"
         }
       ],
       "cookware": [],
@@ -170,7 +184,8 @@
               "type": "reference",
               "id": "batter",
               "name": "batter",
-              "_usageId": "4"
+              "_usageId": "4",
+              "usageId": "4"
             },
             "for ",
             {

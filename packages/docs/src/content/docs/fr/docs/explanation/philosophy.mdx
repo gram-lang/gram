@@ -33,7 +33,7 @@ Gram repose sur cinq idées directrices :
 Gram reste très lisible en texte brut, tout en embarquant des données exploitables. Voici la recette classique des cannelés bordelais, accompagnée de ce que Gram en extrait :
 
 <CodeTabs>
-```gram title="canneles.gram"
+```gram title="canneles.gram" id="canneles"
 ---
 title: 'Cannelés'
 portions: 10
@@ -63,13 +63,13 @@ portions: 10
 
 [Cuire] Baisser la température à ^{180°C} et continuer la cuisson ~_cuisson{30 min - 1 h}, jusqu'à obtenir une ={caramélisation complète} de la croûte.
 ```
-```markdown title="Recette rendue (extrait)"
+```markdown from="canneles" view="recipe" title="Recette rendue (extrait)"
 # Cannelés
 
 > **Métadonnées**
-> - **Temps total** : 2 j
-> - **Actif** : 14 min
-> - **Préparation** : 18 min (est.)
+> - **Temps total** : 1 j 1 h
+> - **Actif** : 14 min
+> - **Préparation** : 21 min (est.)
 > - portions: 10
 
 ## Liste de courses
@@ -77,12 +77,12 @@ portions: 10
 - **farine** (300 g)
 - **sucre** (500 g)
 - **sel** (3 g)
-- **lait** (1 l)
+- **lait** (1 l, ~1,03 kg)
 - **beurre** (100 g)
-- **gousse de vanille** (1)
-- **oeufs** (6) **(Composite)** :
-  - **jaunes d'oeufs** (6)
-- **rhum** (100 ml)
+- **gousse de vanille** (1, ~3 g)
+- **rhum** (100 ml, ~94 g)
+- **oeufs** (6, ~102 g) **(Composite)** :
+  - **jaunes d'oeufs** (6, ~102 g)
 
 ## Matériel
 
@@ -90,15 +90,15 @@ portions: 10
 - *grande casserole*
 - *film plastique*
 - *four*
-- *moules à cannelés* (38) — lunch/4.5cm
+- *moules à cannelés* (38)
 ```
-```json title="JSON compilé (extrait)"
+```json title="JSON compilé (extrait)" from="canneles" stage="analyzed"
 {
   "title": "Cannelés",
   "meta": { "portions": "10" },
   "generator": "@gram-lang/kitchen@1.6.0",
   "metrics": {
-    "preparationTime": 18,
+    "preparationTime": 21,
     "totalMass": 2132,
     "nutrition": {
       "total": { "calories": 4927, "protein": 80.2, "carbs": 781.6, "fat": 145.6 }
@@ -107,22 +107,22 @@ portions: 10
   "schedule": {
     "miseEnPlace": "perSection",
     "rests": "shortest",
-    "totalTime": 2901,
+    "totalTime": 1506,
     "activeTime": 14,
-    "preparationTime": 18,
-    "blocks": [ /* ... */ ]
+    "preparationTime": 21,
+    "blocks": [ ... ]
   },
   "shopping_list": [
-    { "id": "farine", "name": "farine", "qty": 300, "unit": "g", "normalizedMass": 300, "conversionMethod": "physical" },
+    { "id": "flour", "name": "farine", "qty": 300, "unit": "g", "normalizedMass": 300, "conversionMethod": "physical" },
     // ...
-    { "type": "composite", "id": "oeufs", "name": "oeufs", "qty": 6, "usage": [ { "id": "jaunes-d-oeufs", "name": "jaunes d'oeufs", "qty": 6, "normalizedMass": 102 } ] }
+    { "type": "composite", "id": "oeufs", "name": "oeufs", "qty": 6, "usage": [ { "id": "jaunes-d-oeufs", "qty": 6, "normalizedMass": 102 } ], "normalizedMass": 102, "conversionMethod": "estimate" }
   ],
   "sections": [
     {
       "title": "Pâte",
       "retro_planning": { "raw": "-1d", "sign": -1, "value": 1, "unit": "d", "minutes": -1440 },
       "intermediate_preparation": "pâte",
-      "steps": [ /* ... */ ]
+      "steps": [ ... ]
     },
     {
       "title": "Cuisson",
@@ -134,7 +134,7 @@ portions: 10
           "content": [
             // ...
             { "type": "checkpoint", "state": "caramélisation complète" },
-            " de la croûte."
+            "de la croûte."
           ]
         }
       ]

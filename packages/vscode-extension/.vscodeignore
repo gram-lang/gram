@@ -9,3 +9,6 @@
 !language-configuration.json
 !LICENSE
 !LICENSE-EXCEPTIONS.md
+!package.nls.json
+!package.nls.*.json
+!l10n/**

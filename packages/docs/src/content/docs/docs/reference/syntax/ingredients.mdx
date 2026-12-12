@@ -5,7 +5,6 @@ description: "How to declare ingredients with the @ symbol, specify quantities a
 
 import { CodeTabs } from 'starlight-theme-nova/components';
 import { LinkCard, CardGrid } from '@astrojs/starlight/components';
-import Since from '../../../../../components/Since.astro';
 
 Ingredients are the core building blocks of any Gram recipe.
 
@@ -30,7 +29,7 @@ To specify a unit of measurement (weight, volume, etc.), add it directly after t
 [Place] @bacon strips{1kg} on a baking sheet and glaze with @syrup{1/2 tbsp}.
 ```
 
-A unit can be several words (`{2 tablespoons}`) and can contain dots or apostrophes (`{1 c.à.s}`, `{1 c. à s.}`). Common spellings of the same unit are recognized as equivalent: `c.à.s`, `c.a.s` and `càs` all mean tablespoon in French. <Since v="1.6.3" /> So do the spaced forms `c. à soupe` and `c. à s`, while `c. à café` and `c. à c` mean teaspoon.
+A unit can be several words (`{2 tablespoons}`) and can contain dots or apostrophes (`{1 c.à.s}`, `{1 c. à s.}`). Common spellings of the same unit are recognized as equivalent: in French, `c.à.s`, `c.a.s`, `càs`, `c. à soupe` and `c. à s` all mean tablespoon, while `c. à café` and `c. à c` mean teaspoon.
 
 :::caution
 A quantity in braces that can't be read (`@salt{1 g/l}`, or a brace that is never closed) stops parsing with an error pointing at the offending brace.
@@ -147,17 +146,17 @@ You can rename an `@ingredient` for display purposes using a colon `:` immediate
 
 **Format**: `@Real Name:Display Name{Quantity}`
 
-The display name starts right after the colon, with no space. A colon followed by a space is ordinary punctuation: `Heat the @butter: then add the onions.` keeps `: then add the onions.` as text <Since v="1.6.0" />, and Gram warns when a quantity follows (`@salt: fine{2 g}`, [`ALIAS_AFTER_BLANK`](/docs/reference/api/warnings#alias_after_blank)): the editor glues the display name back in one click, `gram check --fix` too.
+The display name starts right after the colon, with no space. A colon followed by a space is ordinary punctuation (`Heat the @butter: then add the onions.` keeps `: then add the onions.` as text), and Gram warns when a quantity follows (`@salt: fine{2 g}`, [`ALIAS_AFTER_BLANK`](/docs/reference/api/warnings#alias_after_blank)) so the editor or `gram check --fix` can glue the display name back in one click.
 
 <CodeTabs>
-```gram title="Code"
+```gram id="deglaze" title="Code"
 [Deglaze] With @dry white wine:wine{100ml}.
 ```
-```markdown title="Rendered recipe"
-1. **[Deglaze]** With **wine** (100ml).
+```markdown from="deglaze" view="recipe" title="Rendered recipe"
+1. **[Deglaze]** With **wine** (100 ml).
 ```
-```markdown title="Shopping list"
-- **dry white wine**: 100ml
+```markdown from="deglaze" view="recipe" title="Shopping list"
+- **dry white wine** (100 ml)
 ```
 </CodeTabs>
 

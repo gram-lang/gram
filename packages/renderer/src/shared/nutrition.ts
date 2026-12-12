@@ -1,10 +1,20 @@
 // `./nutrients` rather than the package root: the root barrel builds zod
 // schemas at module load, which a bundler can't drop, and this module is
 // reached by browser bundles (the docs playground, the VS Code webview).
-import { NUTRIENTS } from "@gram-lang/analyzer/nutrients";
+import {
+	kcalToKj,
+	NUTRIENTS,
+	REFERENCE_INTAKES,
+	referenceIntakePercent,
+	saltFromSodium,
+} from "@gram-lang/analyzer/nutrients";
 import type { NutritionMetrics } from "@gram-lang/analyzer";
 import { getDictionary } from "@gram-lang/i18n";
 import { largerAmount } from "./utils";
+
+// The label rules (salt from sodium, kilojoules, reference intakes) are the
+// analyzer's: the views write them, they do not decide them.
+export { kcalToKj, REFERENCE_INTAKES, referenceIntakePercent, saltFromSodium };
 import type {
 	NutritionBasis,
 	RenderableCompilationResult,
@@ -183,54 +193,6 @@ export function wholeRecipeBelow(
 ): ResolvedBasis | undefined {
 	if (columns.some((c) => c.key === "total")) return undefined;
 	return availableBases(nut, lang).find((b) => b.key === "total");
-}
-
-/**
- * Salt, in grams, from sodium in milligrams (salt = sodium × 2.5), rounded to
- * two decimals: a pinch would read 0 at one.
- *
- * The database stores sodium, but a reader is shown salt, in every view and
- * every language: it is what a French or European label shows, what a cook
- * measures, and what the reference intakes below are expressed in. Showing
- * sodium in one language and salt in another would make the same recipe read
- * differently depending on who opens it.
- */
-export function saltFromSodium(sodiumMg: number): number {
-	return Math.round(sodiumMg * 0.25) / 100;
-}
-
-/**
- * The reference intakes of an average adult (8400 kJ / 2000 kcal), from the
- * EU regulation on food information (1169/2011, annex XIII), keyed by the
- * rows of `nutritionRows`. A nutrient with no reference intake there (fibre,
- * the unsaturated fats, alcohol) has none here either.
- */
-export const REFERENCE_INTAKES: Readonly<Record<string, number>> = {
-	calories: 2000,
-	fat: 70,
-	sat_fat: 20,
-	carbs: 260,
-	sugar: 90,
-	protein: 50,
-	salt: 6,
-};
-
-/**
- * A value as a percentage of its reference intake, rounded to a whole
- * percent, or undefined when the nutrient has none.
- */
-export function referenceIntakePercent(
-	key: string,
-	value: number,
-): number | undefined {
-	const reference = REFERENCE_INTAKES[key];
-	if (!reference) return undefined;
-	return Math.round((value / reference) * 100);
-}
-
-/** Kilocalories to kilojoules, as a label shows energy (1 kcal = 4.184 kJ). */
-export function kcalToKj(kcal: number): number {
-	return Math.round(kcal * 4.184);
 }
 
 export interface NutrientRow {

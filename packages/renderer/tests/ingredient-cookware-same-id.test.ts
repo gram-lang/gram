@@ -55,7 +55,7 @@ describe("an ingredient and a piece of cookware sharing an id", () => {
 		expect(md).toContain("*pan*, add **pan**");
 	});
 
-	it("formatElement: `_cookware` decides, the registry is only a fallback", () => {
+	it("formatElement: `section` decides, the registry is only a fallback", () => {
 		const section = compiled.sections[0]!;
 		const step = section.steps[0]!;
 		if (step.type !== "step") throw new Error("expected a step");
@@ -64,9 +64,9 @@ describe("an ingredient and a piece of cookware sharing an id", () => {
 				typeof t === "object" && "id" in t && t.id === "pan",
 		);
 		const context = { registry: compiled.registry };
-		expect(
-			formatElement(pans[1], "md", { ...context, _cookware: section.cookware }),
-		).toBe("**pan** (1)");
+		expect(formatElement(pans[1], "md", { ...context, section })).toBe(
+			"**pan** (1)",
+		);
 		// Without a section, the old guess: the registry knows a cookware `pan`.
 		expect(formatElement(pans[1], "md", context)).toBe("*pan* (1)");
 	});

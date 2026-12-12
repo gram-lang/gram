@@ -1,8 +1,8 @@
-import type {
-	ProcessedTimer,
-	RatioSpec,
-	StepToken,
-	Usage,
+import {
+	isUsage,
+	type ProcessedTimer,
+	type RatioSpec,
+	type StepToken,
 } from "@gram-lang/kitchen";
 import { formatTimerDuration, formatUsageQuantity } from "@gram-lang/renderer";
 import type { DocumentState } from "../document-state";
@@ -48,8 +48,8 @@ export function compiledRatios(state: DocumentState): CompiledRatio[] {
 			}
 			return;
 		}
-		if (!("id" in token)) return;
-		const usage = token as Usage;
+		if (!isUsage(token)) return;
+		const usage = token;
 		for (const option of usage.options ?? []) visit(option);
 		const formula = usage.formula;
 		if (!formula || !("ratio" in formula) || !own(formula.ratio)) return;

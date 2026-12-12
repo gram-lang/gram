@@ -1,4 +1,4 @@
-import { normalizeUnit } from "@gram-lang/i18n";
+import { normalizeUnit, termsTotal } from "@gram-lang/i18n/units";
 import { slugify, scaleQty, round2, cleanObject } from "../utils";
 import { kitchenConverter, resolveRatios } from "../ratio";
 import { recomputeSchedule } from "../recompute";
@@ -13,6 +13,9 @@ import {
 	termsOfUsage,
 	writeSum,
 } from "../terms";
+import { partOfTerm } from "../parts";
+import { mentionCopies } from "../copies";
+import { isUsage } from "../token-kind";
 import type { CompilationResult, Usage } from "../types";
 import type { ShoppingListItem, CompositeItem } from "../shopping";
 import {
@@ -72,9 +75,7 @@ function findAlternativeSiblings(
 	for (const item of shoppingList) {
 		if (item && item.type === "alternative" && "options" in item) {
 			const options = item.options ?? [];
-			const usageOptions = options.filter(
-				(o): o is Usage => typeof o === "object" && o !== null && "id" in o,
-			);
+			const usageOptions = options.filter(isUsage);
 			if (usageOptions.some((o) => o.id === id)) {
 				return usageOptions.filter((o) => o.id !== id).map((o) => o.id);
 			}
@@ -186,6 +187,23 @@ export function resolveScaleFactor(
 	}
 
 	return { factor, resolvedFrom: "target", targetId: id, unitConverted };
+}
+
+/**
+ * A shopping entry that keeps its terms (`parts`, #440): they scale term by
+ * term, and its total is written again as a shopping entry stores it (a
+ * range as its middle plus its bounds), never as a usage's sum.
+ */
+function scaleShoppingParts(
+	item: ShoppingListItem,
+	factor: number,
+	scaled: WeakSet<object>,
+): void {
+	if (scaled.has(item) || item.fixed) return;
+	scaled.add(item);
+	const terms = scaleTermsChecked(termsOfParts(item.parts), factor);
+	Object.assign(item, shoppingAmount(termsTotal(terms), item.unit ?? null));
+	item.parts = terms.map(partOfTerm);
 }
 
 // Real call sites pass a Usage, a Partial<Usage> (a composite's `.usage`
@@ -325,6 +343,8 @@ export function applyScale(
 				item.qty = scaleQty(item.qty, factor) as number;
 			}
 			for (const u of item.usage ?? []) mutateUsage(u, factor, scaled);
+		} else if ((item as ShoppingListItem).parts?.length) {
+			scaleShoppingParts(item as ShoppingListItem, factor, scaled);
 		} else {
 			mutateUsage(item, factor, scaled);
 		}
@@ -343,28 +363,11 @@ export function applyScale(
 	for (const cw of cloned.cookware ?? [])
 		mutateUsageOrAlternative(cw, factor, scaled);
 
+	// Every mention scales, on every copy of it: ingredient, cookware, a
+	// reference to an intermediate (`&dough{100g}`), an alternative's options.
 	for (const section of cloned.sections ?? []) {
-		for (const ing of section.ingredients ?? [])
-			mutateUsageOrAlternative(ing, factor, scaled);
-		for (const cw of section.cookware ?? [])
-			mutateUsageOrAlternative(cw, factor, scaled);
-		for (const stepItem of section.steps ?? []) {
-			if (!stepItem || stepItem.type === "comment") continue;
-			for (const token of stepItem.content ?? []) {
-				if (!token || typeof token !== "object") continue;
-				// Ingredient usage tokens have an 'id' and no token-type discriminator,
-				// except an alternative group, which has both an 'id' ("alternative")
-				// and a 'type' — handled by mutateUsageOrAlternative below — and a
-				// reference to an intermediate (`&dough{100g}`, `type: "reference"`),
-				// whose quantity scales like any other.
-				const type = (token as Partial<Usage>).type;
-				if (
-					"id" in token &&
-					(type === undefined || type === "alternative" || type === "reference")
-				)
-					mutateUsageOrAlternative(token, factor, scaled);
-			}
-		}
+		for (const { copies } of mentionCopies(section))
+			for (const copy of copies) mutateUsage(copy, factor, scaled);
 	}
 
 	if (withRatios) {

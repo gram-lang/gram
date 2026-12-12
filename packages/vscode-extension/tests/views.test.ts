@@ -2,9 +2,11 @@ import { describe, expect, it } from "bun:test";
 import {
 	contentOf,
 	isPlanned,
+	previewOf,
 	readServeAt,
 	readSessionPatch,
 	readViewsCapability,
+	runSheetOf,
 } from "../src/views/protocol";
 import { ViewsState } from "../src/views/state";
 import { webviewPage } from "../src/views/webview";
@@ -227,6 +229,22 @@ describe("the serving time of a view laid out in time", () => {
 		expect(isPlanned({ id: "json", kind: "inspector", label: "J" })).toBe(
 			false,
 		);
+	});
+
+	it("names the outputs of the preview and run sheet commands from what they are", () => {
+		const outputs = [
+			{ id: "tree", kind: "inspector" as const, label: "T" },
+			{ id: "card", kind: "renderer" as const, label: "C", needs: [] },
+			{
+				id: "plan",
+				kind: "renderer" as const,
+				label: "P",
+				needs: ["runSheet"],
+			},
+		];
+		expect(previewOf(outputs)?.id).toBe("card");
+		expect(runSheetOf(outputs)?.id).toBe("plan");
+		expect(runSheetOf(outputs.slice(0, 2))).toBeUndefined();
 	});
 
 	it("puts the field and the suggestions on the page only when asked", () => {

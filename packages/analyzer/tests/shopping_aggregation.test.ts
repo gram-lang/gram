@@ -193,6 +193,8 @@ describe("aggregateShoppingList", () => {
 		// — it isn't fully skippable. Other modifiers still union normally.
 		expect(result[0].modifiers).toEqual(["bakers_percentage"]);
 		expect(result[0]._usageIds).toEqual(["u1", "u2"]);
+		// Entries written before 1.7 carry only `_usageIds`: read as a fallback.
+		expect(result[0].usageIds).toEqual(["u1", "u2"]);
 		expect(result[0].isEstimate).toBe(true);
 		expect(result[0].relative).toBe(true);
 	});

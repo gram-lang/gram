@@ -7,12 +7,15 @@ export * from "./registry";
 export * from "./warnings";
 export * from "./frontmatter";
 export * from "./types";
+export * from "./token-kind";
+export * from "./copies";
 export * from "./section";
 export * from "./terms";
 export * from "./compound";
 export * from "./scale";
 export * from "./graph";
 export * from "./ratio";
+export * from "./temperature";
 export { recomputeSchedule } from "./recompute";
 export * from "./schedule-mode";
 // How a section anchor reads (`-1h30`, `-1j 12h`): the editor's hover shows

@@ -73,9 +73,15 @@ Bien que le parseur produise initialement un arbre syntaxique abstrait (AST) bru
 
 2. ### Afficher la recette : ingrédients et instructions
 
-   Chaque entrée du tableau `sections` regroupe ses propres listes d'ingrédients (`ingredients`), de matériel (`cookware`) et d'étapes (`steps`).
+   Chaque entrée du tableau `sections` regroupe ses propres listes d'ingrédients (`ingredients`), de matériel (`cookware`) et d'étapes (`steps`). Ici pour une section de pâte :
 
-   ```json
+   ```gram id="dough"
+   ## Pâte
+
+   [Mélanger] La @farine{500 g} et l'@eau{350 ml}.
+   ```
+
+   ```json from="dough" stage="analyzed" path="sections.0"
    {
      "title": "Pâte",
      "ingredients": [ ... ],
@@ -88,17 +94,18 @@ Bien que le parseur produise initialement un arbre syntaxique abstrait (AST) bru
            "La ",
            {
              "id": "farine",
-             "_usageId": "1",
+             "usageId": "1",
              "qty": 500,
              "unit": "g",
              "normalizedMass": 500
            },
-           " et l'",
+           "et l'",
            {
              "id": "eau",
-             "_usageId": "2",
+             "usageId": "2",
              "qty": 350,
-             "unit": "ml"
+             "unit": "ml",
+             "normalizedMass": 350
            },
            "."
          ]
@@ -109,16 +116,18 @@ Bien que le parseur produise initialement un arbre syntaxique abstrait (AST) bru
 
    La génération de votre vue consiste simplement à itérer sur ces tableaux au sein de vos composants front-end.
 
-   :::caution[`_usageId` est interne]
-   `_usageId` relie une mention dans les étapes à son entrée dans les listes de la section. Le tiret bas le signale comme interne : sa numérotation peut changer dès que la recette change, et une prochaine version le remplacera par un identifiant public. Pour reconnaître un ingrédient, utilisez `id`, et ne stockez pas `_usageId`. Voir [Formats de données](/fr/docs/reference/api/data-formats).
+   :::note[`usageId` change avec la recette]
+   `usageId` relie une mention dans les étapes à son entrée dans les listes de la section. Les mentions sont numérotées dans l'ordre où elles sont écrites : leurs numéros changent donc dès que la recette change. Pour reconnaître un ingrédient, utilisez `id`, et ne stockez pas `usageId`. Avant la 1.7, ce champ s'appelait `_usageId`, un nom encore écrit à côté jusqu'à la 2.0. Voir [Formats de données](/fr/docs/reference/api/data-formats).
    :::
 
    #### Exemple : composant récursif en React
 
-   Voici une implémentation illustrant le rendu du tableau `steps` et de ses jetons inline avec React :
+   Voici une implémentation illustrant le rendu du tableau `steps` et de ses jetons inline avec React. Notez qu'une chaîne suivant une mention perd son espace initial (`"et l'"`) : pensez à réinsérer un espace après chaque mention, sauf devant une ponctuation :
 
    ```tsx
-   function RecipeStep({ step }) {
+   import { tokenKind } from '@gram-lang/kitchen';
+
+   function RecipeStep({ step, section }) {
      // Si c'est un nœud de commentaire
      if (step.type === 'comment') {
        return <p className="text-gray-500 italic">{step.value}</p>;
@@ -130,7 +139,7 @@ Bien que le parseur produise initialement un arbre syntaxique abstrait (AST) bru
          <li>
            {step.action && <strong>[{step.action}] </strong>}
            {step.content.map((token, i) => (
-             <StepToken key={i} token={token} />
+             <StepToken key={i} token={token} section={section} />
            ))}
          </li>
        );
@@ -138,25 +147,19 @@ Bien que le parseur produise initialement un arbre syntaxique abstrait (AST) bru
    }
 
    // Composant polymorphe pour afficher les jetons inline
-   function StepToken({ token, cookwareRegistry }) {
+   function StepToken({ token, section }) {
      // 1. Les chaînes de caractères représentent du texte brut
      if (typeof token === 'string') {
        return <span>{token}</span>;
      }
 
-     // 2. Les ingrédients et le matériel sont des objets sans champ 'type', identifiés par leur 'id'.
-     if (!token.type && token.id) {
-       const isCookware = !!cookwareRegistry[token.id];
-       
-       if (isCookware) {
+     // 2. tokenKind distingue un ingrédient d'un ustensile : aucun n'a de 'type',
+     //    et un même id peut désigner les deux (@poêle{1} et #poêle).
+     switch (tokenKind(token, section)) {
+       case 'cookware':
          return <span className="text-blue-600 font-bold">{token.id}</span>;
-       } else {
+       case 'ingredient':
          return <span className="text-green-600 font-bold">{token.id} ({token.qty}{token.unit})</span>;
-       }
-     }
-
-     // 3. Les autres jetons (minuteurs, températures) portent un discriminant 'type' explicite
-     switch (token.type) {
        case 'timer':
          return <span className="bg-yellow-100 px-1 rounded">{token.quantity?.value}{token.unit}</span>;
        case 'temperature':

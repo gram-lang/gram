@@ -1,4 +1,6 @@
 // @ts-check
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'astro/config';
 
@@ -72,6 +74,7 @@ export default defineConfig({
             '/en/docs', '/en/docs/',
             '/blog', '/blog/', '/blog/**', '/fr/blog', '/fr/blog/', '/fr/blog/**',
             '/changelog', '/changelog/', '/changelog/**', '/fr/changelog', '/fr/changelog/', '/fr/changelog/**',
+            '/tools', '/tools/', '/fr/tools', '/fr/tools/',
             '/support', '/support/', '/fr/support', '/fr/support/'
           ]
         })
@@ -269,6 +272,34 @@ export default defineConfig({
     }),
     mdx(),
     {
+      name: 'playground-demos',
+      hooks: {
+        'astro:server:setup': ({ server }) => {
+          server.middlewares.use((req, res, next) => {
+            const match = req.url?.match(/^\/examples\/demos\/([a-z0-9][a-z0-9-]{0,63})\.json(?:\?.*)?$/);
+            if (!match) return next();
+            /** @type {Map<string, string> | undefined} */
+            const registry = /** @type {any} */ (globalThis)[Symbol.for('gram.playground.demos')];
+            const json = registry?.get(match[1]);
+            if (!json) return next();
+            res.setHeader('Content-Type', 'application/json; charset=utf-8');
+            res.setHeader('Cache-Control', 'no-store');
+            res.end(json);
+          });
+        },
+        'astro:build:done': ({ dir }) => {
+          /** @type {Map<string, string> | undefined} */
+          const registry = /** @type {any} */ (globalThis)[Symbol.for('gram.playground.demos')];
+          if (!registry || registry.size === 0) return;
+          const outDir = join(fileURLToPath(dir), 'examples', 'demos');
+          mkdirSync(outDir, { recursive: true });
+          for (const [id, json] of registry.entries()) {
+            writeFileSync(join(outDir, `${id}.json`), json, 'utf-8');
+          }
+        }
+      }
+    },
+    {
       name: 'override-shiki-themes',
       hooks: {
         'astro:config:setup': ({ updateConfig }) => {
@@ -289,6 +320,16 @@ export default defineConfig({
   ],
   vite: {
     plugins: [yamlData()],
+    server: {
+      proxy: {
+        // Forward `/api/share` to a local `services/gram-share` instance during
+        // `astro dev` (falls back to `#v1=` when no local service is running).
+        '/api/share': {
+          target: process.env.GRAM_SHARE_TARGET || 'http://127.0.0.1:3000',
+          changeOrigin: true,
+        },
+      },
+    },
     resolve: {
       // The editor configurations of `editors/` (repo root), shown as-is on
       // the supported editors page: `import nvim from '@editors/neovim/gram.lua?raw'`.

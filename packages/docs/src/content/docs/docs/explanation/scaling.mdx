@@ -1,76 +1,37 @@
 ---
 title: "Deep dive: scaling"
-description: "How Gram's ScaleEngine resolves global, reverse, and baker's-percentage scaling for recipes."
+description: "How Gram scales recipes by factor, by target ingredient, across sums, ratios, baker's percentages, and modular imports."
 ---
 
-import { Steps, LinkCard, CardGrid } from '@astrojs/starlight/components';
+import { LinkCard, CardGrid } from '@astrojs/starlight/components';
 
-Scaling a recipe sounds like a single multiplication, but Gram supports three distinct mechanisms that all produce one number (a **scale factor**) and apply it consistently everywhere: the shopping list, every ingredient mention inside step text, and the recipe's `portions` metadata.
+Scaling a recipe produces a single **scale factor** and applies it consistently everywhere: the shopping list, every ingredient mention inside step text, and the recipe's `portions` metadata. Gram supports three mechanisms:
 
-1. **Global scaling**: a flat factor (`--scale 2`).
-2. **Reverse scaling**: a target quantity for one ingredient (`--scale flour=400g`), from which the factor is derived.
-3. **Baker's percentage**: not really "scaling" at all, but a *display* transform that shows every ingredient as a percentage of a reference ingredient's mass.
+1. **Global scaling**: a flat multiplier (`--scale 2`).
+2. **Target-quantity scaling**: a desired quantity for one ingredient (`--scale flour=400g`), from which Gram derives the factor for the rest of the recipe.
+3. **Baker's percentage**: a display transform rather than scaling, showing every ingredient as a percentage of a reference ingredient's mass.
 
-All three are resolved and applied through a small, centralized `ScaleEngine` in `@gram-lang/kitchen`, rather than each consumer (CLI, Playground) re-deriving its own rules.
+The CLI, VS Code preview, and Playground all apply the same rules and safeguards.
 
-## Why a dedicated engine
+## Target-quantity scaling and safeguards
 
-Reverse scaling looks simple (divide the target quantity by the ingredient's current quantity), but a naive implementation gets a surprising number of things wrong silently:
+Dividing a target quantity by the recipe's original quantity looks simple, but several cases would silently produce wrong numbers without explicit checks. Gram validates the target up front and reports a clear error instead of guessing:
 
-- Scaling against `flour=1kg` when the recipe is written in `500g` computes a factor of `0.002` instead of `2` if you don't reconcile units first.
-- Scaling against an ingredient marked fixed (`@=`, never scales) produces a factor that doesn't actually describe what happens to the recipe.
-- Scaling against a relative quantity (`@water{70% @&flour}`) is circular: its value is *derived* from another ingredient, so it can't also be the reference.
-- An ingredient split across two incompatible units in the same recipe only has a "primary" quantity in the aggregated shopping list, so deriving a factor from it silently ignores the rest.
+- **Unit reconciliation**: scaling against `flour=1kg` when the recipe calls for `500g` converts units first and computes a factor of `2` (never `0.002`). Bridging mass and volume (such as `flour=1L` against a recipe in `g`) works when a density is declared in the recipe's `densities:` frontmatter or found in the ingredient database; otherwise Gram rejects the mismatch and explains how to resolve it.
+- **Fixed ingredients**: an ingredient marked fixed (`@=`) or written as text (such as "a pinch") never scales, so it cannot define a scale factor for the recipe.
+- **Relative quantities**: an ingredient whose amount is derived from another (`@water{70% @&flour}`) is circular as a target. Scale the referenced ingredient (`flour`) instead.
+- **Nested and alternative ingredients**: an ingredient that only appears inside a composite (such as lemon zest inside `@lemon{2}`) cannot be targeted on its own (scale the parent composite instead). An option inside an alternative group (`@butter|@oil`) is also rejected as ambiguous.
+- **Incompatible units**: if the same ingredient appears in two incompatible units across the recipe (for example both grams and tablespoons without a density), its total cannot be reduced to one number and cannot serve as a scaling target.
 
-`resolveScaleFactor()` (exported from `@gram-lang/kitchen`) validates all of this up front and throws a specific, typed error instead of returning a wrong number. Every consumer (the CLI's `--scale` flag, the VS Code preview, and the Playground) calls the same function and gets the same guarantees.
+## Precision without drift
 
-## The request/resolution contract
+Re-scaling a recipe always starts from the untouched original quantities rather than multiplying an already-scaled result, so moving a portions slider back and forth never accumulates rounding drift.
 
-```ts
-type ScaleRequest =
-  | { type: 'factor'; value: number }
-  | { type: 'target'; id: string; qty: number; unit: string | null };
-
-function resolveScaleFactor(
-  compiled: CompilationResult | null,
-  request: ScaleRequest,
-  convertUnit?: (value: number, fromUnit: string, toUnit: string) => number | null,
-): { factor: number; resolvedFrom: 'factor' | 'target'; targetId?: string; unitConverted?: boolean };
-```
-
-- **Factor mode** just validates the number is positive and finite (`compiled` isn't even needed, so callers can validate a raw factor, e.g. from a Playground slider, without running a pipeline).
-- **Target mode** looks the ingredient up in `compiled.shopping_list`, runs it through the rejection rules below, reconciles units, and returns the derived factor.
-- **`convertUnit`** is optional and injected by the caller. `@gram-lang/kitchen` doesn't know about density, ingredient databases, or the `UNIT_CONVERSIONS` table at all: those live entirely in `@gram-lang/analyzer` (which needs them anyway for mass standardization). The engine only ever calls it as `convertUnit(value, fromUnit, toUnit)`; without one, only exact unit matches (after alias normalization, e.g. "gram" → "g") succeed.
-
-  `@gram-lang/analyzer`'s own `convertUnit(value, fromUnit, toUnit, density?)` takes an optional density (g/mL) as its 4th argument to bridge mass ↔ volume (e.g. `flour=1L` against a recipe in `g`); without one, it only converts within the same family (mass↔mass, volume↔volume), same as the bare table. The *caller* resolves that density once, via `resolveIngredientDensity(id, database, overrides)` (checking a recipe's frontmatter `densities:` override before the ingredient database), and binds it into a closure before handing it to `resolveScaleFactor`. The engine itself never sees an ingredient id, a database, or a density number, only a 3-argument function. The CLI and Playground both wire this up the same way.
-
-### Rejection rules (target mode)
-
-| Error code | Why it's rejected | What the message suggests |
-| :--- | :--- | :--- |
-| `INGREDIENT_NOT_FOUND` | No ingredient with that id in the shopping list | A "did you mean" suggestion against the recipe's real ingredient ids |
-| `NESTED_ONLY_TARGET` | Ingredient only exists inside a composite/sub-recipe's `usage[]`, never at top level | Scale the parent composite instead (its own total, e.g. "2 lemons", is itself a valid target) |
-| `ALTERNATIVE_TARGET` | The id is one option inside an alternative-ingredient group | Pick a different, unambiguous ingredient (the error lists the sibling options) |
-| `FIXED_INGREDIENT` | Marked `@=`, or a `TextQuantity` like "a pinch" (which is fixed by definition) | Never scales, so can't describe a scale factor either |
-| `RELATIVE_TARGET` | Quantity is formula-derived (`70% @&flour`) | Scale the *target* ingredient (`flour`) instead (see [Relative quantities](/docs/reference/syntax/relative-quantities)) |
-| `AMBIGUOUS_MULTI_UNIT` | Same ingredient appears in two incompatible units across the recipe | The shopping list total can't be reduced to one number |
-| `UNIT_MISMATCH` | Units belong to different physical families (mass vs. volume) and no density could be resolved | Add a density via `gram db enrich`, declare one in the recipe's `densities:` frontmatter, or match units |
-| `INVALID_FACTOR` | Non-positive, non-finite, zero-quantity reference, etc. | — |
-
-## Immutability
-
-`applyScale(result, factor)` (the function that multiplies every quantity) is a pure function: it `structuredClone`s the input before mutating anything, and returns a new `CompilationResult`. Two things fall out of that for free:
-
-- **No compounding.** Re-applying a different factor always starts from the same untouched original, so there's no risk of a factor being applied twice onto an already-scaled `portions` value.
-- **No shared-reference corruption.** `compile()` itself defensively clones the AST's `meta` object before handing it to the result, so scaling a compiled recipe never mutates the parser's AST, even when a caller (such as the Playground) caches the parsed AST and recompiles on slider ticks.
-
-A scaled quantity is stored with two decimals, but never fewer than two significant digits (`roundQuantity` in `@gram-lang/i18n`): `20 g` of salt written `0.02 kg` and divided by 10 is stored as `0.002 kg`, not `0`. How many digits a reader sees is the views' choice (`formatAmount`).
-
-The resulting `CompilationResult` carries an honest `scaleFactor` field (default `1`) recording how it relates to the unscaled original: interactive UIs (like the Playground or a custom portions slider) read it to compute a baseline, instead of relying on a hidden field.
+Very small scaled quantities keep at least two significant digits: `20 g` of salt written as `0.02 kg` and divided by 10 stays `0.002 kg` rather than rounding down to `0`.
 
 ## Scaling sums of quantities
 
-A [sum of quantities](/docs/reference/syntax/ingredients/#sums-of-quantities) scales term by term: `applyScale` multiplies each entry in `parts` and recomputes the total. The renderer preserves sums as written when unscaled, and recomposes scaled amounts into practical kitchen measures:
+A [sum of quantities](/docs/reference/syntax/ingredients/#sums-of-quantities) scales term by term. Unscaled sums stay exactly as written; once scaled, Gram recomposes them into practical kitchen measures:
 
 | Written | Scaled | Shown |
 | :--- | :--- | :--- |
@@ -82,63 +43,51 @@ A [sum of quantities](/docs/reference/syntax/ingredients/#sums-of-quantities) sc
 | `{1 kg + 200 g}` | × 2 | `2.4 kg` |
 | `{1 cup + 50 ml}` | × 2 | `2 cup + 100 ml` |
 
-- **US and imperial units** are recomposed only when needed into standard measuring fractions (`¼`, `⅓`, `½`, `⅔`, `¾` cup; `½` tbsp; `⅛`, `¼`, `½` tsp…), staying within the largest unit written and keeping spoons (`cup → tbsp → tsp`) separate from liquid measures (`gal → qt → pt → fl oz`).
+- **US and imperial units** recompose only when needed into standard measuring fractions (`¼`, `⅓`, `½`, `⅔`, `¾` cup; `½` tbsp; `⅛`, `¼`, `½` tsp…), staying within the largest unit written and keeping spoons (`cup → tbsp → tsp`) separate from liquid measures (`gal → qt → pt → fl oz`).
 - **Metric units** keep the largest unit written using decimals (`{800 g + 200 g}` renders as `1000 g`, not `1 kg`); only the shopping list promotes totals to buying units (`1500 g` → `1.5 kg`).
 - **Ranges** factor out the shared base and keep the spread on the final term.
 - **Mixed systems** (`cup` and `ml`) scale term by term.
 
-**Reverse scaling against a sum** (`--scale flour=500g`) uses the combined total when all terms belong to the same family; mixing a volume and a weight produces two shopping-list entries and raises `AMBIGUOUS_MULTI_UNIT`.
+Target-quantity scaling against a sum (`--scale flour=500g`) uses the combined total when all terms belong to the same unit family; mixing a volume and a weight produces two separate shopping-list entries and is rejected as ambiguous.
 
 ## Scaling ratios and proportional times
 
-A [ratio with units](/docs/reference/syntax/relative-quantities/#ratios-with-units) is never multiplied directly by the scale factor: `applyScale` scales the targets first, then re-runs `resolveRatios` from the original formula so `@eggs{1 / 100 g @&flour}` follows the scaled flour while a ratio pointing to a fixed target (`@=pepper{2 g}`) stays unchanged. The shopping list is rebuilt from the scaled sections so fixed and ratio-based uses merge just as they do at compile time.
+A [ratio with units](/docs/reference/syntax/relative-quantities/#ratios-with-units) is not multiplied blindly by the scale factor. Gram scales the target ingredients first, then recalculates every ratio from its original formula: `@eggs{1 / 100 g @&flour}` follows the scaled flour, while a ratio tied to a fixed ingredient (`@=pepper{2 g}`) stays unchanged. The shopping list is rebuilt from the scaled sections so fixed and ratio-based uses merge cleanly.
 
-When a [proportional time](/docs/reference/syntax/times/#proportional-times) changes (`~{15 min / 500 g @&roast}` for twice the roast), the schedule, task graph, `metrics`, and deprecated `timings` are recomputed by the same scheduling functions used by `compile()`, matching what the rescaled source would produce. Compiler warnings still reflect the unscaled source as written.
+When a [proportional time](/docs/reference/syntax/times/#proportional-times) changes (such as `~{15 min / 500 g @&roast}` for a roast twice as heavy), Gram recomputes the full schedule and cooking durations to match the rescaled recipe.
 
-## Baker's percentage validation
+## Baker's percentage
 
-Baker's percentage isn't scaling, but it shares the same "don't compute a wrong number silently" philosophy. `@gram-lang/analyzer` computes it as a `bakersPercentage` field per shopping-list item and per in-step ingredient mention; `@gram-lang/renderer` just displays that precomputed value without recomputing it.
+Baker's percentage displays every ingredient as a percentage of a reference ingredient's mass (marked with `@*`, or chosen with `--bakers-reference`).
 
-The reference ingredient (marked with `@*`, or forced via `--bakers-reference`) must be a physical anchor: if its own mass was itself derived from a relative quantity (`conversionMethod === 'relative'`), the analyzer refuses to use it as the 100% base (which would be circular) and emits an `INVALID_BAKERS_REFERENCE` warning on the result, leaving baker's math disabled for that run rather than showing percentages relative to a moving target.
+- **Physical anchor required**: the reference ingredient must have a physical mass of its own. If its amount is itself derived from a relative quantity, Gram refuses to use it as the 100% base (which would be circular) and reports a warning rather than showing percentages relative to a moving target.
+- **Missing reference**: if baker's math is requested without any `@*` anchor or matching `--bakers-reference`, Gram emits a warning and leaves percentages off.
+- **Consistent section totals**: when an ingredient is added in more than one step of the same section (such as sugar split across two steps), both its mass and its baker's percentage sum together (two `100 g` / `10%` additions appear as `200 g` / `20%`).
 
-If baker's math was requested (`--bakers-math` or `--bakers-reference`) but no `@*` modifier and no matching id were found at all, a `NO_BAKERS_REFERENCE` warning is emitted the same way (check `result.warnings` rather than a console log).
+## Scaling modular imports
 
-**Aggregation stays consistent with mass.** When the same ingredient is used more than once within a section (e.g. sugar added at two different steps), `@gram-lang/kitchen`'s `aggregateSectionIngredients` sums both `normalizedMass` and `bakersPercentage` across the repeated occurrences. Because percentage is linear in mass for a fixed reference, the two always agree (e.g. two 100g/10% occurrences aggregate to 200g/20%, never a mismatched 200g/10%). Every renderer (`@gram-lang/renderer`'s HTML, Markdown, and print formatters, plus the CLI's `gram cook` TUI) reads this same precomputed, already-aggregated value.
+When a recipe imports a sub-recipe via `@use` (such as `@use "./bases/crust.gram" as &crust`) and requests a specific weight (`&crust{300g}`):
 
-## Scaling modular imports (`@gram-lang/modules`)
-
-When a recipe imports an external base via `@use` (such as `@use "./bases/crust.gram" as &crust`), scaling follows a yield-based evaluation:
-
-1. **Yield measurement**: `@gram-lang/modules` pre-analyzes the sub-recipe to compute its total mass (`resolveYield`), recursively summing all contributing sections.
-2. **Ratio computation**: When the host recipe specifies a reference amount (e.g. `&crust{300g}` against a base that yields `400g`), `computeScaleFactor()` computes a factor of `300 / 400 = 0.75`.
-3. **AST pre-scaling**: The sub-recipe's AST is scaled (`scaleAst`) *before* being spliced into the host recipe. If multiple steps request different amounts of the same bound export, the requests are summed; if multiple exports are bound, the maximum ratio wins.
-
-## Consuming this from a new frontend
-
-<Steps>
-
-1. Compile normally (`compile()`, optionally `analyze()` if you want mass/baker's data).
-2. Build a `ScaleRequest` from user input (a raw number, or an id + quantity + unit).
-3. Call `resolveScaleFactor(compiled, request, convertUnit?)`. Catch `ScaleError` and switch on `.code` for UI-specific messaging (every error already carries a complete, user-facing `.message`).
-4. Call `applyScale(compiled, resolution.factor)` to get the scaled result. Keep the original `compiled` around if you need to re-scale later (e.g. a live slider); never re-scale an already-scaled result.
-</Steps>
+1. **Yield measurement**: Gram computes the sub-recipe's total mass by summing all contributing sections.
+2. **Ratio computation**: if the base yields `400 g` and the host recipe asks for `300 g`, Gram derives a factor of `300 / 400 = 0.75`.
+3. **Pre-scaling before composition**: the sub-recipe is scaled before its sections are merged into the host recipe. If multiple steps request amounts of the same imported base, those requests are summed; if multiple exports are bound from the same file, the largest ratio wins.
 
 ## Related resources
 
 <CardGrid>
   <LinkCard
     title="How to scale recipes"
-    description="Learn how to use relative quantities, anchor modifiers, and baker's math in daily cooking."
+    description="Use relative quantities, fixed items, and baker's math in daily cooking."
     href="/docs/how-to/scale-recipes/"
   />
   <LinkCard
     title="Relative quantities syntax"
-    description="Syntax specification for relative quantities (% @&flour) and fixed items."
+    description="Syntax specification for percentages (% @&flour), ratios, and fixed items."
     href="/docs/reference/syntax/relative-quantities/"
   />
   <LinkCard
     title="Kitchen API reference"
-    description="Explore resolveScaleFactor(), applyScale(), and compiler scaling options."
+    description="ScaleRequest, resolveScaleFactor(), applyScale(), ScaleError codes, and frontend integration."
     href="/docs/reference/api/kitchen/"
   />
 </CardGrid>

@@ -6,6 +6,7 @@ description: "Enrich compiled recipes with standardized mass, purchasing yield, 
 import GeneratedTable from '../../../../../components/GeneratedTable.astro';
 import { unitConversionsTable } from '../../../../../data/api-reference';
 import { LinkCard, CardGrid } from '@astrojs/starlight/components';
+import Since from '../../../../../components/Since.astro';
 
 Enriches a `CompilationResult` (from `@gram-lang/kitchen`) with physical properties (standardized mass, purchasing yield, nutrition estimates, and baker's percentages) by cross-referencing an ingredient database. This is the only stage in the pipeline that requires a database; parsing and compilation operate purely on any `.gram` source text without any external dependencies.
 
@@ -36,6 +37,51 @@ const { result: analyzed, missingIngredients } = analyze(compiled, myIngredientD
 
 `analyze()` is a pure function that never mutates its `result` argument. `AnalyzedCompilationResult` extends `CompilationResult`: same shape, plus per-usage `normalizedMass`, `conversionMethod`, `isEstimate`, `purchasingMass`, and `bakersPercentage` fields, along with a `metrics.nutrition` block. See [Data formats](/docs/reference/api/data-formats) for a fully annotated example.
 
+### Analyzed types
+
+<Since v="1.7.0" /> The fields `analyze()` adds are declared on the analyzer's own types, for mentions and for every entry of the shopping list:
+
+```typescript
+// ConversionMethod is exported by @gram-lang/kitchen
+type ConversionMethod =
+  | "physical" | "density" | "unit_weight" | "default"
+  | "explicit" | "estimate" | "relative";
+
+interface AnalyzedMentionFields {
+  normalizedMass?: number;          // grams
+  conversionMethod?: ConversionMethod;
+  isEstimate?: boolean;
+  purchasingMass?: number;          // grams bought, waste included
+  bakersPercentage?: number;
+}
+
+// One analyzed type per kind of mention, each exported:
+// AnalyzedIngredientUsage, AnalyzedCookwareUsage, AnalyzedReferenceUsage
+// and AnalyzedAlternativeGroup (the kitchen kind plus AnalyzedMentionFields)
+type AnalyzedUsage =
+  | AnalyzedIngredientUsage
+  | AnalyzedCookwareUsage
+  | AnalyzedReferenceUsage
+  | AnalyzedAlternativeGroup;
+type AnalyzedShoppingListItem = ShoppingListItem & AnalyzedMentionFields;
+type AnalyzedCompositeItem = CompositeItem & AnalyzedMentionFields & {
+  usage: Partial<AnalyzedUsage>[];
+};
+type AnalyzedShoppingEntry =
+  | AnalyzedUsage
+  | AnalyzedShoppingListItem
+  | AnalyzedCompositeItem;
+
+interface AnalyzedCompilationResult
+  extends Omit<CompilationResult, "sections" | "metrics"> {
+  sections: AnalyzedSection[];      // ingredients and cookware: AnalyzedUsage[]
+  shopping_list: AnalyzedShoppingEntry[];
+  metrics: CompilationResult["metrics"] & MassMetrics & { nutrition?: NutritionMetrics };
+}
+```
+
+Read these fields on the result of `analyze()`, through these types. Kitchen's `Usage`, `ShoppingListItem` and `CompositeItem` still declare them until 2.0.0, deprecated: `compile()` never sets them (see [`CompilationResult`](/docs/reference/api/kitchen#compilationresult)).
+
 ### `AnalyzerOptions`
 
 All enrichment flags default to enabled (via internal `!== false` checks): pass explicit `false` to opt out of a given enrichment pass.
@@ -50,6 +96,8 @@ All enrichment flags default to enabled (via internal `!== false` checks): pass 
 | `portions` | `number` | Overrides the recipe's own `portions:` frontmatter as the divisor for `metrics.nutrition.perPortion`. |
 | `lang` | `string` | Optional locale code (e.g. `'en'`, `'fr'`) for locale-scoped unit normalization and category sorting. |
 
+Invalid options throw a `TypeError` naming each key at fault: a flag that is not a boolean, a `bakersReference` or `lang` that is not a string, or a `portions` that is not a positive, finite number. Unknown keys are ignored.
+
 ## `validateIngredientDatabase`
 
 ```typescript
@@ -60,6 +108,8 @@ function validateIngredientDatabase(rawDb: unknown): {
 ```
 
 Validates entry-by-entry rather than all-or-nothing: one malformed ingredient does not prevent valid entries from loading. Pass `data` to the pipeline and surface `rejected` issues to the user (e.g. via `gram db validate`). See [Data formats](/docs/reference/api/data-formats) for the `IngredientData` YAML schema.
+
+<Since v="1.7.0" /> `validateIngredientDatabase` and the zod schemas it relies on (`IngredientDataSchema`, `NutritionSchema`, `AnalyzerOptionsSchema`) also live on the `@gram-lang/analyzer/schemas` subpath. The root export still re-exports them, but a bundle that only imports `analyze` no longer carries zod.
 
 ## Mass utilities
 
@@ -96,7 +146,7 @@ The default base conversion factors used by `standardizeMass` and `convertUnit` 
 
 ```typescript
 function calculateNutrition(
-  ingredients: AnalyzedUsage[],
+  ingredients: NutritionItem[],     // AnalyzedShoppingEntry, or a composite with its children
   database: Record<string, IngredientData>,
   portions?: number,
   massStatus?: 'precise' | 'estimated' | 'incomplete',
@@ -123,6 +173,15 @@ interface NutritionMetrics {
 Every basis is derived directly from unrounded raw sums and rounded independently, preventing compounding rounding discrepancies between the total and individual portions. The `basis` property represents the mass denominator used for the `per100g` calculation (see [Nutritional estimation](/docs/explanation/nutrition/) for details on why this distinction matters when no cooking loss is modelled).
 
 The list of tracked nutrients, their units, and their precision rules are defined in a single exported `NUTRIENTS` table, ensuring strict parity between `gram db enrich`, `gram db lint`, `gram db search`, editor hover hints, and all visual renderers.
+
+The `@gram-lang/analyzer/nutrients` subpath exports this table without the rest of the analyzer, for a browser bundle, along with the nutrition-label helpers that every view applies the same way:
+
+| Export | Rule |
+|---|---|
+| `saltFromSodium(sodiumMg)` | Salt in grams from sodium in milligrams (× 2.5), to two decimals. |
+| `kcalToKj(kcal)` | Kilojoules from kilocalories (× 4.184), rounded. |
+| `REFERENCE_INTAKES` | The reference intakes of an average adult (2000 kcal), from EU regulation 1169/2011, keyed by nutrient (`salt` in place of `sodium`). |
+| `referenceIntakePercent(key, value)` | A value as a whole percentage of its reference intake, or `undefined` when the nutrient has none (fibre, for example). |
 
 ## `diffRecipes`
 

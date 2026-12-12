@@ -36,6 +36,9 @@
       "_usageIds": [
         "1"
       ],
+      "usageIds": [
+        "1"
+      ],
       "qty": 300,
       "unit": "g",
       "normalizedMass": 300,
@@ -46,6 +49,9 @@
       "id": "butter",
       "name": "butter",
       "_usageIds": [
+        "2"
+      ],
+      "usageIds": [
         "2"
       ],
       "qty": 200,
@@ -63,6 +69,7 @@
         {
           "id": "flour",
           "_usageId": "1",
+          "usageId": "1",
           "qty": 300,
           "unit": "g",
           "conversionMethod": "physical",
@@ -72,6 +79,7 @@
         {
           "id": "butter",
           "_usageId": "2",
+          "usageId": "2",
           "qty": 200,
           "unit": "g",
           "conversionMethod": "physical",
@@ -88,21 +96,23 @@
             {
               "id": "flour",
               "_usageId": "1",
+              "usageId": "1",
               "qty": 300,
               "unit": "g",
-              "normalizedMass": 300,
               "conversionMethod": "physical",
-              "isEstimate": false
+              "isEstimate": false,
+              "normalizedMass": 300
             },
             "with ",
             {
               "id": "butter",
               "_usageId": "2",
+              "usageId": "2",
               "qty": 200,
               "unit": "g",
-              "normalizedMass": 200,
               "conversionMethod": "physical",
-              "isEstimate": false
+              "isEstimate": false,
+              "normalizedMass": 200
             },
             "for ",
             {
@@ -145,7 +155,8 @@
           "type": "reference",
           "id": "pate-petrissage",
           "name": "pate$petrissage",
-          "_usageId": "3"
+          "_usageId": "3",
+          "usageId": "3"
         }
       ],
       "cookware": [],
@@ -158,7 +169,8 @@
               "type": "reference",
               "id": "pate-petrissage",
               "name": "pate$petrissage",
-              "_usageId": "3"
+              "_usageId": "3",
+              "usageId": "3"
             },
             "for ",
             {
@@ -216,6 +228,7 @@
           "id": "pate",
           "name": "pate",
           "_usageId": "4",
+          "usageId": "4",
           "qty": 500,
           "unit": "g",
           "conversionMethod": "physical",
@@ -234,11 +247,12 @@
               "id": "pate",
               "name": "pate",
               "_usageId": "4",
+              "usageId": "4",
               "qty": 500,
               "unit": "g",
-              "normalizedMass": 500,
               "conversionMethod": "physical",
-              "isEstimate": false
+              "isEstimate": false,
+              "normalizedMass": 500
             },
             "."
           ],

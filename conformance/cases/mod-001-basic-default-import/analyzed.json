@@ -31,6 +31,9 @@
       "_usageIds": [
         "1"
       ],
+      "usageIds": [
+        "1"
+      ],
       "qty": 400,
       "unit": "g",
       "normalizedMass": 400,
@@ -41,6 +44,9 @@
       "id": "butter",
       "name": "butter",
       "_usageIds": [
+        "2"
+      ],
+      "usageIds": [
         "2"
       ],
       "qty": 100,
@@ -58,6 +64,7 @@
         {
           "id": "flour",
           "_usageId": "1",
+          "usageId": "1",
           "qty": 400,
           "unit": "g",
           "conversionMethod": "physical",
@@ -67,6 +74,7 @@
         {
           "id": "butter",
           "_usageId": "2",
+          "usageId": "2",
           "qty": 100,
           "unit": "g",
           "conversionMethod": "physical",
@@ -83,21 +91,23 @@
             {
               "id": "flour",
               "_usageId": "1",
+              "usageId": "1",
               "qty": 400,
               "unit": "g",
-              "normalizedMass": 400,
               "conversionMethod": "physical",
-              "isEstimate": false
+              "isEstimate": false,
+              "normalizedMass": 400
             },
             "with ",
             {
               "id": "butter",
               "_usageId": "2",
+              "usageId": "2",
               "qty": 100,
               "unit": "g",
-              "normalizedMass": 100,
               "conversionMethod": "physical",
-              "isEstimate": false
+              "isEstimate": false,
+              "normalizedMass": 100
             },
             "."
           ],
@@ -129,6 +139,7 @@
           "id": "pate",
           "name": "pate",
           "_usageId": "3",
+          "usageId": "3",
           "qty": 500,
           "unit": "g",
           "conversionMethod": "physical",
@@ -147,11 +158,12 @@
               "id": "pate",
               "name": "pate",
               "_usageId": "3",
+              "usageId": "3",
               "qty": 500,
               "unit": "g",
-              "normalizedMass": 500,
               "conversionMethod": "physical",
-              "isEstimate": false
+              "isEstimate": false,
+              "normalizedMass": 500
             },
             "."
           ],

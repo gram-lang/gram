@@ -21,7 +21,6 @@ const props = defineProps<{
 	collapsed?: boolean;
 }>();
 
-// biome-ignore lint/correctness/noUnusedVariables: emit is used in the <template> block below, which Biome's Vue support doesn't see.
 const emit = defineEmits<{
 	jump: [start: number, end: number, uri?: string];
 	"update:collapsed": [collapsed: boolean];
@@ -30,7 +29,6 @@ const emit = defineEmits<{
 
 // What the ingredient database answers: the ingredient is not in it, or it is
 // but lacks what the analysis needed. Each offers to show the database.
-// biome-ignore lint/correctness/noUnusedVariables: DATABASE_CODES is used in the <template> block below, which Biome's Vue support doesn't see.
 const DATABASE_CODES = new Set<string>([
 	WarningCode.MISSING_INGREDIENT,
 	WarningCode.MISSING_MACROS,
@@ -50,7 +48,6 @@ const isCollapsed = computed({
 	},
 });
 
-// biome-ignore lint/correctness/noUnusedVariables: toggle is used in the <template> block below, which Biome's Vue support doesn't see.
 function toggle() {
 	isCollapsed.value = !isCollapsed.value;
 }
@@ -105,7 +102,6 @@ const filteredItems = computed(() => {
 	);
 });
 
-// biome-ignore lint/correctness/noUnusedVariables: setFilter is used in the <template> block below, which Biome's Vue support doesn't see.
 function setFilter(filter: WarningSeverity | "all", e: Event) {
 	e.stopPropagation();
 	if (activeFilter.value === filter) {
@@ -116,7 +112,6 @@ function setFilter(filter: WarningSeverity | "all", e: Event) {
 	}
 }
 
-// biome-ignore lint/correctness/noUnusedVariables: overallSeverity is used in the <template> block below, which Biome's Vue support doesn't see.
 const overallSeverity = computed<WarningSeverity>(() => {
 	if (counts.value.error > 0) return "error";
 	if (counts.value.warning > 0) return "warning";

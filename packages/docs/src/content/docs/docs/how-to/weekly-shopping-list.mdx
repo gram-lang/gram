@@ -7,7 +7,7 @@ import { Steps, LinkCard, CardGrid } from '@astrojs/starlight/components';
 
 If you use Gram for meal prepping or batch cooking, you likely have multiple `.gram` files scattered in a directory.
 
-Generating a single, consolidated shopping list across multiple recipes is built right into the CLI. The `@gram-lang/kitchen` compiler combines ingredients across files, merging quantities whenever possible.
+Generating a single, consolidated shopping list across multiple recipes is built right into the CLI. Gram combines ingredients across files, merging quantities whenever possible.
 
 ## The `gram shop` command
 
@@ -21,9 +21,9 @@ gram shop "menus/week-1/*.gram"
 ### What happens during aggregation?
 
 <Steps>
-1. **ID matching**: The compiler groups all ingredients that share the same base ID (e.g., all instances of `@butter`).
-2. **Alias resolution**: If your database defines `unsalted butter` as an alias for `butter`, Gram merges `@unsalted butter{50g}` and `@butter{50g}` into a single `100g` entry, grouped internally under the canonical ID `butter`. The *displayed* name isn't forced to `butter` though: it comes from whichever recipe's own wording was processed first, enriched with the database's nicer name only when that recipe already used the exact canonical word itself. See [Shopping list aggregation](/docs/explanation/shopping-list-aggregation) for the full rule.
-3. **Unit normalization**: If one recipe uses `@milk{200ml}` and another uses `@milk{1 cup}`, the analyzer uses the database to normalize them (usually into grams, or whichever display unit you configured).
+1. **ID matching**: Gram groups all ingredients that share the same base name (e.g., all instances of `@butter`).
+2. **Alias resolution**: If your database defines `unsalted butter` as an alias for `butter`, Gram merges `@unsalted butter{50g}` and `@butter{50g}` into a single `100g` entry while keeping your recipe's wording (see [Shopping list aggregation](/docs/explanation/shopping-list-aggregation)).
+3. **Unit normalization**: If one recipe uses `@milk{200ml}` and another uses `@milk{1 cup}`, Gram uses your database to normalize them (usually into grams).
 4. **Categorization**: The final list is sorted by culinary categories (e.g., *Dairy*, *Produce*, *Pantry*) based on your `ingredients.yaml` data, making it easy to navigate a supermarket.
 </Steps>
 
@@ -53,7 +53,7 @@ gram shop "menus/*.gram" --format md --output shopping-list.md
 gram shop "menus/*.gram" --format json --output shopping-list.json
 ```
 
-Alongside the formatted `qty` string, `--format json` exports numeric fields (`amount`, `unit`, `range`, `parts`) so scripts and apps can sort, sum, or compare quantities without parsing text. See the [CLI reference](/docs/reference/tooling/cli/#gram-shop-pattern) for the full schema.
+With `--format json`, each entry includes structured numeric quantities alongside the formatted text so scripts and apps can sort or sum items without parsing text. See the [CLI reference](/docs/reference/tooling/cli/#gram-shop-pattern) for the full schema.
 
 ## Related resources
 

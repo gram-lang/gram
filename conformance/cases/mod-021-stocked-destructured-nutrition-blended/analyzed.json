@@ -26,6 +26,9 @@
       "_usageIds": [
         "1"
       ],
+      "usageIds": [
+        "1"
+      ],
       "qty": 100,
       "unit": "g",
       "normalizedMass": 100,
@@ -36,6 +39,9 @@
       "id": "jaunes",
       "name": "Oeufs",
       "_usageIds": [
+        "2"
+      ],
+      "usageIds": [
         "2"
       ],
       "qty": 50,
@@ -55,6 +61,7 @@
           "id": "blancs",
           "name": "blancs",
           "_usageId": "1",
+          "usageId": "1",
           "qty": 100,
           "unit": "g",
           "conversionMethod": "physical",
@@ -66,6 +73,7 @@
           "id": "jaunes",
           "name": "jaunes",
           "_usageId": "2",
+          "usageId": "2",
           "qty": 50,
           "unit": "g",
           "conversionMethod": "physical",
@@ -84,11 +92,12 @@
               "id": "blancs",
               "name": "blancs",
               "_usageId": "1",
+              "usageId": "1",
               "qty": 100,
               "unit": "g",
-              "normalizedMass": 100,
               "conversionMethod": "physical",
-              "isEstimate": false
+              "isEstimate": false,
+              "normalizedMass": 100
             },
             "and ",
             {
@@ -96,11 +105,12 @@
               "id": "jaunes",
               "name": "jaunes",
               "_usageId": "2",
+              "usageId": "2",
               "qty": 50,
               "unit": "g",
-              "normalizedMass": 50,
               "conversionMethod": "physical",
-              "isEstimate": false
+              "isEstimate": false,
+              "normalizedMass": 50
             },
             "."
           ],

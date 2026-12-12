@@ -182,6 +182,7 @@ exports[`Compiler Snapshots should compile with_warnings.gram correctly 1`] = `
           "id": "ghost-step",
           "name": "ghost_step",
           "type": "reference",
+          "usageId": "1",
         },
         {
           "_usageId": "2",
@@ -191,6 +192,7 @@ exports[`Compiler Snapshots should compile with_warnings.gram correctly 1`] = `
           ],
           "qty": 10,
           "unit": "g",
+          "usageId": "2",
         },
         {
           "_usageId": "3",
@@ -201,6 +203,7 @@ exports[`Compiler Snapshots should compile with_warnings.gram correctly 1`] = `
           ],
           "qty": 10,
           "unit": "g",
+          "usageId": "3",
         },
         {
           "_usageId": "4",
@@ -224,6 +227,7 @@ exports[`Compiler Snapshots should compile with_warnings.gram correctly 1`] = `
             "target": "flour",
             "type": "RelativeQuantity",
           },
+          "usageId": "4",
         },
         {
           "_usageId": "5",
@@ -248,6 +252,7 @@ exports[`Compiler Snapshots should compile with_warnings.gram correctly 1`] = `
             "target": "salt",
             "type": "RelativeQuantity",
           },
+          "usageId": "5",
         },
       ],
       "intermediate_preparation": "dup",
@@ -260,6 +265,7 @@ exports[`Compiler Snapshots should compile with_warnings.gram correctly 1`] = `
               "id": "ghost-step",
               "name": "ghost_step",
               "type": "reference",
+              "usageId": "1",
             },
           ],
           "timings": {
@@ -280,6 +286,7 @@ exports[`Compiler Snapshots should compile with_warnings.gram correctly 1`] = `
               ],
               "qty": 10,
               "unit": "g",
+              "usageId": "2",
             },
           ],
           "timings": {
@@ -301,6 +308,7 @@ exports[`Compiler Snapshots should compile with_warnings.gram correctly 1`] = `
               ],
               "qty": 10,
               "unit": "g",
+              "usageId": "3",
             },
           ],
           "timings": {
@@ -335,6 +343,7 @@ exports[`Compiler Snapshots should compile with_warnings.gram correctly 1`] = `
                 "target": "flour",
                 "type": "RelativeQuantity",
               },
+              "usageId": "4",
             },
           ],
           "timings": {
@@ -370,6 +379,7 @@ exports[`Compiler Snapshots should compile with_warnings.gram correctly 1`] = `
                 "target": "salt",
                 "type": "RelativeQuantity",
               },
+              "usageId": "5",
             },
           ],
           "timings": {
@@ -449,6 +459,9 @@ exports[`Compiler Snapshots should compile with_warnings.gram correctly 1`] = `
       "name": "ghost_var",
       "qty": 10,
       "unit": "g",
+      "usageIds": [
+        "2",
+      ],
     },
     {
       "_usageIds": [
@@ -462,6 +475,9 @@ exports[`Compiler Snapshots should compile with_warnings.gram correctly 1`] = `
       "name": "absurd",
       "qty": 10,
       "unit": "g",
+      "usageIds": [
+        "3",
+      ],
     },
     {
       "_usageIds": [
@@ -470,6 +486,9 @@ exports[`Compiler Snapshots should compile with_warnings.gram correctly 1`] = `
       "id": "sugar",
       "name": "sugar",
       "relative": true,
+      "usageIds": [
+        "4",
+      ],
       "variable_entries": [
         "(50% of flour ❓)",
       ],
@@ -481,6 +500,9 @@ exports[`Compiler Snapshots should compile with_warnings.gram correctly 1`] = `
       "id": "salt",
       "name": "salt",
       "relative": true,
+      "usageIds": [
+        "5",
+      ],
       "variable_entries": [
         "(10% of salt ❓)",
       ],
@@ -728,6 +750,7 @@ exports[`Compiler Snapshots should compile simple_recipe.gram correctly 1`] = `
       "_usageId": "1",
       "fixed": false,
       "id": "bowl",
+      "usageId": "1",
     },
     {
       "id": "alternative",
@@ -738,11 +761,13 @@ exports[`Compiler Snapshots should compile simple_recipe.gram correctly 1`] = `
           "id": "frying-pan",
           "preparation": "25cm",
           "qty": 2,
+          "usageId": "14",
         },
         {
           "_usageId": "15",
           "fixed": false,
           "id": "griddle",
+          "usageId": "15",
         },
       ],
       "type": "alternative",
@@ -1042,6 +1067,7 @@ exports[`Compiler Snapshots should compile simple_recipe.gram correctly 1`] = `
           "_usageId": "1",
           "fixed": false,
           "id": "bowl",
+          "usageId": "1",
         },
       ],
       "ingredients": [
@@ -1053,6 +1079,7 @@ exports[`Compiler Snapshots should compile simple_recipe.gram correctly 1`] = `
           ],
           "qty": 250,
           "unit": "g",
+          "usageId": "2",
         },
         {
           "_usageId": "3",
@@ -1062,6 +1089,7 @@ exports[`Compiler Snapshots should compile simple_recipe.gram correctly 1`] = `
           },
           "id": "egg-yolks",
           "qty": 2,
+          "usageId": "3",
         },
         {
           "_usageId": "4",
@@ -1075,6 +1103,7 @@ exports[`Compiler Snapshots should compile simple_recipe.gram correctly 1`] = `
             "type": "range",
             "value": 1.5,
           },
+          "usageId": "4",
         },
         {
           "_usageId": "5",
@@ -1098,6 +1127,7 @@ exports[`Compiler Snapshots should compile simple_recipe.gram correctly 1`] = `
             "target": "flour",
             "type": "RelativeQuantity",
           },
+          "usageId": "5",
         },
         {
           "_usageId": "7",
@@ -1105,6 +1135,7 @@ exports[`Compiler Snapshots should compile simple_recipe.gram correctly 1`] = `
           "preparation": "melted",
           "qty": 30,
           "unit": "g",
+          "usageId": "7",
         },
         {
           "id": "alternative",
@@ -1114,6 +1145,7 @@ exports[`Compiler Snapshots should compile simple_recipe.gram correctly 1`] = `
               "id": "vanilla-extract",
               "qty": 1,
               "unit": "tsp",
+              "usageId": "8",
             },
             {
               "_usageId": "9",
@@ -1126,6 +1158,7 @@ exports[`Compiler Snapshots should compile simple_recipe.gram correctly 1`] = `
                 "value": 0.5,
               },
               "unit": "tsp",
+              "usageId": "9",
             },
           ],
           "type": "alternative",
@@ -1134,6 +1167,7 @@ exports[`Compiler Snapshots should compile simple_recipe.gram correctly 1`] = `
           "_usageId": "10",
           "alias": "vinegar",
           "id": "apple-cider-vinegar",
+          "usageId": "10",
         },
         {
           "_usageId": "11",
@@ -1143,6 +1177,7 @@ exports[`Compiler Snapshots should compile simple_recipe.gram correctly 1`] = `
           ],
           "qty": 1,
           "unit": "pinch",
+          "usageId": "11",
         },
         {
           "_usageId": "12",
@@ -1152,6 +1187,7 @@ exports[`Compiler Snapshots should compile simple_recipe.gram correctly 1`] = `
           ],
           "qty": 1,
           "unit": "tbsp",
+          "usageId": "12",
         },
       ],
       "intermediate_preparation": "batter",
@@ -1186,6 +1222,7 @@ exports[`Compiler Snapshots should compile simple_recipe.gram correctly 1`] = `
               "_usageId": "1",
               "fixed": false,
               "id": "bowl",
+              "usageId": "1",
             },
             ", mix the ",
             {
@@ -1196,6 +1233,7 @@ exports[`Compiler Snapshots should compile simple_recipe.gram correctly 1`] = `
               ],
               "qty": 250,
               "unit": "g",
+              "usageId": "2",
             },
             "with the ",
             {
@@ -1206,6 +1244,7 @@ exports[`Compiler Snapshots should compile simple_recipe.gram correctly 1`] = `
               },
               "id": "egg-yolks",
               "qty": 2,
+              "usageId": "3",
             },
             "and the ",
             {
@@ -1220,6 +1259,7 @@ exports[`Compiler Snapshots should compile simple_recipe.gram correctly 1`] = `
                 "type": "range",
                 "value": 1.5,
               },
+              "usageId": "4",
             },
             ". ",
             {
@@ -1262,6 +1302,7 @@ exports[`Compiler Snapshots should compile simple_recipe.gram correctly 1`] = `
                 "target": "flour",
                 "type": "RelativeQuantity",
               },
+              "usageId": "5",
             },
             "into the ",
             {
@@ -1269,6 +1310,7 @@ exports[`Compiler Snapshots should compile simple_recipe.gram correctly 1`] = `
               "id": "mixture",
               "name": "mixture",
               "type": "reference",
+              "usageId": "6",
             },
             ". ",
             {
@@ -1294,6 +1336,7 @@ exports[`Compiler Snapshots should compile simple_recipe.gram correctly 1`] = `
               "preparation": "melted",
               "qty": 30,
               "unit": "g",
+              "usageId": "7",
             },
             ", the ",
             {
@@ -1304,6 +1347,7 @@ exports[`Compiler Snapshots should compile simple_recipe.gram correctly 1`] = `
                   "id": "vanilla-extract",
                   "qty": 1,
                   "unit": "tsp",
+                  "usageId": "8",
                 },
                 {
                   "_usageId": "9",
@@ -1316,6 +1360,7 @@ exports[`Compiler Snapshots should compile simple_recipe.gram correctly 1`] = `
                     "value": 0.5,
                   },
                   "unit": "tsp",
+                  "usageId": "9",
                 },
               ],
               "type": "alternative",
@@ -1325,6 +1370,7 @@ exports[`Compiler Snapshots should compile simple_recipe.gram correctly 1`] = `
               "_usageId": "10",
               "alias": "vinegar",
               "id": "apple-cider-vinegar",
+              "usageId": "10",
             },
             ", a ",
             {
@@ -1335,6 +1381,7 @@ exports[`Compiler Snapshots should compile simple_recipe.gram correctly 1`] = `
               ],
               "qty": 1,
               "unit": "pinch",
+              "usageId": "11",
             },
             "and ",
             {
@@ -1345,6 +1392,7 @@ exports[`Compiler Snapshots should compile simple_recipe.gram correctly 1`] = `
               ],
               "qty": 1,
               "unit": "tbsp",
+              "usageId": "12",
             },
             ".",
           ],
@@ -1394,11 +1442,13 @@ exports[`Compiler Snapshots should compile simple_recipe.gram correctly 1`] = `
               "id": "frying-pan",
               "preparation": "25cm",
               "qty": 2,
+              "usageId": "14",
             },
             {
               "_usageId": "15",
               "fixed": false,
               "id": "griddle",
+              "usageId": "15",
             },
           ],
           "type": "alternative",
@@ -1410,6 +1460,7 @@ exports[`Compiler Snapshots should compile simple_recipe.gram correctly 1`] = `
           "id": "batter",
           "name": "batter",
           "type": "reference",
+          "usageId": "13",
         },
         {
           "_usageId": "16",
@@ -1419,6 +1470,7 @@ exports[`Compiler Snapshots should compile simple_recipe.gram correctly 1`] = `
           ],
           "qty": 10,
           "unit": "g",
+          "usageId": "16",
         },
       ],
       "steps": [
@@ -1437,6 +1489,7 @@ exports[`Compiler Snapshots should compile simple_recipe.gram correctly 1`] = `
               "id": "batter",
               "name": "batter",
               "type": "reference",
+              "usageId": "13",
             },
             "in a ",
             {
@@ -1448,11 +1501,13 @@ exports[`Compiler Snapshots should compile simple_recipe.gram correctly 1`] = `
                   "id": "frying-pan",
                   "preparation": "25cm",
                   "qty": 2,
+                  "usageId": "14",
                 },
                 {
                   "_usageId": "15",
                   "fixed": false,
                   "id": "griddle",
+                  "usageId": "15",
                 },
               ],
               "type": "alternative",
@@ -1466,6 +1521,7 @@ exports[`Compiler Snapshots should compile simple_recipe.gram correctly 1`] = `
               ],
               "qty": 10,
               "unit": "g",
+              "usageId": "16",
             },
             "over ",
             {
@@ -1510,6 +1566,9 @@ exports[`Compiler Snapshots should compile simple_recipe.gram correctly 1`] = `
       "name": "flour",
       "qty": 250,
       "unit": "g",
+      "usageIds": [
+        "2",
+      ],
     },
     {
       "_usageIds": [
@@ -1518,6 +1577,9 @@ exports[`Compiler Snapshots should compile simple_recipe.gram correctly 1`] = `
       "id": "milk",
       "name": "milk",
       "relative": true,
+      "usageIds": [
+        "5",
+      ],
       "variable_entries": [
         "200% of flour",
       ],
@@ -1534,6 +1596,10 @@ exports[`Compiler Snapshots should compile simple_recipe.gram correctly 1`] = `
       "name": "butter",
       "qty": 40,
       "unit": "g",
+      "usageIds": [
+        "7",
+        "16",
+      ],
     },
     {
       "_usageIds": [
@@ -1541,6 +1607,9 @@ exports[`Compiler Snapshots should compile simple_recipe.gram correctly 1`] = `
       ],
       "id": "apple-cider-vinegar",
       "name": "apple cider vinegar",
+      "usageIds": [
+        "10",
+      ],
     },
     {
       "_usageIds": [
@@ -1553,6 +1622,9 @@ exports[`Compiler Snapshots should compile simple_recipe.gram correctly 1`] = `
       "name": "secret ingredient",
       "qty": 1,
       "unit": "pinch",
+      "usageIds": [
+        "11",
+      ],
     },
     {
       "_usageIds": [
@@ -1565,6 +1637,9 @@ exports[`Compiler Snapshots should compile simple_recipe.gram correctly 1`] = `
       "name": "orange blossom water",
       "qty": 1,
       "unit": "tbsp",
+      "usageIds": [
+        "12",
+      ],
     },
     {
       "id": "eggs",
@@ -1591,6 +1666,7 @@ exports[`Compiler Snapshots should compile simple_recipe.gram correctly 1`] = `
           "id": "vanilla-extract",
           "qty": 1,
           "unit": "tsp",
+          "usageId": "8",
         },
         {
           "_usageId": "9",
@@ -1603,6 +1679,7 @@ exports[`Compiler Snapshots should compile simple_recipe.gram correctly 1`] = `
             "value": 0.5,
           },
           "unit": "tsp",
+          "usageId": "9",
         },
       ],
       "type": "alternative",

@@ -1,15 +1,11 @@
 <script setup lang="ts">
 import { computed } from "vue";
-// biome-ignore lint/correctness/noUnusedImports: OptionsSection is used as a component in the <template> block below
 import OptionsSection from "./OptionsSection.vue";
-// biome-ignore lint/correctness/noUnusedImports: PlaygroundTooltip is used in the <template> block below
 import PlaygroundTooltip from "./PlaygroundTooltip.vue";
-// biome-ignore lint/correctness/noUnusedImports: used as a component in the template block below
 import GramSelect from "./GramSelect.vue";
 import {
 	bakersBadgeTitle,
 	isBakersModified,
-	// biome-ignore lint/correctness/noUnusedImports: used in the <template> block below, which Biome's Vue support doesn't see.
 	resetBakers,
 } from "./optionSections";
 import type { ShoppingItem } from "./scaleSection";
@@ -30,25 +26,20 @@ const emit = defineEmits<{
 
 const { t } = useI18n();
 
-// biome-ignore lint/correctness/noUnusedVariables: modified is used in the <template> block below, which Biome's Vue support doesn't see.
 const modified = computed(() => isBakersModified(props.options));
-// biome-ignore lint/correctness/noUnusedVariables: badgeTitle is used in the <template> block below, which Biome's Vue support doesn't see.
 const badgeTitle = computed(() => bakersBadgeTitle(props.options, t.value));
 
-// biome-ignore lint/correctness/noUnusedVariables: bakersMath is used in the <template> block below, which Biome's Vue support doesn't see.
 const bakersMath = computed({
 	get: () => props.options.bakersMath,
 	set: (val) => emit("update:options", { ...props.options, bakersMath: val }),
 });
 
-// biome-ignore lint/correctness/noUnusedVariables: bakersMathOnly is used in the <template> block below, which Biome's Vue support doesn't see.
 const bakersMathOnly = computed({
 	get: () => props.options.bakersMathOnly,
 	set: (val) =>
 		emit("update:options", { ...props.options, bakersMathOnly: val }),
 });
 
-// biome-ignore lint/correctness/noUnusedVariables: bakersReference is used in the <template> block below, which Biome's Vue support doesn't see.
 const bakersReference = computed({
 	get: () => props.options.bakersReference || "",
 	set: (val) =>

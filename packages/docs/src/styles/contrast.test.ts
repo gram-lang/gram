@@ -93,6 +93,11 @@ const PAIRS: [string, string, string][] = [
 		"--gram-code-chrome",
 	],
 	["strong text of the renderer's views", "--vp-c-text-1", "--vp-c-bg"],
+	// MermaidLoader.astro maps these tokens onto Mermaid's theme variables.
+	["diagram node text", "--sl-color-white", "--sl-color-accent-low"],
+	["diagram secondary node text", "--sl-color-white", "--sl-color-gray-5"],
+	["diagram cluster text", "--sl-color-white", "--sl-color-gray-7"],
+	["diagram edge labels", "--sl-color-text", "--sl-color-bg-nav"],
 ];
 
 // Pairs known to fail, each tied to an issue. `test.failing` turns red once

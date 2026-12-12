@@ -7,6 +7,8 @@ import type {
 	StepToken,
 	Usage,
 } from "./types";
+import { isUsage, type TokenKindContext, tokenKind } from "./token-kind";
+import { usageIdOf } from "./usage-id";
 import { slugify } from "./utils";
 
 // Internal: not re-exported by index.ts. The public entry points are
@@ -17,12 +19,13 @@ import { slugify } from "./utils";
 // ingredient reference in the compiled output is (shopping list, section lists).
 const countPrep = (
 	item: StepToken | undefined,
-): { duration: number; id?: string; usageId?: string } => {
+): { duration: number; id?: string; usage?: Usage } => {
 	let localTime = 0;
 	if (!item || typeof item === "string") return { duration: 0 };
 
-	let itemId = "id" in item ? item.id : undefined;
-	let usageId = "_usageId" in item ? item._usageId : undefined;
+	if (!isUsage(item)) return { duration: 0 };
+	let itemId: string | undefined = item.id;
+	let usage: Usage | undefined = item;
 
 	const options = "options" in item ? item.options : undefined;
 	if (options && Array.isArray(options)) {
@@ -33,17 +36,11 @@ const countPrep = (
 			if (res.duration > maxOpt) {
 				maxOpt = res.duration;
 				if (res.id) itemId = res.id;
-				usageId = res.usageId;
+				usage = res.usage;
 			}
 		});
 		localTime += maxOpt;
-	} else if (
-		!item.type &&
-		"id" in item &&
-		item.id &&
-		"preparation" in item &&
-		item.preparation
-	) {
+	} else if (item.type === undefined && item.id && item.preparation) {
 		// createCleanUsage never sets `.type` on a plain ingredient, so an
 		// `item.type === "ingredient"` check would always be dead — this is
 		// the only branch that ever actually adds the 2min preparation
@@ -51,43 +48,32 @@ const countPrep = (
 		localTime += 2;
 	}
 
-	return { duration: localTime, id: itemId, usageId };
-};
-
-// The `_usageId`s of a section's usages, options of alternatives included.
-// An ingredient and a piece of cookware read the same in a step's text (`#moule`
-// and `@moule` are both `{ id: "moule" }`); the section's `ingredients` and
-// `cookware` lists, whose entries share those `_usageId`s, tell them apart.
-const usageIdsOf = (usages: Usage[], out = new Set<string>()): Set<string> => {
-	for (const u of usages) {
-		if (u._usageId) out.add(u._usageId);
-		if (Array.isArray(u.options)) usageIdsOf(u.options as Usage[], out);
-	}
-	return out;
+	return { duration: localTime, id: itemId, usage };
 };
 
 // Ids a usage touches: itself, every option of an alternative, and the parent
 // of a composite (resolved through the same slugify the registry uses).
-// Usages listed in `skip` (by `_usageId`) are left out. The group of an
+// With `skipCookwareOf`, cookware mentions are left out. The group of an
 // alternative (`a|b`) carries a generic id of its own, which is no registry
 // entry: only its options count.
 const collectUsageIds = (
 	usage: Usage | StepToken,
 	out: Set<string>,
-	skip?: Set<string>,
+	skipCookwareOf?: TokenKindContext,
 ): void => {
-	if (!usage || typeof usage === "string" || !("id" in usage)) return;
-	if ("_usageId" in usage && usage._usageId && skip?.has(usage._usageId)) {
+	if (!isUsage(usage)) return;
+	// An ingredient and a piece of cookware read the same in a step's text
+	// (`#moule` and `@moule` are both `{ id: "moule" }`): tokenKind tells
+	// them apart through the section.
+	if (skipCookwareOf && tokenKind(usage, skipCookwareOf) === "cookware") {
 		return;
 	}
-	const isAlternative = "options" in usage && Array.isArray(usage.options);
-	if (usage.id && !isAlternative) out.add(usage.id);
-	if ("composite" in usage && usage.composite?.parent) {
-		out.add(slugify(usage.composite.parent));
+	if (usage.type === "alternative") {
+		for (const opt of usage.options) collectUsageIds(opt, out, skipCookwareOf);
+		return;
 	}
-	if ("options" in usage && Array.isArray(usage.options)) {
-		for (const opt of usage.options) collectUsageIds(opt, out, skip);
-	}
+	if (usage.id) out.add(usage.id);
+	if (usage.composite?.parent) out.add(slugify(usage.composite.parent));
 };
 
 /**
@@ -136,21 +122,19 @@ export function analyzeMiseEnPlace(
 		for (const step of sec.steps) {
 			if (step.type !== "step") continue;
 			for (const token of step.content) {
-				if (typeof token !== "string" && "type" in token) {
-					if (token.type === "declaration") markProducer(token.id, idx);
-				}
+				if (typeof token !== "string" && token.type === "declaration")
+					markProducer(token.id, idx);
 			}
 		}
 	});
 
 	sections.forEach((sec, idx) => {
-		const cookwareUsages = usageIdsOf(sec.cookware);
 		const touched = new Set<string>();
 		for (const u of sec.ingredients) collectUsageIds(u, touched);
 		for (const step of sec.steps) {
 			if (step.type === "step") {
 				for (const c of step.content) {
-					collectUsageIds(c, touched, cookwareUsages);
+					collectUsageIds(c, touched, sec);
 				}
 			}
 		}
@@ -222,7 +206,6 @@ export function analyzeMiseEnPlace(
 			});
 		}
 
-		const cookwareUsages = usageIdsOf(sec.cookware);
 		const prepared = new Map<
 			string,
 			{ type: "ingredient" | "cookware"; id: string; duration: number }
@@ -237,8 +220,8 @@ export function analyzeMiseEnPlace(
 				// fallback for a usage without an id, and an ingredient and a
 				// piece of cookware sharing a name stay two separate entries.
 				const type =
-					prep.usageId !== undefined
-						? cookwareUsages.has(prep.usageId)
+					prep.usage && usageIdOf(prep.usage) !== undefined
+						? tokenKind(prep.usage, sec) === "cookware"
 							? "cookware"
 							: "ingredient"
 						: !registry.ingredients.has(prep.id) &&

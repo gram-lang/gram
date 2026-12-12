@@ -15,6 +15,7 @@
           "id": "blanc",
           "name": "blanc",
           "_usageId": "1",
+          "usageId": "1",
           "qty": 1
         }
       ],
@@ -29,6 +30,7 @@
               "id": "blanc",
               "name": "blanc",
               "_usageId": "1",
+              "usageId": "1",
               "qty": 1
             },
             "."

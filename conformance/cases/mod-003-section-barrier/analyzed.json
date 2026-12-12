@@ -27,6 +27,10 @@
         "1",
         "3"
       ],
+      "usageIds": [
+        "1",
+        "3"
+      ],
       "qty": 750,
       "unit": "g",
       "normalizedMass": 750,
@@ -37,6 +41,9 @@
       "id": "eau",
       "name": "eau",
       "_usageIds": [
+        "2"
+      ],
+      "usageIds": [
         "2"
       ],
       "relative": true,
@@ -54,6 +61,7 @@
         {
           "id": "farine",
           "_usageId": "1",
+          "usageId": "1",
           "qty": 250,
           "unit": "g",
           "conversionMethod": "physical",
@@ -63,6 +71,7 @@
         {
           "id": "eau",
           "_usageId": "2",
+          "usageId": "2",
           "qty": {
             "type": "single",
             "value": 175
@@ -90,11 +99,12 @@
             {
               "id": "farine",
               "_usageId": "1",
+              "usageId": "1",
               "qty": 250,
               "unit": "g",
-              "normalizedMass": 250,
               "conversionMethod": "physical",
-              "isEstimate": false
+              "isEstimate": false,
+              "normalizedMass": 250
             },
             "."
           ],
@@ -110,6 +120,7 @@
             {
               "id": "eau",
               "_usageId": "2",
+              "usageId": "2",
               "qty": {
                 "type": "single",
                 "value": 175
@@ -154,6 +165,7 @@
         {
           "id": "farine",
           "_usageId": "3",
+          "usageId": "3",
           "qty": 500,
           "unit": "g",
           "conversionMethod": "physical",
@@ -165,6 +177,7 @@
           "id": "pate",
           "name": "pate",
           "_usageId": "4",
+          "usageId": "4",
           "qty": 1
         }
       ],
@@ -176,11 +189,12 @@
             {
               "id": "farine",
               "_usageId": "3",
+              "usageId": "3",
               "qty": 500,
               "unit": "g",
-              "normalizedMass": 500,
               "conversionMethod": "physical",
-              "isEstimate": false
+              "isEstimate": false,
+              "normalizedMass": 500
             },
             "for something else."
           ],
@@ -199,6 +213,7 @@
               "id": "pate",
               "name": "pate",
               "_usageId": "4",
+              "usageId": "4",
               "qty": 1
             },
             "."

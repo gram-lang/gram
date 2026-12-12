@@ -31,6 +31,9 @@
       "_usageIds": [
         "1"
       ],
+      "usageIds": [
+        "1"
+      ],
       "qty": 100,
       "unit": "g"
     },
@@ -38,6 +41,9 @@
       "id": "water",
       "name": "water",
       "_usageIds": [
+        "2"
+      ],
+      "usageIds": [
         "2"
       ],
       "qty": 100,
@@ -52,12 +58,14 @@
         {
           "id": "flour",
           "_usageId": "1",
+          "usageId": "1",
           "qty": 100,
           "unit": "g"
         },
         {
           "id": "water",
           "_usageId": "2",
+          "usageId": "2",
           "qty": 100,
           "unit": "g"
         }
@@ -71,6 +79,7 @@
             {
               "id": "flour",
               "_usageId": "1",
+              "usageId": "1",
               "qty": 100,
               "unit": "g"
             },
@@ -78,6 +87,7 @@
             {
               "id": "water",
               "_usageId": "2",
+              "usageId": "2",
               "qty": 100,
               "unit": "g"
             },
@@ -132,6 +142,7 @@
           "id": "levain",
           "name": "levain",
           "_usageId": "3",
+          "usageId": "3",
           "qty": 200,
           "unit": "g"
         }
@@ -147,6 +158,7 @@
               "id": "levain",
               "name": "levain",
               "_usageId": "3",
+              "usageId": "3",
               "qty": 200,
               "unit": "g"
             },

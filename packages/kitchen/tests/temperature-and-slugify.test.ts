@@ -118,6 +118,7 @@ describe("a temperature's note (1.5)", () => {
 			quantity: { type: "single", value: 160, text: "160" },
 			unit: "°C",
 			note: "fan",
+			celsius: 160,
 		});
 		expect(temperature("Cook on ^{high}(covered).")).toEqual({
 			type: "temperature",

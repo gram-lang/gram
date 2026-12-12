@@ -1,12 +1,7 @@
 import { dirname, resolve, relative } from "node:path";
 import { spawn } from "node:child_process";
-import { compile } from "@gram-lang/kitchen";
 import type { CompilationResult } from "@gram-lang/kitchen";
-import {
-	loadModuleGraph,
-	composeRecipe,
-	finalizeComposed,
-} from "@gram-lang/modules";
+import { compileComposedGraph, loadModuleGraph } from "@gram-lang/modules";
 import type { ModuleHost } from "@gram-lang/modules";
 import { diffRecipes } from "@gram-lang/analyzer";
 import type { DiffResult } from "@gram-lang/analyzer";
@@ -54,27 +49,29 @@ async function gitRoot(fromPath: string): Promise<string> {
 // (`runPipeline`, `core/pipeline.ts`) so a change purely inside an imported
 // base recipe is visible as a MODULES delta rather than silently invisible —
 // no `db`, since diff never runs the analyzer (nutrition/mass data plays no
-// part in a structural/semantic diff).
+// part in a structural/semantic diff). The recipe language follows the same
+// rule as everywhere: the frontmatter's `language:`, else the project's.
 async function composeAndCompile(
 	entryUri: string,
 	host: ModuleHost,
+	recipeLanguageFallback: string | undefined,
 	notFound: () => Error,
 ): Promise<CompilationResult> {
 	const graph = await loadModuleGraph(entryUri, host);
 	if (!graph.modules.has(entryUri)) throw notFound();
-	const composed = composeRecipe(graph, { db: {} });
-	return finalizeComposed(compile(composed.ast), composed);
+	return compileComposedGraph(graph, { recipeLanguageFallback }).compiled;
 }
 
 async function compileFile(
 	filePath: string,
-	paths: GramConfig["paths"],
+	config: GramConfig,
 ): Promise<CompilationResult> {
 	const projectRoot = await findProjectRoot(dirname(filePath));
-	const host = createCliModuleHost(projectRoot, paths);
+	const host = createCliModuleHost(projectRoot, config.paths);
 	return composeAndCompile(
 		filePath,
 		host,
+		config.language,
 		() => new GramCLIError(`File not found: ${filePath}`, ExitCode.Error),
 	);
 }
@@ -82,7 +79,7 @@ async function compileFile(
 async function compileAtRef(
 	ref: string,
 	absPath: string,
-	paths: GramConfig["paths"],
+	config: GramConfig,
 ): Promise<CompilationResult> {
 	const root = await gitRoot(resolve(absPath, ".."));
 	const projectRoot = await findProjectRoot(dirname(absPath));
@@ -91,10 +88,10 @@ async function compileAtRef(
 	// what this throws, so there's no point catching/rewrapping `run()`'s
 	// rejection here — only the entry file itself gets a dedicated,
 	// git-specific error, via `composeAndCompile`'s `notFound` below.
-	const host = createCliModuleHost(projectRoot, paths, (uri) =>
+	const host = createCliModuleHost(projectRoot, config.paths, (uri) =>
 		run("git", ["show", `${ref}:${relative(root, uri)}`], root),
 	);
-	return composeAndCompile(absPath, host, () => {
+	return composeAndCompile(absPath, host, config.language, () => {
 		const relToRoot = relative(root, absPath);
 		return new GramCLIError(
 			`Cannot read "${relToRoot}" at "${ref}".\n\nMake sure the file is tracked by git and the ref exists.`,
@@ -126,15 +123,15 @@ export async function computeDiff(
 		// Two explicit files
 		const absB = resolve(opts.fileB);
 		[compiled_a, compiled_b] = await Promise.all([
-			compileFile(absA, config.paths),
-			compileFile(absB, config.paths),
+			compileFile(absA, config),
+			compileFile(absB, config),
 		]);
 		label = `${opts.fileA} → ${opts.fileB}`;
 	} else {
 		// Git mode: working tree vs ref (default HEAD)
 		const ref = opts.ref ?? "HEAD";
-		compiled_b = await compileFile(absA, config.paths);
-		compiled_a = await compileAtRef(ref, absA, config.paths);
+		compiled_b = await compileFile(absA, config);
+		compiled_a = await compileAtRef(ref, absA, config);
 		label = `${opts.fileA} (${ref} → working tree)`;
 	}
 

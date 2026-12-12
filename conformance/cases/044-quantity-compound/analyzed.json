@@ -36,8 +36,21 @@
       "_usageIds": [
         "1"
       ],
+      "usageIds": [
+        "1"
+      ],
       "qty": 17,
-      "unit": "tbsp"
+      "unit": "tbsp",
+      "parts": [
+        {
+          "qty": 1,
+          "unit": "cup"
+        },
+        {
+          "qty": 1,
+          "unit": "tbsp"
+        }
+      ]
     },
     {
       "id": "sugar",
@@ -45,8 +58,22 @@
       "_usageIds": [
         "2"
       ],
+      "usageIds": [
+        "2"
+      ],
       "qty": 14,
-      "unit": "tbsp"
+      "unit": "tbsp",
+      "parts": [
+        {
+          "qty": 1,
+          "unit": "cup"
+        },
+        {
+          "qty": 2,
+          "unit": "tbsp",
+          "minus": true
+        }
+      ]
     },
     {
       "id": "milk",
@@ -54,12 +81,33 @@
       "_usageIds": [
         "3"
       ],
+      "usageIds": [
+        "3"
+      ],
       "qty": 17.5,
       "unit": "tbsp",
       "range": {
         "min": 17,
         "max": 18
-      }
+      },
+      "parts": [
+        {
+          "qty": 1,
+          "unit": "cup"
+        },
+        {
+          "qty": {
+            "type": "range",
+            "value": 1.5,
+            "range": {
+              "min": 1,
+              "max": 2
+            },
+            "text": "1-2"
+          },
+          "unit": "tbsp"
+        }
+      ]
     },
     {
       "id": "butter",
@@ -67,13 +115,41 @@
       "_usageIds": [
         "4"
       ],
+      "usageIds": [
+        "4"
+      ],
       "qty": 8,
-      "unit": "tsp"
+      "unit": "tsp",
+      "parts": [
+        {
+          "qty": {
+            "type": "fraction",
+            "value": 2.5,
+            "numerator": 5,
+            "denominator": 2,
+            "text": "2 1/2"
+          },
+          "unit": "tbsp"
+        },
+        {
+          "qty": {
+            "type": "fraction",
+            "value": 0.5,
+            "numerator": 1,
+            "denominator": 2,
+            "text": "½"
+          },
+          "unit": "tsp"
+        }
+      ]
     },
     {
       "id": "salt",
       "name": "salt",
       "_usageIds": [
+        "5"
+      ],
+      "usageIds": [
         "5"
       ],
       "fixed": true,
@@ -90,6 +166,9 @@
       "_usageIds": [
         "5"
       ],
+      "usageIds": [
+        "5"
+      ],
       "fixed": true,
       "qty": 1,
       "unit": "pinch",
@@ -104,6 +183,7 @@
         {
           "id": "flour",
           "_usageId": "1",
+          "usageId": "1",
           "qty": 17,
           "unit": "tbsp",
           "parts": [
@@ -120,6 +200,7 @@
         {
           "id": "sugar",
           "_usageId": "2",
+          "usageId": "2",
           "qty": 14,
           "unit": "tbsp",
           "parts": [
@@ -137,6 +218,7 @@
         {
           "id": "milk",
           "_usageId": "3",
+          "usageId": "3",
           "qty": {
             "type": "range",
             "value": 17.5,
@@ -168,6 +250,7 @@
         {
           "id": "butter",
           "_usageId": "4",
+          "usageId": "4",
           "qty": 8,
           "unit": "tsp",
           "parts": [
@@ -196,6 +279,7 @@
         {
           "id": "salt",
           "_usageId": "5",
+          "usageId": "5",
           "unit": "1.5 g + 1 pinch",
           "parts": [
             {
@@ -219,6 +303,7 @@
             {
               "id": "flour",
               "_usageId": "1",
+              "usageId": "1",
               "qty": 17,
               "unit": "tbsp",
               "parts": [
@@ -236,6 +321,7 @@
             {
               "id": "sugar",
               "_usageId": "2",
+              "usageId": "2",
               "qty": 14,
               "unit": "tbsp",
               "parts": [
@@ -265,6 +351,7 @@
             {
               "id": "milk",
               "_usageId": "3",
+              "usageId": "3",
               "qty": {
                 "type": "range",
                 "value": 17.5,
@@ -297,6 +384,7 @@
             {
               "id": "butter",
               "_usageId": "4",
+              "usageId": "4",
               "qty": 8,
               "unit": "tsp",
               "parts": [
@@ -337,6 +425,7 @@
             {
               "id": "salt",
               "_usageId": "5",
+              "usageId": "5",
               "unit": "1.5 g + 1 pinch",
               "parts": [
                 {

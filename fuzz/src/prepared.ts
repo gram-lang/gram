@@ -1,6 +1,26 @@
-import { analyze, type IngredientData } from "@gram-lang/analyzer";
+import {
+	analyze,
+	type DiffResult,
+	diffRecipes,
+	type IngredientData,
+} from "@gram-lang/analyzer";
 import { formatGram } from "@gram-lang/format";
-import { type CompilationResult, compile } from "@gram-lang/kitchen";
+import {
+	applyScale,
+	type CompilationResult,
+	compile,
+	layout,
+	MISE_EN_PLACE_MODES,
+	type MiseEnPlaceMode,
+	REST_CHOICES,
+	type RestChoice,
+} from "@gram-lang/kitchen";
+import {
+	composeRecipe,
+	createMemoryHost,
+	finalizeComposed,
+	loadModuleGraph,
+} from "@gram-lang/modules";
 import {
 	type AppliedFix,
 	applyPreferredFixes,
@@ -10,10 +30,33 @@ import {
 	type TextPatch,
 } from "@gram-lang/modules/lint";
 import { GramParseError, getAST, type RecipeAST } from "@gram-lang/parser";
+import { type RunSheet, runSheet } from "@gram-lang/scheduler";
+import {
+	ENTRY_URI,
+	isComposeSampled,
+	type TwoFileProject,
+	twoFileProject,
+} from "./modules";
 
 export type Outcome<T> =
 	| { ok: true; value: T; ms: number }
 	| { ok: false; error: unknown; ms: number };
+
+/** The scale factors `applyScale` is tried with: down, up, and a factor that rounds badly. */
+export const SCALE_FACTORS = [0.5, 2, 3.7] as const;
+
+/** Every timeline the reader can ask for, one per choice of mise en place and rests. */
+export const LAYOUT_CHOICES: readonly {
+	miseEnPlace: MiseEnPlaceMode;
+	rests: RestChoice;
+}[] = MISE_EN_PLACE_MODES.flatMap((miseEnPlace) =>
+	REST_CHOICES.map((rests) => ({ miseEnPlace, rests })),
+);
+
+/** The stage of the two-file chain that failed, and how. */
+export type ComposeOutcome =
+	| { ok: true; shape: string }
+	| { ok: false; shape: string; stage: string; error: unknown };
 
 function attempt<T>(fn: () => T): Outcome<T> {
 	const start = performance.now();
@@ -76,8 +119,114 @@ export class Prepared {
 		});
 	}
 
+	/** `applyScale` on the compilation, once per factor of `SCALE_FACTORS`. */
+	get scaled():
+		| { factor: number; outcome: Outcome<CompilationResult> }[]
+		| null {
+		return this.#memo("scaled", () => {
+			const compiled = this.compile;
+			if (!compiled?.ok) return null;
+			return SCALE_FACTORS.map((factor) => ({
+				factor,
+				outcome: attempt(() => applyScale(compiled.value, factor)),
+			}));
+		});
+	}
+
+	/**
+	 * `layout()` of the compiled task graph under every choice of
+	 * `LAYOUT_CHOICES`, then `runSheet()` of each timeline without a serving
+	 * time, as the run sheet view asks for it.
+	 */
+	get laidOut():
+		| {
+				choice: (typeof LAYOUT_CHOICES)[number];
+				outcome: Outcome<RunSheet>;
+		  }[]
+		| null {
+		return this.#memo("laidOut", () => {
+			const compiled = this.compile;
+			if (!compiled?.ok) return null;
+			const graph = compiled.value.tasks;
+			return LAYOUT_CHOICES.map((choice) => ({
+				choice,
+				outcome: attempt(() =>
+					runSheet(layout(graph, choice).schedule, { graph, title: "Fuzz" }),
+				),
+			}));
+		});
+	}
+
+	/**
+	 * `diffRecipes` of the compilation against a deep copy of itself: a copy,
+	 * so that a comparison that only holds by reference does not hide a
+	 * difference the differ would report between two compilations of one file.
+	 */
+	get selfDiff(): Outcome<DiffResult> | null {
+		return this.#memo("selfDiff", () => {
+			const compiled = this.compile;
+			if (!compiled?.ok) return null;
+			return attempt(() =>
+				diffRecipes(
+					compiled.value as Parameters<typeof diffRecipes>[0],
+					structuredClone(compiled.value) as Parameters<typeof diffRecipes>[1],
+				),
+			);
+		});
+	}
+
+	/** The two-file project built around the source (see `modules.ts`). */
+	get project(): TwoFileProject {
+		return this.#memo("project", () => twoFileProject(this.source));
+	}
+
+	/**
+	 * The source composed as a base module behind a small importer, on an
+	 * in-memory host, through the chain every surface runs: `loadModuleGraph`,
+	 * `composeRecipe`, `compile`, `finalizeComposed`, then `analyze` with the
+	 * stocked imports' synthetic ingredients. Asynchronous because loading a
+	 * graph is. Null for an input left out of the sample (`isComposeSampled`).
+	 */
+	get composed(): Promise<ComposeOutcome | null> {
+		return this.#memo("composed", async (): Promise<ComposeOutcome | null> => {
+			if (!isComposeSampled(this.source)) return null;
+			const { shape, files, stock } = this.project;
+			let stage = "loadModuleGraph";
+			try {
+				const graph = await loadModuleGraph(ENTRY_URI, createMemoryHost(files));
+				stage = "composeRecipe";
+				const composed = composeRecipe(graph, { db: this.database, stock });
+				stage = "compile";
+				const compiled = compile(composed.ast);
+				stage = "finalizeComposed";
+				const final = finalizeComposed(compiled, composed);
+				stage = "analyze";
+				analyze(final, {
+					...composed.syntheticIngredients,
+					...this.database,
+				});
+				return { ok: true, shape };
+			} catch (error) {
+				return { ok: false, shape, stage, error };
+			}
+		});
+	}
+
 	get format(): Outcome<Formatted> {
 		return this.#memo("format", () => attempt(() => formatGram(this.source)));
+	}
+
+	/**
+	 * `formatGram` given the source's own AST, as the language server calls
+	 * it; null when the source does not parse.
+	 */
+	get formatWithAst(): Outcome<Formatted> | null {
+		return this.#memo("formatWithAst", () => {
+			const parsed = this.parse;
+			return parsed.ok
+				? attempt(() => formatGram(this.source, { ast: parsed.value }))
+				: null;
+		});
 	}
 
 	/**

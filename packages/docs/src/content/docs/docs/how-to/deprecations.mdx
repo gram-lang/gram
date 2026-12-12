@@ -13,11 +13,15 @@ This page documents all features currently deprecated across Gram, categorized b
 | Usage scenario | Recommended action |
 |---|---|
 | Authoring `.gram` recipes via CLI, renderer, or playground | Only if your frontmatter uses `servings`, `yield` or `yields`: see [Frontmatter keys `servings`, `yield` and `yields`](#frontmatter-keys-servings-yield-and-yields). |
-| Consuming compiled JSON (`gram build`, custom UI applications, scripts) | See [Compiled JSON fields](#compiled-json-fields) and [Backwards compatibility with older JSON](#backwards-compatibility-with-older-json). |
+| Consuming compiled JSON (`gram build`, custom UI applications, scripts) | See [Compiled JSON fields](#compiled-json-fields), [A mention's kind read from its missing `type`](#a-mentions-kind-read-from-its-missing-type), [The `_usageId` and `_usageIds` fields](#the-_usageid-and-_usageids-fields) and [Backwards compatibility with older JSON](#backwards-compatibility-with-older-json). |
 | Rendering a Gantt chart, VS Code command or language server notifications | See [Replacement of the Gantt chart and its components](#replacement-of-the-gantt-chart-and-its-components). |
 | Writing an editor client for the language server | See [Language server preview notification](#language-server-preview-notification). |
-| Programmatic integration of `@gram-lang/kitchen` or `@gram-lang/analyzer` | See [Compiled JSON fields](#compiled-json-fields), [`calculatePreparationTime`](#the-calculatepreparationtime-function), and [Backwards compatibility with older JSON](#backwards-compatibility-with-older-json). |
+| Programmatic integration of `@gram-lang/kitchen` or `@gram-lang/analyzer` | See [Compiled JSON fields](#compiled-json-fields), [`calculatePreparationTime`](#the-calculatepreparationtime-function), [Analyzer fields read on kitchen types](#analyzer-fields-read-on-kitchen-types) and [Backwards compatibility with older JSON](#backwards-compatibility-with-older-json). |
 | Rendering the HTML recipe with `toHTML()` options (`@gram-lang/renderer`) | See [The `interactiveNutrition` option](#the-interactivenutrition-option) and [The `interactiveScaling` option](#the-interactivescaling-option). |
+| Programmatic integration of `@gram-lang/scheduler` | See [The `scheduleALAP` export](#the-schedulealap-export). |
+| Writing AI prompts with `@gram-lang/i18n` | See [The `getAiLanguageInstruction` export](#the-getailanguageinstruction-export). |
+| Reporting formatter changes with `@gram-lang/format` | See [The `summarizeChanges` export](#the-summarizechanges-export) and [The `lowercasedIds` count](#the-lowercasedids-count). |
+| Rendering or analyzing JSON built by your own code with `@gram-lang/renderer` or `@gram-lang/analyzer` | See [Alternative groups typed `group`](#alternative-groups-typed-group). |
 | Reading the strings of `@gram-lang/i18n` to build a custom view | See [The `runSheetRange` string](#the-runsheetrange-string) and [Playground view labels](#playground-view-labels). |
 
 To audit your application code, see [Identify deprecated usages in your codebase](#identify-deprecated-usages-in-your-codebase).
@@ -167,7 +171,7 @@ The `toGanttHTML()` function logs a one-time warning to the console when called.
 
 Migration example:
 
-```typescript
+```typescript deprecated="toGanttHTML attachGanttInteractivity"
 // Before (deprecated):
 import { toGanttHTML, attachGanttInteractivity } from '@gram-lang/renderer';
 container.innerHTML = toGanttHTML(compiled);
@@ -280,6 +284,154 @@ const html = toHTML(recipe); // shows "6 portions ×1.5"
 
 The option keeps working until 2.0.0. In the playground, the portions are set in the **Quantities** settings, which a click on the portions of the recipe opens.
 
+### The `scheduleALAP` export
+
+<Since v="1.7.0" type="deprecated" />
+
+**Deprecated:** the `scheduleALAP` export of `@gram-lang/scheduler`. **Recommended replacement:** `layout()`.
+
+`scheduleALAP` is the backward pass of `layout()`: it writes the latest start of each step onto the schedules it is given. It was only exported for the legacy step timings of kitchen, which go in 2.0.0 too. `layout(graph, options)` runs the same pass on schedules of its own and never modifies the task graph it is given. The export keeps working until 2.0.0.
+
+```typescript
+// Before
+scheduleALAP(schedules, sections, diagnostics); // writes on schedules
+
+// After
+import { layout } from '@gram-lang/scheduler';
+
+const { schedule, diagnostics } = layout(recipe.tasks, { miseEnPlace: 'upfront' });
+```
+
+### The `getAiLanguageInstruction` export
+
+<Since v="1.7.0" type="deprecated" />
+
+**Deprecated:** the `getAiLanguageInstruction` export of `@gram-lang/i18n`. **Recommended replacement:** build the language instruction in your own prompt code.
+
+`getAiLanguageInstruction(lang)` returns the sentence that asks an AI model to answer in a language. It was a prompt detail of `gram import` and `gram db`, which now keep their own copy, and it has no place among the units and dictionaries of `@gram-lang/i18n`. The export keeps working until 2.0.0.
+
+```typescript deprecated="getAiLanguageInstruction"
+// Before
+import { getAiLanguageInstruction } from '@gram-lang/i18n';
+const instruction = getAiLanguageInstruction('fr');
+
+// After
+const instruction = 'Respond exclusively in French.';
+```
+
+### The `summarizeChanges` export
+
+<Since v="1.7.0" type="deprecated" />
+
+**Deprecated:** the `summarizeChanges` export of `@gram-lang/format`. **Recommended replacement:** `listChanges`, which returns each rule that changed with its count, written in your own words.
+
+`summarizeChanges(changes)` writes the formatter's counts as one English line. The wording belongs to each tool, in its own language, so `@gram-lang/format` now gives the counts as data. The export keeps working until 2.0.0.
+
+```typescript deprecated="summarizeChanges"
+// Before
+import { formatGram, summarizeChanges } from '@gram-lang/format';
+const { changes } = formatGram(source);
+console.log(summarizeChanges(changes));
+
+// After
+import { formatGram, listChanges } from '@gram-lang/format';
+const { changes } = formatGram(source);
+for (const { rule, count } of listChanges(changes)) {
+  console.log(`${rule}: ${count}`);
+}
+```
+
+### The `lowercasedIds` count
+
+<Since v="1.7.0" type="deprecated" />
+
+**Deprecated:** the `lowercasedIds` count of `FormatterChanges` in `@gram-lang/format`. **Recommended replacement:** none, stop reading it.
+
+The formatter preserves an ingredient's casing as written (`@Parmigiano{50g}` stays `@Parmigiano{50g}`), because that casing is the name the recipe displays. `lowercasedIds` is therefore always `0`, and `listChanges` never reports it. The field stays in `FormatterChanges` until 2.0.0.
+
+```typescript
+// Before
+if (changes.lowercasedIds > 0) console.log(`${changes.lowercasedIds} ids lowercased`);
+
+// After: nothing to read, the formatter no longer changes an id's case
+```
+
+### Alternative groups typed `group`
+
+<Since v="1.7.0" type="deprecated" />
+
+**Deprecated:** reading an alternative group typed `"group"` in `@gram-lang/renderer` and `@gram-lang/analyzer`. **Recommended replacement:** type it `"alternative"`, as `@gram-lang/kitchen` writes it.
+
+In the compiled JSON, an alternative group (`@butter|@margarine`) has the type `"alternative"`, in the shopping list as in the steps. The renderer and the analyzer also accept `"group"`, a type the compiled JSON does not define. JSON compiled by Gram is not affected: only JSON built or edited by your own code can carry it. Both keep reading it until 2.0.0.
+
+```json title="Before" check="off" reason="Hand-written shape a program may build, not an output"
+{ "type": "group", "options": [] }
+```
+
+```json title="After" check="off" reason="Hand-written shape a program may build, not an output"
+{ "type": "alternative", "options": [] }
+```
+
+### A mention's kind read from its missing `type`
+
+<Since v="1.7.0" type="deprecated" />
+
+**Deprecated:** telling an ingredient mention from a cookware mention of the compiled JSON by its missing `type`, or by a lookup of its `id` in `registry.cookware`. **Recommended replacement:** `tokenKind(token, section)` from `@gram-lang/kitchen`, which reads where the mention was found.
+
+In a step, an ingredient (`@pan{1}`) and a piece of cookware (`#pan`) both have no `type` and can share the same id, here `pan`: a lookup in `registry.cookware` then takes the ingredient for cookware. A reference keeps its `type: "reference"` and an alternative group its `type: "alternative"`. From 2.0.0, every mention carries its own `type`, `"ingredient"` or `"cookware"`, and the section is no longer needed.
+
+```ts title="Before"
+const isCookware = !token.type && token.id in compiled.registry.cookware;
+```
+
+```ts title="After"
+import { tokenKind } from '@gram-lang/kitchen';
+
+const isCookware = tokenKind(token, section) === 'cookware'; // the section the step belongs to
+```
+
+### The `_usageId` and `_usageIds` fields
+
+<Since v="1.7.0" type="deprecated" />
+
+**Deprecated:** `_usageId` on every mention and `_usageIds` on every shopping entry of the compiled and analyzed JSON. **Recommended replacement:** `usageId` and `usageIds`.
+
+The underscore marked these fields as internal, yet they are the only way to tie a mention in a step to its entry in the section's lists and in the shopping list. Since 1.7.0, the compiled JSON writes `usageId` and `usageIds` next to them, with the same value. The old names stay until 2.0.0. The values hold within one compilation only: they change whenever the recipe changes, so never store them, and use `id` to recognize an ingredient.
+
+```ts title="Before"
+const entry = section.ingredients.find((item) => item._usageId === token._usageId);
+const listed = compiled.shopping_list.filter((item) => item._usageIds?.includes(token._usageId));
+```
+
+```ts title="After"
+const entry = section.ingredients.find((item) => item.usageId === token.usageId);
+const listed = compiled.shopping_list.filter((item) => item.usageIds?.includes(token.usageId));
+```
+
+### Analyzer fields read on kitchen types
+
+<Since v="1.7.0" type="deprecated" />
+
+**Deprecated:** reading `normalizedMass`, `conversionMethod`, `isEstimate`, `purchasingMass` or `bakersPercentage` on the `@gram-lang/kitchen` types `Usage`, `ShoppingListItem` and `CompositeItem`. **Recommended replacement:** the analyzer's types on the result of `analyze()`: `AnalyzedUsage`, `AnalyzedShoppingListItem`, `AnalyzedCompositeItem` and `AnalyzedShoppingEntry`, from `@gram-lang/analyzer`.
+
+`compile()` never sets these five fields: only `analyze()` does. Declared on the kitchen types, they suggest that a compiled recipe carries them, when it is always `undefined` there. The JSON does not change, only the TypeScript types: an editor now flags a read through a kitchen type. The fields stay declared on the kitchen types until 2.0.0.
+
+```ts title="Before"
+import type { ShoppingListItem } from '@gram-lang/kitchen';
+
+const mass = (item: ShoppingListItem) => item.normalizedMass;
+```
+
+```ts title="After"
+import { analyze, type AnalyzedShoppingEntry } from '@gram-lang/analyzer';
+
+const { result } = analyze(compiled, database);
+const mass = (item: AnalyzedShoppingEntry) => item.normalizedMass;
+result.shopping_list.map(mass);
+```
+
+See [Analyzed types](/docs/reference/api/analyzer#analyzed-types).
+
 ### Backwards compatibility with older JSON
 
 <Since v="1.4.0" type="deprecated" />
@@ -295,7 +447,7 @@ To differentiate formats, inspect the `generator` metadata: recipes compiled wit
 Search your source code for deprecated identifier names. Object destructuring (`const { totalTime } = recipe.metrics`) is also detected:
 
 ```bash
-grep -rnE "\b(timings|backgroundTasks|totalTime|idleTime|activeTime|activeBreakdown|prepBreakdown|totalBreakdown|calculatePreparationTime)\b" src/
+grep -rnE "\b(timings|backgroundTasks|totalTime|idleTime|activeTime|activeBreakdown|prepBreakdown|totalBreakdown|calculatePreparationTime|scheduleALAP)\b" src/
 ```
 
 When writing TypeScript, deprecated properties and functions from `@gram-lang/kitchen` are automatically struck through in modern IDEs, with the recommended replacement indicated in hover tooltips.

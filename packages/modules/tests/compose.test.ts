@@ -1,5 +1,6 @@
 import { describe, it, expect } from "bun:test";
 import { compile } from "@gram-lang/kitchen";
+import type { SectionAST } from "@gram-lang/parser";
 import { analyze } from "@gram-lang/analyzer";
 import { loadModuleGraph } from "../src/graph";
 import { composeRecipe, finalizeComposed } from "../src/compose";
@@ -49,6 +50,34 @@ describe("composeRecipe end-to-end", () => {
 		expect(result.sections[0]?.intermediate_preparation).toBe("pate");
 		const flour = result.sections[0]?.ingredients.find((i) => i.id === "flour");
 		expect(flour?.qty).toBe(200);
+	});
+
+	it("keeps an imported temperature's canonical Celsius value (1.7)", async () => {
+		const { result } = await build({
+			"/recipe.gram": `@use "./pate.gram" as &pate
+
+## Montage
+
+[Foncer] avec &pate{400g}.
+`,
+			"/pate.gram":
+				"## Pastry ->&paton\n\nMix @flour{200g}, then bake at ^oven{350-375°F}(fan).\n",
+		});
+
+		const temp = result.sections[0]?.steps[0]?.content.find(
+			(c) =>
+				typeof c === "object" &&
+				c !== null &&
+				"type" in c &&
+				c.type === "temperature",
+		);
+		expect(temp).toMatchObject({
+			name: "oven",
+			unit: "°F",
+			note: "fan",
+			celsius: 183.61,
+			celsiusRange: { min: 176.67, max: 190.56 },
+		});
 	});
 
 	it("scales an imported module's ingredients by the derived factor", async () => {
@@ -231,6 +260,42 @@ Use &b{1} and &c{1}.
 			(i) => "id" in i && i.id === "flour",
 		);
 		expect(flourLines).toHaveLength(1);
+	});
+
+	it("copies the leaf of a chain of diamonds 2^k times (no bound yet)", async () => {
+		// Each level imports two modules that both import the next level:
+		// every import is spliced inline, so the leaf is copied once per path
+		// (2^k for k diamonds) and the section count roughly doubles per
+		// level. Composition puts no bound on it (W5): this pins the growth
+		// so a change of behavior shows up here.
+		const chain = (k: number) => {
+			const files: Record<string, string> = {
+				[`/d${k}.gram`]: "## Leaf ->&leaf\n\nMix @flour{100g}.\n",
+			};
+			for (let i = k - 1; i >= 0; i--) {
+				for (const side of ["l", "r"]) {
+					files[`/${side}${i}.gram`] =
+						`@use "./d${i + 1}.gram" as &next\n\n## ${side}${i} ->&${side}\n\nUse &next{1}.\n`;
+				}
+				const header = i === 0 ? "" : `->&d${i}`;
+				files[i === 0 ? "/recipe.gram" : `/d${i}.gram`] =
+					`@use "./l${i}.gram" as &l\n@use "./r${i}.gram" as &r\n\n## D${i} ${header}\n\nUse &l{1} and &r{1}.\n`;
+			}
+			return files;
+		};
+		const counts: [number, number, number][] = [];
+		for (const k of [1, 2, 3, 4]) {
+			const { composed } = await build(chain(k));
+			const sections = composed.ast.children as SectionAST[];
+			const leaves = sections.filter((s) => s.title === "Leaf").length;
+			counts.push([k, leaves, sections.length]);
+		}
+		expect(counts).toEqual([
+			[1, 2, 5],
+			[2, 4, 13],
+			[3, 8, 29],
+			[4, 16, 61],
+		]);
 	});
 
 	it("tags spliced sections and CompilationResult.modules with their origin", async () => {

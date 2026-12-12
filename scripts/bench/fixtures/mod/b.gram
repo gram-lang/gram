@@ -1,0 +1,14 @@
+---
+title: Sauce B
+portions: 4
+language: fr
+---
+@use "./d.gram" as &bouillon
+
+## Sauce B ->&sauce_b
+
+[Fondre] Faire fondre @beurre{40 g} dans une #casserole{} pendant ~casserole{2 min}.
+
+[Roux] Ajouter @farine{40 g} et cuire le roux pendant ~casserole{3 min}.
+
+[Réduire] Mouiller avec &bouillon{400 g} et @crème fraîche{100 ml}, réduire ~casserole{10 min}.

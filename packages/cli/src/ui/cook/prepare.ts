@@ -130,7 +130,7 @@ export function prepareRecipeData(
 			steps.push({
 				globalIndex,
 				sectionIndex: sectionIdx,
-				sectionTitle: section.title,
+				sectionTitle: section.title ?? null,
 				isFirstOfSection: localIdx === 0,
 				// aggregateSectionIngredients() leaves `.name` unset for ordinary
 				// ingredients (createCleanUsage() never populates it) — resolve the
@@ -158,7 +158,7 @@ export function prepareRecipeData(
 	});
 
 	return {
-		title: compiled.title,
+		title: compiled.title ?? null,
 		shoppingList: compiled.shopping_list ?? [],
 		steps,
 		registry: compiled.registry,

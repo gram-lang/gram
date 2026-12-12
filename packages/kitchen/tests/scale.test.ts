@@ -40,6 +40,34 @@ describe("resolveScaleFactor — factor mode", () => {
 	});
 });
 
+describe("compile — scaleFactor option", () => {
+	const ast = getAST("## Section\n\nAdd @flour{500g}.\n");
+
+	it.each([
+		0,
+		-1,
+		NaN,
+		Infinity,
+		"2",
+		null,
+	])("rejects %p with InvalidFactorError", (value) => {
+		expect(() =>
+			compile(ast, { scaleFactor: value as unknown as number }),
+		).toThrow(InvalidFactorError);
+	});
+
+	it("scales with a valid factor and ignores unknown keys", () => {
+		const options = { scaleFactor: 2, extra: true } as { scaleFactor: number };
+		const flour = compile(ast, options).sections[0].ingredients[0];
+		expect(flour.qty).toBe(1000);
+	});
+
+	it("accepts absent options or an absent factor", () => {
+		expect(() => compile(ast)).not.toThrow();
+		expect(() => compile(ast, {})).not.toThrow();
+	});
+});
+
 describe("resolveScaleFactor — target mode", () => {
 	const recipe = compileRecipe(`
 [Mix] Add @*flour{500g}, @water{70% @&flour}, @salt{10g}.
@@ -500,7 +528,7 @@ Heat @=oil{50ml} in a pan.
 
 	// Regression tests for the audit (2026-07-22, kitchen finding F-015): the
 	// scale *factor* was validated (isPositiveFinite in scale/engine.ts,
-	// CompilerOptionsSchema), but the *product* of a quantity and a valid,
+	// the guard in `compile`), but the *product* of a quantity and a valid,
 	// finite, positive factor never was, and wasn't rounded either.
 	describe("overflow and rounding (F-015)", () => {
 		it("throws InvalidFactorError instead of silently producing Infinity/null on overflow", () => {

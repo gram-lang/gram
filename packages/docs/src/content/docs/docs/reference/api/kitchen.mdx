@@ -38,8 +38,8 @@ interface CompilerOptions {
 ```typescript
 interface CompilationResult {
   generator: string;                 // "@gram-lang/kitchen@<version>": compiler version that generated this JSON
-  title: string | null;
-  slug: string | null;
+  title?: string | null;             // absent when the recipe has no title
+  slug?: string | null;              // absent when the recipe has no title
   meta: Meta;                        // parsed frontmatter metadata
   scaleFactor?: number;              // present whenever a scale factor was applied
   registry: {
@@ -56,9 +56,9 @@ interface CompilationResult {
     // Deprecated since 1.4.0, removed in 2.0.0 (see below):
     totalTime: number;
     idleTime: number;
-    activeBreakdown: TimeBreakdownItem[];
-    prepBreakdown: TimeBreakdownItem[];
-    totalBreakdown: TimeBreakdownItem[];
+    activeBreakdown?: TimeBreakdownItem[];   // absent when empty
+    prepBreakdown?: TimeBreakdownItem[];
+    totalBreakdown?: TimeBreakdownItem[];
   };
   miseEnPlace: SectionMiseEnPlace[]; // required preparation tasks and durations per section
   tasks: TaskGraph;                  // neutral task graph with durations and dependencies
@@ -120,6 +120,10 @@ The `metrics.preparationTime` metric is **not** deprecated: it remains invariant
 The [Deprecated features](/docs/how-to/deprecations) guide provides before/after code migration examples for each of these fields.
 :::
 
+:::caution[Deprecated in 1.7.0, removed in 2.0.0]
+<Since type="deprecated" v="1.7.0" /> `Usage`, `ShoppingListItem` and `CompositeItem` still declare `normalizedMass`, `conversionMethod`, `isEstimate`, `purchasingMass` and `bakersPercentage`, but `compile()` never sets them: only `analyze()` does. Read them on the result of `analyze()`, through the [analyzer's types](/docs/reference/api/analyzer#analyzed-types) (`AnalyzedUsage`, `AnalyzedShoppingEntry`). An editor now flags a read through a kitchen type. The JSON does not change.
+:::
+
 :::note[Pre-1.4.0 compiled JSON documents]
 JSON files produced by Kitchen 1.3.0 or earlier lack `tasks` and `schedule`. They remain renderable: `scheduleTimes` reads total and idle durations from legacy `metrics.totalTime` and `metrics.idleTime`, and semantic diffing compares them accurately instead of returning zero. However, the run sheet cannot be computed without task graph data. Recompile with Gram 1.4.0 or later to benefit from timelines. This transition fallback will be removed in 2.0.0.
 :::
@@ -156,9 +160,34 @@ const { factor } = resolveScaleFactor(compiled, { type: 'target', id: 'flour', q
 const scaled = applyScale(compiled, factor);
 ```
 
-`resolveScaleFactor` throws a typed subclass of `ScaleError` (carrying a specific `.code`) when the request cannot be resolved: `InvalidFactorError` (non-positive factor or infinite quantity), `IngredientNotFoundError`, `NestedOnlyTargetError` (ingredient only used inside a sub-recipe), `AlternativeTargetError` (ingredient inside an alternative group `@a|@b`), `FixedIngredientError` (fixed `@=` or non-numeric quantity), `RelativeTargetError` (percentage-derived quantity `%`), `AmbiguousMultiUnitError` (incompatible units across recipe), `NonNumericTargetError`, `UnitMismatchError`.
+`resolveScaleFactor` throws a typed subclass of `ScaleError` (carrying a specific `.code` and a user-facing `.message`) when the request cannot be resolved:
 
-The `applyScale` function is pure: it never mutates its input. The same `CompilationResult` can be scaled repeatedly without drift. It guarantees the mathematical invariant: `applyScale(compile(ast), factor) ≡ compile(ast, { scaleFactor: factor })`.
+| Error code | Subclass | Why it is rejected |
+| :--- | :--- | :--- |
+| `INGREDIENT_NOT_FOUND` | `IngredientNotFoundError` | No ingredient with that id in the shopping list (includes a "did you mean" suggestion) |
+| `NESTED_ONLY_TARGET` | `NestedOnlyTargetError` | Ingredient only exists inside a composite or sub-recipe's `usage[]` (scale the parent instead) |
+| `ALTERNATIVE_TARGET` | `AlternativeTargetError` | Ingredient is one option inside an alternative group (`@a\|@b`) |
+| `FIXED_INGREDIENT` | `FixedIngredientError` | Marked `@=` or a non-numeric `TextQuantity` such as "a pinch" |
+| `RELATIVE_TARGET` | `RelativeTargetError` | Quantity is formula-derived (`70% @&flour`); scale the referenced target instead |
+| `AMBIGUOUS_MULTI_UNIT` | `AmbiguousMultiUnitError` | Same ingredient appears in two incompatible units across the recipe |
+| `NON_NUMERIC_TARGET` | `NonNumericTargetError` | Target ingredient has no numeric quantity to divide by |
+| `UNIT_MISMATCH` | `UnitMismatchError` | Units belong to different families (mass vs. volume) and no density could be resolved |
+| `INVALID_FACTOR` | `InvalidFactorError` | Non-positive, non-finite, or zero-quantity reference |
+
+#### Unit conversion and density injection
+
+`@gram-lang/kitchen` has no dependency on densities, ingredient databases, or `UNIT_CONVERSIONS`. Without a `convertUnit` callback, `resolveScaleFactor` only accepts exact unit matches after alias normalization (such as `"gram"` to `"g"`). To bridge mass and volume (such as `flour=1L` against a recipe written in `g`), resolve the ingredient's density once with `resolveIngredientDensity(id, database, overrides)` from `@gram-lang/analyzer` and bind it into a 3-argument closure around `@gram-lang/analyzer`'s `convertUnit(value, fromUnit, toUnit, density?)`.
+
+#### Immutability and frontend integration
+
+`applyScale` is pure: it clones the input with `structuredClone` before mutating anything and returns a new `CompilationResult` carrying an explicit `scaleFactor` field (default `1`). `compile()` also clones the AST's `meta` object defensively, so scaling never mutates a cached AST. It guarantees the invariant `applyScale(compile(ast), factor) ≡ compile(ast, { scaleFactor: factor })`.
+
+Scaled quantities are rounded via `roundQuantity` from `@gram-lang/i18n` (two decimals, never fewer than two significant digits, so `0.02 kg` divided by 10 stays `0.002 kg`). Ratios with units are re-resolved via `resolveRatios` after targets are scaled, and proportional times trigger a schedule and metrics recomputation while preserving the original unscaled compiler warnings.
+
+In an interactive UI (such as a portions slider):
+1. Compile once with `compile()` (and optionally `analyze()` for mass or baker's percentage data) and keep the unscaled `CompilationResult`.
+2. Build a `ScaleRequest` from user input and call `resolveScaleFactor(compiled, request, convertUnit?)`, catching `ScaleError` to branch on `.code`.
+3. Call `applyScale(compiled, resolution.factor)` on the original `compiled` object, never on an already-scaled result.
 
 ## Shopping list & scheduling (low-level)
 
@@ -215,6 +244,84 @@ readAnchor('-1j 12h'); // { ok: true, value: 1.5, unit: "d" }
 readAnchor('-1h30');   // { ok: true, value: 90, unit: "min" }
 readAnchor('-1-2d');   // { ok: false, problem: { code: "INVALID_DURATION", reason: "anchorRange" } }
 ```
+
+## Token kinds
+
+<Since v="1.7.0" />
+
+```typescript
+type TokenKind =
+  | "text" | "ingredient" | "cookware" | "reference" | "alternative"
+  | "timer" | "temperature" | "checkpoint" | "comment" | "declaration"
+
+function tokenKind(token: StepToken, section: { cookware: readonly Usage[] }): TokenKind
+function isUsage(token: StepToken | null | undefined): token is Usage
+```
+
+`tokenKind` tells what a token of `step.content`, `section.ingredients` or `section.cookware` is (`"text"` for a bare string). It needs the section the token belongs to, any `ProcessedSection` of the result: an ingredient and a piece of cookware carry no `type` until 2.0.0, and their ids can match (`@pan{1}` and `#pan`), so the kind comes from the section's `cookware` list. `isUsage` is true for a mention (ingredient, cookware, reference or alternative group) and false for a declaration (`->&dough`), even though a declaration has an `id` too.
+
+```typescript
+for (const section of compiled.sections) {
+  for (const step of section.steps) {
+    if (step.type !== 'step') continue;
+    const tools = step.content.filter((token) => tokenKind(token, section) === 'cookware');
+  }
+}
+```
+
+## Temperatures
+
+<Since v="1.7.0" />
+
+```typescript
+type TemperatureScale = "°C" | "°F"
+
+function normalizeTemperatureUnit(unit: string | null | undefined): TemperatureScale | null // "f", "°c" -> "°F", "°C"
+function fahrenheitToCelsius(f: number): number                      // not rounded
+function celsiusToFahrenheit(c: number): number                      // not rounded
+function convertTemperature(value: number, from: TemperatureScale, to: TemperatureScale): number
+function roundTemperature(value: number, decimals: number): number   // halves away from zero, never -0
+function toCelsius(value: number, unit: string | null | undefined): number | null // the value of `celsius`
+function temperatureCelsius(token): { celsius: number; celsiusRange?: { min: number; max: number } } | null
+```
+
+The conversions never round: rounding is always a separate call to `roundTemperature`, which rounds halves away from zero on both sides (`sign(v) × round(|v| × 10^d) / 10^d`, the rule of Rust's `f64::round`; `Math.round(v * 100) / 100` would differ on negative halves). `toCelsius` is what the compiler writes in `celsius`: the value rounded to 2 decimals, `null` for an unknown unit or a value that is not finite. `temperatureCelsius` reads a compiled temperature's `celsius` and `celsiusRange`, and recomputes them from `quantity` and `unit` for a result compiled before 1.7.
+
+```typescript
+toCelsius(350, "°F");            // 176.67
+roundTemperature(-17.695, 2);    // -17.7
+temperatureCelsius({ quantity: { type: "single", value: 356 }, unit: "°F" }); // { celsius: 180 }
+```
+
+## Mention copies
+
+<Since v="1.7.0" />
+
+```typescript
+interface MentionCopies {
+  usageId: string;
+  copies: Usage[]; // the section's entry first, then each copy in the steps
+}
+
+function mentionCopies(section: ProcessedSection): MentionCopies[]
+function alignCopies(mention: MentionCopies): void
+```
+
+Until 2.0.0, a compiled result writes each mention twice: in its section's list (`ingredients`, `cookware`, or an alternative's `options`) and in the `step.content` of the step that mentions it. The two copies are separate objects that carry the same data. `mentionCopies` pairs them by `usageId`, for one section: the mentions of its lists first, in their order, then those written only in its steps (`@&flour` without an amount). An alternative group itself has no `usageId`, so its options are paired, not the group.
+
+To change a mention in a compiled or analyzed result, change every copy, or change the section's entry and call `alignCopies`. It makes every copy equal to the first one: same fields, in the same order, with no nested object shared between copies.
+
+```typescript
+for (const section of compiled.sections) {
+  for (const mention of mentionCopies(section)) {
+    const [entry] = mention.copies;
+    if (entry?.id === 'flour') entry.preparation = 'sifted';
+    alignCopies(mention);
+  }
+}
+```
+
+From 2.0.0, step tokens point at their mention instead of copying it, and these two functions are no longer needed.
 
 ## `RecipeRegistry`
 

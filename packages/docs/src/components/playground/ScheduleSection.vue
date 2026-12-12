@@ -3,15 +3,11 @@ import { computed } from "vue";
 import type { MiseEnPlaceMode, RestChoice } from "@gram-lang/kitchen";
 import { type HourCycle, VIEW_SETTINGS } from "@gram-lang/renderer";
 import { WEEKDAYS, type Weekday } from "@gram-lang/scheduler";
-// biome-ignore lint/correctness/noUnusedImports: OptionsSection is used as a component in the <template> block below
 import OptionsSection from "./OptionsSection.vue";
-// biome-ignore lint/correctness/noUnusedImports: PlaygroundTooltip is used in the <template> block below
 import PlaygroundTooltip from "./PlaygroundTooltip.vue";
-// biome-ignore lint/correctness/noUnusedImports: used as a component in the template block below
 import GramSelect from "./GramSelect.vue";
 import {
 	type PlanSettings,
-	// biome-ignore lint/correctness/noUnusedImports: used in the <template> block below, which Biome's Vue support doesn't see.
 	dayEnabled,
 	dayFrom,
 	dayTo,
@@ -24,7 +20,6 @@ import {
 } from "./planSettings";
 import {
 	type ServeSuggestions,
-	// biome-ignore lint/correctness/noUnusedImports: used in the <template> block below, which Biome's Vue support doesn't see.
 	earliestLabel,
 	earliestTooltip,
 	isScheduleModified,
@@ -59,15 +54,10 @@ const emit = defineEmits<{
 
 const { lang, t } = useI18n();
 
-// biome-ignore lint/correctness/noUnusedVariables: scheduleOptions is used in the <template> block below, which Biome's Vue support doesn't see.
 const scheduleOptions = computed(() => settingChoices("miseEnPlace", t.value));
-// biome-ignore lint/correctness/noUnusedVariables: restsOptions is used in the <template> block below, which Biome's Vue support doesn't see.
 const restsOptions = computed(() => settingChoices("rests", t.value));
-// biome-ignore lint/correctness/noUnusedVariables: timeZoneOptions is used in the <template> block below, which Biome's Vue support doesn't see.
 const timeZoneOptions = computed(() => timeZoneChoices(props.plan?.timeZone));
-// biome-ignore lint/correctness/noUnusedVariables: days is used in the <template> block below, which Biome's Vue support doesn't see.
 const days: readonly Weekday[] = WEEKDAYS;
-// biome-ignore lint/correctness/noUnusedVariables: weekdays is used in the <template> block below, which Biome's Vue support doesn't see.
 const weekdays = computed(() => weekdayNames(lang.value));
 
 const state = computed(() => ({
@@ -75,9 +65,7 @@ const state = computed(() => ({
 	schedule: props.schedule,
 	rests: props.rests,
 }));
-// biome-ignore lint/correctness/noUnusedVariables: modified is used in the <template> block below, which Biome's Vue support doesn't see.
 const modified = computed(() => isScheduleModified(state.value));
-// biome-ignore lint/correctness/noUnusedVariables: badgeTitle is used in the <template> block below, which Biome's Vue support doesn't see.
 const badgeTitle = computed(() =>
 	scheduleBadgeTitle(state.value, t.value, lang.value, props.hourCycle),
 );
@@ -85,13 +73,11 @@ const badgeTitle = computed(() =>
 const DEFAULT_SCHEDULE = VIEW_SETTINGS.miseEnPlace.default;
 const DEFAULT_RESTS = VIEW_SETTINGS.rests.default;
 
-// biome-ignore lint/correctness/noUnusedVariables: used in the <template> block below, which Biome's Vue support doesn't see.
 function updatePlanField(field: keyof PlanSettings, value: string) {
 	if (!props.plan) return;
 	emit("update:plan", withPlanField(props.plan, field, value));
 }
 
-// biome-ignore lint/correctness/noUnusedVariables: used in the <template> block below, which Biome's Vue support doesn't see.
 function toggleCustomWeekdays(e: Event) {
 	if (!props.plan) return;
 	emit(
@@ -100,19 +86,16 @@ function toggleCustomWeekdays(e: Event) {
 	);
 }
 
-// biome-ignore lint/correctness/noUnusedVariables: used in the <template> block below, which Biome's Vue support doesn't see.
 function toggleDayEnabled(day: Weekday) {
 	if (!props.plan) return;
 	emit("update:plan", withDayToggled(props.plan, day));
 }
 
-// biome-ignore lint/correctness/noUnusedVariables: used in the <template> block below, which Biome's Vue support doesn't see.
 function updateDayTime(day: Weekday, field: "from" | "to", value: string) {
 	if (!props.plan) return;
 	emit("update:plan", withDayTime(props.plan, day, field, value));
 }
 
-// biome-ignore lint/correctness/noUnusedVariables: resetSection is used in the <template> block below, which Biome's Vue support doesn't see.
 function resetSection() {
 	emit("update:schedule", DEFAULT_SCHEDULE);
 	emit("update:rests", DEFAULT_RESTS);

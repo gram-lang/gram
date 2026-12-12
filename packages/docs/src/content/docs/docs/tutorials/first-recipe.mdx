@@ -5,6 +5,7 @@ description: "A step-by-step tutorial writing a complete lemon tart recipe using
 
 import { CodeTabs } from 'starlight-theme-nova/components';
 import { CardGrid, LinkCard } from '@astrojs/starlight/components';
+import TryInPlayground from '../../../../components/TryInPlayground.astro';
 
 Time to bake! In this tutorial, you will write a complete **lemon tart** recipe from scratch.
 
@@ -15,7 +16,7 @@ This recipe shows how to move beyond a simple list of ingredients and use Gram's
 Start by defining the sweet pastry dough. The `@` symbol is used for ingredients and `#` for cookware.
 
 <CodeTabs>
-```gram title="Code"
+```gram id="tart-dough" title="Code"
 ## Sweet Pastry Dough
 
 [Process] In a #food processor{}, @flour{180g}, @icing sugar{55g}, and @salt{1/4 tsp}.
@@ -26,21 +27,21 @@ Start by defining the sweet pastry dough. The `@` symbol is used for ingredients
 
 [Rest] Wrap in #plastic wrap{} and let it rest in the fridge for ~{1h}.
 ```
-```markdown title="Preview"
+```markdown from="tart-dough" view="recipe" title="Preview"
 ### Sweet Pastry Dough
 
 **Ingredients**:
 - **flour** (180 g)
 - **icing sugar** (55 g)
-- **salt** (1/4 tsp)
+- **salt** (1/4 tsp, ~1.5 g)
 - **butter** (115 g) — cold, cut into small cubes
-- **egg** (1)
+- **egg** (1, ~50 g)
 - **vanilla extract** (1/2 tsp) (optional)
 
-1. **[Process]** In a *food processor*, **flour** (180 g), **icing sugar** (55 g), and **salt** (1/4 tsp).
-2. **[Crumble]** Add the **butter** (115 g) (cold, cut into small cubes) and mix for ⏲️ 1-2 min until sandy.
-3. **[Combine]** Add the **egg** (1), **vanilla extract** (1/2 tsp) (optional) and mix until the dough comes together.
-4. **[Rest]** Wrap in *plastic wrap* and let it rest in the fridge for ⏲️ 1 h.
+1. **[Process]** In a *food processor*, **flour** (180 g), **icing sugar** (55 g), and **salt** (1/4 tsp, ~1.5 g).
+2. **[Crumble]** Add the **butter** (115 g) (cold, cut into small cubes) and mix for ⏲️ 1–2 min until sandy.
+3. **[Combine]** Add the **egg** (1, ~50 g), **vanilla extract** (1/2 tsp) (optional) and mix until the dough comes together.
+4. **[Rest]** Wrap in *plastic wrap* and let it rest in the fridge for ⏲️ 1 h.
 ```
 </CodeTabs>
 
@@ -55,7 +56,7 @@ The dough is currently just a list of steps. To use this dough later (to bake it
 This is done using an **intermediate declaration** (`->&name`) at the end of the section title.
 
 <CodeTabs>
-```gram title="Code"
+```gram id="tart-intermediate" title="Code"
 ## Sweet Pastry Dough ->&pastry dough{}
 
 [Process] In a #food processor{}, @flour{180g}, @icing sugar{55g}, and @salt{1/4 tsp}.
@@ -66,21 +67,21 @@ This is done using an **intermediate declaration** (`->&name`) at the end of the
 
 [Rest] Wrap in #plastic wrap{} and let it rest in the fridge for ~{1h}.
 ```
-```markdown title="Preview"
+```markdown from="tart-intermediate" view="recipe" title="Preview"
 ### Sweet Pastry Dough
 
 **Ingredients**:
 - **flour** (180 g)
 - **icing sugar** (55 g)
-- **salt** (1/4 tsp)
+- **salt** (1/4 tsp, ~1.5 g)
 - **butter** (115 g) — cold, cut into small cubes
-- **egg** (1)
+- **egg** (1, ~50 g)
 - **vanilla extract** (1/2 tsp) (optional)
 
-1. **[Process]** In a *food processor*, **flour** (180 g), **icing sugar** (55 g), and **salt** (1/4 tsp).
-2. **[Crumble]** Add the **butter** (115 g) (cold, cut into small cubes) and mix for ⏲️ 1-2 min until sandy.
-3. **[Combine]** Add the **egg** (1), **vanilla extract** (1/2 tsp) (optional) and mix until the dough comes together.
-4. **[Rest]** Wrap in *plastic wrap* and let it rest in the fridge for ⏲️ 1 h.
+1. **[Process]** In a *food processor*, **flour** (180 g), **icing sugar** (55 g), and **salt** (1/4 tsp, ~1.5 g).
+2. **[Crumble]** Add the **butter** (115 g) (cold, cut into small cubes) and mix for ⏲️ 1–2 min until sandy.
+3. **[Combine]** Add the **egg** (1, ~50 g), **vanilla extract** (1/2 tsp) (optional) and mix until the dough comes together.
+4. **[Rest]** Wrap in *plastic wrap* and let it rest in the fridge for ⏲️ 1 h.
 ```
 </CodeTabs>
 
@@ -96,7 +97,7 @@ Now, in the next section, this dough can be referenced using `&name` instead of 
 
 [Bake] For ~{20min} until golden.
 ```
-```markdown title="Preview"
+```markdown check="off" reason="the dough comes from the section of step 2, which this block does not show" title="Preview"
 ### Baking the Tart Shell
 
 **Ingredients**:
@@ -115,14 +116,14 @@ A timer estimates how long a step takes, not when it is truly ready. In Steps 1 
 A [target state](/docs/reference/syntax/target-states/) marks these checkpoints with `={...}`:
 
 <CodeTabs>
-```gram title="Code"
+```gram id="tart-target-states" title="Code"
 [Crumble] Add the @butter{115g}(cold, cut into small cubes) and mix for ~{1-2min} until ={sandy}.
 
 [Bake] For ~{20min} until ={golden}.
 ```
-```markdown title="Preview"
-1. **[Crumble]** Add the **butter** (115 g) (cold, cut into small cubes) and mix for ⏲️ 1–2 min until 🎯 sandy.
-2. **[Bake]** For ⏲️ 20 min until 🎯 golden.
+```markdown from="tart-target-states" view="recipe" title="Preview"
+1. **[Crumble]** Add the **butter** (115 g) (cold, cut into small cubes) and mix for ⏲️ 1–2 min until 🎯 sandy.
+2. **[Bake]** For ⏲️ 20 min until 🎯 golden.
 ```
 </CodeTabs>
 
@@ -136,11 +137,11 @@ By default, timers are **active**. The compiler assumes you are actively waiting
 But resting dough in the fridge (or baking the tart shell in the oven) is a passive task: you can prepare the filling while it waits. To tell the compiler a duration is passive, add an underscore `~_`:
 
 <CodeTabs>
-```gram title="Code"
+```gram id="tart-passive" title="Code"
 [Rest] Wrap in #plastic wrap{} and let it rest in the fridge for ~_{1h}.
 ```
-```markdown title="Preview"
-1. **[Rest]** Wrap in *plastic wrap* and let it rest in the fridge for ⏳ 1 h (passive).
+```markdown from="tart-passive" view="recipe" title="Preview"
+1. **[Rest]** Wrap in *plastic wrap* and let it rest in the fridge for ⏳ 1 h (passive).
 ```
 </CodeTabs>
 
@@ -155,7 +156,7 @@ This is solved using **composite ingredients** (`<@parent`).
 Here is the Lemon Curd section:
 
 <CodeTabs>
-```gram title="Code"
+```gram id="tart-curd" title="Code"
 ## Lemon Curd
 
 [Whisk] In a #saucepan{}, whisk the @lemon zest{1 tbsp}<@lemon, @lemon juice{120g}<@lemon{3}, @sugar{150g}, and @eggs{3}.
@@ -164,18 +165,18 @@ Here is the Lemon Curd section:
 
 [Emulsify] Remove from heat and blend in the @butter{120g}(cold, cubed).
 ```
-```markdown title="Preview"
+```markdown from="tart-curd" view="recipe" title="Preview"
 ### Lemon Curd
 
 **Ingredients**:
-- **lemon zest** (1 tbsp)
-- **lemon juice** (120 g)
+- **lemon zest** (lemon) (1 tbsp, ~6.7 g)
+- **lemon juice** (lemon) (120 g)
 - **sugar** (150 g)
-- **eggs** (3)
+- **eggs** (3, ~150 g)
 - **butter** (120 g) — cold, cubed
 
-1. **[Whisk]** In a *saucepan*, whisk the **lemon zest** (1 tbsp), **lemon juice** (120 g), **sugar** (150 g), and **eggs** (3).
-2. **[Cook]** Cook over 🌡️ medium-low heat for ⏲️ 8 min until 🎯 thickened (a finger drawn across the back of the spoon leaves a clean line).
+1. **[Whisk]** In a *saucepan*, whisk the **lemon zest** (1 tbsp, ~6.7 g), **lemon juice** (120 g), **sugar** (150 g), and **eggs** (3, ~150 g).
+2. **[Cook]** Cook over 🌡️ medium-low heat for ⏲️ 8 min until 🎯 thickened (a finger drawn across the back of the spoon leaves a clean line).
 3. **[Emulsify]** Remove from heat and blend in the **butter** (120 g) (cold, cubed).
 ```
 </CodeTabs>
@@ -189,11 +190,11 @@ In pastry, precision is key. What if your lemons are particularly juicy and yiel
 You can use **relative quantities** (`% @&target`):
 
 <CodeTabs>
-```gram title="Code"
+```gram id="tart-relative" title="Code"
 [Whisk] In a #saucepan{}, @lemon zest{1 tbsp}<@lemon, @lemon juice{120g}<@lemon{3}, @sugar{125% @&lemon juice}, and @eggs{3}.
 ```
-```markdown title="Preview"
-1. **[Whisk]** In a *saucepan*, **lemon zest** (1 tbsp), **lemon juice** (120 g), **sugar** (150 g), and **eggs** (3).
+```markdown from="tart-relative" view="recipe" title="Preview"
+1. **[Whisk]** In a *saucepan*, **lemon zest** (1 tbsp, ~6.7 g), **lemon juice** (120 g), **sugar** (150 g), and **eggs** (3, ~150 g).
 ```
 </CodeTabs>
 
@@ -204,7 +205,7 @@ Now, the sugar is strictly bound to the juice. If you adjust the juice amount la
 Here is the complete recipe: clean and readable, even with all the calculations happening underneath.
 
 <CodeTabs>
-```gram title="Code"
+```gram id="tart-final" title="Code"
 ---
 title: Lemon Tart
 portions: 8
@@ -240,27 +241,26 @@ portions: 8
 
 [Pour] The &curd into the &baked shell{}. Chill in the fridge for ~_{2h}.
 ```
-```markdown title="Preview"
+```markdown from="tart-final" view="recipe" title="Preview"
 # Lemon Tart
 
 > **Metadata**
-> - **Total time**: 3 h 41 min
-> - **Active time**: 24 min 30 s
-> - **Prep time**: 23 min (est.)
+> - **Total time**: 3 h 41 min
+> - **Active time**: 24 min 30 s
+> - **Prep time**: 23 min (est.)
 > - portions: 8
 
 ## Shopping List
 
 - **flour** (180 g)
 - **icing sugar** (55 g)
-- **salt** (1/4 tsp)
+- **salt** (1/4 tsp, ~1.5 g)
 - **butter** (235 g)
-- **egg** (1)
+- **egg** (200 g)
 - **vanilla extract** (1/2 tsp) (optional)
 - **sugar** (150 g)
-- **eggs** (3)
-- **lemon** (3) **(Composite)**:
-  - **lemon zest** (1 tbsp)
+- **lemon** (3, ~126.7 g) **(Composite)**:
+  - **lemon zest** (1 tbsp, ~6.7 g)
   - **lemon juice** (120 g)
 
 ## Cookware
@@ -278,27 +278,27 @@ portions: 8
 **Ingredients**:
 - **flour** (180 g)
 - **icing sugar** (55 g)
-- **salt** (1/4 tsp)
+- **salt** (1/4 tsp, ~1.5 g)
 - **butter** (115 g) — cold, cut into small cubes
-- **egg** (1)
+- **egg** (1, ~50 g)
 - **vanilla extract** (1/2 tsp) (optional)
 
-1. **[Process]** In a *food processor*, **flour** (180 g), **icing sugar** (55 g), and **salt** (1/4 tsp).
-2. **[Crumble]** Add the **butter** (115 g) (cold, cut into small cubes) and mix for ⏲️ 1–2 min until 🎯 sandy.
-3. **[Combine]** Add the **egg** (1), **vanilla extract** (1/2 tsp) (optional) and mix until 🎯 the dough comes together.
-4. **[Rest]** Wrap in *plastic wrap* and let it rest in the fridge for ⏳ 1 h (passive).
+1. **[Process]** In a *food processor*, **flour** (180 g), **icing sugar** (55 g), and **salt** (1/4 tsp, ~1.5 g).
+2. **[Crumble]** Add the **butter** (115 g) (cold, cut into small cubes) and mix for ⏲️ 1–2 min until 🎯 sandy.
+3. **[Combine]** Add the **egg** (1, ~50 g), **vanilla extract** (1/2 tsp) (optional) and mix until 🎯 the dough comes together.
+4. **[Rest]** Wrap in *plastic wrap* and let it rest in the fridge for ⏳ 1 h (passive).
 
 ### Lemon Curd
 
 **Ingredients**:
-- **lemon zest** (lemon) (1 tbsp)
+- **lemon zest** (lemon) (1 tbsp, ~6.7 g)
 - **lemon juice** (lemon) (120 g)
 - **sugar** (150 g)
-- **eggs** (3)
+- **eggs** (3, ~150 g)
 - **butter** (120 g) — cold, cubed
 
-1. **[Whisk]** In a *saucepan*, **lemon zest** (1 tbsp), **lemon juice** (120 g), **sugar** (150 g), and **eggs** (3).
-2. **[Cook]** Over 🌡️ medium-low heat for ⏲️ 8 min until 🎯 thickened (a finger drawn across the back of the spoon leaves a clean line).
+1. **[Whisk]** In a *saucepan*, **lemon zest** (1 tbsp, ~6.7 g), **lemon juice** (120 g), **sugar** (150 g), and **eggs** (3, ~150 g).
+2. **[Cook]** Over 🌡️ medium-low heat for ⏲️ 8 min until 🎯 thickened (a finger drawn across the back of the spoon leaves a clean line).
 3. **[Emulsify]** Remove from heat and blend in the **butter** (120 g) (cold, cubed).
 
 ### Baking the Tart Shell
@@ -307,8 +307,8 @@ portions: 8
 - 👉*pastry dough*
 
 1. **[Preheat]** The *oven* to 🌡️ 350 °F.
-2. **[Roll out]** The 👉*pastry dough* for ⏲️ 5 min and place it in a *tart ring*.
-3. **[Bake]** For ⏳ 20 min (passive) until 🎯 golden. Let cool.
+2. **[Roll out]** The 👉*pastry dough* for ⏲️ 5 min and place it in a *tart ring*.
+3. **[Bake]** For ⏳ 20 min (passive) until 🎯 golden. Let cool.
 
 ### Assembly
 
@@ -316,16 +316,55 @@ portions: 8
 - 👉*curd*
 - 👉*baked shell*
 
-1. **[Pour]** The 👉*curd* into the 👉*baked shell*. Chill in the fridge for ⏳ 2 h (passive).
+1. **[Pour]** The 👉*curd* into the 👉*baked shell*. Chill in the fridge for ⏳ 2 h (passive).
 ```
 </CodeTabs>
+
+<TryInPlayground
+  demo="first-recipe"
+  filename="lemon-tart.gram"
+  code={`---
+title: Lemon Tart
+portions: 8
+---
+
+## Sweet Pastry Dough ->&pastry dough{}
+
+[Process] In a #food processor{}, @flour{180g}, @icing sugar{55g}, and @salt{1/4 tsp}.
+
+[Crumble] Add the @butter{115g}(cold, cut into small cubes) and mix for ~{1-2min} until ={sandy}.
+
+[Combine] Add the @egg{1}, @?vanilla extract{1/2 tsp} and mix until ={the dough comes together}.
+
+[Rest] Wrap in #plastic wrap{} and let it rest in the fridge for ~_{1h}.
+
+## Lemon Curd ->&curd
+
+[Whisk] In a #saucepan{}, @lemon zest{1 tbsp}<@lemon, @lemon juice{120g}<@lemon{3}, @sugar{125% @&lemon juice}, and @eggs{3}.
+
+[Cook] Over ^{medium-low heat} for ~{8min} until ={thickened}(a finger drawn across the back of the spoon leaves a clean line).
+
+[Emulsify] Remove from heat and blend in the @butter{120g}(cold, cubed).
+
+## Baking the Tart Shell ->&baked shell{}
+
+[Preheat] The #oven to ^{350°F}.
+
+[Roll out] The &pastry dough{} for ~{5min} and place it in a #tart ring{}.
+
+[Bake] For ~_{20min} until ={golden}. Let cool.
+
+## Assembly
+
+[Pour] The &curd into the &baked shell{}. Chill in the fridge for ~_{2h}.`}
+/>
 
 ### What did the compiler do?
 
 By running `gram view lemon-tart.gram`, the compiler handled the math, dependency graph, and output formatting for you:
-- **Times and schedule**: It computed `24 min 30 s` of active time (excluding the 3 hours of passive fridge and oven time) and `3 h 41 min` total, with each section's mise en place planned right before it (the default; you can also plan it all at the start, see [When the mise en place happens](/docs/reference/syntax/times#when-the-mise-en-place-happens)).
+- **Times and schedule**: It computed `24 min 30 s` of active time (excluding the 3 hours of passive fridge and oven time) and `3 h 41 min` total.
 - **Dependency graph**: It linked `&pastry dough`, `&curd`, and `&baked shell` across sections, kept them off the shopping list, and derived the execution order so `gram plan` can schedule the recipe automatically.
-- **Shopping list and cookware**: It extracted the 5 cookware items, merged the butter across the dough and curd (`235 g`), calculated the `3` whole lemons needed for zest and juice, and resolved `@sugar{125% @&lemon juice}` into `150 g` of sugar. Notice that `egg` and `eggs` stay separate until you merge singular/plural variants as aliases in `ingredients.yaml` (see [Manage an ingredient database](/docs/how-to/manage-database/)).
+- **Shopping list and cookware**: It extracted the 5 cookware items, merged the butter across the dough and curd (`235 g`), calculated the `3` whole lemons needed for zest and juice, resolved `@sugar{125% @&lemon juice}` into `150 g` of sugar, and merged `egg` and `eggs` (`200 g`) via the Playground's ingredient database (without a database, declare singular/plural aliases in `ingredients.yaml`; see [Manage an ingredient database](/docs/how-to/manage-database/)).
 
 You've just written a complete, scalable, data-driven recipe!
 

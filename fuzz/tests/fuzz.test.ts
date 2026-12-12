@@ -11,10 +11,10 @@ const ITERATIONS = 2000;
 const known = knownFailures();
 const knownSignatures = new Set(known.map((k) => k.signature));
 
-function report(f: Finding): string {
-	const minimized = shrink(
+async function report(f: Finding): Promise<string> {
+	const minimized = await shrink(
 		f.input,
-		(c) => checkInput(c).some((v) => v.signature === f.signature),
+		async (c) => (await checkInput(c)).some((v) => v.signature === f.signature),
 		2000,
 	);
 	const replay =
@@ -25,28 +25,31 @@ function report(f: Finding): string {
 }
 
 describe("fuzz", () => {
-	it("the unmutated corpus breaks no invariant beyond known failures", () => {
-		const fresh = scanCorpus(fuzzCorpus()).filter(
+	it("the unmutated corpus breaks no invariant beyond known failures", async () => {
+		const fresh = (await scanCorpus(fuzzCorpus())).filter(
 			(f) => !knownSignatures.has(f.signature),
 		);
-		expect(fresh.map(report)).toEqual([]);
+		expect(await Promise.all(fresh.map(report))).toEqual([]);
 	}, 60_000);
 
-	it(`${ITERATIONS} mutated inputs break no invariant beyond known failures`, () => {
-		const findings = runFuzz({
+	it(`${ITERATIONS} mutated inputs break no invariant beyond known failures`, async () => {
+		const findings = await runFuzz({
 			seed: SEED,
 			iterations: ITERATIONS,
 			corpus: fuzzCorpus(),
 		});
 		const fresh = findings.filter((f) => !knownSignatures.has(f.signature));
-		expect(fresh.map(report)).toEqual([]);
+		expect(await Promise.all(fresh.map(report))).toEqual([]);
 	}, 60_000);
 
-	it("every known failure still fails (else: drop it and add its example to fuzz/regressions/)", () => {
+	it("every known failure still fails (else: drop it and add its example to fuzz/regressions/)", async () => {
+		const stillFailing = await Promise.all(
+			known.map(async (k) =>
+				(await checkInput(k.example)).some((v) => v.signature === k.signature),
+			),
+		);
 		const fixed = known
-			.filter(
-				(k) => !checkInput(k.example).some((v) => v.signature === k.signature),
-			)
+			.filter((_, i) => !stillFailing[i])
 			.map((k) => `${k.signature} (${k.issue}): ${JSON.stringify(k.example)}`);
 		expect(fixed).toEqual([]);
 	});

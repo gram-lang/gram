@@ -21,6 +21,9 @@
       "_usageIds": [
         "1"
       ],
+      "usageIds": [
+        "1"
+      ],
       "qty": 250,
       "unit": "g"
     }
@@ -35,6 +38,7 @@
           "id": "pate",
           "name": "pate",
           "_usageId": "1",
+          "usageId": "1",
           "qty": 250,
           "unit": "g"
         }
@@ -50,6 +54,7 @@
               "id": "pate",
               "name": "pate",
               "_usageId": "1",
+              "usageId": "1",
               "qty": 250,
               "unit": "g"
             },

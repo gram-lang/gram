@@ -1,5 +1,6 @@
 import { type Interval, availableIntervals, gapsBetween } from "./availability";
 import type { TimerTask } from "./graph";
+import { compareStrings } from "./compare";
 import { type LayoutResult, layout } from "./layout";
 import {
 	DEFAULT_MISE_EN_PLACE_MODE,
@@ -324,7 +325,7 @@ export function project(
 			plan.adjustments.push({ task, from, to, reason: "avoid-unavailable" });
 		}
 	}
-	plan.adjustments.sort((a, b) => a.task.localeCompare(b.task));
+	plan.adjustments.sort((a, b) => compareStrings(a.task, b.task));
 
 	for (const group of current.groups) {
 		if (exceeds(group)) {

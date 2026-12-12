@@ -4,6 +4,7 @@ description: "Reference JSON shapes for the AST, compiled and analyzed recipes, 
 ---
 
 import Since from '../../../../../components/Since.astro';
+import TryInPlayground from '../../../../../components/TryInPlayground.astro';
 import { LinkCard, CardGrid, Tabs, TabItem } from '@astrojs/starlight/components';
 
 The JSON shapes that flow between pipeline stages, and the YAML schema for the ingredient database. This page complements the per-package references: it illustrates what the data concretely looks like when processed by Gram functions.
@@ -14,7 +15,7 @@ The parser transforms raw recipe text into an abstract syntax tree:
 
 <Tabs>
   <TabItem label="Source .gram">
-```gram
+```gram id="crepes"
 ---
 title: 'Crepes'
 ---
@@ -25,7 +26,7 @@ Mix @flour{200g} and @milk{200ml}.
 ```
   </TabItem>
   <TabItem label="RecipeAST (JSON)">
-```json
+```json from="crepes" stage="ast"
 {
   "type": "Recipe",
   "meta": { "title": "Crepes" },
@@ -56,7 +57,7 @@ Mix @flour{200g} and @milk{200ml}.
                 "fixed": false
               }
             },
-            { "type": "Text", "value": " and " },
+            { "type": "Text", "value": "and " },
             {
               "type": "Ingredient",
               "name": "milk",
@@ -66,7 +67,10 @@ Mix @flour{200g} and @milk{200ml}.
                 "value": { "type": "single", "value": 200, "text": "200" },
                 "unit": "ml",
                 "fixed": false
-              }
+              },
+              "alias": null,
+              "preparation": null,
+              "composite": null
             },
             { "type": "Text", "value": "." }
           ]
@@ -87,7 +91,7 @@ Mix @flour{200g} and @milk{200ml}.
 
 <Tabs>
   <TabItem label="Compiled recipe (Kitchen)">
-```json
+```json from="crepes" stage="compiled"
 {
   "generator": "@gram-lang/kitchen@1.6.0",
   "title": "Crepes",
@@ -106,24 +110,23 @@ Mix @flour{200g} and @milk{200ml}.
       "name": "flour",
       "qty": 200,
       "unit": "g",
-      "_usageIds": ["1"]
+      "usageIds": ["1"]
     },
     {
       "id": "milk",
       "name": "milk",
       "qty": 200,
       "unit": "ml",
-      "_usageIds": ["2"]
+      "usageIds": ["2"]
     }
   ],
   "cookware": [],
   "sections": [
     {
       "title": "Batter",
-      "retro_planning": null,
       "ingredients": [
-        { "id": "flour", "_usageId": "1", "qty": 200, "unit": "g" },
-        { "id": "milk", "_usageId": "2", "qty": 200, "unit": "ml" }
+        { "id": "flour", "usageId": "1", "qty": 200, "unit": "g" },
+        { "id": "milk", "usageId": "2", "qty": 200, "unit": "ml" }
       ],
       "cookware": [],
       "steps": [
@@ -131,9 +134,9 @@ Mix @flour{200g} and @milk{200ml}.
           "type": "step",
           "content": [
             "Mix ",
-            { "id": "flour", "_usageId": "1", "qty": 200, "unit": "g" },
-            " and ",
-            { "id": "milk", "_usageId": "2", "qty": 200, "unit": "ml" },
+            { "id": "flour", "usageId": "1", "qty": 200, "unit": "g" },
+            "and ",
+            { "id": "milk", "usageId": "2", "qty": 200, "unit": "ml" },
             "."
           ]
         }
@@ -172,7 +175,7 @@ Mix @flour{200g} and @milk{200ml}.
 ```
   </TabItem>
   <TabItem label="Analyzed recipe (Analyzer)">
-```json
+```json from="crepes" stage="analyzed"
 {
   "generator": "@gram-lang/kitchen@1.6.0",
   "title": "Crepes",
@@ -191,20 +194,19 @@ Mix @flour{200g} and @milk{200ml}.
       "name": "flour",
       "qty": 200,
       "unit": "g",
-      "_usageIds": ["1"],
+      "usageIds": ["1"],
       "normalizedMass": 200,
       "conversionMethod": "physical",
-      "isEstimate": false,
-      "bakersPercentage": 100
+      "isEstimate": false
     },
     {
       "id": "milk",
       "name": "milk",
       "qty": 200,
       "unit": "ml",
-      "_usageIds": ["2"],
+      "usageIds": ["2"],
       "normalizedMass": 206,
-      "conversionMethod": "density",
+      "conversionMethod": "estimate",
       "isEstimate": true
     }
   ],
@@ -212,10 +214,9 @@ Mix @flour{200g} and @milk{200ml}.
   "sections": [
     {
       "title": "Batter",
-      "retro_planning": null,
       "ingredients": [
-        { "id": "flour", "name": "flour", "qty": 200, "unit": "g", "_usageIds": ["1"], "normalizedMass": 200 },
-        { "id": "milk", "name": "milk", "qty": 200, "unit": "ml", "_usageIds": ["2"], "normalizedMass": 206 }
+        { "id": "flour", "qty": 200, "unit": "g", "usageId": "1", "normalizedMass": 200 },
+        { "id": "milk", "qty": 200, "unit": "ml", "usageId": "2", "normalizedMass": 206 }
       ],
       "cookware": [],
       "steps": [
@@ -223,9 +224,9 @@ Mix @flour{200g} and @milk{200ml}.
           "type": "step",
           "content": [
             "Mix ",
-            { "id": "flour", "_usageId": "1", "qty": 200, "unit": "g", "normalizedMass": 200 },
-            " and ",
-            { "id": "milk", "_usageId": "2", "qty": 200, "unit": "ml", "normalizedMass": 206 },
+            { "id": "flour", "usageId": "1", "qty": 200, "unit": "g", "normalizedMass": 200 },
+            "and ",
+            { "id": "milk", "usageId": "2", "qty": 200, "unit": "ml", "normalizedMass": 206 },
             "."
           ]
         }
@@ -245,7 +246,7 @@ Mix @flour{200g} and @milk{200ml}.
     "massStatus": "estimated",
     "missingMassIngredients": [],
     "nutrition": {
-      "total": { "calories": 748, "protein": 27.7, "carbs": 130.4, "fat": 11.4 },
+      "total": { "calories": 854, "protein": 26.6, "carbs": 161.9, "fat": 8.8 },
       "isEstimate": true,
       "coverage": 1
     }
@@ -284,18 +285,40 @@ The compiled recipe exposes `generator` (which compiler generated it), `miseEnPl
 <Since type="deprecated" v="1.4.0" /> Legacy per-step `timings` and `backgroundTasks`, along with `metrics.totalTime`, `metrics.idleTime`, and time breakdowns are deprecated: they remain populated until removed in version 2.0.0, but are omitted from the example above for clarity. The [Kitchen API reference](/docs/reference/api/kitchen) documents each field and its modern counterpart.
 :::
 
-Note the compiler's `StepToken` vocabulary inside `content`: narrative text is a bare `string`; ingredients, cookware, and intermediate references share the `Usage` structure (no `type` field, identified by the presence of an `id`); timers, temperatures, target states (`checkpoint`: `{ type, state, note? }`), comments, and declarations each carry an explicit lowercase `type`. This distinction from the parser's PascalCase `ASTNodeType` is intentional: it describes compiled *output*, not parsed source syntax. See [How to build a custom UI](/docs/how-to/build-custom-ui) for a tutorial on consuming this structure in frontend frameworks.
+Note the compiler's `StepToken` vocabulary inside `content`: narrative text is a bare `string`; ingredients, cookware, intermediate references and alternative groups share the `Usage` structure, with an `id`; timers, temperatures, target states (`checkpoint`: `{ type, state, note? }`), comments, and declarations each carry an explicit lowercase `type`. A reference carries `type: "reference"` and an alternative group `type: "alternative"`, but an ingredient and a piece of cookware carry no `type` yet: what tells them apart is the list of the section where the mention is written, `ingredients` or `cookware`. [`tokenKind(token, section)`](/docs/reference/api/kitchen/#token-kinds) from `@gram-lang/kitchen` gives the kind of any token (`"text"`, `"ingredient"`, `"cookware"`, `"reference"`, `"timer"`...), and `isUsage(token)` tells a mention from the other tokens (a declaration such as `->&dough` has an `id` too). This distinction from the parser's PascalCase `ASTNodeType` is intentional: it describes compiled *output*, not parsed source syntax. See [How to build a custom UI](/docs/how-to/build-custom-ui) for a tutorial on consuming this structure in frontend frameworks.
 
-:::caution[Internal fields: `_usageId` and `_usageIds`]
-`_usageId` identifies one mention of an ingredient or piece of cookware: the token in a step's `content` and its entry in the section's `ingredients` or `cookware` share it. `_usageIds`, on an entry that merges several mentions (the shopping list, the analyzed ingredient lists), lists the mentions it gathers. The leading underscore marks them as internal: they may be renumbered whenever the recipe changes, their shape may change, and an upcoming version replaces them with a public identifier. Don't store them or rely on their values.
+:::caution[Deprecated: a mention's kind read from its missing `type`]
+<Since v="1.7.0" type="deprecated" /> Telling an ingredient mention from a cookware mention by its missing `type`, or by a lookup of its `id` in `registry.cookware`, is deprecated: the lookup is wrong when an ingredient and a piece of cookware share an id (`@pan{1}` and `#pan`). Use `tokenKind(token, section)` instead, which reads where the mention was found. From 2.0.0, every mention carries its own `type`, `"ingredient"` or `"cookware"`.
+:::
+
+<Since v="1.7.0" /> `usageId` identifies one mention of an ingredient, a piece of cookware or an intermediate: the token in a step's `content` and its entry in the section's `ingredients` or `cookware` share it, which ties a mention in the steps to its entry in the lists. An alternative group has none; each of its options has its own. `usageIds`, on a shopping entry, lists the mentions it gathers. Mentions are numbered in the order they are written, so the values hold within one compilation only: they change whenever the recipe changes. Use `id` to recognize an ingredient, and don't store `usageId`.
+
+:::caution[Deprecated: `_usageId` and `_usageIds`]
+<Since v="1.7.0" type="deprecated" /> `_usageId` and `_usageIds`, the internal names of `usageId` and `usageIds`, are still written next to them with the same value until they are removed in 2.0.0. Read `usageId` and `usageIds` instead.
 :::
 
 A timer token carries `raw` (the duration as written inside the braces) and `minutes` (the scheduled duration, or the midpoint of a range). `quantity` and `unit` remain populated in the smallest written unit (`1h20` produces `80` `min`) for backwards compatibility, while pre-1.5 single-unit formats (`1.5h`) stay unchanged. Unrecognized timers keep only `raw` (plus `name` and `isPassive`) so views can display them as written.
 
-```json
+```gram id="timers"
+Simmer for ~{1h30}, then ~{1h30-2h}, or ~{1:30}.
+```
+
+```json from="timers" stage="compiled" path="sections.0.steps.0.content"
 { "type": "timer", "raw": "1h30", "quantity": { "type": "single", "value": 90 }, "unit": "min", "minutes": 90 }
 { "type": "timer", "raw": "1h30-2h", "quantity": { "type": "range", "value": 105, "range": { "min": 90, "max": 120 } }, "unit": "min", "minutes": 105 }
 { "type": "timer", "raw": "1:30" }
+```
+
+<Since v="1.7.0" /> A temperature token with a number and a unit Gram reads (`°C` or `°F`) carries `celsius`, its value in degrees Celsius (the middle of a range, like a timer's `minutes`), and on a range `celsiusRange` (`{ min, max }`, in the order written). Both are rounded to 0.01 °C, halves away from zero, never to a "round" oven setting. They are left out for a temperature in words, without a unit, or with an unknown unit. A temperature below zero (`^{-18°C}`) has them like any other, negative. `quantity` and `unit` stay as written: compare two temperatures on `celsius`, show them from `quantity` and `unit`.
+
+```gram id="temperatures"
+Bake at ^{350°F}, then ^{350-375°F}, or over ^{high heat}.
+```
+
+```json from="temperatures" stage="compiled" path="sections.0.steps.0.content"
+{ "type": "temperature", "quantity": { "type": "single", "value": 350, "text": "350" }, "unit": "°F", "celsius": 176.67 }
+{ "type": "temperature", "quantity": { "type": "range", "value": 362.5, "range": { "min": 350, "max": 375 }, "text": "350-375" }, "unit": "°F", "celsius": 183.61, "celsiusRange": { "min": 176.67, "max": 190.56 } }
+{ "type": "temperature", "text": "high heat" }
 ```
 
 A [sum of quantities](/docs/reference/syntax/ingredients/#sums-of-quantities) (`@flour{1 cup + 1 tbsp}`) adds `parts` to its `Usage`: each written term with `qty` (a number or `QuantityValue`), `unit`, and `minus: true` for subtracted terms. **`parts` is the source of truth**; `qty` and `unit` retain a compatibility summary:
@@ -304,50 +327,74 @@ A [sum of quantities](/docs/reference/syntax/ingredients/#sums-of-quantities) (`
 - **Multiple families** (a volume and a weight, or unknown units): `qty` is omitted and `unit` holds the written expression (`"1 cup + 20 g"`), similar to text quantities (`{a pinch}`). Read `parts` instead of parsing this string.
 - **Invalid** (`INVALID_QUANTITY`): `parts` only, with neither `qty` nor `unit`.
 
-```json
-{ "id": "flour", "_usageId": "1", "qty": 17, "unit": "tbsp", "parts": [ { "qty": 1, "unit": "cup" }, { "qty": 1, "unit": "tbsp" } ] }
-{ "id": "sugar", "_usageId": "2", "qty": 14, "unit": "tbsp", "parts": [ { "qty": 1, "unit": "cup" }, { "qty": 2, "unit": "tbsp", "minus": true } ] }
-{ "id": "rice", "_usageId": "3", "unit": "1 cup + 20 g", "parts": [ { "qty": 1, "unit": "cup" }, { "qty": 20, "unit": "g" } ] }
-{ "id": "oil", "_usageId": "4", "parts": [ { "qty": 1, "unit": "cup" }, { "qty": 20, "unit": "g", "minus": true } ] }
+```gram id="sums"
+Mix @flour{1 cup + 1 tbsp}, @sugar{1 cup - 2 tbsp}, @rice{1 cup + 20 g} and @oil{1 cup - 20 g}.
+```
+
+```json from="sums" stage="compiled" path="sections.0.ingredients"
+{ "id": "flour", "usageId": "1", "qty": 17, "unit": "tbsp", "parts": [ { "qty": 1, "unit": "cup" }, { "qty": 1, "unit": "tbsp" } ] }
+{ "id": "sugar", "usageId": "2", "qty": 14, "unit": "tbsp", "parts": [ { "qty": 1, "unit": "cup" }, { "qty": 2, "unit": "tbsp", "minus": true } ] }
+{ "id": "rice", "usageId": "3", "unit": "1 cup + 20 g", "parts": [ { "qty": 1, "unit": "cup" }, { "qty": 20, "unit": "g" } ] }
+{ "id": "oil", "usageId": "4", "parts": [ { "qty": 1, "unit": "cup" }, { "qty": 20, "unit": "g", "minus": true } ] }
 ```
 
 The same fields appear on a reference (`&dough{1 kg + 200 g}`) and a composite parent (`<@oranges{1 lb + 4 oz}`). In the shopping list, a sum counts as separate mentions: its terms join the entries of their unit, and an entry whose amounts include a range keeps `qty` as its middle plus `range: { min, max }`, added bound by bound.
 
+<Since v="1.7.0" /> A shopping entry whose total is made of several terms also keeps them in `parts`, added up unit by unit, the way the author wrote them: `@butter{1 cup + 2 tbsp}` then `@butter{1 tbsp}` give `qty` `19`, `unit` `tbsp`, and `parts` `[ { "qty": 1, "unit": "cup" }, { "qty": 3, "unit": "tbsp" } ]`. An entry whose total is a single term has no `parts`. `formatUsageQuantity` from `@gram-lang/renderer` writes these terms as they are (`1 cup + 3 tbsp`), and works out its buying form from the total with `{ buying: true }`.
+
+### JSON Schema
+
+<Since v="1.7.0" /> Two JSON Schemas (draft 2020-12) describe these results, generated from the TypeScript types of the packages: [`compiled.schema.json`](https://git.gram-lang.org/gram-lang/gram/src/branch/main/conformance/schema/compiled.schema.json) for what `compile()` returns, and [`analyzed.schema.json`](https://git.gram-lang.org/gram-lang/gram/src/branch/main/conformance/schema/analyzed.schema.json) for what `analyze()` returns. Both also cover [composed recipes](#3-composed-recipes-gram-langmodules): a recipe without `@use` has no `modules` and no `module` on its sections. Every conformance case of the repository is checked against them.
+
+An absent key means "no value": the compiled JSON leaves out `null` fields, and empty arrays other than the structural ones (`sections`, `ingredients`, `cookware`, `steps`, `shopping_list`, `warnings`, `miseEnPlace`, and the arrays of `tasks` and `schedule`). `null` only appears as the `title` of a module without a title, in `modules[]` and in a section's `module`. Among the fields that may be absent:
+
+- `title` and `slug` of a recipe without a title, and `title` of a section without a header;
+- `unit` of a quantity part or of a ratio term without a unit;
+- the deprecated `backgroundTasks` of a step and `metrics.activeBreakdown`, `prepBreakdown` and `totalBreakdown`, when empty.
+
+The TypeScript types declare these fields optional too (`title?: string | null`): code that reads `result.title` as `string | null` must also handle `undefined`, which the compiler already returned.
+
 ## 3. Composed recipes (`@gram-lang/modules`)
 
-When a recipe imports sub-modules via the `@use` directive, `finalizeComposed()` decorates the standard `CompilationResult` into a `ComposedCompilationResult`. It adds module metadata to both the root payload and individual spliced sections:
+When a recipe imports sub-modules via the `@use` directive, `finalizeComposed()` decorates the standard `CompilationResult` into a `ComposedCompilationResult`. It adds module metadata to both the root payload and individual spliced sections. Here for the lemon tart of the Playground, whose pastry comes from another file:
 
-```json
+```json from="examples/lemon-tart/lemon-tart.gram" stage="compiled"
 {
   "title": "Lemon Tart",
   "modules": [
     {
-      "binding": "dough",
-      "uri": "/bases/sweet-pastry-dough.gram",
-      "title": "Sweet Pastry Dough",
-      "meta": { "title": "Sweet Pastry Dough" },
-      "scaleFactor": 1.5,
+      "binding": "shortcrust",
+      "uri": "/bases/shortcrust-base.gram",
+      "title": "Sweet Shortcrust Pastry",
+      "meta": { "title": "Sweet Shortcrust Pastry" },
+      "scaleFactor": 0.4488330341113106,
       "mode": "inline"
     }
   ],
   "sections": [
     {
-      "title": "Sweet Pastry Dough",
+      "title": "Sweet shortcrust dough",
       "module": {
-        "binding": "dough",
-        "uri": "/bases/sweet-pastry-dough.gram",
-        "title": "Sweet Pastry Dough",
+        "binding": "shortcrust",
+        "uri": "/bases/shortcrust-base.gram",
+        "title": "Sweet Shortcrust Pastry",
         "mode": "inline"
       },
-      "steps": [ "/* spliced steps from the imported module */" ]
+      "steps": [ ... ]
     },
     {
-      "title": "Assembly",
-      "steps": [ "/* host steps */" ]
+      "title": "Lemon Curd",
+      "steps": [ ... ]
+    },
+    {
+      "title": "Baking and assembling",
+      "steps": [ ... ]
     }
   ]
 }
 ```
+
+<TryInPlayground example="lemon-tart" label="Open Lemon Tart (multi-file) in Playground" />
 
 - **`modules`**: Array of all imported module contributors (`ModuleInfo`), detailing local binding name, source URI, resolved scale factor, and execution mode (`"inline"` or `"stocked"`).
 - **`section.module`**: Present on any section spliced in from an import (`ComposedSection`), preserving traceability for user interfaces and custom renderers.
@@ -398,38 +445,40 @@ flour:
 
 ## 5. The run sheet
 
-Data structure of the run sheet (`@gram-lang/scheduler`), as returned by `runSheet()` and emitted by `gram plan --format json` under the `runSheet` property. Example for a recipe scheduled with a target serving time:
+Data structure of the run sheet (`@gram-lang/scheduler`), as returned by `runSheet()` and emitted by `gram plan --format json` under the `runSheet` property. Example for the Playground's Neapolitan pizza, served on 17 October 2026 at 20:00 (Paris time). The dough is made the day before:
 
-```json
+```json from="examples/pizza.gram" stage="plan" serve="2026-10-17T20:00"
 {
   "mode": "calendar",
   "serveAt": "2026-10-17T20:00",
   "timeZone": "Europe/Paris",
   "recipes": [
     {
-      "title": "Pistachio raspberry entremets",
+      "title": "Neapolitan pizza",
       "miseEnPlace": "perSection",
-      "totalWork": 45,
+      "totalWork": 27,
       "days": [
         {
           "date": "2026-10-16",
           "daysBefore": 1,
           "visits": [
             {
-              "start": -1585, "end": -1560,
-              "startLocal": "2026-10-16T13:35", "endLocal": "2026-10-16T14:00",
-              "sections": [2],
-              "tasks": ["s2.prep", "s2.0", "s2.1"],
-              "window": { "advance": 335, "earliest": -1920, "earliestLocal": "2026-10-16T08:00" }
+              "start": -1547,
+              "end": -1530,
+              "startLocal": "2026-10-16T18:13",
+              "endLocal": "2026-10-16T18:30",
+              "sections": [0],
+              "tasks": ["s0.prep", "s0.0", "s0.1", "s0.2", "s0.3"],
+              "fixedBy": { "task": "s0.2.t0", "section": 0, "step": 2, "planned": 60, "before": "service" }
             }
           ],
           "threads": [
-            { "visit": 0, "task": "s2.1.t0", "section": 2, "step": 1,
-              "from": -1560, "to": -840, "planned": 720,
-              "range": { "min": 720, "max": 2880 } }
+            { "visit": 0, "task": "s0.2.t0", "section": 0, "step": 2, "from": -1530, "to": -1470, "planned": 60 },
+            { "visit": 0, "task": "s0.3.t0", "section": 0, "step": 3, "from": -1530, "to": -450, "planned": 1080, "range": { "min": 1080, "max": 1440 } }
           ],
-          "entries": ["…every block of the day…"]
+          "entries": [ ... ]
         }
+        // ...
       ]
     }
   ],
@@ -438,7 +487,10 @@ Data structure of the run sheet (`@gram-lang/scheduler`), as returned by `runShe
 }
 ```
 
+<TryInPlayground example="pizza.gram" label="Open Neapolitan pizza in Playground" />
+
 - Times `start`, `end`, `from` and `to` are **minutes from the service** (negative before it), exact, in a plan with a serving time or without. `*Local` fields (minute-exact wall clock) and `date` come with a serving time only.
+- A visit carries `window` when it could happen at least 15 minutes earlier, or `fixedBy`, the wait that holds it in place: here the hour of rising after the dough is kneaded.
 - `mode: "relative"` is the same structure for a recipe with no serving time: no `serveAt`, no `date`, no `window`.
 - `totalWork` is the minutes of your own work, mise en place included.
 - `miseEnPlace` is the mode the plan was made in (`perSection`, `perDay` or `upfront`): the run sheet reads it to decide what goes in each visit's mise en place.

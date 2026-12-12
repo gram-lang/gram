@@ -1,3 +1,4 @@
+const { execFileSync } = require('node:child_process');
 const { chmodSync } = require('node:fs');
 const esbuild = require('esbuild');
 const isWatch = process.argv.includes('--watch');
@@ -29,5 +30,16 @@ const config = {
 if (isWatch) {
     esbuild.context(config).then(ctx => ctx.watch());
 } else {
-    esbuild.build(config).catch(() => process.exit(1));
+    esbuild
+        .build(config)
+        .then(() => {
+            // The views protocol, as types only (`@gram-lang/language-server/protocol`):
+            // a client speaks the server's shapes without importing its sources.
+            execFileSync(
+                process.execPath,
+                [require.resolve('typescript/bin/tsc'), '-p', 'tsconfig.protocol.json'],
+                { stdio: 'inherit' },
+            );
+        })
+        .catch(() => process.exit(1));
 }

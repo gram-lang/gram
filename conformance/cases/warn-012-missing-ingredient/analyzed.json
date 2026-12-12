@@ -21,6 +21,9 @@
       "_usageIds": [
         "1"
       ],
+      "usageIds": [
+        "1"
+      ],
       "qty": 5,
       "unit": "g",
       "normalizedMass": 5,
@@ -36,6 +39,7 @@
         {
           "id": "salt",
           "_usageId": "1",
+          "usageId": "1",
           "qty": 5,
           "unit": "g",
           "conversionMethod": "physical",
@@ -52,11 +56,12 @@
             {
               "id": "salt",
               "_usageId": "1",
+              "usageId": "1",
               "qty": 5,
               "unit": "g",
-              "normalizedMass": 5,
               "conversionMethod": "physical",
-              "isEstimate": false
+              "isEstimate": false,
+              "normalizedMass": 5
             },
             "."
           ],

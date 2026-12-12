@@ -109,6 +109,7 @@ export interface TimeBreakdownItem {
  */
 export interface SchedulingSection {
 	// Only the breakdown labels of the legacy timeline read it.
+	// @remove-in: 2.0.0 [kitchen-metrics-breakdowns]
 	title?: string | null;
 	/** The `~{-1d}` anchor, when the section has one. */
 	retro_planning?: {

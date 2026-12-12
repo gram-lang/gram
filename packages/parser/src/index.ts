@@ -33,7 +33,6 @@ import {
 
 export * from "./types";
 export * from "./guards";
-import { MetaSchema } from "./schemas";
 
 /**
  * Thrown by `getAST` on a syntax error. `message` is ohm-js's human-readable
@@ -257,6 +256,7 @@ import {
 	unicodeFractionValue,
 	makeMixedFraction,
 	makeRange,
+	negateNumber,
 } from "./numbers";
 
 // Frontmatter looks like YAML, so its quotes read as YAML's do: inside single
@@ -333,18 +333,7 @@ semantics.addOperation("toAST", {
 	// --- Structure ---
 
 	Recipe(_bom, frontmatter, useBlock, content, _trailingBlankLines): RecipeAST {
-		const rawMeta = getOpt(frontmatter) || {};
-		const metaResult = MetaSchema.safeParse(rawMeta);
-		let meta: Meta;
-		if (!metaResult.success) {
-			console.warn(
-				"[Gram Parser] Invalid Front-Matter detected, ignoring metadata. Error:",
-				metaResult.error.issues[0]?.message,
-			);
-			meta = {};
-		} else {
-			meta = metaResult.data;
-		}
+		const meta = (getOpt(frontmatter) || {}) as Meta;
 
 		const imports = (getOpt(useBlock) || []) as ImportDecl[];
 		const children = (getOpt(content) || []) as RecipeAST["children"];
@@ -883,6 +872,41 @@ semantics.addOperation("toAST", {
 			...refusedNumber(val, value),
 			loc: { start: this.source.startIdx, end: this.source.endIdx },
 		};
+	},
+
+	temperatureQuantity(
+		_lb,
+		_s1,
+		content,
+		_s3,
+		_rb,
+	): RelativeQuantityAST | QuantityAST {
+		return content.toAST();
+	},
+
+	// Same shape as `absoluteQuantity`: a positive temperature keeps its AST.
+	temperatureAmount(val, _s2, unit, _sUnit): QuantityAST {
+		const value = getOpt(val);
+		return {
+			type: ASTNodeType.Quantity,
+			value,
+			unit: getOpt(unit),
+			fixed: false,
+			...refusedNumber(val, value),
+			loc: { start: this.source.startIdx, end: this.source.endIdx },
+		};
+	},
+
+	signedNumber(sign, num): QuantityValueAST | null {
+		const value = num.toAST() as QuantityValueAST | null;
+		if (!value || sign.children.length === 0) return value;
+		return negateNumber(value, this.sourceString);
+	},
+
+	signedRange(n1, _s1, _, _s2, n2): QuantityValueAST | null {
+		const min = n1.toAST() as QuantityValueAST;
+		const max = n2.toAST() as QuantityValueAST;
+		return makeRange(min, max, this.sourceString);
 	},
 
 	cookwareQuantity(_lb, _s1, val, _s2, _rb): QuantityAST {

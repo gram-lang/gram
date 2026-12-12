@@ -5,7 +5,8 @@ import chalk from "chalk";
 import pLimit from "p-limit";
 import { resolveGlob } from "../core/glob";
 import { withFileLock, atomicWrite } from "../core/lock";
-import { formatGram, hasChanges, summarizeChanges } from "@gram-lang/format";
+import { formatGram, hasChanges } from "@gram-lang/format";
+import { formatSummary } from "../ui/format-summary";
 import { ExitCode, exitOnError, getErrorMessage } from "../errors";
 
 export default defineCommand({
@@ -71,7 +72,7 @@ export default defineCommand({
 					return {
 						file,
 						status: "changed" as const,
-						summary: summarizeChanges(changes),
+						summary: formatSummary(changes),
 					};
 				}),
 			),

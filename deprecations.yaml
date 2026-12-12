@@ -28,6 +28,8 @@ deprecations:
     files:
       - "packages/kitchen/src/types.ts"
       - "packages/kitchen/src/legacy-timings.ts"
+      - "packages/kitchen/src/processor.ts"
+      - "packages/kitchen/src/step-timing.ts"
 
   - id: kitchen-step-background-tasks
     layer: compiled-json
@@ -75,6 +77,7 @@ deprecations:
       - "packages/kitchen/src/types.ts"
       - "packages/kitchen/src/core.ts"
       - "packages/kitchen/src/recompute.ts"
+      - "packages/scheduler/src/types.ts"
 
   - id: kitchen-legacy-schedule-fallback
     layer: api
@@ -196,12 +199,19 @@ deprecations:
 
   - id: json-internal-usage-ids
     layer: compiled-json
+    deprecatedIn: "1.7.0"
     targetRemoval: "2.0.0"
-    status: planned
-    description: "_usageId and _usageIds exposed in public JSON without formal API contract"
-    replacement: "Explicit token kind/discriminant on StepToken and public usage references"
+    status: active
+    description: "_usageId on every mention and _usageIds on every shopping entry of the compiled and analyzed JSON, internal names with no contract"
+    replacement: "usageId and usageIds, written next to them since 1.7.0 with the same value: they tie a mention in the steps to its entries in the section and the shopping list, within one compilation only (never store them)"
     files:
       - "packages/kitchen/src/types.ts"
+      - "packages/kitchen/src/shopping.ts"
+      - "packages/kitchen/src/utils.ts"
+      - "packages/kitchen/src/processor.ts"
+      - "packages/kitchen/src/usage-id.ts"
+      - "packages/analyzer/src/usage_id.ts"
+      - "packages/analyzer/src/shopping_aggregation.ts"
 
   - id: renderer-interactive-scaling
     layer: api
@@ -243,3 +253,92 @@ deprecations:
       - "packages/renderer/src/views/recipe/html.ts"
       - "packages/i18n/src/locales/en.ts"
       - "packages/i18n/src/locales/fr.ts"
+
+  - id: scheduler-schedule-alap-export
+    layer: api
+    deprecatedIn: "1.7.0"
+    targetRemoval: "2.0.0"
+    status: active
+    description: "The scheduleALAP export of @gram-lang/scheduler, the backward pass of layout(), which writes on the schedules it is given: it was only exported for the legacy step timings of kitchen, removed in 2.0.0 too"
+    replacement: "layout(graph, options), which runs the backward pass on schedules of its own and never modifies the task graph it is given"
+    files:
+      - "packages/scheduler/src/index.ts"
+
+  - id: i18n-ai-language-instruction
+    layer: api
+    deprecatedIn: "1.7.0"
+    targetRemoval: "2.0.0"
+    status: active
+    description: "The getAiLanguageInstruction export of @gram-lang/i18n, the sentence that asks an AI model to answer in a language: a prompt detail of the CLI, which now keeps its own copy"
+    replacement: "Build the language instruction in your own prompt code"
+    files:
+      - "packages/i18n/src/ai.ts"
+      - "packages/i18n/tests/ai.test.ts"
+      - "packages/cli/tests/prompt-language.test.ts"
+
+  - id: format-summarize-changes
+    layer: api
+    deprecatedIn: "1.7.0"
+    targetRemoval: "2.0.0"
+    status: active
+    description: "The summarizeChanges export of @gram-lang/format, which writes the formatter's counts as one English line: wording belongs to each surface, in its own language"
+    replacement: "listChanges, which returns each rule that changed with its count, written in the surface's own words"
+    files:
+      - "packages/format/src/index.ts"
+      - "packages/format/tests/formatter.test.ts"
+
+  - id: format-lowercased-ids
+    layer: api
+    deprecatedIn: "1.7.0"
+    targetRemoval: "2.0.0"
+    status: active
+    description: "The lowercasedIds count of FormatterChanges in @gram-lang/format, always 0 since the formatter keeps an ingredient's case as written (the case is the name a recipe shows, #386)"
+    replacement: "Nothing to replace: stop reading lowercasedIds, as listChanges never reports it"
+    files:
+      - "packages/format/src/index.ts"
+      - "packages/cli/src/ui/format-summary.ts"
+
+  - id: renderer-alternative-group-type
+    layer: renderer
+    deprecatedIn: "1.7.0"
+    targetRemoval: "2.0.0"
+    status: active
+    description: "The renderer and the analyzer still read an alternative group typed 'group' (in a shopping list or a step), a type the compiled JSON does not define: only 'alternative' is part of it"
+    replacement: "Type alternative groups 'alternative', as @gram-lang/kitchen writes them"
+    files:
+      - "packages/renderer/src/shared/utils.ts"
+      - "packages/renderer/src/shared/element.ts"
+      - "packages/analyzer/src/shopping_aggregation.ts"
+
+  - id: json-mention-without-type
+    layer: compiled-json
+    deprecatedIn: "1.7.0"
+    targetRemoval: "2.0.0"
+    status: active
+    description: "Telling an ingredient mention from a cookware mention of the compiled JSON by its missing type, or by a lookup of its id in registry.cookware: the lookup is wrong when an ingredient and a piece of cookware share an id (@pan{1} and #pan). From 2.0.0 every mention carries its type"
+    replacement: "tokenKind(token, section) from @gram-lang/kitchen, which reads where the mention was found (in the renderer, the section of RenderContext); from 2.0.0, the mention's own type, 'ingredient' or 'cookware'"
+    files:
+      - "packages/kitchen/src/types.ts"
+      - "packages/renderer/src/shared/element.ts"
+
+  - id: api-shopping-item-working-fields
+    layer: api
+    deprecatedIn: "1.7.0"
+    targetRemoval: "2.0.0"
+    status: active
+    internal: true
+    description: "The working fields of ShoppingListItem (otherUnits, variableParts, allFixed, isRelative, modifierSet): generateShoppingList adds up in an internal ShoppingAccumulator and never sets them on an entry it returns"
+    replacement: "The entry's own fields: variable_entries, fixed, relative, modifiers"
+    files:
+      - "packages/kitchen/src/shopping.ts"
+
+  - id: api-analyzed-fields-on-kitchen-types
+    layer: api
+    deprecatedIn: "1.7.0"
+    targetRemoval: "2.0.0"
+    status: active
+    description: "Reading normalizedMass, conversionMethod, isEstimate, purchasingMass or bakersPercentage on the kitchen types Usage, ShoppingListItem and CompositeItem: compile never sets them, only analyze() does"
+    replacement: "The analyzer's types, on the result of analyze(): AnalyzedUsage, AnalyzedShoppingListItem, AnalyzedCompositeItem, AnalyzedShoppingEntry (from @gram-lang/analyzer)"
+    files:
+      - "packages/kitchen/src/types.ts"
+      - "packages/kitchen/src/shopping.ts"

@@ -47,15 +47,15 @@ export function generateInput(
 	return { index, corpusId: base.id, mutations: applied, input: output };
 }
 
-export function checkInput(
+export async function checkInput(
 	input: string,
 	invariants: readonly Invariant[] = INVARIANTS,
 	database: Record<string, IngredientData> = exampleDatabase(),
-): Violation[] {
+): Promise<Violation[]> {
 	const prepared = new Prepared(input, database);
 	const out: Violation[] = [];
 	for (const inv of invariants) {
-		const v = inv.check(prepared);
+		const v = await inv.check(prepared);
 		if (v) out.push(v);
 	}
 	return out;
@@ -74,7 +74,7 @@ function collect(
 }
 
 /** Mutated inputs: one finding per signature, the first input that hit it. */
-export function runFuzz(opts: RunOptions): Finding[] {
+export async function runFuzz(opts: RunOptions): Promise<Finding[]> {
 	const invariants = opts.invariants ?? INVARIANTS;
 	const database = opts.database ?? exampleDatabase();
 	const findings = new Map<string, Finding>();
@@ -82,7 +82,7 @@ export function runFuzz(opts: RunOptions): Finding[] {
 		const generated = generateInput(opts.seed, i, opts.corpus, opts.mutators);
 		collect(
 			findings,
-			checkInput(generated.input, invariants, database),
+			await checkInput(generated.input, invariants, database),
 			generated,
 		);
 		opts.onInput?.(i);
@@ -91,11 +91,11 @@ export function runFuzz(opts: RunOptions): Finding[] {
 }
 
 /** The corpus itself, unmutated (index -1, no mutation). */
-export function scanCorpus(
+export async function scanCorpus(
 	corpus: readonly CorpusEntry[],
 	invariants: readonly Invariant[] = INVARIANTS,
 	database: Record<string, IngredientData> = exampleDatabase(),
-): Finding[] {
+): Promise<Finding[]> {
 	const findings = new Map<string, Finding>();
 	for (const entry of corpus) {
 		const generated = {
@@ -106,7 +106,7 @@ export function scanCorpus(
 		};
 		collect(
 			findings,
-			checkInput(entry.content, invariants, database),
+			await checkInput(entry.content, invariants, database),
 			generated,
 		);
 	}

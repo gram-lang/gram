@@ -1,7 +1,8 @@
+import type { TemperatureUnit } from "@gram-lang/renderer";
 import type {
 	CompilationResult,
 	AggregatedIngredient,
-	Usage,
+	TokenKindContext,
 } from "@gram-lang/kitchen";
 
 export interface CookTimer {
@@ -24,10 +25,11 @@ export interface FlatStep {
 	isFirstOfSection: boolean;
 	sectionIngredients: AggregatedIngredient[];
 	/**
-	 * The section's cookware (`section.cookware`): it tells an ingredient from
-	 * a piece of cookware sharing its id (`@pan{1}` and `#pan`), by `_usageId`.
+	 * The section's cookware (`section.cookware`): the `TokenKindContext` that
+	 * tells an ingredient from a piece of cookware sharing its id (`@pan{1}`
+	 * and `#pan`).
 	 */
-	sectionCookware: Usage[];
+	sectionCookware: TokenKindContext["cookware"];
 	step: any; // ProcessedStep
 	timers: CookTimer[];
 }
@@ -40,6 +42,8 @@ export interface RecipeData {
 	massMap: Record<string, number>;
 	/** The language of the cook's words (`Target:`), from the config. */
 	lang?: string;
+	/** The unit the temperatures are shown in (`--temperature-unit`). Since 1.7.0. */
+	temperatureUnit?: TemperatureUnit;
 }
 
 export type Phase = "mise-en-place" | "section-start" | "cooking" | "end";

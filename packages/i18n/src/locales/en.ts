@@ -226,6 +226,8 @@ export const en = {
 		tooltipPreparation: "Preparation",
 		tooltipBakers: "Baker's %",
 		tooltipTakenFrom: "Taken from",
+		// The tooltip of a temperature shown in another unit: as written.
+		recipeTemperature: "Recipe",
 		alternatives: "Alternatives",
 		// A ratio with units (`1 / 100 g @&flour`): its tooltip row, and either
 		// relative form (`70%`, `1 / 100 g`) while it stays unresolved.
@@ -426,6 +428,10 @@ export const en = {
 			clockAuto: "Automatic (as your region writes it)",
 			clock12h: "12 hours (1:00 PM)",
 			clock24h: "24 hours (13:00)",
+			temperatureUnit: "Temperatures",
+			temperatureUnitSource: "As written",
+			temperatureUnitCelsius: "Celsius (°C)",
+			temperatureUnitFahrenheit: "Fahrenheit (°F)",
 			rejectedSlots: "Unavailable slots:",
 			forceReference: "Force Reference:",
 			autoDetect: "Auto (detect @*)",
@@ -463,6 +469,8 @@ export const en = {
 				"Shows or leaves out the comments written in the recipe with //: the notes alone on a line and the ones at the end of a line. They are set apart discreetly in the run sheet.",
 			clock:
 				"How the run sheet and the suggested serving times write the time. Automatic follows your browser's region.",
+			temperatureUnit:
+				"Shows every temperature in Celsius or in Fahrenheit, with at most one decimal. Hover a converted temperature to see it as the recipe writes it. A temperature in words (high heat) stays as written.",
 			stepQuantities:
 				"Writes each quantity in the step that uses it, with its weight in grams when the masses are standardized. Leave it off for shorter steps: the quantities stay in the ingredient lists.",
 			nutritionBasis:
@@ -540,6 +548,24 @@ export const en = {
 		mobileTabs: {
 			editor: "Editor",
 			preview: "Preview",
+		},
+		share: {
+			button: "Share",
+			title: "Copy a snapshot link to this recipe and its settings",
+			copied: "Link copied",
+			copiedShort: "Copied",
+			copyAgain: "Copy",
+			popoverLabel: "Share recipe snapshot",
+			linkLabel: "Snapshot link",
+			snapshotNote:
+				"Static snapshot of your current files, view, and settings. Later edits will not change this link.",
+			copyError:
+				"Could not copy automatically. Select and copy the link below.",
+			longUrlNotice:
+				"This link is long ({size} KB) and may be truncated by some apps.",
+			invalidLink:
+				"The shared link could not be read. Showing the default recipe instead.",
+			dismiss: "Dismiss",
 		},
 		fullscreen: "Fullscreen",
 		exitFullscreen: "Exit fullscreen",

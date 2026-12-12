@@ -41,6 +41,9 @@
       "_usageIds": [
         "1"
       ],
+      "usageIds": [
+        "1"
+      ],
       "qty": 1,
       "unit": "kg",
       "normalizedMass": 1000,
@@ -51,6 +54,9 @@
       "id": "yogurt",
       "name": "yogurt",
       "_usageIds": [
+        "2"
+      ],
+      "usageIds": [
         "2"
       ],
       "qty": 200,
@@ -65,6 +71,9 @@
       "_usageIds": [
         "3"
       ],
+      "usageIds": [
+        "3"
+      ],
       "qty": 20,
       "unit": "g",
       "normalizedMass": 20,
@@ -77,6 +86,9 @@
       "_usageIds": [
         "4"
       ],
+      "usageIds": [
+        "4"
+      ],
       "qty": 30,
       "unit": "ml"
     },
@@ -84,6 +96,9 @@
       "id": "rice",
       "name": "rice",
       "_usageIds": [
+        "5"
+      ],
+      "usageIds": [
         "5"
       ],
       "qty": 300,
@@ -101,6 +116,7 @@
         {
           "id": "chicken",
           "_usageId": "1",
+          "usageId": "1",
           "qty": 1,
           "unit": "kg",
           "conversionMethod": "physical",
@@ -110,6 +126,7 @@
         {
           "id": "yogurt",
           "_usageId": "2",
+          "usageId": "2",
           "qty": 200,
           "unit": "g",
           "conversionMethod": "physical",
@@ -119,6 +136,7 @@
         {
           "id": "spices",
           "_usageId": "3",
+          "usageId": "3",
           "qty": 20,
           "unit": "g",
           "conversionMethod": "physical",
@@ -135,31 +153,34 @@
             {
               "id": "chicken",
               "_usageId": "1",
+              "usageId": "1",
               "qty": 1,
               "unit": "kg",
-              "normalizedMass": 1000,
               "conversionMethod": "physical",
-              "isEstimate": false
+              "isEstimate": false,
+              "normalizedMass": 1000
             },
             "with ",
             {
               "id": "yogurt",
               "_usageId": "2",
+              "usageId": "2",
               "qty": 200,
               "unit": "g",
-              "normalizedMass": 200,
               "conversionMethod": "physical",
-              "isEstimate": false
+              "isEstimate": false,
+              "normalizedMass": 200
             },
             "and ",
             {
               "id": "spices",
               "_usageId": "3",
+              "usageId": "3",
               "qty": 20,
               "unit": "g",
-              "normalizedMass": 20,
               "conversionMethod": "physical",
-              "isEstimate": false
+              "isEstimate": false,
+              "normalizedMass": 20
             },
             ", then rest ",
             {
@@ -209,6 +230,7 @@
         {
           "id": "oil",
           "_usageId": "4",
+          "usageId": "4",
           "qty": 30,
           "unit": "ml"
         }
@@ -222,6 +244,7 @@
             {
               "id": "oil",
               "_usageId": "4",
+              "usageId": "4",
               "qty": 30,
               "unit": "ml"
             },
@@ -268,6 +291,7 @@
         {
           "id": "rice",
           "_usageId": "5",
+          "usageId": "5",
           "qty": 300,
           "unit": "g",
           "conversionMethod": "physical",
@@ -284,11 +308,12 @@
             {
               "id": "rice",
               "_usageId": "5",
+              "usageId": "5",
               "qty": 300,
               "unit": "g",
-              "normalizedMass": 300,
               "conversionMethod": "physical",
-              "isEstimate": false
+              "isEstimate": false,
+              "normalizedMass": 300
             },
             "."
           ],

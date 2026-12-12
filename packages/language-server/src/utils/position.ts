@@ -23,3 +23,13 @@ export function positionToOffset(
 		lineStarts[lineStarts.length - 1])!;
 	return lineStart + position.character;
 }
+
+/**
+ * The first offset from `pos` past any invisible format character (a zero
+ * width joiner, a BOM): where a name written after a sigil starts.
+ */
+export function skipFormat(text: string, pos: number): number {
+	let at = pos;
+	while (/\p{Cf}/u.test(text[at] ?? "")) at++;
+	return at;
+}

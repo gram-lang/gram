@@ -120,11 +120,16 @@ function renameRelativeTarget(
 	}
 }
 
+/**
+ * Renames a module's sections to the importer's bindings. Works on a clone
+ * unless `inPlace`, for a caller that already owns a private copy.
+ */
 export function applyRename(
 	sections: SectionAST[],
 	table: Map<string, string> & { scoped?: ReadonlySet<string> },
+	{ inPlace = false }: { inPlace?: boolean } = {},
 ): SectionAST[] {
-	const cloned = structuredClone(sections);
+	const cloned = inPlace ? sections : structuredClone(sections);
 
 	// Renames `node.name` and keeps `displayName` (what the author wrote) in
 	// step with it. `??=` preserves the innermost original across nested

@@ -28,12 +28,12 @@ When parsing succeeds, the parser outputs an AST. This is a tree of JavaScript o
 
 <Tabs>
   <TabItem label="Source .gram">
-```gram
+```gram id="add-flour"
 Add the @flour{200g}.
 ```
   </TabItem>
   <TabItem label="Generated AST node">
-```json
+```json from="add-flour" stage="ast" path="children.0.children.1"
 {
   "type": "Ingredient",
   "name": "flour",

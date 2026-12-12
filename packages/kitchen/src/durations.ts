@@ -14,7 +14,7 @@ import {
 	type DurationUnit,
 	parseDuration,
 	resolveTimeUnit,
-} from "@gram-lang/i18n";
+} from "@gram-lang/i18n/units";
 import type { QuantityValueAST } from "@gram-lang/parser";
 
 /** The unit a compiled timer or anchor is written in. */

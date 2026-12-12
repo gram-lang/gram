@@ -4,6 +4,13 @@ description: "Use relative quantities and baker's math to write ratio-based reci
 ---
 
 import { Steps, LinkCard, CardGrid } from '@astrojs/starlight/components';
+import TryInPlayground from '../../../../components/TryInPlayground.astro';
+
+export const relativeBreadExample = `## Bread Dough
+
+[Add] @*flour{500g}.
+
+[Pour in] @water{70% @&flour}, @salt{2% @&flour}, and @yeast{1% @&flour}.`;
 
 Gram is designed to scale recipes mathematically across the Playground, HTML/Markdown views, and the CLI. It natively supports two mechanisms for ratio-based cooking (like pastry, bread, or roasting): **relative quantities** (percentages and the [ratio with units](/docs/reference/syntax/relative-quantities/) `a / b`) and **baker's math**.
 
@@ -40,11 +47,13 @@ In Gram, you can express these relationships directly in the source code using *
 2. ### Define the relatives
    Now, replace the static quantities of water, salt, and yeast with percentages pointing to the flour. Since the flour was already defined in a previous step, you reference it using `@&flour`.
    
-   ```gram
+   ```gram title="bread.gram"
    [Add] @flour{500g}.
    
    [Pour in] @water{70% @&flour}, @salt{2% @&flour}, and @yeast{1% @&flour}.
    ```
+   
+   <TryInPlayground demo="relative-bread" filename="bread.gram" title="Bread Dough" code={relativeBreadExample} />
    
    :::tip
    You can also define an intermediate variable (e.g., a mixture) using `->&dough` and then calculate a relative quantity against it using `&dough` (e.g., `@salt{2% &dough}`). The syntax naturally follows how you reference items in Gram!
@@ -79,22 +88,13 @@ You can scale recipes visually in the Playground, or from the CLI using the `--s
 gram view bread.gram --scale flour=400g
 ```
 
-Gram will compute the global factor (400/500 = 0.8), scale the anchor (flour) to 400g, and any relative ingredients or proportional timers will evaluate against this new base (Water: 70% of 400g = 280g; `@eggs{1 / 100 g @&flour}` becomes 4 eggs; `~{15 min / 500 g @&roast}` updates both duration and schedule).
+Gram will compute the global factor (400/500 = 0.8), scale the anchor (flour) to 400g, and any relative ingredients or proportional timers will evaluate against this new base (Water: 70% of 400g = 280g; `@eggs{1 / 100 g @&flour}` becomes 4 eggs; `~{15 min / 500 g @&beef}` updates both duration and schedule).
 
 ### Limits of reference scaling
 
-Since scaling by reference derives the factor from an ingredient's own quantity, not every ingredient can be used as the target: only an ingredient with a genuine, standalone absolute quantity qualifies. If you pass one of the following, Gram rejects it with a specific error rather than silently computing a wrong factor:
+Reference scaling requires an ingredient with its own standalone absolute quantity: relative or ratio-based ingredients, fixed (`@=`) or text quantities, composite children (scale the `<@parent` instead), alternative-group options, and ingredients split across incompatible units are rejected with an explicit error.
 
-| You tried to scale by... | Why it's rejected | What to do instead |
-| :--- | :--- | :--- |
-| A **relative quantity or ratio** (e.g. `water` as `70% @&flour`, or `eggs` as `1 / 100 g @&flour`) | Its value is *derived* from another ingredient, so it can't also be the reference | Scale the anchor ingredient instead (`--scale flour=400g`) |
-| A **fixed ingredient** (`@=`) or a text quantity like `a pinch` | It never scales, by definition, so it can't describe a scale factor either | Pick a different ingredient that actually changes with the recipe |
-| An ingredient only used **inside** a sub-recipe (e.g. `lemon-zest`, part of a `<@lemon` composite) | It's not directly declared with its own quantity; only the composite parent has one | Scale the composite parent instead (e.g. `--scale lemon=4`), whose own total is a valid target |
-| One option inside an **alternative-ingredient** group (`@butter{100g}\|@margarine{100g}`) | Picking one option in isolation doesn't represent the either/or choice the recipe expresses | Scale a different, unambiguous ingredient elsewhere in the recipe |
-| An ingredient split across **two incompatible units** in the recipe (e.g. `300g` in one step, `2 cups` in another) | The shopping list total can't be reduced to a single number to divide by | Rewrite the recipe to use one unit for that ingredient, or scale by a different one |
-| A unit from a different physical family (e.g. `water=1L` against a recipe in `g`) with no density available anywhere | Converting between mass and volume needs an ingredient-specific density | Add a density via `gram db enrich`, or declare one directly in the recipe's `densities:` frontmatter |
-
-Units within the *same* family convert automatically: `--scale flour=1kg` against a recipe written in `500g` works out of the box (factor `2`), no database required. Crossing families (mass ↔ volume) also works, as long as a density is available: either from your `ingredients.yaml` (`gram db enrich`), or a one-off override in the recipe itself:
+Units within the same family convert automatically (`--scale flour=1kg` against `500g` gives factor `2` with no database). Converting across mass and volume works whenever a density is available in `ingredients.yaml` (`gram db enrich`) or declared inline in the recipe's frontmatter:
 
 ```gram
 ---
@@ -102,7 +102,7 @@ densities: ["water:1.0"]
 ---
 ```
 
-With that, `--scale water=150g` against a recipe written in `ml` resolves correctly, with no database required for that specific ingredient.
+See [Understanding scaling](/docs/explanation/scaling/) for the complete rules.
 
 ## Baker's math
 
@@ -110,9 +110,19 @@ While relative quantities are great for *designing* dynamic recipes, professiona
 
 If you have a standard recipe with absolute weights, you can use the **baker's percentage modifier** (`*`) to explicitly tell Gram: *"This ingredient is the 100% reference point."*
 
-```gram
+```gram title="bakers-math.gram"
 [Add] @*flour{500g}, @water{350g} and @salt{10g}.
 ```
+
+<TryInPlayground
+  demo="bakers-math"
+  filename="bakers-math.gram"
+  title="Country Dough"
+  code={`## Country Dough
+
+[Add] @*flour{500g}, @water{350g} and @salt{10g}.`}
+  options={{ bakersMath: true }}
+/>
 
 The parsed recipe will automatically compute these percentages for any frontend to display. 
 

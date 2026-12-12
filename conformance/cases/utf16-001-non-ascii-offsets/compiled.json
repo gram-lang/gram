@@ -1,0 +1,530 @@
+{
+  "title": "🍮",
+  "slug": "4lz73",
+  "meta": {
+    "title": "🍮"
+  },
+  "registry": {
+    "ingredients": {
+      "base": {
+        "id": "base",
+        "name": "base",
+        "is_intermediate": true
+      },
+      "jaunes-d-oeuf": {
+        "id": "jaunes-d-oeuf",
+        "name": "jaunes d'œuf"
+      },
+      "4lyx1": {
+        "id": "4lyx1",
+        "name": "🧂",
+        "default_unit": "g"
+      },
+      "farine-de-ble": {
+        "id": "farine-de-ble",
+        "name": "farine de blé",
+        "default_unit": "g"
+      },
+      "cafe-moulu": {
+        "id": "cafe-moulu",
+        "name": "café moulu",
+        "default_unit": "g"
+      },
+      "sucre": {
+        "id": "sucre",
+        "name": "sucre 👩‍🍳",
+        "default_unit": "g"
+      }
+    },
+    "cookware": {
+      "ramequin": {
+        "id": "ramequin",
+        "name": "ramequin 🍮"
+      }
+    }
+  },
+  "shopping_list": [
+    {
+      "id": "jaunes-d-oeuf",
+      "name": "jaunes d'œuf",
+      "_usageIds": [
+        "1"
+      ],
+      "usageIds": [
+        "1"
+      ],
+      "qty": 4
+    },
+    {
+      "id": "4lyx1",
+      "name": "🧂",
+      "_usageIds": [
+        "2"
+      ],
+      "usageIds": [
+        "2"
+      ],
+      "qty": 1,
+      "unit": "g"
+    },
+    {
+      "id": "farine-de-ble",
+      "name": "farine de blé",
+      "_usageIds": [
+        "3"
+      ],
+      "usageIds": [
+        "3"
+      ],
+      "qty": 100,
+      "unit": "g"
+    },
+    {
+      "id": "cafe-moulu",
+      "name": "café moulu",
+      "_usageIds": [
+        "4"
+      ],
+      "usageIds": [
+        "4"
+      ],
+      "qty": 2,
+      "unit": "g"
+    },
+    {
+      "id": "sucre",
+      "name": "sucre 👩‍🍳",
+      "_usageIds": [
+        "5"
+      ],
+      "usageIds": [
+        "5"
+      ],
+      "qty": 80,
+      "unit": "g"
+    }
+  ],
+  "cookware": [
+    {
+      "id": "ramequin",
+      "_usageId": "7",
+      "usageId": "7",
+      "qty": 4,
+      "fixed": false
+    }
+  ],
+  "sections": [
+    {
+      "title": "Pré-mélange 🥣",
+      "ingredients": [
+        {
+          "id": "jaunes-d-oeuf",
+          "_usageId": "1",
+          "usageId": "1",
+          "qty": 4
+        },
+        {
+          "id": "4lyx1",
+          "_usageId": "2",
+          "usageId": "2",
+          "qty": 1,
+          "unit": "g"
+        },
+        {
+          "id": "farine-de-ble",
+          "_usageId": "3",
+          "usageId": "3",
+          "qty": 100,
+          "unit": "g"
+        },
+        {
+          "id": "cafe-moulu",
+          "_usageId": "4",
+          "usageId": "4",
+          "qty": 2,
+          "unit": "g"
+        },
+        {
+          "id": "sucre",
+          "_usageId": "5",
+          "usageId": "5",
+          "qty": 80,
+          "unit": "g"
+        }
+      ],
+      "cookware": [],
+      "steps": [
+        {
+          "type": "step",
+          "content": [
+            "Fouetter les ",
+            {
+              "id": "jaunes-d-oeuf",
+              "_usageId": "1",
+              "usageId": "1",
+              "qty": 4
+            },
+            "avec le ",
+            {
+              "id": "4lyx1",
+              "_usageId": "2",
+              "usageId": "2",
+              "qty": 1,
+              "unit": "g"
+            },
+            "et la ",
+            {
+              "id": "farine-de-ble",
+              "_usageId": "3",
+              "usageId": "3",
+              "qty": 100,
+              "unit": "g"
+            },
+            "."
+          ],
+          "timings": {
+            "start": 0,
+            "end": 2,
+            "activeDuration": 2
+          }
+        },
+        {
+          "type": "step",
+          "content": [
+            "Ajouter le ",
+            {
+              "id": "cafe-moulu",
+              "_usageId": "4",
+              "usageId": "4",
+              "qty": 2,
+              "unit": "g"
+            },
+            "et le ",
+            {
+              "id": "sucre",
+              "_usageId": "5",
+              "usageId": "5",
+              "qty": 80,
+              "unit": "g"
+            },
+            "pendant ",
+            {
+              "type": "timer",
+              "raw": "2 min",
+              "quantity": {
+                "type": "single",
+                "value": 2,
+                "text": "2"
+              },
+              "unit": "min",
+              "minutes": 2
+            },
+            "."
+          ],
+          "timings": {
+            "start": 2,
+            "end": 4,
+            "activeDuration": 2
+          }
+        }
+      ],
+      "intermediate_preparation": "base"
+    },
+    {
+      "title": "Cuisson",
+      "ingredients": [
+        {
+          "type": "reference",
+          "id": "base",
+          "name": "base",
+          "_usageId": "6",
+          "usageId": "6"
+        }
+      ],
+      "cookware": [
+        {
+          "id": "ramequin",
+          "_usageId": "7",
+          "usageId": "7",
+          "qty": 4,
+          "fixed": false
+        }
+      ],
+      "steps": [
+        {
+          "type": "step",
+          "content": [
+            "Verser ",
+            {
+              "type": "reference",
+              "id": "base",
+              "name": "base",
+              "_usageId": "6",
+              "usageId": "6"
+            },
+            "dans un ",
+            {
+              "id": "ramequin",
+              "_usageId": "7",
+              "usageId": "7",
+              "qty": 4,
+              "fixed": false
+            },
+            "et cuire ",
+            {
+              "type": "timer",
+              "raw": "40 min",
+              "quantity": {
+                "type": "single",
+                "value": 40,
+                "text": "40"
+              },
+              "unit": "min",
+              "minutes": 40
+            },
+            "."
+          ],
+          "timings": {
+            "start": 4,
+            "end": 44,
+            "activeDuration": 40
+          }
+        }
+      ]
+    }
+  ],
+  "warnings": [],
+  "metrics": {
+    "totalTime": 51,
+    "totalBreakdown": [
+      {
+        "label": "section_active:Pré-mélange 🥣",
+        "duration": 4
+      },
+      {
+        "label": "section_active:Cuisson",
+        "duration": 40
+      }
+    ],
+    "idleTime": 0,
+    "activeTime": 44,
+    "activeBreakdown": [
+      {
+        "label": "section_active:Pré-mélange 🥣",
+        "duration": 4
+      },
+      {
+        "label": "section_active:Cuisson",
+        "duration": 40
+      }
+    ],
+    "preparationTime": 7,
+    "prepBreakdown": [
+      {
+        "label": "ingredients_overhead",
+        "duration": 6
+      },
+      {
+        "label": "cookware_overhead",
+        "duration": 1
+      }
+    ]
+  },
+  "miseEnPlace": [
+    {
+      "section": 0,
+      "duration": 5,
+      "items": [
+        {
+          "kind": "gather",
+          "target": "ingredient",
+          "count": 5,
+          "duration": 5
+        }
+      ]
+    },
+    {
+      "section": 1,
+      "duration": 2,
+      "items": [
+        {
+          "kind": "gather",
+          "target": "ingredient",
+          "count": 1,
+          "duration": 1,
+          "intermediates": 1
+        },
+        {
+          "kind": "gather",
+          "target": "cookware",
+          "count": 1,
+          "duration": 1
+        }
+      ]
+    }
+  ],
+  "tasks": {
+    "tasks": [
+      {
+        "id": "s0.prep",
+        "kind": "prep",
+        "section": 0,
+        "duration": {
+          "nominal": 5
+        },
+        "items": [
+          {
+            "kind": "gather",
+            "target": "ingredient",
+            "count": 5,
+            "duration": 5
+          }
+        ],
+        "after": []
+      },
+      {
+        "id": "s0.0",
+        "kind": "step",
+        "section": 0,
+        "step": 0,
+        "duration": {
+          "nominal": 2
+        },
+        "after": []
+      },
+      {
+        "id": "s0.1",
+        "kind": "step",
+        "section": 0,
+        "step": 1,
+        "duration": {
+          "nominal": 2
+        },
+        "after": [
+          "s0.0"
+        ]
+      },
+      {
+        "id": "s1.prep",
+        "kind": "prep",
+        "section": 1,
+        "duration": {
+          "nominal": 1
+        },
+        "items": [
+          {
+            "kind": "gather",
+            "target": "cookware",
+            "count": 1,
+            "duration": 1
+          }
+        ],
+        "after": []
+      },
+      {
+        "id": "s1.prep.base",
+        "kind": "prep",
+        "section": 1,
+        "intermediate": "base",
+        "duration": {
+          "nominal": 1
+        },
+        "items": [
+          {
+            "kind": "gather",
+            "target": "ingredient",
+            "count": 1,
+            "duration": 1,
+            "intermediates": 1
+          }
+        ],
+        "after": [
+          "s0.1"
+        ]
+      },
+      {
+        "id": "s1.0",
+        "kind": "step",
+        "section": 1,
+        "step": 0,
+        "duration": {
+          "nominal": 40
+        },
+        "consumes": [
+          "base"
+        ],
+        "after": [
+          "s0.1"
+        ]
+      }
+    ],
+    "sections": [
+      {
+        "day": 0,
+        "intermediate": "base"
+      },
+      {
+        "day": 0
+      }
+    ]
+  },
+  "schedule": {
+    "miseEnPlace": "perSection",
+    "rests": "shortest",
+    "totalTime": 51,
+    "activeTime": 44,
+    "preparationTime": 7,
+    "idleTime": 0,
+    "blocks": [
+      {
+        "kind": "prep",
+        "task": "s0.prep",
+        "section": 0,
+        "start": 0,
+        "end": 5
+      },
+      {
+        "kind": "step",
+        "task": "s0.0",
+        "section": 0,
+        "step": 0,
+        "start": 5,
+        "end": 7
+      },
+      {
+        "kind": "step",
+        "task": "s0.1",
+        "section": 0,
+        "step": 1,
+        "start": 7,
+        "end": 9
+      },
+      {
+        "kind": "prep",
+        "task": "s1.prep",
+        "section": 1,
+        "start": 9,
+        "end": 11
+      },
+      {
+        "kind": "step",
+        "task": "s1.0",
+        "section": 1,
+        "step": 0,
+        "start": 11,
+        "end": 51
+      }
+    ],
+    "days": [
+      {
+        "day": 0,
+        "start": 0,
+        "end": 51,
+        "sections": [
+          0,
+          1
+        ]
+      }
+    ]
+  }
+}

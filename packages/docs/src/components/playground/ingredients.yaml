@@ -14,7 +14,7 @@
 
 # --- Shared ---
 flour:
-  name: Flour
+  name: flour
   aliases: [wheat flour, all-purpose flour, farine]
   tags: [wheat, contains gluten, vegan]
   category: Grains
@@ -31,7 +31,7 @@ flour:
     sodium: 2
 
 salt:
-  name: Salt
+  name: salt
   aliases: [sea salt, table salt, sel]
   tags: [mineral, seasoning, essential]
   category: Spices
@@ -48,7 +48,7 @@ salt:
     sodium: 38758
 
 butter:
-  name: Butter
+  name: butter
   aliases: [unsalted butter, beurre]
   tags: [dairy, fat, keto, contains lactose]
   category: Dairy
@@ -66,7 +66,7 @@ butter:
     sodium: 11
 
 eggs:
-  name: Eggs
+  name: eggs
   aliases: [egg, whole eggs, œuf, oeufs, oeuf]
   tags: [poultry, allergen, protein-rich]
   category: Meat
@@ -84,7 +84,7 @@ eggs:
     sodium: 142
 
 water:
-  name: Water
+  name: water
   aliases: [eau]
   tags: [liquid, essential]
   category: Beverages
@@ -101,7 +101,7 @@ water:
     sodium: 4
 
 oil:
-  name: Oil
+  name: oil
   aliases: [vegetable oil, sunflower oil, olive oil, huile, huile d'olive]
   tags: [fat, vegan, gluten-free]
   category: Fats
@@ -119,7 +119,7 @@ oil:
 
 # --- Cannelés ---
 sugar:
-  name: Sugar
+  name: sugar
   aliases: [granulated sugar, white sugar, sucre]
   tags: [gluten-free, vegan, vegetarian]
   category: Sugars
@@ -136,7 +136,7 @@ sugar:
     sodium: 1
 
 milk:
-  name: Milk
+  name: milk
   aliases: [whole milk, lait]
   tags: [dairy, contains lactose, liquid]
   category: Dairy
@@ -153,7 +153,7 @@ milk:
     sodium: 43
 
 vanilla-bean:
-  name: Vanilla Bean
+  name: vanilla bean
   aliases: [vanilla pod, gousse de vanille]
   tags: [spice, aromatic, vegan]
   category: Spices
@@ -171,7 +171,7 @@ vanilla-bean:
     sodium: 0
 
 egg-yolks:
-  name: Egg Yolks
+  name: egg yolks
   aliases: [yolk, egg yolk, jaune d'oeuf, jaunes d'oeufs]
   tags: [poultry, allergen, fat-rich]
   category: Meat
@@ -189,7 +189,7 @@ egg-yolks:
     sodium: 48
 
 rum:
-  name: Rum
+  name: rum
   aliases: [dark rum, rhum]
   tags: [alcohol, spirits, vegan]
   category: Beverages
@@ -208,7 +208,7 @@ rum:
 
 # --- Lemon tart ---
 lemon-juice:
-  name: Lemon Juice
+  name: lemon juice
   aliases: [lemon juice, jus de citron, jus de citrons, lemon-juice, jus-de-citron]
   tags: [citrus, juice, vegan]
   category: Beverages
@@ -225,7 +225,7 @@ lemon-juice:
     sodium: 1
 
 lemons:
-  name: Lemons
+  name: lemons
   aliases: [lemon, lemons, citron, citrons]
   tags: [citrus, fruit, produce, vegan]
   category: Produce
@@ -244,7 +244,7 @@ lemons:
 
 # --- Empanadas ---
 onions:
-  name: Onions
+  name: onions
   aliases: [onion, oignon, oignons]
   tags: [vegetable, aromatic, vegan]
   category: Vegetables
@@ -262,7 +262,7 @@ onions:
     sodium: 4
 
 red-bell-pepper:
-  name: Red Bell Pepper
+  name: red bell pepper
   aliases: [red pepper, bell pepper, poivron rouge]
   tags: [vegetable, fresh, vegan]
   category: Vegetables
@@ -280,7 +280,7 @@ red-bell-pepper:
     sodium: 4
 
 beef:
-  name: Beef
+  name: beef
   aliases: [ground beef, minced beef, boeuf haché]
   tags: [meat, protein-rich]
   category: Meat
@@ -297,7 +297,7 @@ beef:
     sodium: 66
 
 garlic:
-  name: Garlic
+  name: garlic
   aliases: [ail]
   tags: [vegetable, aromatic, vegan]
   category: Vegetables
@@ -315,7 +315,7 @@ garlic:
     sodium: 17
 
 fresh-oregano:
-  name: Fresh Oregano
+  name: fresh oregano
   aliases: [oregano, origan frais]
   tags: [herb, fresh, vegan]
   category: Herbs
@@ -332,7 +332,7 @@ fresh-oregano:
     sodium: 25
 
 sweet-paprika:
-  name: Sweet Paprika
+  name: sweet paprika
   aliases: [paprika, paprika doux]
   tags: [spice, ground, vegan]
   category: Spices
@@ -349,7 +349,7 @@ sweet-paprika:
     sodium: 68
 
 fresh-parsley:
-  name: Fresh Parsley
+  name: fresh parsley
   aliases: [parsley, persil frais]
   tags: [herb, fresh, vegan]
   category: Herbs
@@ -366,7 +366,7 @@ fresh-parsley:
     sodium: 56
 
 green-olives:
-  name: Green Olives
+  name: green olives
   aliases: [olives, olives vertes]
   tags: [fruit, fermented, vegan]
   category: Condiments
@@ -385,7 +385,7 @@ green-olives:
 
 # --- Neapolitan pizza ---
 bread-flour:
-  name: Bread Flour
+  name: bread flour
   aliases: [bread flour, 00 flour, farine de blé, farine de force, farine à pizza, farine T00, farine type 00]
   tags: [wheat, contains gluten, vegan]
   category: Grains
@@ -402,7 +402,7 @@ bread-flour:
     sodium: 2
 
 instant-yeast:
-  name: Instant Yeast
+  name: instant yeast
   aliases: [instant yeast, dry yeast, active dry yeast, levure sèche, levure boulangère sèche]
   tags: [leavening, vegan, gluten-free]
   category: Baking
@@ -419,7 +419,7 @@ instant-yeast:
     sodium: 51
 
 fresh-yeast:
-  name: Fresh Yeast
+  name: fresh yeast
   aliases: [fresh yeast, compressed yeast, cake yeast, levure fraîche, levure boulangère fraîche]
   tags: [leavening, vegan, gluten-free]
   category: Baking
@@ -436,7 +436,7 @@ fresh-yeast:
     sodium: 30
 
 crushed-tomatoes:
-  name: Crushed Tomatoes
+  name: crushed tomatoes
   aliases: [crushed tomatoes, canned tomatoes, tomates concassées, tomates pelées]
   tags: [vegetable, vegan, gluten-free]
   category: Vegetables
@@ -453,7 +453,7 @@ crushed-tomatoes:
     sodium: 150
 
 mozzarella:
-  name: Mozzarella
+  name: mozzarella
   aliases: [fresh mozzarella, fior di latte, mozzarella fraîche]
   tags: [dairy, cheese, contains lactose, vegetarian]
   category: Dairy
@@ -470,7 +470,7 @@ mozzarella:
     sodium: 486
 
 fresh-basil:
-  name: Fresh Basil
+  name: fresh basil
   aliases: [basil, basil leaves, basilic, basilic frais]
   tags: [herb, fresh, vegan]
   category: Herbs
@@ -490,7 +490,7 @@ fresh-basil:
 # --- Lemon Tart ---
 
 icing-sugar:
-  name: Icing Sugar
+  name: icing sugar
   aliases: [icing sugar, powdered sugar, confectioners sugar, sucre glace]
   tags: [gluten-free, vegan, vegetarian]
   category: Sugars
@@ -507,7 +507,7 @@ icing-sugar:
     sodium: 2
 
 almond-flour:
-  name: Almond Flour
+  name: almond flour
   aliases: [almond flour, ground almonds, poudre d'amande, poudre d'amandes]
   tags: [nuts, allergen, gluten-free, vegan]
   category: Nuts
@@ -524,7 +524,7 @@ almond-flour:
     sodium: 1
 
 lemon-zest:
-  name: Lemon Zest
+  name: lemon zest
   aliases: [lemon zest, zest, zeste de citron, zestes de citron]
   tags: [citrus, fruit, vegan]
   category: Produce
@@ -540,3 +540,37 @@ lemon-zest:
     sat_fat: 0
     fiber: 10.6
     sodium: 6
+
+# --- Gravlax ---
+
+salmon:
+  name: salmon
+  aliases: [salmon fillet, salmon fillets, saumon, filet de saumon]
+  tags: [fish, allergen, gluten-free]
+  category: Seafood
+  nutrition:
+    calories: 208
+    carbs: 0
+    protein: 20.4
+    fat: 13.4
+    sugar: 0
+    sat_fat: 3.1
+    fiber: 0
+    sodium: 59
+
+dill:
+  name: dill
+  aliases: [fresh dill, aneth, aneth frais]
+  tags: [herb, fresh, vegan]
+  category: Herbs
+  physical:
+    density: 0.04
+  nutrition:
+    calories: 43
+    carbs: 7
+    protein: 3.5
+    fat: 1.1
+    sugar: 0
+    sat_fat: 0.1
+    fiber: 2.1
+    sodium: 61

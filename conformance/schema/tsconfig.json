@@ -1,0 +1,24 @@
+{
+	"//": "Read by generate.ts only. Every @gram-lang/* package maps to its src/: one left to its dist/*.d.ts would inline every type into the schema.",
+	"compilerOptions": {
+		"strict": true,
+		"target": "es2022",
+		"module": "esnext",
+		"moduleResolution": "bundler",
+		"allowImportingTsExtensions": true,
+		"noEmit": true,
+		"skipLibCheck": true,
+		"types": [],
+		"paths": {
+			"@gram-lang/analyzer": ["../../packages/analyzer/src/index.ts"],
+			"@gram-lang/i18n": ["../../packages/i18n/src/index.ts"],
+			"@gram-lang/i18n/locales": ["../../packages/i18n/src/entries/locales.ts"],
+			"@gram-lang/i18n/units": ["../../packages/i18n/src/entries/units.ts"],
+			"@gram-lang/kitchen": ["../../packages/kitchen/src/index.ts"],
+			"@gram-lang/modules": ["../../packages/modules/src/index.ts"],
+			"@gram-lang/parser": ["../../packages/parser/src/index.ts"],
+			"@gram-lang/scheduler": ["../../packages/scheduler/src/index.ts"]
+		}
+	},
+	"files": ["types.ts"]
+}

@@ -5,7 +5,7 @@ import { z } from "zod";
 import { generateObject } from "ai";
 import type { LanguageModel } from "ai";
 import type { IngredientData } from "@gram-lang/analyzer";
-import { getAiLanguageInstruction } from "@gram-lang/i18n";
+import { getAiLanguageInstruction } from "../prompts/language";
 import { withFileLock, atomicWrite } from "../core/lock";
 import { resolveDbPath } from "../core/db";
 import { addAliasesToNode, removeIngredientKey } from "../core/db-writer";

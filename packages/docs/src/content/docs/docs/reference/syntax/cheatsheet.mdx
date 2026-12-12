@@ -4,6 +4,7 @@ description: "A quick reference table of Gram's syntax: ingredients, cookware, t
 ---
 
 import { CardGrid, LinkCard } from '@astrojs/starlight/components';
+import TryInPlayground from '../../../../../components/TryInPlayground.astro';
 
 A concise reference guide to the Gram syntax and notation.
 
@@ -71,6 +72,46 @@ Retro-planning anchors schedule preparations in advance:
 | Syntax | Example | Purpose |
 | :--- | :--- | :--- |
 | `~{-time}` | `## Preferment ~{-1d}` | Tells the scheduler this section must be completed 1 day before serving. |
+
+## Complete syntax example
+
+Here is a short recipe combining modifiers, relative quantities, composite ingredients, temperatures, target states, and passive timers:
+
+```gram title="brioche-buns.gram"
+---
+title: Citrus Brioche Buns
+portions: 8
+---
+
+## Dough ->&dough ~{-1d}
+
+[Mix] Combine @*bread flour{400g}, @milk{55% @&bread flour}, @eggs{2}, @sugar{12% @&bread flour}, @salt{2% @&bread flour}, and @lemon zest{1 tbsp}<@lemon in a #stand mixer{} for ~{8min} until ={smooth and elastic}.
+
+[Enrich] Knead in @butter{30% @&bread flour}(soft, cubed) and @?vanilla extract{1 tsp}, then cold-proof for ~_{12-16h}.
+
+## Bake
+
+[Shape] Divide &dough into 8 buns, proof for ~_{1h}, and bake at ^{350°F}(fan) for ~_oven{18min} until ={deep golden}.
+```
+
+<TryInPlayground
+  demo="brioche-buns"
+  filename="brioche-buns.gram"
+  code={`---
+title: Citrus Brioche Buns
+portions: 8
+---
+
+## Dough ->&dough ~{-1d}
+
+[Mix] Combine @*bread flour{400g}, @milk{55% @&bread flour}, @eggs{2}, @sugar{12% @&bread flour}, @salt{2% @&bread flour}, and @lemon zest{1 tbsp}<@lemon in a #stand mixer{} for ~{8min} until ={smooth and elastic}.
+
+[Enrich] Knead in @butter{30% @&bread flour}(soft, cubed) and @?vanilla extract{1 tsp}, then cold-proof for ~_{12-16h}.
+
+## Bake
+
+[Shape] Divide &dough into 8 buns, proof for ~_{1h}, and bake at ^{350°F}(fan) for ~_oven{18min} until ={deep golden}.`}
+/>
 
 ## Related resources
 

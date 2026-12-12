@@ -26,6 +26,9 @@
       "_usageIds": [
         "1"
       ],
+      "usageIds": [
+        "1"
+      ],
       "qty": 200,
       "unit": "ml"
     }
@@ -38,6 +41,7 @@
         {
           "id": "milk",
           "_usageId": "1",
+          "usageId": "1",
           "qty": 200,
           "unit": "ml"
         }
@@ -51,6 +55,7 @@
             {
               "id": "milk",
               "_usageId": "1",
+              "usageId": "1",
               "qty": 200,
               "unit": "ml"
             },
@@ -86,6 +91,7 @@
           "id": "batter",
           "name": "batter",
           "_usageId": "2",
+          "usageId": "2",
           "qty": 200,
           "unit": "g",
           "conversionMethod": "physical",
@@ -104,11 +110,12 @@
               "id": "batter",
               "name": "batter",
               "_usageId": "2",
+              "usageId": "2",
               "qty": 200,
               "unit": "g",
-              "normalizedMass": 200,
               "conversionMethod": "physical",
-              "isEstimate": false
+              "isEstimate": false,
+              "normalizedMass": 200
             },
             "."
           ],

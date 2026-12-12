@@ -27,6 +27,9 @@
       "_usageIds": [
         "1"
       ],
+      "usageIds": [
+        "1"
+      ],
       "qty": 200,
       "unit": "g",
       "normalizedMass": 200,
@@ -37,6 +40,9 @@
       "id": "sugar",
       "name": "sugar",
       "_usageIds": [
+        "2"
+      ],
+      "usageIds": [
         "2"
       ],
       "qty": 10,
@@ -54,6 +60,7 @@
         {
           "id": "flour",
           "_usageId": "1",
+          "usageId": "1",
           "qty": 200,
           "unit": "g",
           "conversionMethod": "physical",
@@ -70,11 +77,12 @@
             {
               "id": "flour",
               "_usageId": "1",
+              "usageId": "1",
               "qty": 200,
               "unit": "g",
-              "normalizedMass": 200,
               "conversionMethod": "physical",
-              "isEstimate": false
+              "isEstimate": false,
+              "normalizedMass": 200
             },
             "."
           ],
@@ -104,6 +112,7 @@
         {
           "id": "sugar",
           "_usageId": "2",
+          "usageId": "2",
           "qty": 10,
           "unit": "g",
           "conversionMethod": "physical",
@@ -120,11 +129,12 @@
             {
               "id": "sugar",
               "_usageId": "2",
+              "usageId": "2",
               "qty": 10,
               "unit": "g",
-              "normalizedMass": 10,
               "conversionMethod": "physical",
-              "isEstimate": false
+              "isEstimate": false,
+              "normalizedMass": 10
             },
             "."
           ],

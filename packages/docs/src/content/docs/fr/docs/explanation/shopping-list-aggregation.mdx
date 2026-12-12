@@ -5,82 +5,73 @@ description: "Comment Gram fusionne, déduplique et convertit les unités pour b
 
 import { Steps, LinkCard, CardGrid } from '@astrojs/starlight/components';
 
-Lorsque le *package* `@gram-lang/kitchen` traite un arbre syntaxique abstrait (AST), l'une de ses missions principales est la génération de la liste de courses.
+Lorsque Gram génère une liste de courses à partir d'une ou plusieurs recettes, il ne se contente pas de concaténer les lignes d'ingrédients. Il normalise les noms, réconcilie les unités, résout les formules relatives et déduplique les ingrédients composites pour refléter ce qu'il faut réellement acheter.
 
-Oubliez la simple concaténation d'ingrédients. Le compilateur opère un processus d'agrégation complexe pour garantir une liste physiquement exacte et parfaitement optimisée pour les achats.
-
-## Le pipeline d'agrégation
-
-Quand une recette (ou un lot complet) est envoyée à la Kitchen pour générer la liste de courses, le *pipeline* suivant se met en route :
+## Fonctionnement de l'agrégation
 
 ```mermaid
 flowchart TD
-    Raw["Ingrédients Bruts (.gram)"] --> KitchenGroup["@gram-lang/kitchen<br/>Regroupement par ID brut & échelle d'unités"]
-    KitchenGroup --> HasDB{Base BDD Fournie ?}
-    
-    HasDB -- Oui --> AliasRes["@gram-lang/analyzer<br/>Résolution des Alias (ex: beurre ➔ butter)"]
+    Raw["Ingrédients dans .gram"] --> Group["Regroupement par nom et échelle d'unités"]
+    Group --> HasDB{Base d'ingrédients fournie ?}
+
+    HasDB -- Oui --> AliasRes["Résolution des alias (ex. : beurre -> butter)"]
     HasDB -- Non --> UnitsCheck
-    
-    AliasRes --> UnitsCheck{Unités Identiques ?}
-    UnitsCheck -- Oui --> SumUnits["Addition Directe des Quantités"]
-    UnitsCheck -- Non (Mélangées) --> DensityCheck{Densité Disponible ?}
-    
-    DensityCheck -- Oui --> ConvertGram["Conversion en Masse (grammes) & Fusion"]
-    DensityCheck -- Non --> MultiUnit["Fallback : multiUnit=true<br/>(Regroupement sous un titre unique)"]
+
+    AliasRes --> UnitsCheck{Unités compatibles ?}
+    UnitsCheck -- Oui --> SumUnits["Addition directe des quantités"]
+    UnitsCheck -- Non --> DensityCheck{Densité connue ?}
+
+    DensityCheck -- Oui --> ConvertGram["Conversion en grammes et fusion"]
+    DensityCheck -- Non --> MultiUnit["Entrées séparées sous un même en-tête"]
 ```
 
 <Steps>
-1. ### Normalisation des ID et alias
-   `@gram-lang/kitchen` regroupe nativement les ingrédients en se basant uniquement sur l'identifiant brut généré lors du *parsing* (un *slug* du nom saisi). N'ayant pas accès à `ingredients.yaml`, il ignore totalement que `@butter` et `@beurre` désignent la même chose, et les placera sur deux lignes distinctes.
+1. ### Normalisation des noms et alias
+   Sans base d'ingrédients, Gram regroupe les mentions à partir de leur nom normalisé (un identifiant dérivé de ce qui est écrit dans la recette). Dans ce cas, `@butter` et `@beurre` restent deux lignes distinctes car Gram ne peut pas savoir qu'ils désignent le même produit.
 
-   La résolution des alias intervient une couche au-dessus, dans `@gram-lang/analyzer`, qui lui accède à la base de données. Si `beurre` y est défini comme alias de `butter`, l'analyseur va regrouper les entrées brutes sous cet identifiant canonique, fusionnant `@butter` et `@beurre` en une seule ligne `butter`. **Cette étape requiert impérativement une base de données** ; sans elle (compilation avec `@gram-lang/kitchen` seul, ou CLI lancée sans base), les alias sont ignorés et le doublon subsiste.
+   Lorsqu'une base d'ingrédients (`ingredients.yaml`) est fournie, Gram résout les alias : si `beurre` est déclaré comme alias de `butter`, les deux mentions fusionnent en une seule entrée dans la liste de courses.
 
 2. ### Fusion des unités
-   `@gram-lang/kitchen` fusionne sans base de données tout ce qui s'additionne exactement, à trois niveaux :
+   Même sans base d'ingrédients, Gram fusionne tout ce qui s'additionne exactement, à trois niveaux :
 
    - **Même unité** : `100 g` et `50 g` s'additionnent (`150 g`), et les variantes graphiques d'une unité sont regroupées (`cup` et `cups`, `càs` et `c.à.s`).
    - **Même échelle** : les unités liées par un rapport entier exact s'additionnent dans la plus petite unité écrite. Cuillères et tasses américaines (`tsp`, `tbsp`, `fl oz`, `cup`, `pt`, `qt`, `gal`), onces et livres (`oz`, `lb`), masses métriques (`mg`, `g`, `kg`) et volumes métriques (`ml`, `cl`, `dl`, `l`) forment chacun une échelle : `1 kg` et `200 g` donnent `1200 g` (affiché `1,2 kg`), `1 cup` et `2 tbsp` donnent `18 tbsp` (affiché `1 cup + 2 tbsp`).
-   - **Systèmes ou natures différents** (`cup` et `ml`, ou volume et masse) : conservés en entrées séparées marquées `multiUnit: true`. Les mesures imprécises comme `pincée` restent hors échelle.
+   - **Systèmes ou natures différents** (`cup` et `ml`, ou volume et masse) : conservés en entrées séparées tant qu'aucune densité ne permet de les convertir en grammes. Les mesures imprécises comme `pincée` restent hors échelle.
 
-   Une [somme de quantités](/fr/docs/reference/syntax/ingredients/#sommes-de-quantités) compte comme des mentions distinctes (`@lait{1 cup + 50 ml}` équivaut à `@lait{1 cup}` puis `@&lait{50 ml}`), de sorte que la liste de courses ne dépend jamais du regroupement choisi dans la recette. Les fourchettes s'additionnent borne par borne (`2-3 g` et `200 g` donnent `202-203 g`), tandis que les unités inconnues restent telles qu'écrites (`gousse` et `gousses` restent séparés).
+   Une [somme de quantités](/fr/docs/reference/syntax/ingredients/#sommes-de-quantités) compte comme des mentions distinctes (`@lait{1 cup + 50 ml}` équivaut à `@lait{1 cup}` puis `@&lait{50 ml}`), de sorte que la liste de courses ne dépend jamais du regroupement choisi dans la recette. Les fourchettes s'additionnent borne par borne (`2-3 g` et `200 g` donnent `202-203 g`), tandis que les unités inconnues restent telles qu'écrites (`gousse` et `gousses` restent distincts).
 
-   Des entrées d'unités de natures différentes (ex. : `100 g` et `1 tasse`) ne s'additionnent qu'avec une conversion via la masse, ce qui, tout comme la résolution des alias, dépend de la base de données d'ingrédients et se produit donc dans `@gram-lang/analyzer`. Si chaque quantité contributrice se résout en une masse (densité connue, depuis la BDD ou une surcharge au niveau de la recette), l'analyseur les convertit toutes en grammes et les fusionne en une seule entrée.
+   Des entrées appartenant à des familles différentes (par exemple `100 g` et `1 tasse`) ne s'additionnent qu'en passant par la masse. Dès qu'une densité est disponible dans la base d'ingrédients ou dans le bloc `densities:` de la recette, Gram convertit chaque quantité en grammes et les fusionne en une seule ligne.
 
-   **Repli (*Fallback*) : densité manquante.** Si la densité est introuvable pour au moins l'une des unités, l'analyseur ne peut mathématiquement pas produire un total fiable. Plutôt que d'inventer une valeur, il conserve les lignes séparées, leur applique l'identifiant canonique, et les marque via le *flag* `multiUnit: true`. Les moteurs de rendu exploitent ce flag pour regrouper ces entrées sous un en-tête commun (ex. : « ⚠️ Unités mixtes »). Cela signale au cuisinier qu'il s'agit du même ingrédient, tout en évitant d'additionner silencieusement des choux et des carottes.
+   **Lorsque la densité manque** : si au moins une unité ne peut pas être convertie en masse, Gram refuse d'inventer une valeur. Il conserve les lignes séparées et les regroupe sous un même en-tête d'ingrédient (signalé en unités mixtes), afin d'indiquer clairement qu'il s'agit du même produit sans additionner des grandeurs incompatibles.
 
-   :::tip[Id canonique vs. nom affiché]
-   L'id canonique (ex. : `butter`) n'existe que pour permettre le regroupement et la fusion des entrées, c'est une clé interne, pas le libellé montré au cuisinier. Le **nom** affiché dans une entrée de la liste de courses suit une seule règle, appliquée à l'identique partout (le Playground, `gram view`, `gram shop`, `gram export`) :
+   :::tip[Clé de regroupement vs nom affiché]
+   La clé en base (par exemple `butter`) sert uniquement à regrouper et fusionner les entrées. Le **nom** affiché sur la liste de courses suit une règle unique partout (Playground, `gram view`, `gram shop`, `gram export`) :
 
-   | Ce que vous écrivez | ID canonique trouvé | `name` dans la base | Nom affiché dans la liste | Pourquoi ? |
+   | Ce que vous écrivez | Correspondance en base | `name` en base | Nom affiché | Pourquoi |
    | --- | --- | --- | --- | --- |
-   | `@flour` | `flour` (Direct) | Wheat Flour | **Wheat Flour** | Correspondance directe = on utilise le nom enrichi de la base. |
-   | `@farine` (FR) | `flour` (Alias) | Wheat Flour | **farine** | Alias = on garde le mot de la recette pour préserver sa langue. |
-   | `@harina` (ES) | `flour` (Alias) | Wheat Flour | **harina** | L'astuce fonctionne avec n'importe quelle langue configurée dans vos alias. |
-   | `@poussière` | *Aucun* | *Aucun* | **poussière** | Inconnu = on garde le mot de la recette. |
+   | `@flour` | `flour` (exacte) | Wheat Flour | **Wheat Flour** | Correspondance directe : utilise le nom enrichi de la base. |
+   | `@farine` (FR) | `flour` (alias) | Wheat Flour | **farine** | Alias : conserve le mot de la recette pour préserver sa langue. |
+   | `@harina` (ES) | `flour` (alias) | Wheat Flour | **harina** | Valable pour toute langue configurée dans vos alias. |
+   | `@poussière` | *Aucune* | *Aucun* | **poussière** | Inconnu : conserve le mot de la recette. |
 
-   C'est ce qui permet à Gram d'être vraiment international. Que vous écriviez une recette en français, en espagnol ou en allemand et que vous la compiliez avec une base de données mondiale maintenue en anglais, votre liste de courses conservera toujours votre terminologie locale (`farine`, `harina`, `Mehl`). Pendant ce temps, les recettes utilisant le vocabulaire natif de la base bénéficieront de noms enrichis.
-
-   **Pas de base de données, ou pas d'entrée correspondante ?** Il n'y a alors tout simplement aucun `name` canonique à préférer, donc le mot de la recette est toujours utilisé, cela fonctionne avec une base vide (`{}`), une base qui n'a aucune entrée pour cet ingrédient, et avec `compile()` de `@gram-lang/kitchen` utilisé seul, sans jamais appeler `@gram-lang/analyzer`.
+   Une recette écrite en français, en espagnol ou en allemand face à une base d'ingrédients en anglais conserve toujours son vocabulaire local (`farine`, `harina`, `Mehl`), tandis que les recettes utilisant les noms natifs de la base profitent de ses libellés enrichis. Sans base ou sans entrée correspondante, le mot de la recette est toujours conservé.
    :::
 
 3. ### Quantités relatives et formules non résolues
    Lorsqu'une [quantité relative](/fr/docs/reference/syntax/relative-quantities/) (`@eau{50 % @&farine}`) ou une proportion avec unités (`@œufs{1 / 100 g @&farine}`) peut être calculée à partir d'une masse connue, d'une unité compatible ou d'une densité en base, son résultat fusionne directement dans la liste de courses avec les ingrédients statiques.
 
-   Si la masse ou la conversion de la cible reste impossible à résoudre (par exemple faute de densité dans `ingredients.yaml`), Gram conserve les quantités fixes séparément et laisse la formule telle quelle (`50% of farine`) plutôt que de deviner ou de l'omettre, préservant la justesse des totaux statiques.
+   Si la masse ou la conversion de la cible reste impossible à résoudre (par exemple faute de densité dans `ingredients.yaml`), Gram conserve les quantités fixes séparément et laisse la formule telle quelle (`50% of farine`) plutôt que de deviner ou de l'omettre.
 
 4. ### Résolution des composites (MAX vs SUM)
-   La partie la plus complexe du pipeline d'agrégation est la gestion des ingrédients composites (`<@`). 
+   Lorsque plusieurs sous-ingrédients renvoient au même parent [composite](/fr/docs/reference/syntax/composite-ingredients/) (`<@`), Gram applique deux règles pour déterminer combien de parents acheter :
 
-   Lorsque plusieurs enfants pointent vers le même parent, le compilateur utilise deux règles distinctes pour déterminer combien de parents vous devez acheter :
-
-   1. **La règle du MAX (non-destructrice)** : 
-      Si les enfants utilisent des *parties différentes* du parent (ex. : le jus de citron et le zeste de citron), vous n'avez pas besoin de deux citrons. Le compilateur prend l'équivalent maximal en masse du parent requis par l'un ou l'autre des enfants. Si vous avez besoin de jus pour 3 citrons, mais de zeste pour seulement 1 citron, la liste de courses indiquera `3 citrons`.
-   2. **La règle du SUM (somme - destructrice)** :
-      Si les enfants utilisent la *même partie* du parent (ex. : du blanc de poulet pour une salade, et du blanc de poulet pour une soupe), vous ne pouvez pas réutiliser le même poulet. Le compilateur additionne les masses équivalentes de parents requises par les deux enfants.
+   1. **Règle du MAX (parties différentes)** : si les enfants utilisent des *parties différentes* du parent (comme le jus et le zeste d'un citron), ils proviennent du même fruit. Gram retient le maximum requis : du jus pour 3 citrons et du zeste pour 1 citron donnent `3 citrons`.
+   2. **Règle du SUM (même partie)** : si les enfants utilisent la *même partie* du parent (comme du blanc de poulet pour une salade et du blanc de poulet pour une soupe), on ne peut pas réutiliser le même morceau. Gram additionne les quantités requises par chaque usage.
 </Steps>
 
-## Le résultat final
-En sortie, vous obtenez un tableau d'objets `ShoppingItem` hautement optimisé, dédupliqué et mathématiquement rigoureux. Il est regroupé par clés de catégories culinaires stables (`CATEGORY_KEYS` issues de `@gram-lang/i18n`) et trié selon les règles de traduction locales (`getCategoryLabels(lang)`), prêt à être injecté dans votre terminal ou votre interface web.
+## Catégorisation et tri
+
+Les entrées finales sont regroupées par catégorie culinaire (fruits et légumes, crémerie, boulangerie, épicerie, etc.) et triées selon la langue active, prêtes à être lues dans le terminal, imprimées ou affichées dans le navigateur.
 
 ## On achète en kilos, on pèse en grammes
 
@@ -92,10 +83,10 @@ Une même quantité ne s'affiche pas partout de la même façon, selon l'usage q
 Règles de formatage :
 
 - Les unités explicites dans les étapes restent telles qu'elles ont été écrites (`@farine{2kg}` s'affiche `2 kg`, et `@lait{1500ml}` reste `1500 ml`).
-- Seules les unités métriques changent d'échelle (g et mg vers kg ; ml, cl et dl vers l), jamais les tasses ni les onces. Kilos et litres gardent trois chiffres significatifs (`1,23 kg`, `12,3 kg`).
+- Seules les unités métriques changent d'échelle (`g` et `mg` vers `kg` ; `ml`, `cl` et `dl` vers `l`), jamais les tasses ni les onces. Kilos et litres gardent trois chiffres significatifs (`1,23 kg`, `12,3 kg`).
 - Une quantité déjà exprimée en masse métrique (`mg`, `g`, `kg`) constitue son propre poids : sa masse standardisée n'est pas répétée à côté.
 
-Toutes les surfaces appliquent cette règle via `toLargerMetricUnit` (`@gram-lang/i18n`) : la vue recette du Playground, `gram view`, `gram export` et `gram shop`, tandis que `gram cook` conserve ses masses en grammes.
+La vue recette du Playground, `gram view`, `gram export` et `gram shop` appliquent tous cette règle, tandis que `gram cook` conserve ses masses en grammes pour peser au plan de travail.
 
 ## Ressources associées
 
@@ -107,13 +98,12 @@ Toutes les surfaces appliquent cette règle via `toLargerMetricUnit` (`@gram-lan
   />
   <LinkCard
     title="Syntaxe des ingrédients composites"
-    description="Comment les relations parent-enfant (<@) sont déclarées et interprétées dans les recettes."
+    description="Comment les relations parent-enfant (<@) s'écrivent dans les recettes."
     href="/fr/docs/reference/syntax/composite-ingredients/"
   />
   <LinkCard
-    title="Référence de l'API Kitchen"
-    description="Découvrez les types de la liste de courses, buildShoppingList() et les options d'agrégation."
-    href="/fr/docs/reference/api/kitchen/"
+    title="Référence de l'API Analyzer"
+    description="Résolution des alias, standardisation des masses et agrégation multi-recettes."
+    href="/fr/docs/reference/api/analyzer/"
   />
 </CardGrid>
-

@@ -5,81 +5,68 @@ description: "Comment Gram estime la nutrition d'une recette à partir des ingr�
 
 import { Steps, LinkCard, CardGrid } from '@astrojs/starlight/components';
 
-Le *package* `@gram-lang/analyzer` est capable de calculer automatiquement le profil en macro et micronutriments de n'importe quelle recette.
+Gram peut calculer automatiquement le profil en macronutriments et micronutriments de n'importe quelle recette à partir de votre base d'ingrédients.
 
-Néanmoins, les données nutritionnelles étant sensibles (avec un impact direct sur les choix diététiques), Gram adopte une **approche stricte et mathématiquement conservatrice** pour ses estimations. Cette page détaille cette logique.
+Parce que les données nutritionnelles éclairent des choix diététiques, Gram adopte une **approche stricte et conservatrice** : il n'invente jamais de valeurs manquantes et indique toujours dans quelle mesure une estimation est complète.
 
 ## Le flux de calcul
 
 <Steps>
 
-1. **Standardisation des masses** : avant le moindre calcul nutritionnel, l'analyseur convertit chaque ingrédient de la recette en une masse standard exprimée en grammes (voir [Standardisation des masses](/fr/docs/explanation/mass-and-yield)).
-2. **Recherche dans la base de données** : l'analyseur interroge votre base `ingredients.yaml` pour le bloc `nutrition` de chaque ingrédient. Les valeurs de la base doivent toujours représenter les nutriments **pour 100 g** de l'ingrédient cru.
-3. **Adaptation proportionnelle** : l'analyseur adapte les valeurs aux 100 g issues de la base pour correspondre à la masse réellement utilisée dans la recette.
-4. **Agrégation** : les valeurs ajustées pour tous les ingrédients sont additionnées pour calculer la nutrition totale de la recette.
-5. **Bases de service** : la nutrition totale de la recette est ensuite exprimée sur les bases qu'un cuisinier lit réellement. Si le frontmatter définit `portions: 4`, elle est divisée par 4 pour donner `perPortion`. Elle est aussi divisée par la masse dont elle est issue pour donner `per100g`, qui ne dépend pas de `portions`, si bien qu'une recette sans portions déclarées obtient malgré tout une base standardisée.
+1. **Standardisation des masses** : Gram convertit chaque ingrédient de la recette en masse exprimée en grammes (voir [Standardisation des masses](/fr/docs/explanation/mass-and-yield)).
+2. **Recherche en base** : Gram lit le bloc `nutrition` de chaque ingrédient dans `ingredients.yaml`. Les valeurs en base représentent toujours les nutriments **pour 100 g** d'ingrédient cru.
+3. **Adaptation proportionnelle** : les valeurs aux 100 g sont ajustées à la masse réellement utilisée dans la recette.
+4. **Agrégation** : les contributions de tous les ingrédients sont additionnées pour obtenir la nutrition totale de la recette.
+5. **Bases de service** : la nutrition totale est exprimée par portion (si `portions` est défini dans le frontmatter) et pour 100 g du mélange cru, si bien qu'une recette sans nombre de portions dispose tout de même d'un repère standardisé.
 </Steps>
 
 ## Rapport transparent des données partielles
 
-La règle d'or du moteur nutritionnel de Gram : **ne jamais masquer l'estimation, mais ne jamais laisser l'utilisateur la prendre pour parole d'évangile.**
+Gram suit une règle simple : **ne jamais masquer l'estimation, mais ne jamais laisser prendre une estimation partielle pour un total complet.**
 
-Si vous préparez un repas contenant 10 ingrédients et que votre base de données n'en couvre que 9, afficher silencieusement la somme de ces 9 ingrédients pourrait laisser croire à un total exact, alors qu'il sous-estimerait la réalité calorique.
+Si une recette compte 10 ingrédients et que 9 seulement possèdent des données nutritionnelles dans votre base, afficher silencieusement leur somme sous-estimerait la réalité calorique. Gram affiche donc le total accompagné des repères nécessaires pour en juger la fiabilité :
 
-Plutôt que de purement et simplement cacher le total, Gram l'affiche en y adossant les indicateurs nécessaires pour juger de sa fiabilité :
-- Le `total` (ainsi que `perPortion`, si `portions` est défini, et `per100g`) est toujours calculé et renvoyé à partir de toutes les données disponibles ; il n'est jamais masqué.
-- Un ratio de `coverage` (couverture) est toujours inclus (ex. : `0.9` pour « 90 % des ingrédients ont des données »), calculé comme la part des ingrédients ayant une masse qui possèdent un bloc `nutrition`.
-- Une liste `warnings` signale exactement quels ingrédients sont absents de la base de données, manquent de bloc `nutrition`, ou ont une masse non résolvable, afin que la lacune soit attribuable plutôt qu'une simple mise en garde floue.
-
-Le *renderer* HTML de référence reflète directement ce parti pris : il affiche systématiquement le panneau nutritionnel (dès lors qu'il y a des données ou un avertissement), flanqué d'un badge `Couverture : X %`. Le cuisinier accède ainsi instantanément à une valeur utile, tout en mesurant d'un coup d'œil la proportion réelle de la recette couverte par l'estimation (plutôt que de cacher totalement une estimation exacte à 90 %).
+- **Totaux toujours visibles** : les valeurs totales, par portion (quand `portions` est défini) et pour 100 g sont calculées à partir des données disponibles sans jamais être effacées.
+- **Taux de couverture** : un indicateur (par exemple `Couverture : 90 %`) précise la part des ingrédients pesés qui disposent de données nutritionnelles.
+- **Avertissements ciblés** : Gram nomme exactement les ingrédients absents de la base, dépourvus de bloc `nutrition` ou dont la masse n'a pas pu être résolue, afin que chaque lacune puisse être comblée.
 
 ## Ce que « pour 100 g » signifie ici
 
-Gram ne modélise **aucune perte à la cuisson**. Ni évaporation, ni réduction, ni perte au four : le champ `yield` de la base d'ingrédients concerne le parage (épluchures, tiges, os), pas ce qui se passe dans la casserole.
+Gram ne modélise **aucune perte à la cuisson**. Ni évaporation, ni réduction, ni perte au four : le champ `yield` dans `ingredients.yaml` concerne le parage (épluchures, tiges, os), pas ce qui se passe dans la casserole.
 
-`per100g` signifie donc *pour 100 g du mélange cru assemblé* : la somme des masses des ingrédients ayant effectivement contribué des macros. Pour un ragoût qui réduit d'un tiers ou un pain qui perd 12 % de son eau à la cuisson, cela sous-estime le plat fini par rapport à l'étiquette d'un produit du commerce.
+Les valeurs pour 100 g décrivent donc *100 g du mélange cru assemblé* : la somme des masses des ingrédients ayant contribué des nutriments. Pour un ragoût qui réduit d'un tiers ou un pain qui perd 12 % de son eau au four, cela sous-estime le plat fini par rapport à l'étiquette d'un produit du commerce.
 
-Plutôt que de masquer ce point, l'analyseur expose le dénominateur utilisé :
+Plutôt que de masquer ce dénominateur, Gram affiche le poids de référence à côté des valeurs pour 100 g. Pour une pâte composée de `@farine{500 g}` et `@eau{330 ml}`, l'eau est convertie depuis son volume via sa densité, donnant un poids de référence affiché `~830 g`. Le préfixe indique la fiabilité de ce poids :
 
-```json
-"basis": { "mass": 830, "massStatus": "estimated" }
-```
+- **Exact (`830 g`)** : chaque ingrédient était pesé directement en grammes ou en kilogrammes.
+- **Estimé (`~830 g`)** : au moins une masse provient d'une densité ou d'un poids unitaire, rendant le poids de référence approximatif.
+- **Incomplet (`>830 g`)** : au moins une masse n'a pas pu être résolue ; le poids de référence est alors une **borne inférieure** et la densité pour 100 g est une **sur**estimation plutôt qu'une sous-estimation.
 
-`massStatus` est le même signal à trois états que les métriques de masse, et il change la façon de lire le chiffre :
+Le poids de référence ne compte que les ingrédients ayant contribué des données nutritionnelles, pas la masse crue totale de la recette (un ingrédient pesé sans données nutritionnelles a un poids sans calories, et l'inclure au dénominateur diluerait artificiellement les valeurs pour 100 g). Les vues précisent cette nuance :
 
-- `precise` : toutes les masses étaient connues exactement.
-- `estimated` : certaines proviennent d'une densité ou d'un poids unitaire, donc le dénominateur est approximatif. Les moteurs de rendu l'affichent `~830 g`.
-- `incomplete` : une partie de la masse n'a pas pu être résolue : le dénominateur est une **borne inférieure**, et la densité est donc **sur**estimée, et non sous-estimée. Les moteurs de rendu l'affichent `>830 g`.
-
-Le dénominateur est la masse des ingrédients ayant contribué des macros, et non le `totalMass` de la recette. Les deux peuvent légitimement différer (un ingrédient dont le poids est connu mais sans données nutritionnelles a une masse sans calories), et diviser l'un par l'autre sous-estimerait silencieusement la densité dans ce cas précis.
-
-Les moteurs de rendu précisent duquel des deux il s'agit, car à couverture complète le dénominateur *est* la masse crue de la recette, alors qu'à couverture partielle il ne l'est pas :
-
-- `coverage` vaut 1 → « Sur 830 g d'ingrédients, avant cuisson »
-- `coverage` est inférieur à 1 → « Sur les 830 g renseignés, avant cuisson »
-
-La seconde formulation évite qu'un chiffre de 830 g se lise comme le poids d'une recette qui en pèse davantage.
+- À 100 % de couverture : *« Sur 830 g d'ingrédients, avant cuisson »*
+- En dessous de 100 % : *« Sur les 830 g renseignés, avant cuisson »*
 
 ## D'où viennent les valeurs
 
-Gram ne fournit pas de base de référence nutrition/densité : ces valeurs sont propres à chaque produit, chaque région et chaque pays, donc seul vous pouvez réellement garantir ce que vous avez dans votre cuisine. `gram db enrich` peut proposer des valeurs via l'IA, mais chaque proposition passe par une revue interactive avant d'être écrite, et tout ce qui est accepté sans modification est tagué `# [LLM]` dans `ingredients.yaml` pour rester visiblement non vérifié.
+Gram ne fournit pas de base de référence nutrition/densité : ces valeurs varient selon les produits, les marques et les pays, et seul le cuisinier peut valider ce qui se trouve dans ses placards. `gram db enrich` peut proposer des valeurs via l'IA, mais chaque proposition passe par une revue interactive avant écriture, et toute entrée acceptée sans modification est marquée `# [LLM]` dans `ingredients.yaml` pour rester visiblement non vérifiée.
 
-Pour un retour d'expérience complet sur ce choix de conception et les raisons de l'abandon d'une base centrale comme le CIQUAL ou l'USDA, découvrez l'article de blog : [Pourquoi Gram génère votre base d'ingrédients au lieu d'en intégrer une](/fr/blog/2026-08-16-why-gram-generates-database).
+Pour comprendre ce choix de conception plutôt que d'embarquer des tables comme le CIQUAL ou l'USDA, lisez [Pourquoi Gram génère votre base d'ingrédients au lieu d'en intégrer une](/fr/blog/2026-08-16-why-gram-generates-database).
 
 ## Gestion des modificateurs
 
-Les modificateurs de syntaxe de Gram ont un impact sur les calculs nutritionnels de manières spécifiques :
+Les modificateurs de syntaxe influencent les calculs nutritionnels de manière précise :
 
-- **Ingrédients optionnels (`?`)** : les ingrédients marqués comme optionnels (ex. : `@?crème chantilly`) sont **exclus** des totaux nutritionnels de base. L'analyseur suppose le profil diététique le plus conservateur.
-- **Alternatives (`|`)** : lorsqu'une recette propose des alternatives (ex. : `@beurre{50 g} | @huile{40 g}`), l'analyseur ne calcule la nutrition que pour la **première option (préférée)**. Il ne fait pas la moyenne entre elles.
-- **Ingrédients composites (`<@`)** : la nutrition d'un composite est calculée strictement à partir de ses enfants. Chacun est recherché indépendamment dans la base de données via son propre identifiant (ex. : `jus de citron` et `zeste de citron` sont deux entrées distinctes avec des macros spécifiques). Il n'y a pas de système de repli (*fallback*) vers les macros du parent : si un enfant n'a pas de bloc `nutrition`, il est traité comme n'importe quel ingrédient manquant, lève un avertissement `MISSING_MACROS` et ampute la `coverage`, plutôt que d'être grossièrement estimé depuis son parent.
+- **Ingrédients optionnels (`?`)** : les ingrédients marqués optionnels (comme `@?crème chantilly`) sont **exclus** des totaux nutritionnels de base.
+- **Alternatives (`|`)** : lorsqu'une recette propose des alternatives (`@beurre{50 g} | @huile{40 g}`), Gram calcule la nutrition pour la **première option (préférée)** au lieu d'en faire la moyenne.
+- **Ingrédients composites (`<@`)** : la nutrition est calculée strictement à partir des sous-ingrédients, chacun cherché indépendamment dans la base (par exemple `jus de citron` et `zeste de citron` ont des profils distincts). Il n'y a pas de repli vers le bloc `nutrition` du parent : si un sous-ingrédient manque de données, il déclenche un avertissement et abaisse la couverture plutôt que d'être estimé depuis son parent.
 
 ## Ressources associées
 
 <CardGrid>
   <LinkCard
     title="Masse et rendement"
-    description="Comprenez comment l'analyseur standardise les quantités en grammes avant de calculer les macros."
+    description="Comprenez comment Gram standardise les quantités en grammes avant de calculer les macros."
     href="/fr/docs/explanation/mass-and-yield/"
   />
   <LinkCard
@@ -89,7 +76,7 @@ Les modificateurs de syntaxe de Gram ont un impact sur les calculs nutritionnels
   />
   <LinkCard
     title="Référence de l'API Analyzer"
-    description="Découvrez les types du profil nutritionnel, les taux de couverture et les diagnostics de l'analyseur."
+    description="Découvrez les champs JSON du profil nutritionnel, les taux de couverture et les diagnostics."
     href="/fr/docs/reference/api/analyzer/"
   />
 </CardGrid>

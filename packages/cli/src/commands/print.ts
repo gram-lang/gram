@@ -6,6 +6,7 @@ import { loadConfig } from "../core/config";
 import { loadDbSafe } from "../core/db";
 import { reportUnusedStock, resolveStockFromConfig } from "../core/stock";
 import { resolveScaleArg } from "../services/scaler";
+import { withConfiguredTemperatureUnit } from "../services/plan-flags";
 import { generatePrintHTML, openInBrowser } from "../services/printer";
 import { reportRejectedIngredients } from "../ui/diagnostics";
 import {
@@ -91,10 +92,11 @@ export default defineCommand({
 		const bakersReference =
 			(args["bakers-reference"] as string) ||
 			(args["bakers-math"] ? "" : undefined);
-		const settings = readViewSettingArgs(args, EXPORT_VIEW_SETTINGS);
+		let settings = readViewSettingArgs(args, EXPORT_VIEW_SETTINGS);
 		const recipe = readRecipeSettingArgs(args);
 		let view: ReturnType<typeof resolveExportView>;
 		try {
+			settings = withConfiguredTemperatureUnit(settings, config);
 			view = resolveExportView(args, rawArgs, config);
 			// Every view a command offers has a print layout today; one that
 			// does not is refused here rather than half-printed.

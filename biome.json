@@ -12,6 +12,7 @@
 			"packages/*/tests/**",
 			"conformance/*.ts",
 			"fuzz/**/*.ts",
+			"services/**/*.ts",
 			"!**/*.gram",
 			"!**/grammar-content.ts",
 			"!**/*.svg",
@@ -37,6 +38,20 @@
 		}
 	},
 	"overrides": [
+		{
+			"includes": ["packages/docs/src/**/*.vue"],
+			"linter": {
+				"rules": {
+					"correctness": {
+						"noUnusedImports": "off",
+						"noUnusedVariables": "off"
+					},
+					"style": {
+						"useImportType": "off"
+					}
+				}
+			}
+		},
 		{
 			"includes": ["packages/parser/src/**"],
 			"linter": {

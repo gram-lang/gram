@@ -5,9 +5,11 @@ import {
 	sameCountUnit,
 	type Term,
 	type TermValue,
-} from "@gram-lang/i18n";
+} from "@gram-lang/i18n/units";
 import type { UnitConverter } from "./scale/types";
 import { termsOfUsage } from "./terms";
+import { mentionCopies } from "./copies";
+import { isUsage } from "./token-kind";
 import type {
 	PendingRatio,
 	ProcessedSection,
@@ -140,7 +142,7 @@ export function resolveRatio(
 	final: boolean,
 	lang?: string,
 ): RatioResolution {
-	const denUnit = spec.denominator.unit;
+	const denUnit = spec.denominator.unit ?? null;
 	if (denUnit && LINKING_WORD.test(denUnit)) {
 		return { ok: false, reason: "incompatibleUnits" };
 	}
@@ -180,7 +182,7 @@ export function resolveRatio(
 		ok: true,
 		amount: {
 			value: multiply(spec.numerator.value, { min: lo / per, max: hi / per }),
-			unit: spec.numerator.unit,
+			unit: spec.numerator.unit ?? null,
 		},
 	};
 }
@@ -206,7 +208,7 @@ export interface RatioPassResult {
 export function pendingRatio(spec: RatioSpec): PendingRatio {
 	const term = (
 		value: RatioSpec["numerator"]["value"] | null,
-		unit: string | null,
+		unit: string | null | undefined,
 	) => (unit ? { value, unit } : { value });
 	return {
 		type: "RatioQuantity",
@@ -230,9 +232,6 @@ const ratioOf = (usage: Usage): RatioSpec | undefined =>
 const isPending = (usage: Usage) =>
 	usage.formula !== undefined && !isTermValue(usage.qty);
 
-const isUsage = (token: StepToken): token is Usage =>
-	typeof token === "object" && token !== null && "id" in token;
-
 const isRatioTimer = (token: StepToken): token is ProcessedTimer =>
 	typeof token === "object" &&
 	token !== null &&
@@ -254,6 +253,20 @@ function poolOf(
 	return earlierOptions?.some((o) => o.id === spec.targetId)
 		? earlierOptions
 		: mentions;
+}
+
+// A mention with a ratio in a section, in its list or its steps (a
+// proportional time is no mention: it needs no pairing).
+function sectionHasRatio(sec: ProcessedSection): boolean {
+	const has = (token: StepToken): boolean => {
+		if (!isUsage(token)) return false;
+		if (token.type === "alternative") return token.options.some(has);
+		return ratioOf(token) !== undefined;
+	};
+	return (
+		sec.ingredients.some(has) ||
+		sec.steps.some((step) => step.type === "step" && step.content.some(has))
+	);
 }
 
 export interface ResolveOptions {
@@ -348,6 +361,29 @@ export function resolveRatios(
 
 	sections.forEach((sec) => {
 		const mentions = sec.ingredients;
+		// Each mention is resolved once, on its section entry, and written on
+		// every copy of it (its step token, once the result is cloned). Paired
+		// only in a section that has a ratio: most have none.
+		const copiesOf = new Map<Usage, Usage[]>();
+		const stepOnly: Usage[] = [];
+		if (sectionHasRatio(sec)) {
+			const listed = new Set<Usage>();
+			for (const item of mentions) {
+				listed.add(item);
+				if (item.type === "alternative")
+					for (const opt of item.options) if (isUsage(opt)) listed.add(opt);
+			}
+			for (const { copies } of mentionCopies(sec)) {
+				const [first] = copies;
+				if (!first) continue;
+				copiesOf.set(first, copies);
+				if (!listed.has(first)) stepOnly.push(first);
+			}
+		}
+		const write = (usage: Usage, spec: RatioSpec, res: RatioResolution) => {
+			for (const copy of copiesOf.get(usage) ?? [usage])
+				writeUsage(copy, spec, res);
+		};
 
 		// The ratios of the section's own list, each with the earlier options
 		// of its alternative (when it is an option).
@@ -355,7 +391,7 @@ export function resolveRatios(
 		for (const item of mentions) {
 			if (item.type === "alternative") {
 				const earlier: Usage[] = [];
-				for (const opt of item.options ?? []) {
+				for (const opt of item.options) {
 					if (!isUsage(opt)) continue;
 					const spec = ratioOf(opt);
 					if (spec) entries.push({ usage: opt, spec, earlier: [...earlier] });
@@ -366,11 +402,17 @@ export function resolveRatios(
 			const spec = ratioOf(item);
 			if (spec) entries.push({ usage: item, spec });
 		}
+		// A ratio written only in the steps (none today): resolved after them.
+		for (const usage of stepOnly) {
+			const spec = ratioOf(usage);
+			if (spec) entries.push({ usage, spec });
+		}
 
 		// Start again from what was written, then resolve in the order of the
 		// dependencies: a ratio waits while its target is itself pending.
+		const outcome = new Map<Usage, RatioResolution>();
 		for (const { usage, spec } of entries) {
-			writeUsage(usage, spec, { ok: false, reason: "deferred" });
+			write(usage, spec, { ok: false, reason: "deferred" });
 		}
 		let waiting = entries.filter(
 			({ usage, spec }) => !spec.isGhost && !usage.isCircular,
@@ -389,43 +431,27 @@ export function resolveRatios(
 					still.push(entry);
 					continue;
 				}
-				writeUsage(entry.usage, entry.spec, res);
+				write(entry.usage, entry.spec, res);
+				outcome.set(entry.usage, res);
 				progress = true;
 			}
 			waiting = still;
 		}
 
-		// The step tokens: the same specs against the same mentions. Problems
-		// are read here, where each ratio is written once.
-		const resolveToken = (usage: Usage, earlier?: Usage[]) => {
-			const spec = ratioOf(usage);
-			if (!spec) return;
-			if (spec.isGhost || usage.isCircular) {
-				writeUsage(usage, spec, { ok: false, reason: "deferred" });
-				return;
-			}
-			const res = resolveIn(spec, poolOf(spec, earlier, mentions), usage);
-			writeUsage(usage, spec, res);
-			report(usage.name || usage.id, spec, res);
-		};
+		// What will not resolve, once per mention, in the order of the list.
+		for (const { usage, spec } of entries) {
+			const res = outcome.get(usage);
+			if (res) report(usage.name || usage.id, spec, res);
+		}
 
+		// Proportional times: not mentions, written once in their step.
 		for (const step of sec.steps) {
 			if (step.type !== "step") continue;
 			for (const token of step.content) {
-				if (isRatioTimer(token)) {
-					const before = token.minutes;
-					resolveTimer(token, mentions, resolveIn, problems, final);
-					if (token.minutes !== before) timersChanged = true;
-				} else if (isUsage(token) && token.type === "alternative") {
-					const earlier: Usage[] = [];
-					for (const opt of token.options ?? []) {
-						if (!isUsage(opt)) continue;
-						resolveToken(opt, [...earlier]);
-						earlier.push(opt);
-					}
-				} else if (isUsage(token)) {
-					resolveToken(token);
-				}
+				if (!isRatioTimer(token)) continue;
+				const before = token.minutes;
+				resolveTimer(token, mentions, resolveIn, problems, final);
+				if (token.minutes !== before) timersChanged = true;
 			}
 		}
 	});
