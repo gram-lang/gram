@@ -86,6 +86,11 @@ describe("ProcessedTemperature.celsius", () => {
 		["^{180,5 c}", 180.5],
 		["^{350f}", 176.67],
 		["^{180 c}", 180],
+		["^{-18°C}", -18],
+		["^{−18°C}", -18],
+		["^{-4°F}", -20],
+		["^{-0°C}", 0],
+		["^{-1 1/2 °C}", -1.5],
 	])("%s is %p °C", (written, celsius) => {
 		const { temp } = temperatureOf(`Bake at ${written}.`);
 		expect(temp.celsius).toBe(celsius);
@@ -106,7 +111,7 @@ describe("ProcessedTemperature.celsius", () => {
 
 	it.each([
 		["^{vif}", undefined],
-		["^{-18°C}", undefined],
+		["^{- 5°C}", undefined],
 		["^{180}", WarningCode.MISSING_UNIT],
 		["^{180K}", WarningCode.INVALID_UNIT],
 		["^{1/0 °C}", undefined],
@@ -117,9 +122,27 @@ describe("ProcessedTemperature.celsius", () => {
 		if (code) expect(warnings.map((w) => w.code)).toContain(code);
 	});
 
-	it("keeps a negative temperature in words", () => {
-		const { temp } = temperatureOf("Freeze at ^{-18°C}.");
-		expect(temp.text).toBe("-18°C");
+	it("reads a minus sign glued to the number (1.7)", () => {
+		const { temp } = temperatureOf("Store at ^{-20 - -18°C}.");
+		expect(temp.celsius).toBe(-19);
+		expect(temp.celsiusRange).toEqual({ min: -20, max: -18 });
+		expect(temperatureOf("Store at ^{-20--18°C}.").temp.celsiusRange).toEqual({
+			min: -20,
+			max: -18,
+		});
+	});
+
+	it("keeps a spaced sign in words", () => {
+		const { temp } = temperatureOf("Freeze at ^{- 5°C}.");
+		expect(temp.text).toBe("- 5°C");
+	});
+
+	it.each([
+		["^{-18}", WarningCode.MISSING_UNIT],
+		["^{-18K}", WarningCode.INVALID_UNIT],
+	])("warns on %s as on its positive form", (written, code) => {
+		const { warnings } = temperatureOf(`Freeze at ${written}.`);
+		expect(warnings.map((w) => w.code)).toContain(code);
 	});
 });
 

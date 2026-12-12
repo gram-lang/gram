@@ -1,0 +1,452 @@
+{
+  "type": "Recipe",
+  "meta": {},
+  "imports": [],
+  "children": [
+    {
+      "type": "Step",
+      "action": null,
+      "children": [
+        {
+          "type": "Text",
+          "value": "#",
+          "fallback": true,
+          "loc": {
+            "start": 0,
+            "end": 1
+          }
+        },
+        {
+          "type": "Text",
+          "value": " Below zero",
+          "loc": {
+            "start": 1,
+            "end": 12
+          }
+        }
+      ],
+      "loc": {
+        "start": 0,
+        "end": 14
+      }
+    },
+    {
+      "type": "Section",
+      "title": "Freeze",
+      "retroPlanning": null,
+      "intermediateDecl": null,
+      "children": [
+        {
+          "type": "Step",
+          "action": null,
+          "children": [
+            {
+              "type": "Text",
+              "value": "Freeze at ",
+              "loc": {
+                "start": 25,
+                "end": 35
+              }
+            },
+            {
+              "type": "Temperature",
+              "name": "freezer",
+              "loc": {
+                "start": 35,
+                "end": 50
+              },
+              "value": {
+                "type": "single",
+                "value": -18,
+                "text": "-18"
+              },
+              "unit": "°C"
+            },
+            {
+              "type": "Text",
+              "value": "for ",
+              "loc": {
+                "start": 51,
+                "end": 55
+              }
+            },
+            {
+              "type": "Timer",
+              "name": null,
+              "raw": "4h",
+              "quantity": {
+                "type": "Quantity",
+                "value": {
+                  "type": "single",
+                  "value": 4,
+                  "text": "4"
+                },
+                "unit": "h",
+                "fixed": false,
+                "loc": {
+                  "start": 57,
+                  "end": 59
+                }
+              },
+              "isPassive": false,
+              "loc": {
+                "start": 55,
+                "end": 60
+              }
+            },
+            {
+              "type": "Text",
+              "value": ".",
+              "loc": {
+                "start": 60,
+                "end": 61
+              }
+            }
+          ],
+          "loc": {
+            "start": 25,
+            "end": 63
+          }
+        },
+        {
+          "type": "Step",
+          "action": null,
+          "children": [
+            {
+              "type": "Text",
+              "value": "Churn until ",
+              "loc": {
+                "start": 63,
+                "end": 75
+              }
+            },
+            {
+              "type": "Temperature",
+              "name": null,
+              "loc": {
+                "start": 75,
+                "end": 88
+              },
+              "note": "core",
+              "value": {
+                "type": "single",
+                "value": -6,
+                "text": "-6"
+              },
+              "unit": "°C"
+            },
+            {
+              "type": "Text",
+              "value": ".",
+              "loc": {
+                "start": 88,
+                "end": 89
+              }
+            }
+          ],
+          "loc": {
+            "start": 63,
+            "end": 91
+          }
+        },
+        {
+          "type": "Step",
+          "action": null,
+          "children": [
+            {
+              "type": "Text",
+              "value": "Store between ",
+              "loc": {
+                "start": 91,
+                "end": 105
+              }
+            },
+            {
+              "type": "Temperature",
+              "name": null,
+              "loc": {
+                "start": 105,
+                "end": 119
+              },
+              "value": {
+                "type": "range",
+                "value": -19,
+                "range": {
+                  "min": -20,
+                  "max": -18
+                },
+                "text": "-20 - -18"
+              },
+              "unit": "°C"
+            },
+            {
+              "type": "Text",
+              "value": ", or ",
+              "loc": {
+                "start": 119,
+                "end": 124
+              }
+            },
+            {
+              "type": "Temperature",
+              "name": null,
+              "loc": {
+                "start": 124,
+                "end": 136
+              },
+              "value": {
+                "type": "range",
+                "value": -2.2,
+                "range": {
+                  "min": -4,
+                  "max": -0.4
+                },
+                "text": "-4--0.4"
+              },
+              "unit": "°F"
+            },
+            {
+              "type": "Text",
+              "value": ".",
+              "loc": {
+                "start": 136,
+                "end": 137
+              }
+            }
+          ],
+          "loc": {
+            "start": 91,
+            "end": 139
+          }
+        },
+        {
+          "type": "Step",
+          "action": null,
+          "children": [
+            {
+              "type": "Text",
+              "value": "Chill the glass at ",
+              "loc": {
+                "start": 139,
+                "end": 158
+              }
+            },
+            {
+              "type": "Temperature",
+              "name": null,
+              "loc": {
+                "start": 158,
+                "end": 165
+              },
+              "value": {
+                "type": "single",
+                "value": -5,
+                "text": "−5"
+              },
+              "unit": "°C"
+            },
+            {
+              "type": "Text",
+              "value": ", then thaw from ",
+              "loc": {
+                "start": 165,
+                "end": 182
+              }
+            },
+            {
+              "type": "Temperature",
+              "name": null,
+              "loc": {
+                "start": 182,
+                "end": 189
+              },
+              "value": {
+                "type": "single",
+                "value": 0,
+                "text": "-0"
+              },
+              "unit": "°C"
+            },
+            {
+              "type": "Text",
+              "value": ".",
+              "loc": {
+                "start": 189,
+                "end": 190
+              }
+            }
+          ],
+          "loc": {
+            "start": 139,
+            "end": 192
+          }
+        },
+        {
+          "type": "Step",
+          "action": null,
+          "children": [
+            {
+              "type": "Text",
+              "value": "Hold at ",
+              "loc": {
+                "start": 192,
+                "end": 200
+              }
+            },
+            {
+              "type": "Temperature",
+              "name": null,
+              "loc": {
+                "start": 200,
+                "end": 212
+              },
+              "value": {
+                "type": "fraction",
+                "value": -1.5,
+                "numerator": -3,
+                "denominator": 2,
+                "text": "-1 1/2"
+              },
+              "unit": "°C"
+            },
+            {
+              "type": "Text",
+              "value": "or ",
+              "loc": {
+                "start": 213,
+                "end": 216
+              }
+            },
+            {
+              "type": "Temperature",
+              "name": null,
+              "loc": {
+                "start": 216,
+                "end": 225
+              },
+              "value": {
+                "type": "single",
+                "value": -0.5,
+                "text": "-0,5"
+              },
+              "unit": "°C"
+            },
+            {
+              "type": "Text",
+              "value": ".",
+              "loc": {
+                "start": 225,
+                "end": 226
+              }
+            }
+          ],
+          "loc": {
+            "start": 192,
+            "end": 228
+          }
+        },
+        {
+          "type": "Step",
+          "action": null,
+          "children": [
+            {
+              "type": "Text",
+              "value": "Keep at ",
+              "loc": {
+                "start": 228,
+                "end": 236
+              }
+            },
+            {
+              "type": "Temperature",
+              "name": null,
+              "loc": {
+                "start": 236,
+                "end": 244
+              },
+              "text": "- 5°C"
+            },
+            {
+              "type": "Text",
+              "value": ", written with a space.",
+              "loc": {
+                "start": 244,
+                "end": 267
+              }
+            }
+          ],
+          "loc": {
+            "start": 228,
+            "end": 269
+          }
+        },
+        {
+          "type": "Step",
+          "action": null,
+          "children": [
+            {
+              "type": "Text",
+              "value": "Warn on ",
+              "loc": {
+                "start": 269,
+                "end": 277
+              }
+            },
+            {
+              "type": "Temperature",
+              "name": null,
+              "loc": {
+                "start": 277,
+                "end": 283
+              },
+              "value": {
+                "type": "single",
+                "value": -18,
+                "text": "-18"
+              },
+              "unit": null
+            },
+            {
+              "type": "Text",
+              "value": "and ",
+              "loc": {
+                "start": 284,
+                "end": 288
+              }
+            },
+            {
+              "type": "Temperature",
+              "name": null,
+              "loc": {
+                "start": 288,
+                "end": 295
+              },
+              "value": {
+                "type": "single",
+                "value": -18,
+                "text": "-18"
+              },
+              "unit": "K"
+            },
+            {
+              "type": "Text",
+              "value": ".",
+              "loc": {
+                "start": 295,
+                "end": 296
+              }
+            }
+          ],
+          "loc": {
+            "start": 269,
+            "end": 297
+          }
+        }
+      ],
+      "loc": {
+        "start": 14,
+        "end": 297
+      }
+    }
+  ]
+}

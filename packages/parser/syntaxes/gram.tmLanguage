@@ -855,9 +855,9 @@
 			<array>
 				<dict>
 					<key>comment</key>
-					<string>Numeric value + a recognized unit (C/F, °C/°F, case-insensitive) — matches the compiler's own whitelist.</string>
+					<string>Numeric value + a recognized unit (C/F, °C/°F, case-insensitive) — matches the compiler's own whitelist. The number may carry a minus sign glued to it (^{-18°C}, since 1.7.0), never the dash of a range (350-375°F).</string>
 					<key>match</key>
-					<string>(\d+(?:[.,]\d+)?(?:/\d+(?:[.,]\d+)?)?)\s*(°?[CFcf])\b</string>
+					<string>((?:(?&lt;!\d)[-−])?\d+(?:[.,]\d+)?(?:/\d+(?:[.,]\d+)?)?)\s*(°?[CFcf])\b</string>
 					<key>captures</key>
 					<dict>
 						<key>1</key>
@@ -874,9 +874,17 @@
 				</dict>
 				<dict>
 					<key>comment</key>
-					<string>Numeric value + anything else — same INVALID_UNIT case the compiler warns on.</string>
+					<string>The dash of a range, between two numbers (350-375°F, -20 - -18°C).</string>
 					<key>match</key>
-					<string>(\d+(?:[.,]\d+)?(?:/\d+(?:[.,]\d+)?)?)\s*([^\d\}]+)</string>
+					<string>(?&lt;=\d)\s*-\s*(?=[-−]?\d)</string>
+					<key>name</key>
+					<string>keyword.operator.quantity.gram</string>
+				</dict>
+				<dict>
+					<key>comment</key>
+					<string>Numeric value + anything else — same INVALID_UNIT case the compiler warns on. A unit never starts with a dash, which is a range's.</string>
+					<key>match</key>
+					<string>((?:(?&lt;!\d)[-−])?\d+(?:[.,]\d+)?(?:/\d+(?:[.,]\d+)?)?)\s*([^\d\}\s\-−][^\d\}]*)</string>
 					<key>captures</key>
 					<dict>
 						<key>1</key>
@@ -892,8 +900,12 @@
 					</dict>
 				</dict>
 				<dict>
-					<key>include</key>
-					<string>#number</string>
+					<key>comment</key>
+					<string>A number on its own, with the glued minus sign of a temperature below zero (#number cannot hold it).</string>
+					<key>match</key>
+					<string>(?:(?&lt;!\d)[-−])?\d+(?:[.,]\d+)?(?:/\d+(?:[.,]\d+)?)?</string>
+					<key>name</key>
+					<string>constant.numeric.gram</string>
 				</dict>
 				<dict>
 					<key>comment</key>

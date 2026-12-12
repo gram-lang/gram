@@ -51,7 +51,7 @@ Ouvrez **Affichage** et choisissez **Températures** : telles qu'écrites, Celsi
 ## Ce qui n'est pas converti
 
 - Les températures en mots (`^{feu vif}`) restent telles qu'écrites.
-- Le signe moins ne fait pas partie du nombre : `^{-18°C}` reste tel qu'écrit.
+- Un signe moins suivi d'une espace ne fait pas partie du nombre : `^{- 18°C}` reste tel qu'écrit, `^{-18°C}` est converti.
 - Une conversion garde une décimale au plus et n'est jamais arrondie à un réglage de four « rond » : `350°F` s'affiche `176,7 °C`, pas `180 °C`.
 
 <CardGrid>

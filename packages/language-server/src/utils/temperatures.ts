@@ -83,15 +83,17 @@ function convertedValues(
 /**
  * The inside of the braces of the temperature converted to `target`, in the
  * canonical `.gram` writing (`176.7°C`, `356°F`, `176.7-190.6°C`): a decimal
- * point, an ASCII hyphen for a range, no space before `°`. `null` when a
- * value would be negative: Gram reads `^{-18°C}` as words, so the rewrite
- * would lose the number.
+ * point, an ASCII hyphen for a range, no space before `°`. A value below
+ * zero keeps its sign glued (`-17.8°C`), and a range with one is spaced
+ * (`-20 - -18°C`) so its separator reads apart from the signs. `null` when a
+ * value is not finite.
  */
 export function formatTemperatureForSource(
 	conv: ConvertibleTemperature,
 	target: TemperatureScale,
 ): string | null {
 	const values = convertedValues(conv, target);
-	if (values.some((v) => v < 0 || !Number.isFinite(v))) return null;
-	return `${values.map(String).join("-")}${target}`;
+	if (values.some((v) => !Number.isFinite(v))) return null;
+	const separator = values.some((v) => v < 0) ? " - " : "-";
+	return `${values.map(String).join(separator)}${target}`;
 }

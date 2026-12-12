@@ -316,22 +316,31 @@
     "temperature-content": {
       "patterns": [
         {
-          "comment": "Numeric value + a recognized unit (C/F, °C/°F, case-insensitive) — matches the compiler's own whitelist.",
-          "match": "(\\d+(?:[.,]\\d+)?(?:/\\d+(?:[.,]\\d+)?)?)\\s*(°?[CFcf])\\b",
+          "comment": "Numeric value + a recognized unit (C/F, °C/°F, case-insensitive) — matches the compiler's own whitelist. The number may carry a minus sign glued to it (^{-18°C}, since 1.7.0), never the dash of a range (350-375°F).",
+          "match": "((?:(?<!\\d)[-−])?\\d+(?:[.,]\\d+)?(?:/\\d+(?:[.,]\\d+)?)?)\\s*(°?[CFcf])\\b",
           "captures": {
             "1": { "name": "constant.numeric.gram" },
             "2": { "name": "keyword.other.unit.gram" }
           }
         },
         {
-          "comment": "Numeric value + anything else — same INVALID_UNIT case the compiler warns on.",
-          "match": "(\\d+(?:[.,]\\d+)?(?:/\\d+(?:[.,]\\d+)?)?)\\s*([^\\d\\}]+)",
+          "comment": "The dash of a range, between two numbers (350-375°F, -20 - -18°C).",
+          "match": "(?<=\\d)\\s*-\\s*(?=[-−]?\\d)",
+          "name": "keyword.operator.quantity.gram"
+        },
+        {
+          "comment": "Numeric value + anything else — same INVALID_UNIT case the compiler warns on. A unit never starts with a dash, which is a range's.",
+          "match": "((?:(?<!\\d)[-−])?\\d+(?:[.,]\\d+)?(?:/\\d+(?:[.,]\\d+)?)?)\\s*([^\\d\\}\\s\\-−][^\\d\\}]*)",
           "captures": {
             "1": { "name": "constant.numeric.gram" },
             "2": { "name": "invalid.illegal.unit.gram" }
           }
         },
-        { "include": "#number" },
+        {
+          "comment": "A number on its own, with the glued minus sign of a temperature below zero (#number cannot hold it).",
+          "match": "(?:(?<!\\d)[-−])?\\d+(?:[.,]\\d+)?(?:/\\d+(?:[.,]\\d+)?)?",
+          "name": "constant.numeric.gram"
+        },
         {
           "comment": "No leading digit — a semantic/qualitative temperature (e.g. 'medium heat'), not a unit.",
           "match": "[^\\d\\}]+",
