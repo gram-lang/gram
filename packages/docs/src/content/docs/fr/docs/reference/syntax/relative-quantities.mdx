@@ -46,8 +46,10 @@ Lors de l'évaluation d'une quantité relative, le compilateur observe quatre r�
 | :--- | :--- | :--- |
 | **Portée de section** | Section courante uniquement | Il n'est pas possible de cibler directement un ingrédient brut déclaré dans une autre section. Pour traverser les sections, capturez le résultat dans une `&variable` intermédiaire globale. |
 | **Accumulation** | Somme des occurrences | Si le même `@ingrédient` cible apparaît plusieurs fois dans la section, le pourcentage est appliqué sur la **somme totale cumulée** de ces quantités. |
-| **Calcul en masse** | Évalué en grammes | Un pourcentage porte toujours sur la **masse physique** de la cible, et son résultat est toujours une masse en grammes, même si la cible est écrite en `ml` ou en pièces : 50 % de `@eau{150 ml}` donnent **75 g**, et 50 % de « 2 œufs » (50 g pièce) donnent **50 g**, pas 1 œuf. Pour un résultat dans une autre unité, passez par une [proportion](#proportions-avec-unités) (`@lait{50 ml / 100 ml @&eau}` donne 75 ml). |
-| **Alternatives** | Une option à la fois | Chaque option d'un groupe d'alternatives est calculée indépendamment (`@beurre{10% @&farine}\|@huile{8% @&farine}` donne 20 g de beurre ou 16 g d'huile pour 200 g de farine). Une option peut aussi cibler une option précédente du même groupe (`@beurre{100g}\|@huile{80% @&beurre}`). |
+| **Calcul en masse** | Évalué en grammes | Toujours calculé sur la masse physique de la cible en grammes, même si celle-ci est écrite en volume ou en pièces. |
+| **Alternatives** | Une option à la fois | Chaque option d'un groupe alternatif est évaluée indépendamment et peut cibler une option précédente du même groupe. |
+
+Par exemple, `50 %` de `@eau{150 ml}` donnent **75 g** et `50 %` de 2 œufs (50 g pièce) donnent **50 g**, pas 1 œuf ; pour conserver une autre unité, utilisez une [proportion avec unités](#proportions-avec-unités) (`@lait{50 ml / 100 ml @&eau}` donne 75 ml). Dans une alternative, `@beurre{10% @&farine}|@huile{8% @&farine}` évalue chaque option par rapport à la farine, et `@beurre{100g}|@huile{80% @&beurre}` calcule l'huile sur le beurre.
 
 ## Proportions avec unités
 
@@ -83,13 +85,13 @@ Si une proportion ne peut pas être résolue, elle conserve son écriture dans l
 ### Portée, préparations intermédiaires et ajustement des proportions
 
 - **Même portée que les pourcentages** : ciblez un `@&ingrédient` déclaré plus tôt dans la section (les mentions s'additionnent), une option précédente d'une alternative ou une `&préparation`.
-- **Préparations utilisées en entier** : si une section utilise une préparation intermédiaire sans quantité (`Étaler la &pâte`), proportions et pourcentages (`@sel{2 g / 100 g &pâte}`, `@sucre{5% &pâte}`) se calculent sur la masse totale de la section qui la produit, à condition qu'elle seule la consomme. Une préparation qui sort d'une étape (`Mélanger … ->&pâte`) n'a pas de masse propre : indiquez la quantité utilisée (`&pâte{800 g}`), ou préparez-la dans sa propre section.
+- **Préparations utilisées en entier** : lorsqu'une seule section consomme une préparation sans quantité (`Étaler la &pâte`), proportions et pourcentages (`@sel{2 g / 100 g &pâte}`, `@sucre{5% &pâte}`) se calculent sur la masse totale de la section productrice. Une préparation issue d'une étape (`Mélanger … ->&pâte`) n'a pas de masse propre : précisez la quantité (`&pâte{800 g}`) ou isolez-la dans sa propre section.
 - **Références et composites** : proportions et pourcentages fonctionnent sur les références à une préparation maison (`&bouillon{250 ml / 100 g @&riz}`), mais pas encore sur un parent composite (`@œufs{1}<@boîte{1 / 100 g @&farine}`).
 - **Ajustement des proportions** : adapter les quantités d'une recette recalcule les proportions à partir des cibles ajustées (sauf si la cible est figée avec `@=`). Le modificateur `=` sur la proportion elle-même est refusé.
 
 ## Règles de calcul des masses
 
-Un pourcentage a besoin de la masse de sa cible en grammes. L'analyseur (`@gram-lang/analyzer`) la déduit de la façon dont la cible est écrite, sans jamais l'inventer (un liquide inconnu n'est pas traité comme de l'eau) :
+Un pourcentage a besoin de la masse de sa cible en grammes. Gram la déduit de la façon dont la cible est écrite, sans jamais l'inventer (un liquide inconnu n'est pas traité comme de l'eau) :
 
 | Cible écrite en | Méthode | Ce qu'il faut | Exemple |
 | :--- | :--- | :--- | :--- |
@@ -149,7 +151,7 @@ Puisque sa valeur découle d'un autre ingrédient, une quantité relative ne peu
   />
   <LinkCard
     title="Comprendre l'ajustement des proportions"
-    description="Comment le moteur résout les quantités relatives et l'ajustement par ingrédient repère."
+    description="Comment Gram adapte les recettes par facteur global, par ingrédient repère, sur les quantités relatives et les proportions."
     href="/fr/docs/explanation/scaling/"
   />
   <LinkCard
