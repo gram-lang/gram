@@ -56,6 +56,9 @@
 // alarm would no longer ring. It stays at 990 KB for the release of 1.7.0:
 // the conversion between Celsius and Fahrenheit brought the bundle back up
 // to 966.6 KB, which leaves about 2.4 % of margin.
+// It went from 990 KB to 1030 KB right before the 1.7.0 release: one-click
+// URL sharing in the playground (988.2 KB) and the release dependency refresh
+// (1000.9 KB) crossed 990 KB; 1030 KB restores ~3 % of margin.
 
 import { readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
@@ -65,7 +68,7 @@ const ASSETS_DIR = join(import.meta.dirname, "..", "dist", "_astro");
 const BUDGETS_KB = {
 	"playground chunk (client:only, but should not balloon)": {
 		pattern: /^GramPlayground\..*\.js$/,
-		maxKb: 990,
+		maxKb: 1030,
 	},
 };
 

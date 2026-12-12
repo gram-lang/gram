@@ -1,5 +1,43 @@
 # @gram-lang/cli
 
+## 1.7.0
+
+### Minor Changes
+
+- 5cc4e1b: **Parser, Kitchen, Renderer & CLI**: Display, convert, and edit temperatures in `°C` or `°F`, including below zero:
+    - Added the `temperatureUnit` setting (`source`, `celsius`, `fahrenheit`) across all views, `.gram/config.yaml`, and `--temperature-unit` on `gram view`, `export`, `print`, `plan`, and `cook`, with source tooltips and en-dash ranges (`350–375 °F`).
+    - Added below-zero temperature parsing (`^{-18°C}`, `^{-20 - -18°C}`), canonical `celsius` / `celsiusRange` fields on compiled temperatures, and Celsius comparison in `diffRecipes`.
+    - Added editor hover conversion, `°C`/`°F` completion, quick-fix refactors (convert one or all temperatures), and `gram.temperatureUnit` inlay hints.
+- 5cc4e1b: **Modules, CLI & Language Server**: Separated recipe language from interface language on a single shared pipeline:
+    - A recipe's `language:` frontmatter now always governs how its units and quantities are read, while the CLI and editor keep the reader's interface language for labels, views, and diagnostic links (`docUrlOf()`).
+    - Added `compileComposedGraph()`, `resolveRecipeLanguage()`, and `findProjectRoot()` / `searchProjectRoot()` (`@gram-lang/modules/node`).
+- 5cc4e1b: **CLI**: Added `describeCommands()` to expose `gram` commands and options as structured data.
+
+### Patch Changes
+
+- 5cc4e1b: **Kitchen, Renderer & CLI**: An ingredient and a piece of cookware sharing a name (`@pan{1}` next to `#pan`) are no longer confused in overlap warnings, recipe/run-sheet styling, or `gram cook` (which also stops listing declarations like `->&sauce` as ingredients).
+- 5cc4e1b: **CLI & Renderer**: `gram cook` and the mise en place of the run sheet now name alternative groups by their options ("butter or oil", "pan or skillet") instead of printing "alternative", and separate cookware groups no longer merge into one line.
+- Updated dependencies [5cc4e1b]
+- Updated dependencies [5cc4e1b]
+- Updated dependencies [5cc4e1b]
+- Updated dependencies [5cc4e1b]
+- Updated dependencies [5cc4e1b]
+- Updated dependencies [5cc4e1b]
+- Updated dependencies [5cc4e1b]
+- Updated dependencies [5cc4e1b]
+- Updated dependencies [5cc4e1b]
+- Updated dependencies [5cc4e1b]
+- Updated dependencies [5cc4e1b]
+  - @gram-lang/parser@1.7.0
+  - @gram-lang/kitchen@1.7.0
+  - @gram-lang/analyzer@1.7.0
+  - @gram-lang/modules@1.7.0
+  - @gram-lang/renderer@1.7.0
+  - @gram-lang/language-server@1.7.0
+  - @gram-lang/format@1.7.0
+  - @gram-lang/i18n@1.7.0
+  - @gram-lang/scheduler@1.7.0
+
 ## 1.6.4
 
 ### Patch Changes

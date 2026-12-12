@@ -31,7 +31,7 @@ interface Props {
 const { lang } = Astro.props;
 const isFr = lang === "fr";
 const allPosts = await getCollection("blog");
-const releasePost = resolveReleasePostsByVersion(allPosts, lang).get("1.6.0");
+const releasePost = resolveReleasePostsByVersion(allPosts, lang).get("1.7.0");
 
 const copy = isFr
 	? {
@@ -45,7 +45,7 @@ const copy = isFr
 			overviewLinkLabel: "C'est quoi Gram ?",
 			overviewHref: "/fr/docs/explanation/philosophy/",
 			pillarsHeading: "Explorer par section",
-			newHeading: "Nouveautés de la v1.6",
+			newHeading: "Nouveautés de la v1.7",
 			newSub: "Un aperçu de quelques nouveautés de cette version.",
 			newLinks: [
 				{
@@ -155,32 +155,32 @@ const copy = isFr
 			] satisfies Pillar[],
 			highlights: [
 				{
+					badge: "°C / °F",
+					title: "Températures dans votre unité",
+					description:
+						"Affichez et convertissez les températures en °C ou °F dans toutes les vues, la CLI, le playground et votre éditeur, y compris en négatif.",
+					href: "/fr/docs/reference/syntax/temperatures/",
+				},
+				{
+					badge: "language",
+					title: "Langue de recette séparée",
+					description:
+						"Le champ language: du frontmatter contrôle la lecture des unités dans chaque outil, indépendamment de la langue de l'interface.",
+					href: "/fr/docs/reference/syntax/document-structure/",
+				},
+				{
 					badge: "LSP",
-					title: "Gram dans tout éditeur",
+					title: "Éditeur plus réactif et en français",
 					description:
-						"Serveur de langage autonome et configurations prêtes à l'emploi pour Neovim, Helix, Zed, Emacs et Sublime Text.",
-					href: "/fr/docs/reference/tooling/editors/",
-				},
-				{
-					badge: "--serve",
-					title: "Aperçu en direct",
-					description:
-						"Lancez gram view --serve pour afficher recettes et plans de marche avec rechargement automatique dans le navigateur.",
-					href: "/fr/docs/reference/tooling/cli/#gram-view-fichier",
-				},
-				{
-					badge: "--fix",
-					title: "Lint unifié et --fix",
-					description:
-						"Même moteur de lint dans l'éditeur et gram check --fix, configurable dans .gram/config.yaml avec sortie JSON.",
-					href: "/fr/docs/reference/tooling/cli/#gram-check-motif",
-				},
-				{
-					badge: "lint",
-					title: "Aides à l'écriture",
-					description:
-						"Complétion et survol du frontmatter, navigation @use, surbrillance des symboles et nouveaux diagnostics.",
+						"Le serveur de langage réutilise l'AST à la frappe et au formatage, et l'extension VS Code suit désormais la langue de l'éditeur.",
 					href: "/fr/docs/reference/tooling/language-server/",
+				},
+				{
+					badge: "JSON",
+					title: "Contrats JSON stabilisés",
+					description:
+						"Identifiants usageId, utilitaire tokenKind(), schémas JSON officiels et paquets cœur sans dépendance à zod.",
+					href: "/fr/docs/reference/api/data-formats/",
 				},
 			] satisfies Highlight[],
 			cli: {
@@ -230,7 +230,7 @@ const copy = isFr
 			overviewLinkLabel: "What is Gram?",
 			overviewHref: "/docs/explanation/philosophy/",
 			pillarsHeading: "Browse by section",
-			newHeading: "What's new in v1.6",
+			newHeading: "What's new in v1.7",
 			newSub: "A look at some of what's new in this release.",
 			newLinks: [
 				{
@@ -331,32 +331,32 @@ const copy = isFr
 			] satisfies Pillar[],
 			highlights: [
 				{
+					badge: "°C / °F",
+					title: "Temperatures in your unit",
+					description:
+						"Display and convert temperatures in °C or °F across all views, the CLI, the playground, and your editor, including below zero.",
+					href: "/docs/reference/syntax/temperatures/",
+				},
+				{
+					badge: "language",
+					title: "Separate recipe language",
+					description:
+						"Each recipe's language: frontmatter governs unit parsing everywhere, independently of your editor, CLI, or site display language.",
+					href: "/docs/reference/syntax/document-structure/",
+				},
+				{
 					badge: "LSP",
-					title: "Gram in any editor",
+					title: "Faster editor & French VS Code",
 					description:
-						"Standalone gram-language-server and ready-to-use setups for Neovim, Helix, Zed, Emacs, and Sublime Text.",
-					href: "/docs/reference/tooling/editors/",
-				},
-				{
-					badge: "--serve",
-					title: "Live browser preview",
-					description:
-						"Run gram view --serve to preview recipes and run sheets with live reload from any editor.",
-					href: "/docs/reference/tooling/cli/#gram-view-file",
-				},
-				{
-					badge: "--fix",
-					title: "Unified linting & --fix",
-					description:
-						"Same lint engine in your editor and gram check --fix, configurable in .gram/config.yaml with JSON output for CI.",
-					href: "/docs/reference/tooling/cli/#gram-check-pattern",
-				},
-				{
-					badge: "lint",
-					title: "Smarter editing aids",
-					description:
-						"Frontmatter completion and hover, @use navigation, symbol highlighting, and new writing diagnostics.",
+						"The language server reuses the parsed AST across edits and formatting, and the VS Code extension is now localized in French.",
 					href: "/docs/reference/tooling/language-server/",
+				},
+				{
+					badge: "JSON",
+					title: "Stabilized JSON contracts",
+					description:
+						"Documented usageId links, tokenKind() helper, official JSON Schemas, and lighter core packages without zod.",
+					href: "/docs/reference/api/data-formats/",
 				},
 			] satisfies Highlight[],
 			cli: {

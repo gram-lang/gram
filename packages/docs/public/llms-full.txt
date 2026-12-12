@@ -1048,7 +1048,7 @@ Write durations the way recipes naturally do. Spaces don't matter (`~{1h30}`, `~
 [Age] The @ham{1} in the cellar ~_{2d 4h}.
 ```
 
-- **Compound units** (`~{1h30min}`, `~{2 d 4 h}`, `~{1h + 30min}`): list units from largest to smallest, each once. A trailing number without a unit is allowed right after hours (minutes) or minutes (seconds) if it is a whole number under 60 (`~{1h30}`, `~{2min30}`, not `~{1h75}`). With its unit written out, a number is read as written, even past 60: `~{1 h 75 min}` is 2 h 15 min. Decimals and fractions only apply to single-unit durations (`~{1.5 h}`, `~{1½ h}`, not `~{1.5h30}`).
+- **Compound units** (`~{1h30min}`, `~{2 d 4 h}`, `~{1h + 30min}`): list units from largest to smallest, each once. A trailing bare number is allowed after hours (minutes) or minutes (seconds) when under 60 (`~{1h30}`, `~{2min30}`); with an explicit unit, values past 60 are accepted (`~{1 h 75 min}` = 2 h 15 min).
 - **Clock notation** (`~{1:30:00}`, `~{1:30 h}`, `~{4:30 min}`): three parts always work (`hh:mm:ss`); two parts require a leading unit so `1:30` isn't ambiguous between hours and minutes.
 - **Prime notation** (`~{5'}`, `~{5'30"}`, `~{45"}`): `'` counts whole minutes and `"` counts whole seconds (typographic quotes `’`, `′`, `″`, and `''` also work). Primes read like a clock: after minutes, seconds stay under 60 (`~{6'30"}`, not `~{5'90"}`).
 - **Decimals** (`~{1.5 h}`, `~{1,5 h}`): periods and commas both work (see [decimal numbers](/docs/reference/syntax/ingredients/#decimal-numbers)).
@@ -1243,16 +1243,12 @@ Here is how the compiler converts syntax elements into working minutes:
 Each section has its own mise en place (gathering and preparing ingredients and cookware). Gram supports three layout strategies without requiring any changes to the recipe source text:
 
 - **By section** (`perSection`, default): mise en place is scheduled immediately prior to that section. An ingredient needed two days later is not fetched prematurely, and preparation can occur during passive waiting times of earlier steps (masked time).
-- **All at the start** (`upfront`): all prep tasks are grouped at the beginning before active cooking starts. Except for intermediate preparations, which cannot be weighed before they are produced.
-- **By working day** (`perDay`): for multi-day recipes, preparation tasks for each day are grouped at the start of that day, even if you cook in several visits. To take things out right before each visit, use `perSection`. Days are determined by section anchors **in days** (`~{-1d}`, `~{-2d}`). Recipes without day anchors execute as a single working day, identical to `upfront`.
+- **All at the start** (`upfront`): all raw-ingredient prep is grouped at the beginning before active cooking starts.
+- **By working day** (`perDay`): for multi-day recipes, prep for each working day is grouped at the start of that day (working days are opened only by day anchors such as `~{-1d}`, never by hour anchors or long passive timers; see [Days and hours](#days-and-hours)). Single-day recipes behave like `upfront`.
 
-Two considerations for multi-day recipes:
-- **A long passive timer is not an anchor.** A `~_{48h}` passive duration shifts the timeline two days earlier, but only an explicit section anchor formally opens a separate working day (e.g. `## Cream ~{-2d}`).
-- **An anchor in hours never opens a day.** An anchor such as `~{-18h}` or `~{-36h}` represents an explicit deadline within that section's day, not an independent working day. To schedule a previous working day, use `~{-1d}` (see [Days and hours](#days-and-hours)).
+Intermediate preparations (`&dough`) cannot be weighed before they exist: even in `upfront` mode, they are scheduled immediately before the section that consumes them.
 
-Strategy selection happens at render time: the Playground features a dropdown selector, VS Code provides the `gram.miseEnPlace` setting, the CLI exposes the `--mise-en-place` flag, and the renderer accepts `miseEnPlace`. This setting influences **total duration** and **idle time**, as well as the placement of the preparation in the schedule, while keeping active preparation and hands-on cooking times invariant.
-
-An intermediate preparation (`&dough`) is weighed in the section that consumes it and never before it is produced: even in `upfront` mode, it is scheduled as a deferred block immediately before the consuming section.
+Strategy selection happens at render time: the Playground features a dropdown selector, VS Code provides the `gram.miseEnPlace` setting, the CLI exposes the `--mise-en-place` flag, and the renderer accepts `miseEnPlace`. Changing strategy updates **total duration** and **idle time** while keeping cumulative preparation and active cooking times invariant.
 
 ### Smart dependency tracking (ALAP)
 Gram natively implements an **As Late As Possible (ALAP)** scheduling algorithm. If a dough requires `~_{1h}` passive fermentation in the background and a subsequent step depends on it, the compiler plans its kneading at the latest possible moment: fermentation finishes *exactly* when the next step begins, preventing dough from sitting over-proofed on the counter.
@@ -1263,10 +1259,8 @@ For a deeper architectural exploration, see the [ALAP scheduling deep dive](/doc
 
 The compiler validates `~timer` declarations and section retro-planning annotations, emitting typed warnings for malformed data:
 
-- **Missing unit** (`~timer`): `~{30}` without units triggers `MISSING_UNIT`.
-- **Invalid unit** (`~timer`): Unrecognized units (e.g. `~{30 lightyears}`) trigger `INVALID_UNIT`.
-- **Missing unit** (section retro-planning): `~{-2}`, free text, positive (`~{2h}`), or zero values (`~{0h}`) trigger `MISSING_UNIT`.
-- **Invalid unit** (section retro-planning): Unrecognized units trigger `INVALID_UNIT`.
+- **Missing unit**: `~{30}` on a timer, or `~{-2}`, free text, positive (`~{2h}`), or zero (`~{0h}`) on a section anchor trigger `MISSING_UNIT`.
+- **Invalid unit**: Unrecognized units on a timer (e.g. `~{30 lightyears}`) or section anchor trigger `INVALID_UNIT`.
 - **Invalid duration**: Unrecognized or ambiguous duration formats (`~{1:30}`, `~{1h75}`, `~{30min 1h}`, `~{1-2h30}`, `~{half an hour}`, or ranges/seconds in anchors) trigger `INVALID_DURATION` with a suggested fix; the timer is excluded from total time and the anchor is ignored.
 - **Ambiguous number**: A comma followed by three digits (`~{1,000 min}`, `~{-1,000h}`) is parsed as a decimal (`1`) and triggers `AMBIGUOUS_NUMBER`.
 - **Time paradox**: Anchors conflicting with dependency order (e.g. an ingredient anchored at `-10 min` needed by a section anchored at `-1 h`) trigger `TIME_PARADOX`.
@@ -1655,8 +1649,10 @@ When the compiler resolves a relative quantity, it follows four strict scoping a
 | :--- | :--- | :--- |
 | **Section scoping** | Current section only | You cannot directly target a base `@ingredient` declared in a different section. To bridge sections, capture the result into a globally scoped `&variable`. |
 | **Accumulation** | Sums all occurrences | If the target `@ingredient` appears multiple times within the same section, the percentage applies to their **cumulative total**. |
-| **Mass-based** | Evaluated in grams | A percentage is always a share of the target's **physical mass**, and its result is always a mass in grams, even when the target is written in `ml` or in pieces: 50% of `@water{150 ml}` gives **75 g**, and 50% of "2 eggs" (50 g each) gives **50 g**, not 1 egg. For a result in another unit, write a [ratio](#ratios-with-units) (`@milk{50 ml / 100 ml @&water}` gives 75 ml). |
-| **Alternatives** | One option at a time | Each option in an alternative group computes independently (`@butter{10% @&flour}\|@oil{8% @&flour}` gives 20 g of butter or 16 g of oil for 200 g of flour). An option may also target an earlier option in the same group (`@butter{100g}\|@oil{80% @&butter}`). |
+| **Mass-based** | Evaluated in grams | Always computed as a share of the target's physical mass in grams, even when the target is written in volumes or counts. |
+| **Alternatives** | One option at a time | Each option in an alternative group computes independently and may target an earlier option in the same group. |
+
+For example, `50%` of `@water{150 ml}` gives **75 g** and `50%` of 2 eggs (50 g each) gives **50 g**, not 1 egg; to keep another unit, write a [ratio with units](#ratios-with-units) (`@milk{50 ml / 100 ml @&water}` gives 75 ml). In an alternative group, `@butter{10% @&flour}|@oil{8% @&flour}` resolves each option against flour, and `@butter{100g}|@oil{80% @&butter}` resolves oil against butter.
 
 ## Ratios with units
 
@@ -1692,13 +1688,13 @@ If a ratio cannot be resolved, it remains as written in views and shopping lists
 ### Scope, intermediates & scaling
 
 - **Same scope as percentages**: target an `@&ingredient` declared earlier in the section (repeated uses sum up), an earlier option in an alternative group, or an `&intermediate`.
-- **Whole intermediates**: if a section consumes an intermediate without a quantity (`Roll out the &dough`), ratios and percentages (`@salt{2 g / 100 g &dough}`, `@sugar{5% &dough}`) resolve against the total mass of the section that produces it, provided only that section consumes it. An intermediate made by a step (`Mix … ->&dough`) has no mass of its own: write the amount used (`&dough{800 g}`), or make it in its own section.
+- **Whole intermediates**: when a single section consumes an intermediate without a quantity (`Roll out the &dough`), ratios and percentages (`@salt{2 g / 100 g &dough}`, `@sugar{5% &dough}`) resolve against the producing section's total mass. A step-level intermediate (`Mix … ->&dough`) has no mass of its own: pass an explicit amount (`&dough{800 g}`) or give it its own section.
 - **References & composites**: ratios and percentages work on homemade intermediate references (`&stock{250 ml / 100 g @&rice}`), but are not yet supported on composite parents (`@eggs{1}<@box{1 / 100 g @&flour}>`).
 - **Scaling**: scaling a recipe recalculates ratios from the scaled targets (unless the target is fixed with `@=`). Marking a ratio itself with `=` is not allowed.
 
 ## Mass calculation rules
 
-A percentage needs the mass of its target in grams. The analyzer (`@gram-lang/analyzer`) finds it from the way the target is written, and never guesses one (it does not treat an unknown liquid as water):
+A percentage needs the mass of its target in grams. Gram finds it from the way the target is written, and never guesses one (it does not treat an unknown liquid as water):
 
 | Target written in | Classification | What it needs | Example |
 | :--- | :--- | :--- | :--- |
@@ -1756,7 +1752,7 @@ Because a relative quantity's value is derived dynamically from another ingredie
   />
   <LinkCard
     title="Deep dive: scaling"
-    description="Understand how the ScaleEngine resolves relative quantities and reference scaling."
+    description="How Gram scales recipes globally, by target ingredient, and across relative quantities and ratios."
     href="/docs/explanation/scaling/"
   />
   <LinkCard

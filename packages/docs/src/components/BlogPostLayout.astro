@@ -166,9 +166,21 @@ const topicHref = `${basePath}/topic/${getTopicSlug(post.data.topic)}`;
     width: auto;
     max-width: calc(100% + 2 * var(--blog-breakout));
     height: auto;
-    border-radius: 8px;
+    border-radius: 0;
     margin: 2rem 0;
     border: 1px solid var(--sl-color-hairline);
+  }
+
+  .post-content :global(img.media-dark) {
+    display: none;
+  }
+
+  :global([data-theme="dark"]) .post-content :global(img.media-light) {
+    display: none;
+  }
+
+  :global([data-theme="dark"]) .post-content :global(img.media-dark) {
+    display: block;
   }
 
   .blog-post-container :global(.newsletter-box--compact) {
