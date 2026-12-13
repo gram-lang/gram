@@ -9,6 +9,8 @@
 import {
 	type AggregateMass2,
 	type Count2,
+	inMentionOrder,
+	keepMentionFractions,
 	type Mass2,
 	type Section2,
 	type ShoppingEntry2,
@@ -18,6 +20,7 @@ import {
 	shoppingEntriesOf,
 	shoppingWithTrace,
 	toCompiled2,
+	type Warning2,
 } from "@gram-lang/kitchen/format2";
 import {
 	type CompilationResult,
@@ -25,7 +28,10 @@ import {
 	type ConversionMethod,
 	type ShoppingListItem,
 	slugify,
+	WarningCode,
+	warningTemplates,
 } from "@gram-lang/kitchen";
+import { roundQuantity } from "@gram-lang/i18n/units";
 import { isKnownIngredient, resolveCanonicalId } from "../ingredient_db";
 import { calculateNutrition } from "../nutrition";
 import { type Macros, NUTRIENTS } from "../nutrients";
@@ -51,32 +57,55 @@ type Database = Record<string, IngredientData>;
 
 // --- Mentions --------------------------------------------------------------
 
+/**
+ * How a quantity became grams (RFC 7.6.4). Format 1's `relative` is a mass
+ * already in grams (`analyze()` writes the resolved formula in `g`): the
+ * formula says the rest. Its `estimate` is a sum of terms weighed in several
+ * ways, never seen on a mention in the corpus. Open point (RFC 8): no method
+ * says "mixed"; kept as `physical` with `estimate`.
+ */
 const METHOD: Record<ConversionMethod, Mass2["method"]> = {
 	physical: "physical",
 	density: "density",
 	unit_weight: "unitWeight",
 	default: "default",
 	explicit: "explicit",
-	estimate: "estimate",
-	relative: "relative",
+	estimate: "physical",
+	relative: "physical",
 };
 
-/**
- * The weighed mass of a mention. Grams as `analyze()` gives them, not
- * rounded to 0.01 g here: a pinch of saffron weighs 0.004 g
- * (`060-small-quantities`), which the RFC's rounding would write as 0.
- */
+/** Grams with the relative precision of quantities (RFC 3.3): 0.004 g stays. */
+function grams(g: number): number {
+	return roundQuantity(g);
+}
+
+/** The mass of one mention. */
 function massOf(fields: AnalyzedMentionFields): Mass2 | undefined {
-	const { normalizedMass: g, conversionMethod } = fields;
-	if (g === undefined || conversionMethod === undefined) return undefined;
+	const { normalizedMass, conversionMethod } = fields;
+	if (normalizedMass === undefined || conversionMethod === undefined)
+		return undefined;
+	const g = grams(normalizedMass);
 	const mass: Mass2 = { g, method: METHOD[conversionMethod] };
-	if (fields.isEstimate) mass.estimate = true;
-	if (fields.purchasingMass !== undefined && fields.purchasingMass !== g)
-		mass.purchasing = fields.purchasingMass;
+	if (fields.isEstimate || conversionMethod === "estimate")
+		mass.estimate = true;
+	const purchasing =
+		fields.purchasingMass !== undefined
+			? grams(fields.purchasingMass)
+			: undefined;
+	if (purchasing !== undefined && purchasing !== g)
+		mass.purchasing = purchasing;
 	return mass;
 }
 
-/** Adds `bakers` and `mass` to a token or an entry, after kitchen's keys. */
+/** The mass of a shopping entry: a sum, with no method (RFC 7.6.4). */
+function lineMassOf(fields: AnalyzedMentionFields): AggregateMass2 | undefined {
+	const mass = massOf(fields);
+	if (!mass) return undefined;
+	const { method: _, ...sum } = mass;
+	return sum;
+}
+
+/** Adds `bakers` and `mass` to a token, after kitchen's keys. */
 function weigh(
 	token: { bakers?: number; mass?: Mass2 },
 	fields: AnalyzedMentionFields,
@@ -85,6 +114,17 @@ function weigh(
 		token.bakers = fields.bakersPercentage;
 	const mass = massOf(fields);
 	if (mass) token.mass = mass;
+}
+
+/** Adds `bakers` and `mass` to a shopping line, after kitchen's keys. */
+function weighLine(
+	line: { bakers?: number; mass?: AggregateMass2 },
+	fields: AnalyzedMentionFields,
+): void {
+	if (fields.bakersPercentage !== undefined)
+		line.bakers = fields.bakersPercentage;
+	const mass = lineMassOf(fields);
+	if (mass) line.mass = mass;
 }
 
 /**
@@ -118,36 +158,74 @@ function idsByName(result: AnalyzedCompilationResult): Map<string, string> {
 	);
 }
 
-/** A mass total; the missing names become registry ids, each once. */
+/**
+ * A sum of masses (RFC 7.6.4): `estimate` for an estimated sum, `missing`
+ * (registry ids, each once) for an incomplete one, `g` left out when no mass
+ * is known at all. The missing names of format 1 become registry ids.
+ */
 function aggregateOf(
 	metrics: MassMetrics,
 	ids: Map<string, string>,
+	alsoMissing: readonly string[] = [],
 ): AggregateMass2 {
-	const out: AggregateMass2 = { g: metrics.totalMass };
-	if (metrics.massStatus === "precise") return out;
-	out.status = metrics.massStatus;
-	if (metrics.massStatus === "incomplete") {
-		const missing = [
-			...new Set(
-				metrics.missingMassIngredients.map(
-					(name) => ids.get(name) ?? slugify(name),
-				),
+	const missing = [
+		...new Set([
+			...metrics.missingMassIngredients.map(
+				(name) => ids.get(name) ?? slugify(name),
 			),
-		];
-		if (missing.length > 0) out.missing = missing;
-	}
+			...alsoMissing,
+		]),
+	];
+	const out: AggregateMass2 = {};
+	if (metrics.totalMass > 0 || missing.length === 0)
+		out.g = grams(metrics.totalMass);
+	if (metrics.massStatus === "estimated") out.estimate = true;
+	if (missing.length > 0) out.missing = missing;
 	return out;
 }
 
+/** Every ingredient token of a section, alternatives' options included. */
+function ingredientTokens(section: Section2): Record<string, unknown>[] {
+	const out: Record<string, unknown>[] = [];
+	const visit = (v: unknown): void => {
+		if (Array.isArray(v)) v.forEach(visit);
+		else if (typeof v === "object" && v !== null) {
+			const o = v as Record<string, unknown>;
+			if (o.kind === "ingredient") out.push(o);
+			Object.values(o).forEach(visit);
+		}
+	};
+	visit(section.steps);
+	return out;
+}
+
+/**
+ * A section's mass, on format 2's own rule (RFC 7.6.5): a reference to an
+ * intermediate with no mass is missing (format 1 leaves references out, so
+ * its sum could call itself complete), and a section with no ingredient has
+ * no mass at all (format 1 says "incomplete", a safe fallback of its own).
+ */
 function sectionWithMass(
 	section: Section2,
 	source: AnalyzedSection,
 	ids: Map<string, string>,
+	registry: Record<string, unknown>,
 ): Section2 {
-	if (!source.metrics) return section;
+	const tokens = ingredientTokens(section);
+	if (!source.metrics || tokens.length === 0) return section;
+	const references = tokens
+		.filter((t) => t.reference === true && t.mass === undefined)
+		.map((t) => t.ref as string)
+		// A reference to an intermediate never defined has no registry id to
+		// list: `UNDEFINED_REFERENCE` says so (RFC 4.8, dangling references).
+		.filter((ref) => ref in registry);
 	// Key order of the type: `mass` just before `steps`.
 	const { steps, ...head } = section;
-	return { ...head, mass: aggregateOf(source.metrics, ids), steps };
+	return {
+		...head,
+		mass: aggregateOf(source.metrics, ids, references),
+		steps,
+	};
 }
 
 // --- Shopping list ---------------------------------------------------------
@@ -176,7 +254,10 @@ function firstOf(usageIds: readonly string[]): string | undefined {
  * `id` is the database key, which may match no registry entry (`eggs` for
  * `oeuf` and `oeufs`).
  */
-function shoppingListOf(result: AnalyzedCompilationResult): ShoppingEntry2[] {
+function shoppingListOf(
+	result: AnalyzedCompilationResult,
+	sections: Section2[],
+): { entries: ShoppingEntry2[]; refOf: Map<string, string> } {
 	const source = result.shopping_list as Entry[];
 	const { list: rebuilt, trace } = shoppingWithTrace(
 		result as unknown as CompilationResult,
@@ -218,25 +299,79 @@ function shoppingListOf(result: AnalyzedCompilationResult): ShoppingEntry2[] {
 		if (refs.length > 0) mapped.unaggregated.set(item, refs);
 	}
 
-	return shoppingEntriesOf(source, mapped).map((entry, i) => {
+	const entries = shoppingEntriesOf(source, mapped).map((entry, i) => {
 		const from = source[i] as AnalyzedShoppingEntry;
 		if (entry.kind === "alternative") {
 			const options = (from as { options?: AnalyzedMentionFields[] }).options;
 			entry.options.forEach((option, j) => {
 				const fields = options?.[j];
-				if (fields) weigh(option, fields);
+				if (fields) weighLine(option, fields);
 			});
 		} else if (entry.kind === "composite") {
-			const mass = massOf(from);
+			const mass = lineMassOf(from);
 			if (mass) entry.mass = mass;
 		} else {
 			const first = firstOf(entry.usageIds);
 			const ref = first !== undefined ? refOf.get(first) : undefined;
 			if (ref) entry.ref = ref;
-			weigh(entry, from);
+			weighLine(entry, from);
 		}
 		return entry;
 	});
+	// `aggregateShoppingList` puts composites and alternatives last: back to
+	// the contract order (RFC 4.6), and a single mention's fraction.
+	const ordered = inMentionOrder(entries);
+	keepMentionFractions(ordered, sections);
+	return { entries: ordered, refOf };
+}
+
+// --- Warnings --------------------------------------------------------------
+
+const NUTRITION_CODES = [
+	WarningCode.MISSING_INGREDIENT,
+	WarningCode.MISSING_MACROS,
+	WarningCode.UNKNOWN_MASS,
+] as const;
+
+/**
+ * Anchors the analyzer's nutrition warnings to the registry (RFC 7.6.10):
+ * format 1 names the ingredient in the message only. Each one is
+ * `warningTemplates[code]({ id })` for an id of the analyzed shopping list,
+ * so the message every candidate id would give finds it back, by code, never
+ * by reading the English. The id is the line's: its first mention's registry
+ * id, as the line's `ref`.
+ */
+function anchorNutritionWarnings(
+	warnings: Warning2[] | undefined,
+	result: AnalyzedCompilationResult,
+	ref: (lineId: string, usageIds: readonly string[]) => string | undefined,
+): void {
+	if (!warnings) return;
+	const byMessage = new Map<string, string>();
+	const add = (lineId: string | undefined, usageIds: readonly string[]) => {
+		if (!lineId) return;
+		const id = ref(lineId, usageIds);
+		if (id === undefined) return;
+		for (const code of NUTRITION_CODES)
+			byMessage.set(`${code}::${warningTemplates[code]({ id: lineId })}`, id);
+	};
+	for (const entry of result.shopping_list as Entry[]) {
+		if (entry.type === "composite") {
+			for (const usage of (entry as CompositeItem).usage)
+				add(usage.id as string, []);
+			continue;
+		}
+		const items =
+			entry.type === "alternative"
+				? ((entry as { options?: ShoppingListItem[] }).options ?? [])
+				: [entry as ShoppingListItem];
+		for (const item of items) add(item.id, item.usageIds ?? []);
+	}
+	for (const w of warnings) {
+		if (!(NUTRITION_CODES as readonly string[]).includes(w.code)) continue;
+		const id = byMessage.get(`${w.code}::${w.message}`);
+		if (id !== undefined && w.ref === undefined) w.ref = id;
+	}
 }
 
 // --- Nutrition -------------------------------------------------------------
@@ -316,10 +451,12 @@ function nutritionOf(
 		...(portions ? { portions } : {}),
 		...(basis && !sameBasis
 			? {
+					// Open point (RFC 8): format 1 does not say which masses the
+					// basis misses, so an incomplete basis has no `missing`.
 					basis: {
-						g: basis.mass,
-						...(basis.massStatus && basis.massStatus !== "precise"
-							? { status: basis.massStatus }
+						g: grams(basis.mass),
+						...(basis.massStatus === "estimated"
+							? { estimate: true as const }
 							: {}),
 					},
 				}
@@ -363,13 +500,22 @@ export function toAnalyzed2(
 			if (step.kind === "step" && item?.type !== "comment" && item)
 				weighContent(step.content, item.content);
 		});
-		return sectionWithMass(section, source, ids);
+		return sectionWithMass(section, source, ids, compiled.registry.ingredients);
 	});
 
 	// In kitchen's place, left out when empty as kitchen does.
-	const shoppingList = shoppingListOf(result);
+	const { entries: shoppingList, refOf } = shoppingListOf(result, sections);
 	if (shoppingList.length > 0) compiled.shoppingList = shoppingList;
 	else delete compiled.shoppingList;
+
+	anchorNutritionWarnings(compiled.warnings, result, (lineId, usageIds) => {
+		if (lineId in compiled.registry.ingredients) return lineId;
+		const first = firstOf(usageIds);
+		const ref = first !== undefined ? refOf.get(first) : undefined;
+		if (ref !== undefined) return ref;
+		const slug = slugify(lineId);
+		return slug in compiled.registry.ingredients ? slug : undefined;
+	});
 
 	const analysis: Analysis2 = { mass: aggregateOf(result.metrics, ids) };
 	if (result.metrics.nutrition)

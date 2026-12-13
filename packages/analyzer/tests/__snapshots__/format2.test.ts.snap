@@ -4,8 +4,8 @@ exports[`format 2 analyzed projection: three cases in full Neapolitan pizza (pla
 {
   "analysis": {
     "mass": {
+      "estimate": true,
       "g": 459.25,
-      "status": "estimated",
     },
     "nutrition": {
       "coverage": 1,
@@ -273,7 +273,7 @@ exports[`format 2 analyzed projection: three cases in full Neapolitan pizza (pla
               "kind": "ingredient",
               "mass": {
                 "g": 105.4,
-                "method": "relative",
+                "method": "physical",
               },
               "ref": "water",
               "usageId": "2",
@@ -294,7 +294,7 @@ exports[`format 2 analyzed projection: three cases in full Neapolitan pizza (pla
               "kind": "ingredient",
               "mass": {
                 "g": 4.76,
-                "method": "relative",
+                "method": "physical",
               },
               "ref": "salt",
               "usageId": "3",
@@ -315,7 +315,7 @@ exports[`format 2 analyzed projection: three cases in full Neapolitan pizza (pla
               "kind": "ingredient",
               "mass": {
                 "g": 1.02,
-                "method": "relative",
+                "method": "physical",
               },
               "ref": "fresh-yeast",
               "usageId": "4",
@@ -424,8 +424,11 @@ exports[`format 2 analyzed projection: three cases in full Neapolitan pizza (pla
     {
       "id": "s1",
       "mass": {
+        "estimate": true,
         "g": 178.07,
-        "status": "estimated",
+        "missing": [
+          "dough",
+        ],
       },
       "steps": [
         {
@@ -636,7 +639,6 @@ exports[`format 2 analyzed projection: three cases in full Neapolitan pizza (pla
       "kind": "item",
       "mass": {
         "g": 170,
-        "method": "physical",
       },
       "ref": "00-flour",
       "usageIds": [
@@ -653,7 +655,6 @@ exports[`format 2 analyzed projection: three cases in full Neapolitan pizza (pla
       "kind": "item",
       "mass": {
         "g": 105.4,
-        "method": "relative",
       },
       "ref": "water",
       "usageIds": [
@@ -670,7 +671,6 @@ exports[`format 2 analyzed projection: three cases in full Neapolitan pizza (pla
       "kind": "item",
       "mass": {
         "g": 4.76,
-        "method": "relative",
       },
       "ref": "salt",
       "usageIds": [
@@ -687,7 +687,6 @@ exports[`format 2 analyzed projection: three cases in full Neapolitan pizza (pla
       "kind": "item",
       "mass": {
         "g": 1.02,
-        "method": "relative",
       },
       "ref": "fresh-yeast",
       "usageIds": [
@@ -704,7 +703,6 @@ exports[`format 2 analyzed projection: three cases in full Neapolitan pizza (pla
       "kind": "item",
       "mass": {
         "g": 80,
-        "method": "physical",
       },
       "ref": "crushed-tomatoes",
       "usageIds": [
@@ -721,7 +719,6 @@ exports[`format 2 analyzed projection: three cases in full Neapolitan pizza (pla
       "kind": "item",
       "mass": {
         "g": 85,
-        "method": "physical",
       },
       "ref": "mozzarella",
       "usageIds": [
@@ -738,7 +735,6 @@ exports[`format 2 analyzed projection: three cases in full Neapolitan pizza (pla
       "kind": "item",
       "mass": {
         "g": 4,
-        "method": "physical",
       },
       "ref": "fresh-basil",
       "usageIds": [
@@ -756,7 +752,6 @@ exports[`format 2 analyzed projection: three cases in full Neapolitan pizza (pla
       "mass": {
         "estimate": true,
         "g": 9.07,
-        "method": "density",
       },
       "ref": "olive-oil",
       "usageIds": [
@@ -1009,7 +1004,6 @@ exports[`format 2 analyzed projection: three cases in full 051-ratio-with-unit 1
         "parsley",
         "cutlet",
       ],
-      "status": "incomplete",
     },
     "nutrition": {
       "coverage": 0,
@@ -1135,7 +1129,6 @@ exports[`format 2 analyzed projection: three cases in full 051-ratio-with-unit 1
           "garlic",
           "parsley",
         ],
-        "status": "incomplete",
       },
       "steps": [
         {
@@ -1290,7 +1283,6 @@ exports[`format 2 analyzed projection: three cases in full 051-ratio-with-unit 1
         "missing": [
           "cutlet",
         ],
-        "status": "incomplete",
       },
       "steps": [
         {
@@ -1445,7 +1437,6 @@ exports[`format 2 analyzed projection: three cases in full 051-ratio-with-unit 1
       "kind": "item",
       "mass": {
         "g": 500,
-        "method": "physical",
       },
       "ref": "flour",
       "usageIds": [
@@ -1461,7 +1452,6 @@ exports[`format 2 analyzed projection: three cases in full 051-ratio-with-unit 1
       "mass": {
         "estimate": true,
         "g": 250,
-        "method": "unitWeight",
       },
       "ref": "eggs",
       "usageIds": [
@@ -1501,7 +1491,6 @@ exports[`format 2 analyzed projection: three cases in full 051-ratio-with-unit 1
       "kind": "item",
       "mass": {
         "g": 500,
-        "method": "physical",
       },
       "ref": "water",
       "usageIds": [
@@ -1518,7 +1507,6 @@ exports[`format 2 analyzed projection: three cases in full 051-ratio-with-unit 1
       "mass": {
         "estimate": true,
         "g": 7.5,
-        "method": "physical",
       },
       "ref": "salt",
       "usageIds": [
@@ -1534,7 +1522,6 @@ exports[`format 2 analyzed projection: three cases in full 051-ratio-with-unit 1
       "kind": "item",
       "mass": {
         "g": 1200,
-        "method": "physical",
       },
       "ref": "roast",
       "usageIds": [
@@ -1550,7 +1537,6 @@ exports[`format 2 analyzed projection: three cases in full 051-ratio-with-unit 1
       "kind": "item",
       "mass": {
         "g": 2000,
-        "method": "physical",
       },
       "ref": "shoulder",
       "usageIds": [
@@ -1683,38 +1669,47 @@ exports[`format 2 analyzed projection: three cases in full 051-ratio-with-unit 1
     {
       "code": "MISSING_INGREDIENT",
       "message": "Ingredient "flour" not found in database — nutritional metrics and density conversions unavailable.",
+      "ref": "flour",
     },
     {
       "code": "MISSING_MACROS",
       "message": "Ingredient "eggs" has no macronutrient data in database — nutritional totals are partial.",
+      "ref": "eggs",
     },
     {
       "code": "UNKNOWN_MASS",
       "message": "Cannot calculate mass for "garlic" — omitted from nutritional totals.",
+      "ref": "garlic",
     },
     {
       "code": "UNKNOWN_MASS",
       "message": "Cannot calculate mass for "parsley" — omitted from nutritional totals.",
+      "ref": "parsley",
     },
     {
       "code": "MISSING_MACROS",
       "message": "Ingredient "water" has no macronutrient data in database — nutritional totals are partial.",
+      "ref": "water",
     },
     {
       "code": "MISSING_MACROS",
       "message": "Ingredient "salt" has no macronutrient data in database — nutritional totals are partial.",
+      "ref": "salt",
     },
     {
       "code": "MISSING_INGREDIENT",
       "message": "Ingredient "roast" not found in database — nutritional metrics and density conversions unavailable.",
+      "ref": "roast",
     },
     {
       "code": "MISSING_INGREDIENT",
       "message": "Ingredient "shoulder" not found in database — nutritional metrics and density conversions unavailable.",
+      "ref": "shoulder",
     },
     {
       "code": "UNKNOWN_MASS",
       "message": "Cannot calculate mass for "cutlet" — omitted from nutritional totals.",
+      "ref": "cutlet",
     },
   ],
 }
@@ -1724,7 +1719,6 @@ exports[`format 2 analyzed projection: three cases in full 044-quantity-compound
 {
   "analysis": {
     "mass": {
-      "g": 0,
       "missing": [
         "flour",
         "sugar",
@@ -1732,7 +1726,6 @@ exports[`format 2 analyzed projection: three cases in full 044-quantity-compound
         "butter",
         "salt",
       ],
-      "status": "incomplete",
     },
     "nutrition": {
       "coverage": 0,
@@ -1813,7 +1806,6 @@ exports[`format 2 analyzed projection: three cases in full 044-quantity-compound
     {
       "id": "s0",
       "mass": {
-        "g": 0,
         "missing": [
           "flour",
           "sugar",
@@ -1821,7 +1813,6 @@ exports[`format 2 analyzed projection: three cases in full 044-quantity-compound
           "butter",
           "salt",
         ],
-        "status": "incomplete",
       },
       "steps": [
         {
@@ -2144,7 +2135,6 @@ exports[`format 2 analyzed projection: three cases in full 044-quantity-compound
       "kind": "item",
       "mass": {
         "g": 1.5,
-        "method": "physical",
       },
       "ref": "salt",
       "usageIds": [
@@ -2222,26 +2212,32 @@ exports[`format 2 analyzed projection: three cases in full 044-quantity-compound
     {
       "code": "UNKNOWN_MASS",
       "message": "Cannot calculate mass for "flour" — omitted from nutritional totals.",
+      "ref": "flour",
     },
     {
       "code": "UNKNOWN_MASS",
       "message": "Cannot calculate mass for "sugar" — omitted from nutritional totals.",
+      "ref": "sugar",
     },
     {
       "code": "UNKNOWN_MASS",
       "message": "Cannot calculate mass for "milk" — omitted from nutritional totals.",
+      "ref": "milk",
     },
     {
       "code": "UNKNOWN_MASS",
       "message": "Cannot calculate mass for "butter" — omitted from nutritional totals.",
+      "ref": "butter",
     },
     {
       "code": "MISSING_INGREDIENT",
       "message": "Ingredient "salt" not found in database — nutritional metrics and density conversions unavailable.",
+      "ref": "salt",
     },
     {
       "code": "UNKNOWN_MASS",
       "message": "Cannot calculate mass for "salt" — omitted from nutritional totals.",
+      "ref": "salt",
     },
   ],
 }

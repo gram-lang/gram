@@ -22,15 +22,16 @@ export type {
 	TaskDuration2,
 } from "@gram-lang/scheduler/format2";
 
-/** How `analyze()` weighed a mention or a shopping entry. */
+/**
+ * How `analyze()` turned a mention's amount into grams. Never `relative`
+ * (a formula says so itself) nor `estimate` (the `estimate` flag does).
+ */
 export type ConversionMethod2 =
 	| "physical"
 	| "density"
 	| "unitWeight"
 	| "default"
-	| "explicit"
-	| "estimate"
-	| "relative";
+	| "explicit";
 
 /**
  * A value with no unit, its unit being in its key (`portions`, `celsius`,
@@ -141,8 +142,9 @@ export type RetroPlanning2 =
 	/** An anchor written but not read. */
 	| { kind: "text"; text: string };
 
+/** The mass of one mention. */
 export interface Mass2 {
-	/** Grams, rounded to 0.01 g. */
+	/** Grams, with the relative precision of `roundQuantity`. */
 	g: number;
 	method: ConversionMethod2;
 	estimate?: true;
@@ -150,12 +152,16 @@ export interface Mass2 {
 	purchasing?: number;
 }
 
+/** A sum of masses: a section, a shopping entry, the whole recipe. */
 export interface AggregateMass2 {
-	g: number;
-	/** Omitted when precise. */
-	status?: "estimated" | "incomplete";
-	/** Registry ids whose mass is missing (only when status is "incomplete"). */
+	/** The sum of the masses known; omitted when none is (`missing` then lists them). */
+	g?: number;
+	/** At least one mass summed is an estimate. */
+	estimate?: true;
+	/** Registry ids whose mass is unknown, each once: present iff the sum is incomplete. */
 	missing?: string[];
+	/** Shopping entries only: the mass to buy, when it differs from `g`. */
+	purchasing?: number;
 }
 
 export interface Section2 {
@@ -316,7 +322,7 @@ export interface ShoppingItem2 {
 	/** Added by analyze. */
 	bakers?: number;
 	/** Added by analyze. */
-	mass?: Mass2;
+	mass?: AggregateMass2;
 }
 
 export interface CompositeChild2 {
@@ -324,22 +330,33 @@ export interface CompositeChild2 {
 	ref: string;
 	usageIds: string[];
 	amount?: Amount2;
-	/** What the child draws on the parent (1 when implicit). */
-	parentAmount: Amount2;
+	/** What the child draws on the parent (1 when implicit); omitted while a formula on the parent is unresolved. */
+	parentAmount?: Amount2;
 	implicit?: true;
+	unaggregated?: UnaggregatedRef2[];
 }
 
-/** `amount = max(children[].parentAmount) + direct.amount`, in the entry's unit. */
+/**
+ * `amount = max(children[].parentAmount) + direct.amount`, in the entry's
+ * unit, when every term is known; otherwise `amount` is omitted and the
+ * mentions concerned are in `unaggregated`. Optional from the start, for the
+ * formulas on a parent planned in 1.9 (RFC 4.6, 3.4).
+ */
 export interface ShoppingComposite2 {
 	kind: "composite";
 	/** The parent's id in registry.ingredients. */
 	ref: string;
-	amount: Amount2;
-	direct?: { amount: Amount2; usageIds: string[] };
+	amount?: Amount2;
+	direct?: {
+		amount?: Amount2;
+		usageIds: string[];
+		unaggregated?: UnaggregatedRef2[];
+	};
 	children: CompositeChild2[];
+	unaggregated?: UnaggregatedRef2[];
 	optional?: true;
 	/** The parent's own mass to buy (added by analyze). */
-	mass?: Mass2;
+	mass?: AggregateMass2;
 }
 
 export interface ShoppingAlternative2 {
@@ -381,6 +398,8 @@ export interface Warning2 {
 	section?: string;
 	/** The registry id concerned, if any. */
 	ref?: string;
+	/** The mention concerned, if any. */
+	usageId?: string;
 	/** Scalar values only. */
 	data?: Record<string, string | number | boolean>;
 	loc?: Location2;

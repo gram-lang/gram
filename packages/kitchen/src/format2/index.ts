@@ -3,4 +3,10 @@
 // analyzer and modules can build their own stage on top of it.
 export type { ShoppingTrace } from "../shopping";
 export type * from "./types";
-export { shoppingEntriesOf, shoppingWithTrace, toCompiled2 } from "./project";
+export {
+	inMentionOrder,
+	keepMentionFractions,
+	shoppingEntriesOf,
+	shoppingWithTrace,
+	toCompiled2,
+} from "./project";

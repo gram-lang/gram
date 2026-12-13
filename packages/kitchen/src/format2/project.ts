@@ -702,6 +702,107 @@ export function shoppingEntriesOf(
 	});
 }
 
+/** Every usage id an entry gathers, in any order. */
+function entryUsageIds(entry: ShoppingEntry2): string[] {
+	switch (entry.kind) {
+		case "item":
+			return entry.usageIds;
+		case "alternative":
+			return entry.options.flatMap((o) => o.usageIds);
+		case "composite":
+			return [
+				...(entry.direct?.usageIds ?? []),
+				...entry.children.flatMap((c) => c.usageIds),
+			];
+	}
+}
+
+/** Usage ids count the mentions in recipe order (`usageIdOf`). */
+function firstMention(ids: readonly string[]): number {
+	return ids.reduce((min, id) => Math.min(min, Number(id)), Infinity);
+}
+
+/**
+ * The contract order of a shopping list (RFC 4.6): first mention, composites
+ * and alternatives in their place too. Stable: entries of one first mention
+ * (a composite's two unit families) keep their order.
+ */
+export function inMentionOrder(entries: ShoppingEntry2[]): ShoppingEntry2[] {
+	return entries
+		.map((entry, i) => ({ entry, i, at: firstMention(entryUsageIds(entry)) }))
+		.sort((a, b) => a.at - b.at || a.i - b.i)
+		.map(({ entry }) => entry);
+}
+
+/**
+ * A line from a single mention keeps that mention's amount, a fraction
+ * included (RFC 4.6: `1/2`, not `0.5`); a line that adds several up is
+ * decimal. Only a fraction differs: any other single amount is the same.
+ */
+export function keepMentionFractions(
+	entries: ShoppingEntry2[],
+	sections: Section2[],
+): void {
+	const fractions = new Map<string, Amount2>();
+	// What a composite child's mention draws on its parent (`<@lemon{1/2}`).
+	const parentFractions = new Map<string, Amount2>();
+	const visit = (v: unknown): void => {
+		if (Array.isArray(v)) v.forEach(visit);
+		else if (typeof v === "object" && v !== null) {
+			const o = v as Record<string, unknown>;
+			const amount = o.amount as Amount2 | undefined;
+			if (o.kind === "ingredient" && amount?.kind === "fraction")
+				fractions.set(o.usageId as string, amount);
+			const draw = (o.composite as CompositeRef2 | undefined)?.amount;
+			if (o.kind === "ingredient" && draw?.kind === "fraction")
+				parentFractions.set(o.usageId as string, draw);
+			Object.values(o).forEach(visit);
+		}
+	};
+	visit(sections);
+	/** The mention's fraction, if `ids` is that one mention and `amount` its value. */
+	const single = (
+		ids: readonly string[],
+		amount: Amount2 | undefined,
+		from: Map<string, Amount2>,
+	): Amount2 | undefined => {
+		const fraction = ids.length === 1 ? from.get(ids[0] as string) : undefined;
+		return fraction?.kind === "fraction" &&
+			amount?.kind === "single" &&
+			amount.value === fraction.value &&
+			amount.unit === fraction.unit
+			? { ...fraction }
+			: undefined;
+	};
+	const fix = (line: { usageIds: string[]; amount?: Amount2 }) => {
+		const fraction = single(line.usageIds, line.amount, fractions);
+		if (fraction) line.amount = fraction;
+	};
+	for (const entry of entries) {
+		if (entry.kind === "item") fix(entry);
+		else if (entry.kind === "alternative") entry.options.forEach(fix);
+		else if (entry.kind === "composite") {
+			entry.children.forEach(fix);
+			// One child of one mention and no direct use: the parent's line is
+			// that mention's draw.
+			const [child, ...others] = entry.children;
+			if (!child || others.length > 0 || entry.direct) continue;
+			const draw =
+				single(child.usageIds, child.parentAmount, parentFractions) ??
+				child.parentAmount;
+			if (draw?.kind !== "fraction" || child.usageIds.length !== 1) continue;
+			child.parentAmount = draw;
+			if (
+				entry.amount?.kind === "single" &&
+				draw.kind === "fraction" &&
+				entry.amount.value === draw.value &&
+				entry.amount.unit === draw.unit
+			)
+				entry.amount = { ...draw };
+		}
+	}
+}
+
 function cookwareItem(entry: Usage, mentions: readonly Usage[]): CookwareItem2 {
 	const out: CookwareItem2 = {
 		kind: "item",
@@ -926,7 +1027,8 @@ export function toCompiled2(result: CompilationResult): Compiled2 {
 		),
 	};
 	const { list, trace } = shoppingWithTrace(result);
-	const shoppingList = shoppingEntriesOf(list, trace);
+	const shoppingList = inMentionOrder(shoppingEntriesOf(list, trace));
+	keepMentionFractions(shoppingList, out.sections);
 	if (shoppingList.length > 0) out.shoppingList = shoppingList;
 	const cookware = cookwareListOf(result);
 	if (cookware.length > 0) out.cookware = cookware;

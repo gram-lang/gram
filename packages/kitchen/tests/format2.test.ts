@@ -125,6 +125,23 @@ describe("format 2 projection: invariants on every conformance case", () => {
 			for (const t of tasks.values())
 				for (const id of t.after ?? [])
 					if (!tasks.has(id)) problems.push(`${t.id}: after ${id} unknown`);
+			// The shopping list in first-mention order (RFC 4.6).
+			const firsts = (doc.shoppingList ?? []).map((e) =>
+				Math.min(
+					...(e.kind === "item"
+						? e.usageIds
+						: e.kind === "alternative"
+							? e.options.flatMap((o) => o.usageIds)
+							: [
+									...(e.direct?.usageIds ?? []),
+									...e.children.flatMap((c) => c.usageIds),
+								]
+					).map(Number),
+				),
+			);
+			if (firsts.some((f, i) => i > 0 && f < (firsts[i - 1] ?? 0)))
+				problems.push("the shopping list is not in first-mention order");
+
 			// One origin of time, the service: the plan ends at 0.
 			const blocks = doc.schedule?.blocks ?? [];
 			if (blocks.some((b) => b.end > 0))
@@ -216,6 +233,19 @@ describe("format 2 projection: the shopping list is computed again identically",
 			);
 			expect(JSON.parse(json)).toEqual(result.shopping_list);
 		});
+});
+
+describe("format 2 projection: shopping list amounts", () => {
+	it("a line from one mention keeps its fraction", () => {
+		const [entry] =
+			toCompiled2(golden("023-composite-bare-child")).shoppingList ?? [];
+		expect(entry?.kind === "composite" && entry.amount).toEqual({
+			kind: "fraction",
+			num: 1,
+			den: 2,
+			value: 0.5,
+		});
+	});
 });
 
 describe("format 2 projection: meta", () => {

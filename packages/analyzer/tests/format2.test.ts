@@ -79,8 +79,13 @@ const METHODS = new Set([
 	"unitWeight",
 	"default",
 	"explicit",
-	"estimate",
-	"relative",
+]);
+
+// The analyzer's warnings about an ingredient's data (RFC 7.6.10).
+const NUTRITION_CODES = new Set([
+	"MISSING_INGREDIENT",
+	"MISSING_MACROS",
+	"UNKNOWN_MASS",
 ]);
 
 describe("format 2 analyzed projection: invariants on every conformance case", () => {
@@ -111,7 +116,18 @@ describe("format 2 analyzed projection: invariants on every conformance case", (
 				for (const id of (obj.missing as string[] | undefined) ?? [])
 					if (!(id in ingredients))
 						problems.push(`${path}: missing ${id} not in the registry`);
+				// Two shapes of mass only (RFC 7.6.4): a mention's, with a
+				// method; a sum's, with neither method nor status.
+				if (mass && "status" in mass)
+					problems.push(`${path}.mass has a status`);
+				if (mass && Array.isArray(mass.missing) && mass.missing.length === 0)
+					problems.push(`${path}.mass.missing is empty`);
+				if (mass && !("g" in mass) && !mass.missing)
+					problems.push(`${path}.mass has neither g nor missing`);
 			}
+			for (const w of doc.warnings ?? [])
+				if (NUTRITION_CODES.has(w.code) && !(w.ref && w.ref in ingredients))
+					problems.push(`${w.code} without a registry ref: ${w.message}`);
 			for (const [id, def] of Object.entries(ingredients))
 				if (def.canonical !== undefined && !(def.canonical in database))
 					problems.push(`registry ${id}: canonical ${def.canonical} unknown`);
@@ -178,15 +194,13 @@ function notAdditive(a: unknown, b: unknown, path = "$", out: string[] = []) {
 	return out;
 }
 
-/**
- * Where `analyze()` still changes what `compile` wrote (RFC v0.3 open
- * points), by case and by key of the root. A ratchet: a case that becomes
- * additive must leave the list.
- */
-const NOT_ADDITIVE_YET: Record<string, string[]> = {
-	// A proportional time resolved by the analyzer plans the recipe again.
-	"054-whole-intermediate": ["tasks", "schedule"],
-};
+/** Timers kitchen could not time and the analyzer did (a formula resolved). */
+function timersResolved(compiled: unknown, analyzed: unknown): number {
+	const timed = (doc: unknown) =>
+		[...objects(doc)].filter(([, o]) => o.kind === "timer" && "seconds" in o)
+			.length;
+	return timed(analyzed) - timed(compiled);
+}
 
 describe("format 2 analyzed projection: Compiled2 ⊂ Analyzed2", () => {
 	for (const name of cases)
@@ -194,9 +208,20 @@ describe("format 2 analyzed projection: Compiled2 ⊂ Analyzed2", () => {
 			const compiled = toCompiled2(
 				read<CompilationResult>(name, "compiled.json"),
 			);
-			const changed = notAdditive(compiled, analyzed2(name));
-			const roots = [...new Set(changed.map((p) => p.split(".")[1] ?? ""))];
-			expect(roots.sort()).toEqual([...(NOT_ADDITIVE_YET[name] ?? [])].sort());
+			const analyzed = analyzed2(name);
+			// `tasks` and `schedule` are a declared exception (RFC invariant 4),
+			// checked on their own below.
+			const { tasks: t1, schedule: s1, ...recipe } = compiled;
+			const { tasks: t2, schedule: s2, ...analyzedRecipe } = analyzed;
+			expect(notAdditive(recipe, analyzedRecipe)).toEqual([]);
+			if (timersResolved(compiled.sections, analyzed.sections) === 0) {
+				expect(t2).toEqual(t1);
+				expect(s2).toEqual(s1);
+			} else {
+				// Planned again (`054`): no task, step nor section id lost.
+				const ids = new Set((t2 ?? []).map((t) => t.id));
+				expect((t1 ?? []).filter((t) => !ids.has(t.id))).toEqual([]);
+			}
 		});
 });
 
@@ -262,7 +287,7 @@ describe("format 2 analyzed projection: merged lines", () => {
 				ref: "oeuf",
 				usageIds: ["1", "2"],
 				amount: { kind: "single", value: 150, unit: "g" },
-				mass: { g: 150, method: "unitWeight", estimate: true },
+				mass: { g: 150, estimate: true },
 			},
 		]);
 		expect(doc.registry.ingredients.oeuf?.canonical).toBe("eggs");
