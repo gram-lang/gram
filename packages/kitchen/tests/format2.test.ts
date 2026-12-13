@@ -41,6 +41,8 @@ function* objects(
 const V1_ONLY = new Set([
 	"type",
 	"raw",
+	"count",
+	"intermediates",
 	"qty",
 	"modifiers",
 	"minutes",
@@ -232,6 +234,55 @@ describe("format 2 projection: the shopping list is computed again identically",
 				v === null ? undefined : v,
 			);
 			expect(JSON.parse(json)).toEqual(result.shopping_list);
+		});
+});
+
+// `gather.refs` is not in format 1: the projection reads the owners again and
+// lays the tasks out again. Each list must have the count format 1 wrote, and
+// the schedule must be format 1's.
+describe("format 2 projection: gather refs", () => {
+	type V1Item = { kind: string; count?: number };
+	const counts = (items: V1Item[] = []) =>
+		items.map((i) => (i.kind === "gather" ? i.count : -1));
+	const lengths = (items: { kind: string; refs?: string[] }[] = []) =>
+		items.map((i) => (i.kind === "gather" ? i.refs?.length : -1));
+
+	for (const name of cases)
+		it(name, () => {
+			const v1 = golden(name);
+			const doc = toCompiled2(v1);
+			const registry = {
+				ingredient: doc.registry.ingredients,
+				cookware: doc.registry.cookware ?? {},
+			};
+			const problems: string[] = [];
+			v1.tasks?.tasks.forEach((task, i) => {
+				const out = doc.tasks?.[i];
+				if (task.kind !== "prep" || out?.kind !== "prep") return;
+				expect(lengths(out.items)).toEqual(counts(task.items));
+				for (const item of out.items)
+					if (item.kind === "gather") {
+						if (new Set(item.refs).size !== item.refs.length)
+							problems.push(`${out.id}: a ref twice`);
+						for (const ref of item.refs)
+							if (!(ref in registry[item.of]))
+								problems.push(`${out.id}: ${ref} not in the registry`);
+					}
+			});
+			const blocks = doc.schedule?.blocks ?? [];
+			const service = Math.round((v1.schedule?.totalTime ?? 0) * 60);
+			expect(blocks.map((b) => [b.task, b.start, b.end])).toEqual(
+				(v1.schedule?.blocks ?? []).map((b) => [
+					b.task,
+					Math.round(b.start * 60) - service,
+					Math.round(b.end * 60) - service,
+				]),
+			);
+			v1.schedule?.blocks.forEach((b, k) => {
+				if (b.kind === "prep" && b.items)
+					expect(lengths(blocks[k]?.items)).toEqual(counts(b.items));
+			});
+			expect(problems).toEqual([]);
 		});
 });
 

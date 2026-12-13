@@ -9,13 +9,15 @@
  */
 import type { QuantityValueAST } from "@gram-lang/parser";
 import type { TermsTotal } from "@gram-lang/i18n/units";
-import type {
-	MiseEnPlaceItem,
-	Schedule,
-	ScheduleBlock,
-	Task,
-	TaskDuration,
+import {
+	layout,
+	type MiseEnPlaceItem,
+	type Schedule,
+	type ScheduleBlock,
+	type Task,
+	type TaskDuration,
 } from "@gram-lang/scheduler";
+import { analyzeMiseEnPlace } from "../mise-en-place";
 import { recipeCookwareGroups } from "../core";
 import {
 	type CompositeItem,
@@ -852,16 +854,14 @@ function durationOf(d: TaskDuration, implicit?: boolean): TaskDuration2 {
 }
 
 function prepItemOf(item: MiseEnPlaceItem): PrepItem2 {
-	if (item.kind === "gather") {
-		const out: PrepItem2 = {
+	if (item.kind === "gather")
+		return {
 			kind: "gather",
 			of: item.target,
-			count: item.count,
+			// Set by `tasksWithRefs`, outside the format 1 type on purpose.
+			refs: (item as { refs?: string[] }).refs ?? [],
 			duration: seconds(item.duration),
 		};
-		if (item.intermediates) out.intermediates = item.intermediates;
-		return out;
-	}
 	const out: PrepItem2 = {
 		kind: "prepare",
 		of: item.ref.type,
@@ -927,6 +927,54 @@ function taskOf(task: Task, implicit: Set<string>): Task2 {
  * task, and the last block ends at `totalTime`. Rounded first, then
  * shifted, so a block still lasts what its task says.
  */
+/**
+ * The ids each gather item counts (RFC 7.6.3: `refs`, not a count). Format 1
+ * writes counts only: the projection reads the owner of every id again
+ * (`analyzeMiseEnPlace`, the computation `compile` ran) and splits it as
+ * the task graph does (`prepTasksOf`): an intermediate's own preparation
+ * gathers it alone, the section's raw part the rest.
+ */
+function tasksWithRefs(result: CompilationResult): Task[] {
+	const registry: Registry = {
+		ingredients: new Map(Object.entries(result.registry.ingredients)),
+		cookware: new Map(Object.entries(result.registry.cookware)),
+		warnings: [],
+	};
+	const { owned, gathered } = analyzeMiseEnPlace(result.sections, registry);
+	return result.tasks.tasks.map((task) => {
+		if (task.kind !== "prep") return task;
+		const items = task.items.map((item) => {
+			if (item.kind !== "gather") return item;
+			const later = new Set(gathered.get(task.section) ?? []);
+			const refs = task.intermediate
+				? [task.intermediate]
+				: (owned[item.target].get(task.section) ?? []).filter(
+						(id) => item.target === "cookware" || !later.has(id),
+					);
+			return { ...item, refs };
+		});
+		return { ...task, items };
+	});
+}
+
+/**
+ * The schedule with its gather items' `refs`: laid out again from the task
+ * graph with `refs`, on the options it was laid out with (`layout` is pure,
+ * and merges the `refs` of the items it merges). A test checks it gives back
+ * the schedule of format 1, `refs` aside.
+ */
+function scheduleWithRefs(
+	result: CompilationResult,
+	tasks: Task[],
+): Schedule | undefined {
+	const { schedule } = result;
+	if (!schedule) return undefined;
+	return layout(
+		{ tasks, sections: result.tasks.sections },
+		{ miseEnPlace: schedule.miseEnPlace, rests: schedule.rests },
+	).schedule;
+}
+
 function blockOf(block: ScheduleBlock, service: number): ScheduleBlock2 {
 	const out: ScheduleBlock2 = {
 		task: block.task,
@@ -1032,11 +1080,13 @@ export function toCompiled2(result: CompilationResult): Compiled2 {
 	if (shoppingList.length > 0) out.shoppingList = shoppingList;
 	const cookware = cookwareListOf(result);
 	if (cookware.length > 0) out.cookware = cookware;
-	if (result.tasks?.tasks.length) {
+	const tasks = result.tasks?.tasks.length ? tasksWithRefs(result) : [];
+	if (tasks.length > 0) {
 		const implicit = implicitSteps(result);
-		out.tasks = result.tasks.tasks.map((t) => taskOf(t, implicit));
+		out.tasks = tasks.map((t) => taskOf(t, implicit));
 	}
-	if (result.schedule) out.schedule = scheduleOf(result.schedule);
+	const schedule = scheduleWithRefs(result, tasks);
+	if (schedule) out.schedule = scheduleOf(schedule);
 	if (result.warnings.length > 0)
 		out.warnings = result.warnings.map((w) => warningOf(w, lookup));
 	return out;

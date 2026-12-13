@@ -631,16 +631,23 @@ exports[`format 2 projection: three cases in full Neapolitan pizza (percentages,
       "id": "s0.prep",
       "items": [
         {
-          "count": 4,
           "duration": 240,
           "kind": "gather",
           "of": "ingredient",
+          "refs": [
+            "00-flour",
+            "water",
+            "salt",
+            "fresh-yeast",
+          ],
         },
         {
-          "count": 1,
           "duration": 60,
           "kind": "gather",
           "of": "cookware",
+          "refs": [
+            "mixing-bowl",
+          ],
         },
       ],
       "kind": "prep",
@@ -722,16 +729,23 @@ exports[`format 2 projection: three cases in full Neapolitan pizza (percentages,
       "id": "s1.prep",
       "items": [
         {
-          "count": 4,
           "duration": 240,
           "kind": "gather",
           "of": "ingredient",
+          "refs": [
+            "crushed-tomatoes",
+            "mozzarella",
+            "fresh-basil",
+            "olive-oil",
+          ],
         },
         {
-          "count": 1,
           "duration": 60,
           "kind": "gather",
           "of": "cookware",
+          "refs": [
+            "pizza-oven",
+          ],
         },
         {
           "duration": 120,
@@ -754,11 +768,12 @@ exports[`format 2 projection: three cases in full Neapolitan pizza (percentages,
       "intermediate": "dough",
       "items": [
         {
-          "count": 1,
           "duration": 60,
-          "intermediates": 1,
           "kind": "gather",
           "of": "ingredient",
+          "refs": [
+            "dough",
+          ],
         },
       ],
       "kind": "prep",
@@ -1341,10 +1356,17 @@ exports[`format 2 projection: three cases in full 051-ratio-with-unit 1`] = `
       "id": "s0.prep",
       "items": [
         {
-          "count": 6,
           "duration": 360,
           "kind": "gather",
           "of": "ingredient",
+          "refs": [
+            "flour",
+            "eggs",
+            "garlic",
+            "parsley",
+            "water",
+            "salt",
+          ],
         },
       ],
       "kind": "prep",
@@ -1390,10 +1412,14 @@ exports[`format 2 projection: three cases in full 051-ratio-with-unit 1`] = `
       "id": "s1.prep",
       "items": [
         {
-          "count": 3,
           "duration": 180,
           "kind": "gather",
           "of": "ingredient",
+          "refs": [
+            "roast",
+            "shoulder",
+            "cutlet",
+          ],
         },
       ],
       "kind": "prep",
@@ -1864,10 +1890,16 @@ exports[`format 2 projection: three cases in full 044-quantity-compound 1`] = `
       "id": "s0.prep",
       "items": [
         {
-          "count": 5,
           "duration": 300,
           "kind": "gather",
           "of": "ingredient",
+          "refs": [
+            "flour",
+            "sugar",
+            "milk",
+            "butter",
+            "salt",
+          ],
         },
       ],
       "kind": "prep",

@@ -22,10 +22,10 @@ export type PrepItem2 =
 	| {
 			kind: "gather";
 			of: "ingredient" | "cookware";
-			count: number;
+			/** Registry ids, intermediates included; the count is the length. */
+			refs: string[];
 			/** Whole seconds. */
 			duration: number;
-			intermediates?: number;
 	  }
 	| {
 			kind: "prepare";
