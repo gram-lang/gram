@@ -506,9 +506,10 @@ function densitiesOf(
  * deprecated ones (`servings`, `yield`, `yields`, already warned about by
  * `DEPRECATED_FRONTMATTER_KEY`), and a known key whose value Gram cannot read.
  * Open point (RFC 8): that last one has no warning yet
- * (`INVALID_FRONTMATTER_VALUE`, to create).
+ * (`INVALID_FRONTMATTER_VALUE`, to create). Also reads an imported module's
+ * frontmatter (`ModuleEntry2.meta`, `@gram-lang/modules/format2`).
  */
-function metaOf(meta: CompilationResult["meta"]): Meta2 {
+export function metaOf(meta: CompilationResult["meta"]): Meta2 {
 	const out: Meta2 = {};
 	const custom: Record<string, string | string[]> = {};
 	const handled = new Set<string>();

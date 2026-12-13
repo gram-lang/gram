@@ -175,7 +175,10 @@ export interface Section2 {
 	retroPlanning?: RetroPlanning2;
 	/** The id of the intermediate the section makes (`## Dough ->&dough`). */
 	produces?: string;
-	/** The `binding` key in `modules` (a section from a `@use`). */
+	/**
+	 * The id of the module insertion the section comes from (`ModuleEntry2.id`,
+	 * declared by `@gram-lang/modules/format2`): only in a composed document.
+	 */
 	module?: string;
 	/** Added by analyze. */
 	mass?: AggregateMass2;

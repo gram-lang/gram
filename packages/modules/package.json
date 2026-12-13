@@ -16,6 +16,10 @@
     "./node": {
       "types": "./dist/node.d.ts",
       "import": "./dist/node.js"
+    },
+    "./format2": {
+      "types": "./dist/format2/index.d.ts",
+      "import": "./dist/format2/index.js"
     }
   },
   "sideEffects": false,
@@ -45,7 +49,7 @@
     "access": "public"
   },
   "scripts": {
-    "build": "tsup src/index.ts src/lint/index.ts src/node.ts --format esm --dts --tsconfig ../../tsconfig.build.json",
+    "build": "tsup src/index.ts src/lint/index.ts src/node.ts src/format2/index.ts --format esm --dts --tsconfig ../../tsconfig.build.json",
     "typecheck": "tsc --noEmit",
     "test": "bun test --only-failures",
     "prepublishOnly": "npm run build"

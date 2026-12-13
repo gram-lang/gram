@@ -6,6 +6,7 @@ export type * from "./types";
 export {
 	inMentionOrder,
 	keepMentionFractions,
+	metaOf,
 	shoppingEntriesOf,
 	shoppingWithTrace,
 	toCompiled2,
