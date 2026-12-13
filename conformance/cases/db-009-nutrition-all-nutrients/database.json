@@ -1,0 +1,42 @@
+{
+  "wholemeal bread": {
+    "name": "Wholemeal bread",
+    "nutrition": {
+      "calories": 247,
+      "protein": 13,
+      "carbs": 41,
+      "sugar": 6,
+      "fiber": 7,
+      "fat": 3.4,
+      "sat_fat": 0.7,
+      "mono_fat": 0.7,
+      "poly_fat": 1.7,
+      "sodium": 450
+    }
+  },
+  "olive oil": {
+    "name": "Olive oil",
+    "nutrition": {
+      "calories": 884,
+      "protein": 0,
+      "carbs": 0,
+      "fat": 100,
+      "sat_fat": 13.8,
+      "mono_fat": 73,
+      "poly_fat": 10.5,
+      "sodium": 2
+    }
+  },
+  "red wine": {
+    "name": "Red wine",
+    "nutrition": {
+      "calories": 85,
+      "protein": 0.1,
+      "carbs": 2.6,
+      "sugar": 0.6,
+      "fat": 0,
+      "sodium": 4,
+      "alcohol": 10.6
+    }
+  }
+}

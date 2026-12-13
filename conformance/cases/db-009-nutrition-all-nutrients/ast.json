@@ -1,0 +1,142 @@
+{
+  "type": "Recipe",
+  "meta": {
+    "title": "Db Nutrition All Nutrients",
+    "portions": "2"
+  },
+  "imports": [],
+  "children": [
+    {
+      "type": "Section",
+      "title": "Section",
+      "retroPlanning": null,
+      "intermediateDecl": null,
+      "children": [
+        {
+          "type": "Step",
+          "action": null,
+          "children": [
+            {
+              "type": "Text",
+              "value": "Toast ",
+              "loc": {
+                "start": 67,
+                "end": 73
+              }
+            },
+            {
+              "type": "Ingredient",
+              "name": "wholemeal bread",
+              "modifiers": [],
+              "quantity": {
+                "type": "Quantity",
+                "value": {
+                  "type": "single",
+                  "value": 100,
+                  "text": "100"
+                },
+                "unit": "g",
+                "fixed": false,
+                "loc": {
+                  "start": 90,
+                  "end": 94
+                }
+              },
+              "alias": null,
+              "preparation": null,
+              "composite": null,
+              "loc": {
+                "start": 73,
+                "end": 95
+              }
+            },
+            {
+              "type": "Text",
+              "value": ", drizzle with ",
+              "loc": {
+                "start": 95,
+                "end": 110
+              }
+            },
+            {
+              "type": "Ingredient",
+              "name": "olive oil",
+              "modifiers": [],
+              "quantity": {
+                "type": "Quantity",
+                "value": {
+                  "type": "single",
+                  "value": 20,
+                  "text": "20"
+                },
+                "unit": "g",
+                "fixed": false,
+                "loc": {
+                  "start": 121,
+                  "end": 124
+                }
+              },
+              "alias": null,
+              "preparation": null,
+              "composite": null,
+              "loc": {
+                "start": 110,
+                "end": 125
+              }
+            },
+            {
+              "type": "Text",
+              "value": "and serve with ",
+              "loc": {
+                "start": 126,
+                "end": 141
+              }
+            },
+            {
+              "type": "Ingredient",
+              "name": "red wine",
+              "modifiers": [],
+              "quantity": {
+                "type": "Quantity",
+                "value": {
+                  "type": "single",
+                  "value": 250,
+                  "text": "250"
+                },
+                "unit": "g",
+                "fixed": false,
+                "loc": {
+                  "start": 151,
+                  "end": 155
+                }
+              },
+              "alias": null,
+              "preparation": null,
+              "composite": null,
+              "loc": {
+                "start": 141,
+                "end": 156
+              }
+            },
+            {
+              "type": "Text",
+              "value": ".",
+              "loc": {
+                "start": 156,
+                "end": 157
+              }
+            }
+          ],
+          "loc": {
+            "start": 67,
+            "end": 158
+          }
+        }
+      ],
+      "loc": {
+        "start": 55,
+        "end": 158
+      }
+    }
+  ]
+}

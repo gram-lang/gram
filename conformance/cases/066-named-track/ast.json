@@ -1,0 +1,173 @@
+{
+  "type": "Recipe",
+  "meta": {
+    "title": "Named Track"
+  },
+  "imports": [],
+  "children": [
+    {
+      "type": "Section",
+      "title": "Bake",
+      "retroPlanning": null,
+      "intermediateDecl": null,
+      "children": [
+        {
+          "type": "Step",
+          "action": null,
+          "children": [
+            {
+              "type": "Text",
+              "value": "Bake the ",
+              "loc": {
+                "start": 37,
+                "end": 46
+              }
+            },
+            {
+              "type": "Ingredient",
+              "name": "bread",
+              "modifiers": [],
+              "quantity": {
+                "type": "Quantity",
+                "value": {
+                  "type": "single",
+                  "value": 1,
+                  "text": "1"
+                },
+                "unit": null,
+                "fixed": false,
+                "loc": {
+                  "start": 53,
+                  "end": 54
+                }
+              },
+              "alias": null,
+              "preparation": null,
+              "composite": null,
+              "loc": {
+                "start": 46,
+                "end": 55
+              }
+            },
+            {
+              "type": "Timer",
+              "name": "oven",
+              "raw": "40 min",
+              "quantity": {
+                "type": "Quantity",
+                "value": {
+                  "type": "single",
+                  "value": 40,
+                  "text": "40"
+                },
+                "unit": "min",
+                "fixed": false,
+                "loc": {
+                  "start": 63,
+                  "end": 69
+                }
+              },
+              "isPassive": true,
+              "loc": {
+                "start": 56,
+                "end": 70
+              }
+            },
+            {
+              "type": "Text",
+              "value": ".",
+              "loc": {
+                "start": 70,
+                "end": 71
+              }
+            }
+          ],
+          "loc": {
+            "start": 37,
+            "end": 73
+          }
+        },
+        {
+          "type": "Step",
+          "action": null,
+          "children": [
+            {
+              "type": "Text",
+              "value": "Roast the ",
+              "loc": {
+                "start": 73,
+                "end": 83
+              }
+            },
+            {
+              "type": "Ingredient",
+              "name": "peppers",
+              "modifiers": [],
+              "quantity": {
+                "type": "Quantity",
+                "value": {
+                  "type": "single",
+                  "value": 3,
+                  "text": "3"
+                },
+                "unit": null,
+                "fixed": false,
+                "loc": {
+                  "start": 92,
+                  "end": 93
+                }
+              },
+              "alias": null,
+              "preparation": null,
+              "composite": null,
+              "loc": {
+                "start": 83,
+                "end": 94
+              }
+            },
+            {
+              "type": "Timer",
+              "name": "oven",
+              "raw": "20 min",
+              "quantity": {
+                "type": "Quantity",
+                "value": {
+                  "type": "single",
+                  "value": 20,
+                  "text": "20"
+                },
+                "unit": "min",
+                "fixed": false,
+                "loc": {
+                  "start": 102,
+                  "end": 108
+                }
+              },
+              "isPassive": true,
+              "loc": {
+                "start": 95,
+                "end": 109
+              }
+            },
+            {
+              "type": "Text",
+              "value": ".",
+              "loc": {
+                "start": 109,
+                "end": 110
+              }
+            }
+          ],
+          "loc": {
+            "start": 73,
+            "end": 111
+          }
+        }
+      ],
+      "loc": {
+        "start": 28,
+        "end": 111
+      }
+    }
+  ]
+}

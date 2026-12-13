@@ -1,0 +1,326 @@
+{
+  "title": "Db Nutrition All Nutrients",
+  "slug": "db-nutrition-all-nutrients",
+  "meta": {
+    "title": "Db Nutrition All Nutrients",
+    "portions": "2"
+  },
+  "registry": {
+    "ingredients": {
+      "wholemeal-bread": {
+        "id": "wholemeal-bread",
+        "name": "wholemeal bread",
+        "default_unit": "g"
+      },
+      "olive-oil": {
+        "id": "olive-oil",
+        "name": "olive oil",
+        "default_unit": "g"
+      },
+      "red-wine": {
+        "id": "red-wine",
+        "name": "red wine",
+        "default_unit": "g"
+      }
+    },
+    "cookware": {}
+  },
+  "shopping_list": [
+    {
+      "id": "wholemeal bread",
+      "name": "wholemeal bread",
+      "_usageIds": [
+        "1"
+      ],
+      "usageIds": [
+        "1"
+      ],
+      "qty": 100,
+      "unit": "g",
+      "normalizedMass": 100,
+      "isEstimate": false,
+      "conversionMethod": "physical"
+    },
+    {
+      "id": "olive oil",
+      "name": "olive oil",
+      "_usageIds": [
+        "2"
+      ],
+      "usageIds": [
+        "2"
+      ],
+      "qty": 20,
+      "unit": "g",
+      "normalizedMass": 20,
+      "isEstimate": false,
+      "conversionMethod": "physical"
+    },
+    {
+      "id": "red wine",
+      "name": "red wine",
+      "_usageIds": [
+        "3"
+      ],
+      "usageIds": [
+        "3"
+      ],
+      "qty": 250,
+      "unit": "g",
+      "normalizedMass": 250,
+      "isEstimate": false,
+      "conversionMethod": "physical"
+    }
+  ],
+  "cookware": [],
+  "sections": [
+    {
+      "title": "Section",
+      "ingredients": [
+        {
+          "id": "wholemeal-bread",
+          "_usageId": "1",
+          "usageId": "1",
+          "qty": 100,
+          "unit": "g",
+          "conversionMethod": "physical",
+          "isEstimate": false,
+          "normalizedMass": 100
+        },
+        {
+          "id": "olive-oil",
+          "_usageId": "2",
+          "usageId": "2",
+          "qty": 20,
+          "unit": "g",
+          "conversionMethod": "physical",
+          "isEstimate": false,
+          "normalizedMass": 20
+        },
+        {
+          "id": "red-wine",
+          "_usageId": "3",
+          "usageId": "3",
+          "qty": 250,
+          "unit": "g",
+          "conversionMethod": "physical",
+          "isEstimate": false,
+          "normalizedMass": 250
+        }
+      ],
+      "cookware": [],
+      "steps": [
+        {
+          "type": "step",
+          "content": [
+            "Toast ",
+            {
+              "id": "wholemeal-bread",
+              "_usageId": "1",
+              "usageId": "1",
+              "qty": 100,
+              "unit": "g",
+              "conversionMethod": "physical",
+              "isEstimate": false,
+              "normalizedMass": 100
+            },
+            ", drizzle with ",
+            {
+              "id": "olive-oil",
+              "_usageId": "2",
+              "usageId": "2",
+              "qty": 20,
+              "unit": "g",
+              "conversionMethod": "physical",
+              "isEstimate": false,
+              "normalizedMass": 20
+            },
+            "and serve with ",
+            {
+              "id": "red-wine",
+              "_usageId": "3",
+              "usageId": "3",
+              "qty": 250,
+              "unit": "g",
+              "conversionMethod": "physical",
+              "isEstimate": false,
+              "normalizedMass": 250
+            },
+            "."
+          ],
+          "timings": {
+            "start": 0,
+            "end": 2,
+            "activeDuration": 2
+          }
+        }
+      ],
+      "metrics": {
+        "totalMass": 370,
+        "massStatus": "precise",
+        "missingMassIngredients": []
+      }
+    }
+  ],
+  "warnings": [],
+  "metrics": {
+    "totalTime": 5,
+    "totalBreakdown": [
+      {
+        "label": "section_active:Section",
+        "duration": 2
+      }
+    ],
+    "idleTime": 0,
+    "activeTime": 2,
+    "activeBreakdown": [
+      {
+        "label": "section_active:Section",
+        "duration": 2
+      }
+    ],
+    "preparationTime": 3,
+    "prepBreakdown": [
+      {
+        "label": "ingredients_overhead",
+        "duration": 3
+      }
+    ],
+    "totalMass": 370,
+    "massStatus": "precise",
+    "missingMassIngredients": [],
+    "nutrition": {
+      "total": {
+        "calories": 636,
+        "fat": 23.4,
+        "sat_fat": 3.5,
+        "mono_fat": 15.3,
+        "poly_fat": 3.8,
+        "carbs": 47.5,
+        "sugar": 7.5,
+        "fiber": 7,
+        "protein": 13.3,
+        "sodium": 460,
+        "alcohol": 26.5
+      },
+      "isEstimate": false,
+      "coverage": 1,
+      "portions": 2,
+      "perPortion": {
+        "calories": 318,
+        "fat": 11.7,
+        "sat_fat": 1.7,
+        "mono_fat": 7.7,
+        "poly_fat": 1.9,
+        "carbs": 23.8,
+        "sugar": 3.8,
+        "fiber": 3.5,
+        "protein": 6.6,
+        "sodium": 230,
+        "alcohol": 13.3
+      },
+      "per100g": {
+        "calories": 172,
+        "fat": 6.3,
+        "sat_fat": 0.9,
+        "mono_fat": 4.1,
+        "poly_fat": 1,
+        "carbs": 12.8,
+        "sugar": 2,
+        "fiber": 1.9,
+        "protein": 3.6,
+        "sodium": 124,
+        "alcohol": 7.2
+      },
+      "basis": {
+        "mass": 370,
+        "massStatus": "precise"
+      }
+    }
+  },
+  "miseEnPlace": [
+    {
+      "section": 0,
+      "duration": 3,
+      "items": [
+        {
+          "kind": "gather",
+          "target": "ingredient",
+          "count": 3,
+          "duration": 3
+        }
+      ]
+    }
+  ],
+  "tasks": {
+    "tasks": [
+      {
+        "id": "s0.prep",
+        "kind": "prep",
+        "section": 0,
+        "duration": {
+          "nominal": 3
+        },
+        "items": [
+          {
+            "kind": "gather",
+            "target": "ingredient",
+            "count": 3,
+            "duration": 3
+          }
+        ],
+        "after": []
+      },
+      {
+        "id": "s0.0",
+        "kind": "step",
+        "section": 0,
+        "step": 0,
+        "duration": {
+          "nominal": 2
+        },
+        "after": []
+      }
+    ],
+    "sections": [
+      {
+        "day": 0
+      }
+    ]
+  },
+  "schedule": {
+    "miseEnPlace": "perSection",
+    "rests": "shortest",
+    "totalTime": 5,
+    "activeTime": 2,
+    "preparationTime": 3,
+    "idleTime": 0,
+    "blocks": [
+      {
+        "kind": "prep",
+        "task": "s0.prep",
+        "section": 0,
+        "start": 0,
+        "end": 3
+      },
+      {
+        "kind": "step",
+        "task": "s0.0",
+        "section": 0,
+        "step": 0,
+        "start": 3,
+        "end": 5
+      }
+    ],
+    "days": [
+      {
+        "day": 0,
+        "start": 0,
+        "end": 5,
+        "sections": [
+          0
+        ]
+      }
+    ]
+  }
+}

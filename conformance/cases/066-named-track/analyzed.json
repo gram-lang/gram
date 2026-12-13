@@ -1,0 +1,356 @@
+{
+  "title": "Named Track",
+  "slug": "named-track",
+  "meta": {
+    "title": "Named Track"
+  },
+  "registry": {
+    "ingredients": {
+      "bread": {
+        "id": "bread",
+        "name": "bread"
+      },
+      "peppers": {
+        "id": "peppers",
+        "name": "peppers"
+      }
+    },
+    "cookware": {}
+  },
+  "shopping_list": [
+    {
+      "id": "bread",
+      "name": "bread",
+      "_usageIds": [
+        "1"
+      ],
+      "usageIds": [
+        "1"
+      ],
+      "qty": 1
+    },
+    {
+      "id": "peppers",
+      "name": "peppers",
+      "_usageIds": [
+        "2"
+      ],
+      "usageIds": [
+        "2"
+      ],
+      "qty": 3
+    }
+  ],
+  "cookware": [],
+  "sections": [
+    {
+      "title": "Bake",
+      "ingredients": [
+        {
+          "id": "bread",
+          "_usageId": "1",
+          "usageId": "1",
+          "qty": 1
+        },
+        {
+          "id": "peppers",
+          "_usageId": "2",
+          "usageId": "2",
+          "qty": 3
+        }
+      ],
+      "cookware": [],
+      "steps": [
+        {
+          "type": "step",
+          "content": [
+            "Bake the ",
+            {
+              "id": "bread",
+              "_usageId": "1",
+              "usageId": "1",
+              "qty": 1
+            },
+            {
+              "type": "timer",
+              "name": "oven",
+              "isPassive": true,
+              "raw": "40 min",
+              "quantity": {
+                "type": "single",
+                "value": 40,
+                "text": "40"
+              },
+              "unit": "min",
+              "minutes": 40
+            },
+            "."
+          ],
+          "timings": {
+            "start": 0,
+            "end": 0,
+            "activeDuration": 0
+          },
+          "backgroundTasks": [
+            {
+              "name": "oven",
+              "duration": 40,
+              "startOffset": 0
+            }
+          ]
+        },
+        {
+          "type": "step",
+          "content": [
+            "Roast the ",
+            {
+              "id": "peppers",
+              "_usageId": "2",
+              "usageId": "2",
+              "qty": 3
+            },
+            {
+              "type": "timer",
+              "name": "oven",
+              "isPassive": true,
+              "raw": "20 min",
+              "quantity": {
+                "type": "single",
+                "value": 20,
+                "text": "20"
+              },
+              "unit": "min",
+              "minutes": 20
+            },
+            "."
+          ],
+          "timings": {
+            "start": 40,
+            "end": 40,
+            "activeDuration": 0
+          },
+          "backgroundTasks": [
+            {
+              "name": "oven",
+              "duration": 20,
+              "startOffset": 0
+            }
+          ]
+        }
+      ],
+      "metrics": {
+        "totalMass": 0,
+        "massStatus": "incomplete",
+        "missingMassIngredients": [
+          "bread",
+          "peppers"
+        ]
+      }
+    }
+  ],
+  "warnings": [
+    {
+      "code": "UNKNOWN_MASS",
+      "message": "Cannot calculate mass for \"bread\" — omitted from nutritional totals."
+    },
+    {
+      "code": "UNKNOWN_MASS",
+      "message": "Cannot calculate mass for \"peppers\" — omitted from nutritional totals."
+    }
+  ],
+  "metrics": {
+    "totalTime": 62,
+    "totalBreakdown": [
+      {
+        "label": "timer_named:oven",
+        "duration": 60
+      }
+    ],
+    "idleTime": 60,
+    "activeTime": 0,
+    "preparationTime": 2,
+    "prepBreakdown": [
+      {
+        "label": "ingredients_overhead",
+        "duration": 2
+      }
+    ],
+    "totalMass": 0,
+    "massStatus": "incomplete",
+    "missingMassIngredients": [
+      "bread",
+      "peppers"
+    ],
+    "nutrition": {
+      "total": {
+        "calories": 0,
+        "fat": 0,
+        "carbs": 0,
+        "protein": 0
+      },
+      "isEstimate": false,
+      "coverage": 0,
+      "warnings": [
+        {
+          "code": "UNKNOWN_MASS",
+          "message": "Cannot calculate mass for \"bread\" — omitted from nutritional totals."
+        },
+        {
+          "code": "UNKNOWN_MASS",
+          "message": "Cannot calculate mass for \"peppers\" — omitted from nutritional totals."
+        }
+      ]
+    }
+  },
+  "miseEnPlace": [
+    {
+      "section": 0,
+      "duration": 2,
+      "items": [
+        {
+          "kind": "gather",
+          "target": "ingredient",
+          "count": 2,
+          "duration": 2
+        }
+      ]
+    }
+  ],
+  "tasks": {
+    "tasks": [
+      {
+        "id": "s0.prep",
+        "kind": "prep",
+        "section": 0,
+        "duration": {
+          "nominal": 2
+        },
+        "items": [
+          {
+            "kind": "gather",
+            "target": "ingredient",
+            "count": 2,
+            "duration": 2
+          }
+        ],
+        "after": []
+      },
+      {
+        "id": "s0.0",
+        "kind": "step",
+        "section": 0,
+        "step": 0,
+        "duration": {
+          "nominal": 0
+        },
+        "after": []
+      },
+      {
+        "id": "s0.0.t0",
+        "kind": "passive",
+        "section": 0,
+        "step": 0,
+        "track": "oven",
+        "offset": 0,
+        "duration": {
+          "nominal": 40
+        },
+        "after": [
+          "s0.0"
+        ]
+      },
+      {
+        "id": "s0.1",
+        "kind": "step",
+        "section": 0,
+        "step": 1,
+        "duration": {
+          "nominal": 0
+        },
+        "after": [
+          "s0.0"
+        ]
+      },
+      {
+        "id": "s0.1.t0",
+        "kind": "passive",
+        "section": 0,
+        "step": 1,
+        "track": "oven",
+        "offset": 0,
+        "duration": {
+          "nominal": 20
+        },
+        "after": [
+          "s0.1"
+        ]
+      }
+    ],
+    "sections": [
+      {
+        "day": 0
+      }
+    ]
+  },
+  "schedule": {
+    "miseEnPlace": "perSection",
+    "rests": "shortest",
+    "totalTime": 62,
+    "activeTime": 0,
+    "preparationTime": 2,
+    "idleTime": 60,
+    "blocks": [
+      {
+        "kind": "prep",
+        "task": "s0.prep",
+        "section": 0,
+        "start": 0,
+        "end": 2
+      },
+      {
+        "kind": "step",
+        "task": "s0.0",
+        "section": 0,
+        "step": 0,
+        "start": 2,
+        "end": 2
+      },
+      {
+        "kind": "passive",
+        "task": "s0.0.t0",
+        "section": 0,
+        "step": 0,
+        "start": 2,
+        "end": 42,
+        "track": "oven"
+      },
+      {
+        "kind": "step",
+        "task": "s0.1",
+        "section": 0,
+        "step": 1,
+        "start": 42,
+        "end": 42
+      },
+      {
+        "kind": "passive",
+        "task": "s0.1.t0",
+        "section": 0,
+        "step": 1,
+        "start": 42,
+        "end": 62,
+        "track": "oven"
+      }
+    ],
+    "days": [
+      {
+        "day": 0,
+        "start": 0,
+        "end": 42,
+        "sections": [
+          0
+        ]
+      }
+    ]
+  }
+}
