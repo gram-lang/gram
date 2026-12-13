@@ -9,6 +9,19 @@
  * than set to `null`.
  */
 
+import type { Schedule2, Task2 } from "@gram-lang/scheduler/format2";
+
+// The planning types live in the scheduler, which `layout()` reads them with
+// and which cannot import kitchen (format 2 RFC 2.1): re-exported here.
+export type {
+	PrepItem2,
+	Schedule2,
+	ScheduleBlock2,
+	ScheduleDay2,
+	Task2,
+	TaskDuration2,
+} from "@gram-lang/scheduler/format2";
+
 /** How `analyze()` weighed a mention or a shopping entry. */
 export type ConversionMethod2 =
 	| "physical"
@@ -344,98 +357,6 @@ export interface CookwareItem2 {
 export type CookwareEntry2 =
 	| CookwareItem2
 	| { kind: "alternative"; options: CookwareItem2[] };
-
-export interface TaskDuration2 {
-	/** Whole seconds. */
-	nominal: number;
-	min?: number;
-	max?: number;
-	/** The implicit default of 2 min (#406). */
-	implicit?: true;
-}
-
-export type PrepItem2 =
-	| {
-			kind: "gather";
-			target: "ingredient" | "cookware";
-			count: number;
-			/** Whole seconds. */
-			duration: number;
-			intermediates?: number;
-	  }
-	| {
-			kind: "prepare";
-			target: "ingredient" | "cookware";
-			ref: string;
-			/** Whole seconds. */
-			duration: number;
-			intermediate?: true;
-	  };
-
-export type Task2 =
-	| {
-			kind: "prep";
-			id: string;
-			section: number;
-			/** The intermediate prepared (absent for the section's raw part). */
-			intermediate?: string;
-			duration: TaskDuration2;
-			items: PrepItem2[];
-			after?: string[];
-	  }
-	| {
-			kind: "step";
-			id: string;
-			section: number;
-			/** Index in sections[section].steps (comments included). */
-			step: number;
-			duration: TaskDuration2;
-			produces?: string[];
-			consumes?: string[];
-			after?: string[];
-	  }
-	| {
-			kind: "passive";
-			id: string;
-			section: number;
-			step: number;
-			track?: string;
-			/** Seconds after the step starts (omitted when 0). */
-			offset?: number;
-			duration: TaskDuration2;
-			after?: string[];
-	  };
-
-export interface ScheduleBlock2 {
-	/** A Task2.id. */
-	task: string;
-	start: number;
-	end: number;
-	deferred?: true;
-	/** The items laid out here, when the mise en place was split or deferred. */
-	items?: PrepItem2[];
-}
-
-export interface ScheduleDay2 {
-	/** 0 = service day, -1 = the day before. */
-	day: number;
-	start: number;
-	end: number;
-	sections: number[];
-}
-
-export interface Schedule2 {
-	options: {
-		miseEnPlace: "perSection" | "upfront" | "perDay";
-		rests: "shortest" | "balanced" | "longest";
-	};
-	totalTime: number;
-	activeTime: number;
-	preparationTime: number;
-	idleTime: number;
-	blocks: ScheduleBlock2[];
-	days: ScheduleDay2[];
-}
 
 /** UTF-16 code unit offsets, end excluded. */
 export interface Location2 {
