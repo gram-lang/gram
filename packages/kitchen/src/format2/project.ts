@@ -26,7 +26,7 @@ import {
 	type ShoppingListItem,
 	type ShoppingTrace,
 } from "../shopping";
-import type { QuantityPart } from "../terms";
+import type { InvalidPart, QuantityPart } from "../terms";
 import type {
 	CompilationResult,
 	ProcessedSection,
@@ -53,6 +53,7 @@ import type {
 	AtomicAmount2,
 	CompositeChild2,
 	CompositeRef2,
+	CompoundPart2,
 	Compiled2,
 	CookwareEntry2,
 	CookwareItem2,
@@ -119,31 +120,62 @@ function atomic(
 	}
 }
 
+/** A refused number as written, with its unit (`1/0 g`): spacing normalized. */
+function writtenRefused(
+	number: string,
+	unit: string | null | undefined,
+): string {
+	return unit ? `${number} ${unit}` : number;
+}
+
 /**
  * The amount of a mention, or of a composite child's draw on its parent.
  * `qty` holding a pending percentage or ratio (an AST node) has no amount
- * yet: `analyze` adds it when it resolves the formula.
+ * yet: `analyze` adds it when it resolves the formula. A number Gram refused
+ * (`{1/0 g}`, format 1 `invalidNumber`) is kept as written, as text (RFC
+ * 4.4); a refused term of a sum goes back in its written place, and the sum
+ * then has no `total`.
  */
 function amountOf(holder: {
 	qty?: unknown;
 	quantity?: unknown;
 	unit?: string | null;
 	parts?: QuantityPart[];
+	invalidNumber?: string;
+	invalidParts?: InvalidPart[];
 }): Amount2 | undefined {
 	const qty = holder.qty ?? holder.quantity;
-	if (holder.parts && holder.parts.length > 0) {
+	if (holder.invalidNumber !== undefined)
+		return {
+			kind: "text",
+			text: writtenRefused(holder.invalidNumber, holder.unit),
+		};
+	const refused = holder.invalidParts ?? [];
+	if ((holder.parts && holder.parts.length > 0) || refused.length > 0) {
+		const valid: CompoundPart2[] = (holder.parts ?? []).map((part) => ({
+			amount: atomic(part.qty, part.unit),
+			...(part.minus ? { minus: true as const } : {}),
+		}));
+		const parts: CompoundPart2[] = [];
+		const count = valid.length + refused.length;
+		for (let at = 0, next = 0; at < count; at++) {
+			const r = refused.find((p) => p.at === at);
+			const part = r
+				? {
+						amount: {
+							kind: "text" as const,
+							text: writtenRefused(r.invalidNumber, r.unit),
+						},
+						...(r.minus ? { minus: true as const } : {}),
+					}
+				: valid[next++];
+			if (part) parts.push(part);
+		}
 		const total =
-			typeof qty === "number" || isQuantityValue(qty)
+			refused.length === 0 && (typeof qty === "number" || isQuantityValue(qty))
 				? atomic(qty, holder.unit)
 				: undefined;
-		return {
-			kind: "compound",
-			parts: holder.parts.map((part) => ({
-				amount: atomic(part.qty, part.unit),
-				...(part.minus ? { minus: true as const } : {}),
-			})),
-			...(total ? { total } : {}),
-		};
+		return { kind: "compound", parts, ...(total ? { total } : {}) };
 	}
 	if (typeof qty === "number" || isQuantityValue(qty))
 		return atomic(qty, holder.unit);
@@ -215,7 +247,13 @@ function compositeOf(usage: Usage, lookup: Lookup): CompositeRef2 | undefined {
 	const parent = lookup.ingredientIds.has(c.parent)
 		? c.parent
 		: slugify(c.parent);
-	const written = amountOf({ qty: c.quantity, unit: c.unit, parts: c.parts });
+	const written = amountOf({
+		qty: c.quantity,
+		unit: c.unit,
+		parts: c.parts,
+		invalidNumber: c.invalidNumber,
+		invalidParts: c.invalidParts,
+	});
 	const ref: CompositeRef2 = { parent };
 	if (written) ref.amount = written;
 	else {
@@ -328,6 +366,11 @@ function temperatureToken(t: ProcessedTemperature): TemperatureToken2 {
 	const token: TemperatureToken2 = { kind: "temperature" };
 	if (t.name) token.name = t.name;
 	if (t.quantity) token.amount = atomic(t.quantity, t.unit);
+	else if (t.invalidNumber !== undefined)
+		token.amount = {
+			kind: "text",
+			text: writtenRefused(t.invalidNumber, t.text),
+		};
 	else if (t.text) token.amount = { kind: "text", text: t.text };
 	if (t.celsiusRange)
 		token.celsius = {

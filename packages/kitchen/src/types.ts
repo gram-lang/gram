@@ -10,7 +10,7 @@ import type {
 } from "@gram-lang/parser";
 import type { Warning } from "./warnings";
 import type { ShoppingListItem, CompositeItem } from "./shopping";
-import type { QuantityPart } from "./terms";
+import type { InvalidPart, QuantityPart } from "./terms";
 
 /**
  * A ratio as written (`1 / 100 g @&flour`, `~{15 min / 500 g @&roast}`),
@@ -91,6 +91,15 @@ export interface UsageComposite {
 	unit?: string;
 	/** The terms of a sum (`<@eggs{1 lb + 4 oz}`), like `Usage.parts`. Since 1.5.0. */
 	parts?: QuantityPart[];
+	/**
+	 * A number Gram refused, as written: a fraction over zero (`1/0`,
+	 * `1 1/0`, `1/0-2`). It has no value, so the amount reads as if no number
+	 * had been written (the compiler says so with INVALID_QUANTITY); kept so
+	 * a reader can show what the author wrote. Omitted otherwise. Since 1.8.0.
+	 */
+	invalidNumber?: string;
+	/** The refused terms of a sum, like `Usage.invalidParts`. Since 1.8.0. */
+	invalidParts?: InvalidPart[];
 	preparation?: string;
 }
 
@@ -183,6 +192,19 @@ export interface MentionFields {
 	 * single quantity. Since 1.5.0.
 	 */
 	parts?: QuantityPart[];
+	/**
+	 * A number Gram refused, as written: a fraction over zero (`1/0`,
+	 * `1 1/0`, `1/0-2`). It has no value, so the amount reads as if no number
+	 * had been written (the compiler says so with INVALID_QUANTITY); kept so
+	 * a reader can show what the author wrote. Omitted otherwise. Since 1.8.0.
+	 */
+	invalidNumber?: string;
+	/**
+	 * The terms of a sum whose number Gram refused, left out of `parts`,
+	 * each with its place among the terms written. Omitted otherwise.
+	 * Since 1.8.0.
+	 */
+	invalidParts?: InvalidPart[];
 	modifiers?: string[];
 	fixed?: boolean;
 	alias?: string | null;
@@ -314,6 +336,11 @@ export interface ProcessedTemperature {
 	type: "temperature";
 	name?: string;
 	text?: string;
+	/**
+	 * A number Gram refused, as written (`^{1/0-200 °C}` gives `1/0-200`,
+	 * `text` holding the rest). Omitted otherwise. Since 1.8.0.
+	 */
+	invalidNumber?: string;
 	quantity?: QuantityValueAST;
 	unit?: string;
 	/**

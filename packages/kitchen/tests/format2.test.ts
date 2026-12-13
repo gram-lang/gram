@@ -436,6 +436,56 @@ describe("format 2 projection: gather refs", () => {
 		});
 });
 
+describe("format 2 projection: a refused number is kept as written (RFC 4.4)", () => {
+	const amounts = (step: string) =>
+		toCompiled2(
+			compile(getAST(`## S\n\n${step}\n`)),
+		).sections[0]?.steps?.[0]?.content.flatMap((t) =>
+			typeof t === "string"
+				? []
+				: [
+						t.kind === "ingredient" && t.composite
+							? t.composite.amount
+							: "amount" in t
+								? t.amount
+								: undefined,
+					],
+		);
+
+	it("as text, with its unit, on every element", () => {
+		expect(amounts("Add @flour{1/0 g}.")).toEqual([
+			{ kind: "text", text: "1/0 g" },
+		]);
+		expect(amounts("Use #pan{1/0}.")).toEqual([{ kind: "text", text: "1/0" }]);
+		expect(amounts("Heat ^{1/0-200 °C}.")).toEqual([
+			{ kind: "text", text: "1/0-200 °C" },
+		]);
+		expect(amounts("Add @yolk{20 g}<@egg{1/0}.")).toEqual([
+			{ kind: "text", text: "1/0" },
+		]);
+	});
+
+	it("leaves a composite parent written with a refused number not implicit", () => {
+		const step = toCompiled2(
+			compile(getAST("## S\n\nAdd @yolk{20 g}<@egg{1/0}.\n")),
+		).sections[0]?.steps?.[0]?.content.find((t) => typeof t !== "string");
+		expect(step?.kind === "ingredient" && step.composite?.implicit).toBeFalsy();
+	});
+
+	it("puts a refused term of a sum back in its place, and drops the total", () => {
+		expect(amounts("Add @flour{1 cup + 1/0 tbsp - 1/0}.")).toEqual([
+			{
+				kind: "compound",
+				parts: [
+					{ amount: { kind: "single", value: 1, unit: "cup" } },
+					{ amount: { kind: "text", text: "1/0 tbsp" } },
+					{ amount: { kind: "text", text: "1/0" }, minus: true },
+				],
+			},
+		]);
+	});
+});
+
 describe("format 2 projection: shopping list amounts", () => {
 	it("a line from one mention keeps its fraction", () => {
 		const [entry] =

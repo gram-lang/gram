@@ -46,6 +46,20 @@ export interface QuantityPart {
 	minus?: true;
 }
 
+/**
+ * A term of a sum whose number Gram refused (`{1 cup + 1/0 tbsp}`), left
+ * out of `parts` (it has no value) but kept as written: `at` is its place
+ * among the terms written, counted from 0. Since 1.8.0.
+ */
+export interface InvalidPart {
+	at: number;
+	/** The number as written (`1/0`), like `QuantityAST.invalidNumber`. */
+	invalidNumber: string;
+	/** Absent when the term has no unit. */
+	unit?: string;
+	minus?: true;
+}
+
 /** A record that carries an amount the way the compiled recipe does. */
 export interface QuantityHolder {
 	qty?: Usage["qty"] | null;

@@ -102,7 +102,8 @@ export type AtomicAmount2 =
 	  };
 
 export interface CompoundPart2 {
-	amount: AtomicAmount2;
+	/** Text for a term whose number Gram refused (`1/0 tbsp`), as written. */
+	amount: AtomicAmount2 | { kind: "text"; text: string };
 	/** A term taken away (`{1 cup - 2 tbsp}`). */
 	minus?: true;
 }
@@ -113,7 +114,7 @@ export type Amount2 =
 	| {
 			kind: "compound";
 			parts: CompoundPart2[];
-			/** Present only when the terms add up in one family of units. */
+			/** Present only when the terms add up in one family of units (never with a text part). */
 			total?: AtomicAmount2;
 	  };
 

@@ -2828,7 +2828,7 @@ interface Warning {
 
 `compile()` returns them on `CompilationResult.warnings`; `analyze()` carries those through and may push additional ones onto the same array on `AnalyzedCompilationResult.warnings`. Never a bare string: `.message` is always present.
 
-Certain codes also attach structured `data` so tools and language-server quick fixes can act without parsing `.message`. Only `INVALID_QUANTITY` (`{ reason, suggestion? }`), `OZ_AFTER_VOLUME` (`{ suggestion }`), `SPACED_COMPOSITE` (`{ suggestion }`), `DEPRECATED_FRONTMATTER_KEY` (`{ key, suggestion, specifier? }`), `REFERENCE_TO_INGREDIENT` (`{ suggestion }`), `ALIAS_AFTER_BLANK` (`{ name, alias, suggestion }`), a timer's `INVALID_DURATION` (`{ suggestion }` when Gram can tell) and ingredient `INVALID_UNIT` (`{ reason, suggestion? }`) populate `data`.
+Certain codes also attach structured `data` so tools and language-server quick fixes can act without parsing `.message`. Only `INVALID_QUANTITY` (`{ reason, suggestion? }`), `OZ_AFTER_VOLUME` (`{ suggestion }`), `SPACED_COMPOSITE` (`{ suggestion }`), `DEPRECATED_FRONTMATTER_KEY` (`{ key, suggestion, specifier? }`), `INVALID_FRONTMATTER_VALUE` (`{ key, specifier? }`), `REFERENCE_TO_INGREDIENT` (`{ suggestion }`), `ALIAS_AFTER_BLANK` (`{ name, alias, suggestion }`), a timer's `INVALID_DURATION` (`{ suggestion }` when Gram can tell) and ingredient `INVALID_UNIT` (`{ reason, suggestion? }`) populate `data`.
 
 ## Severity & `--strict`
 
@@ -2961,7 +2961,7 @@ Emitted when a [sum of quantities](/docs/reference/syntax/ingredients/#sums-of-q
 | `nonPositiveTotal` | `{1 tbsp - 1 cup}` | Subtracted amount equals or exceeds what was added. |
 | `rangeAfterMinus` | `{1 cup - 1-2 tbsp}` | Put ranges on added terms, or write the total as a range. |
 | `minusAcrossFamilies` | `{1 cup - 20 g}` | Subtract only from the same unit family (volume from volume, weight from weight). |
-| `zeroDenominator` | `{1/0 cup}`, `{1/0% &dough}`, `#pan{1/0}`, `^{1/0 °C}` | Division by zero is ignored; write a valid fraction (`1/2`). |
+| `zeroDenominator` | `{1/0 cup}`, `{1/0% &dough}`, `#pan{1/0}`, `^{1/0 °C}` | Division by zero is ignored; write a valid fraction (`1/2`). The number stays in the compiled JSON as written (`invalidNumber`, `invalidParts` on a sum). |
 | `zeroRatioDenominator` | `{2 g / 0 g @&flour}`, `~{15 min / 0 g @&roast}` | A ratio per nothing is ignored; write the amount it is per (`/ 100 g`). |
 | `relativeNotSupported` | `@eggs{3}<@box{50% @&flour}`, `@eggs{1}<@box{1 / 100 g @&flour}` | Percentages and ratios are not supported on composite parents yet; specify the parent's quantity (`@eggs{3}<@box{1}`). |
 
@@ -2999,6 +2999,10 @@ A timer or section anchor uses numbers and units Gram recognizes, but in an ambi
 ### `DEPRECATED_FRONTMATTER_KEY`
 
 The frontmatter uses a deprecated key, removed in 2.0.0: `servings` (write `portions`), `yield` or `yields` (write `makes`). It is raised even when the key to write is also there (that one wins). The warning carries no `loc` (the AST keeps no position for the frontmatter's keys) but `data: { key, suggestion }`: the language server shows it struck through on the key and offers to rename it, or to remove its line when the key to write is already there. Raised by an imported module, `data.specifier` names it and the diagnostic stays on its `@use` line. **Fix**: rename the key as the message says. See [Deprecated features](/docs/how-to/deprecations/).
+
+### `INVALID_FRONTMATTER_VALUE`
+
+A key Gram knows is written with a value it cannot read: `portions: quatre` or `portions: 6 à 7` (a number such as `4`, or a range written with `-` such as `6-7`), a `densities` entry that is not `name:density`, or a text key written as a list (`title: [A, B]`). Gram does not guess: the value stays as written in `meta`. The warning carries no `loc` but `data: { key }`, and the language server shows it on the key. Raised by an imported module, `data.specifier` names it and the diagnostic stays on its `@use` line. **Fix**: write the value the message asks for.
 
 ### `SCOPE_CONFLICT`
 Two sections declare the same intermediate/global variable name (`->&name`). Variable names must be unique across the whole recipe, not just within a section. **Fix**: rename one of the two declarations.

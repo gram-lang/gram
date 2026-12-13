@@ -76,3 +76,46 @@ describe("a ratio per zero of its target (INVALID_QUANTITY, zeroRatioDenominator
 		expect(warning?.message).toEndWith("It is not counted in the total time.");
 	});
 });
+
+describe("a refused number is kept as written (invalidNumber, since 1.8.0)", () => {
+	const tokensOf = (step: string) =>
+		compile(getAST(`## S\n\n${step}\n`)).sections[0]?.steps[0]?.content.filter(
+			(t) => typeof t !== "string",
+		) ?? [];
+
+	it("on a mention, a cookware, a composite parent and a temperature", () => {
+		expect(tokensOf("Add @flour{1 1/0 cup}.")[0]).toMatchObject({
+			invalidNumber: "1 1/0",
+			unit: "cup",
+		});
+		expect(tokensOf("Use #pan{1/0}.")[0]).toMatchObject({
+			invalidNumber: "1/0",
+		});
+		expect(tokensOf("Add @yolk{20 g}<@egg{1/0}.")[0]).toMatchObject({
+			composite: { parent: "egg", invalidNumber: "1/0" },
+		});
+		expect(tokensOf("Heat ^{1/0-200 °C}.")[0]).toMatchObject({
+			invalidNumber: "1/0-200",
+			text: "°C",
+		});
+	});
+
+	it("on a sum, each refused term with its written place, out of parts", () => {
+		const [usage] = tokensOf("Add @flour{1 cup + 1/0 tbsp - 1/0}.");
+		// The unitless term refuses the sum as a whole: no total (1.5.0).
+		expect(usage).not.toHaveProperty("qty");
+		expect(usage).toMatchObject({
+			parts: [{ qty: 1, unit: "cup" }],
+			invalidParts: [
+				{ at: 1, invalidNumber: "1/0", unit: "tbsp" },
+				{ at: 2, invalidNumber: "1/0", minus: true },
+			],
+		});
+	});
+
+	it("by design: the amount still reads as if the number had not been written", () => {
+		const [usage] = tokensOf("Add @flour{1/0 cups}.");
+		expect(usage).not.toHaveProperty("qty");
+		expect(usage).toMatchObject({ unit: "cups", invalidNumber: "1/0" });
+	});
+});

@@ -67,6 +67,14 @@ const QUANTITY_ADDED_SINCE_1_3_0 = new Set(["parts"]);
 // name of `_usageId` / `_usageIds`, with the same value.
 const USAGE_ID_ADDED_SINCE_1_3_0 = new Set(["usageId", "usageIds"]);
 
+// Added after 1.3.0 on a mention, a composite parent and a temperature
+// (1.8): a number Gram refused (`{1/0 cups}`), as written. The amount reads
+// as before; listed so a refused number never moves a digest (026).
+const INVALID_NUMBER_ADDED_SINCE_1_3_0 = new Set([
+	"invalidNumber",
+	"invalidParts",
+]);
+
 // Added after 1.3.0 on a shopping entry (1.5): the bounds of a total with a
 // range in it, next to its middle in `qty`. Left out only next to a numeric
 // `qty`: a range quantity object (`{ type: "range", range }`) keeps its own.
@@ -84,6 +92,7 @@ function canonical(value: unknown): string {
 			.filter(([k]) => !(isTemperature && TEMPERATURE_ADDED_SINCE_1_3_0.has(k)))
 			.filter(([k]) => !QUANTITY_ADDED_SINCE_1_3_0.has(k))
 			.filter(([k]) => !USAGE_ID_ADDED_SINCE_1_3_0.has(k))
+			.filter(([k]) => !INVALID_NUMBER_ADDED_SINCE_1_3_0.has(k))
 			.filter(([k]) => !isShoppingRange(value, k))
 			.sort(([a], [b]) => (a < b ? -1 : 1))
 			.map(([k, v]) => `${JSON.stringify(k)}:${canonical(v)}`);

@@ -304,6 +304,17 @@
 					},
 					"description": "The terms of a sum (`{1 cup - 2 tbsp}`), as written, `qty` / `unit` being what they amount to (`14 tbsp`). A sum of several families (`{1 cup + 20 g}`) has no `qty` and keeps its text in `unit`; a sum Gram refused (`INVALID_QUANTITY`) has `parts` only. Absent for a single quantity. Since 1.5.0."
 				},
+				"invalidNumber": {
+					"type": "string",
+					"description": "A number Gram refused, as written: a fraction over zero (`1/0`, `1 1/0`, `1/0-2`). It has no value, so the amount reads as if no number had been written (the compiler says so with INVALID_QUANTITY); kept so a reader can show what the author wrote. Omitted otherwise. Since 1.8.0."
+				},
+				"invalidParts": {
+					"type": "array",
+					"items": {
+						"$ref": "#/$defs/InvalidPart"
+					},
+					"description": "The terms of a sum whose number Gram refused, left out of `parts`, each with its place among the terms written. Omitted otherwise. Since 1.8.0."
+				},
 				"modifiers": {
 					"type": "array",
 					"items": {
@@ -755,6 +766,32 @@
 			],
 			"description": "A numeric value as the compiled recipe stores it: a plain number, or the parser's single / fraction / range shape (structurally the parser's `QuantityValueAST`, redeclared here so this module stays free of it)."
 		},
+		"InvalidPart": {
+			"type": "object",
+			"properties": {
+				"at": {
+					"type": "number"
+				},
+				"invalidNumber": {
+					"type": "string",
+					"description": "The number as written (`1/0`), like `QuantityAST.invalidNumber`."
+				},
+				"unit": {
+					"type": "string",
+					"description": "Absent when the term has no unit."
+				},
+				"minus": {
+					"type": "boolean",
+					"const": true
+				}
+			},
+			"required": [
+				"at",
+				"invalidNumber"
+			],
+			"additionalProperties": false,
+			"description": "A term of a sum whose number Gram refused (`{1 cup + 1/0 tbsp}`), left out of `parts` (it has no value) but kept as written: `at` is its place among the terms written, counted from 0. Since 1.8.0."
+		},
 		"UsageComposite": {
 			"type": "object",
 			"properties": {
@@ -780,6 +817,17 @@
 						"$ref": "#/$defs/QuantityPart"
 					},
 					"description": "The terms of a sum (`<@eggs{1 lb + 4 oz}`), like `Usage.parts`. Since 1.5.0."
+				},
+				"invalidNumber": {
+					"type": "string",
+					"description": "A number Gram refused, as written: a fraction over zero (`1/0`, `1 1/0`, `1/0-2`). It has no value, so the amount reads as if no number had been written (the compiler says so with INVALID_QUANTITY); kept so a reader can show what the author wrote. Omitted otherwise. Since 1.8.0."
+				},
+				"invalidParts": {
+					"type": "array",
+					"items": {
+						"$ref": "#/$defs/InvalidPart"
+					},
+					"description": "The refused terms of a sum, like `Usage.invalidParts`. Since 1.8.0."
 				},
 				"preparation": {
 					"type": "string"
@@ -985,6 +1033,17 @@
 					},
 					"description": "The terms of a sum (`{1 cup - 2 tbsp}`), as written, `qty` / `unit` being what they amount to (`14 tbsp`). A sum of several families (`{1 cup + 20 g}`) has no `qty` and keeps its text in `unit`; a sum Gram refused (`INVALID_QUANTITY`) has `parts` only. Absent for a single quantity. Since 1.5.0."
 				},
+				"invalidNumber": {
+					"type": "string",
+					"description": "A number Gram refused, as written: a fraction over zero (`1/0`, `1 1/0`, `1/0-2`). It has no value, so the amount reads as if no number had been written (the compiler says so with INVALID_QUANTITY); kept so a reader can show what the author wrote. Omitted otherwise. Since 1.8.0."
+				},
+				"invalidParts": {
+					"type": "array",
+					"items": {
+						"$ref": "#/$defs/InvalidPart"
+					},
+					"description": "The terms of a sum whose number Gram refused, left out of `parts`, each with its place among the terms written. Omitted otherwise. Since 1.8.0."
+				},
 				"modifiers": {
 					"type": "array",
 					"items": {
@@ -1118,6 +1177,17 @@
 						"$ref": "#/$defs/QuantityPart"
 					},
 					"description": "The terms of a sum (`{1 cup - 2 tbsp}`), as written, `qty` / `unit` being what they amount to (`14 tbsp`). A sum of several families (`{1 cup + 20 g}`) has no `qty` and keeps its text in `unit`; a sum Gram refused (`INVALID_QUANTITY`) has `parts` only. Absent for a single quantity. Since 1.5.0."
+				},
+				"invalidNumber": {
+					"type": "string",
+					"description": "A number Gram refused, as written: a fraction over zero (`1/0`, `1 1/0`, `1/0-2`). It has no value, so the amount reads as if no number had been written (the compiler says so with INVALID_QUANTITY); kept so a reader can show what the author wrote. Omitted otherwise. Since 1.8.0."
+				},
+				"invalidParts": {
+					"type": "array",
+					"items": {
+						"$ref": "#/$defs/InvalidPart"
+					},
+					"description": "The terms of a sum whose number Gram refused, left out of `parts`, each with its place among the terms written. Omitted otherwise. Since 1.8.0."
 				},
 				"modifiers": {
 					"type": "array",
@@ -1257,6 +1327,17 @@
 						"$ref": "#/$defs/QuantityPart"
 					},
 					"description": "The terms of a sum (`{1 cup - 2 tbsp}`), as written, `qty` / `unit` being what they amount to (`14 tbsp`). A sum of several families (`{1 cup + 20 g}`) has no `qty` and keeps its text in `unit`; a sum Gram refused (`INVALID_QUANTITY`) has `parts` only. Absent for a single quantity. Since 1.5.0."
+				},
+				"invalidNumber": {
+					"type": "string",
+					"description": "A number Gram refused, as written: a fraction over zero (`1/0`, `1 1/0`, `1/0-2`). It has no value, so the amount reads as if no number had been written (the compiler says so with INVALID_QUANTITY); kept so a reader can show what the author wrote. Omitted otherwise. Since 1.8.0."
+				},
+				"invalidParts": {
+					"type": "array",
+					"items": {
+						"$ref": "#/$defs/InvalidPart"
+					},
+					"description": "The terms of a sum whose number Gram refused, left out of `parts`, each with its place among the terms written. Omitted otherwise. Since 1.8.0."
 				},
 				"modifiers": {
 					"type": "array",
@@ -1410,6 +1491,17 @@
 					},
 					"description": "The terms of a sum (`{1 cup - 2 tbsp}`), as written, `qty` / `unit` being what they amount to (`14 tbsp`). A sum of several families (`{1 cup + 20 g}`) has no `qty` and keeps its text in `unit`; a sum Gram refused (`INVALID_QUANTITY`) has `parts` only. Absent for a single quantity. Since 1.5.0."
 				},
+				"invalidNumber": {
+					"type": "string",
+					"description": "A number Gram refused, as written: a fraction over zero (`1/0`, `1 1/0`, `1/0-2`). It has no value, so the amount reads as if no number had been written (the compiler says so with INVALID_QUANTITY); kept so a reader can show what the author wrote. Omitted otherwise. Since 1.8.0."
+				},
+				"invalidParts": {
+					"type": "array",
+					"items": {
+						"$ref": "#/$defs/InvalidPart"
+					},
+					"description": "The terms of a sum whose number Gram refused, left out of `parts`, each with its place among the terms written. Omitted otherwise. Since 1.8.0."
+				},
 				"modifiers": {
 					"type": "array",
 					"items": {
@@ -1552,6 +1644,17 @@
 					},
 					"description": "The terms of a sum (`{1 cup - 2 tbsp}`), as written, `qty` / `unit` being what they amount to (`14 tbsp`). A sum of several families (`{1 cup + 20 g}`) has no `qty` and keeps its text in `unit`; a sum Gram refused (`INVALID_QUANTITY`) has `parts` only. Absent for a single quantity. Since 1.5.0."
 				},
+				"invalidNumber": {
+					"type": "string",
+					"description": "A number Gram refused, as written: a fraction over zero (`1/0`, `1 1/0`, `1/0-2`). It has no value, so the amount reads as if no number had been written (the compiler says so with INVALID_QUANTITY); kept so a reader can show what the author wrote. Omitted otherwise. Since 1.8.0."
+				},
+				"invalidParts": {
+					"type": "array",
+					"items": {
+						"$ref": "#/$defs/InvalidPart"
+					},
+					"description": "The terms of a sum whose number Gram refused, left out of `parts`, each with its place among the terms written. Omitted otherwise. Since 1.8.0."
+				},
 				"modifiers": {
 					"type": "array",
 					"items": {
@@ -1693,6 +1796,17 @@
 						"$ref": "#/$defs/QuantityPart"
 					},
 					"description": "The terms of a sum (`{1 cup - 2 tbsp}`), as written, `qty` / `unit` being what they amount to (`14 tbsp`). A sum of several families (`{1 cup + 20 g}`) has no `qty` and keeps its text in `unit`; a sum Gram refused (`INVALID_QUANTITY`) has `parts` only. Absent for a single quantity. Since 1.5.0."
+				},
+				"invalidNumber": {
+					"type": "string",
+					"description": "A number Gram refused, as written: a fraction over zero (`1/0`, `1 1/0`, `1/0-2`). It has no value, so the amount reads as if no number had been written (the compiler says so with INVALID_QUANTITY); kept so a reader can show what the author wrote. Omitted otherwise. Since 1.8.0."
+				},
+				"invalidParts": {
+					"type": "array",
+					"items": {
+						"$ref": "#/$defs/InvalidPart"
+					},
+					"description": "The terms of a sum whose number Gram refused, left out of `parts`, each with its place among the terms written. Omitted otherwise. Since 1.8.0."
 				},
 				"modifiers": {
 					"type": "array",
@@ -1840,6 +1954,17 @@
 						"$ref": "#/$defs/QuantityPart"
 					},
 					"description": "The terms of a sum (`{1 cup - 2 tbsp}`), as written, `qty` / `unit` being what they amount to (`14 tbsp`). A sum of several families (`{1 cup + 20 g}`) has no `qty` and keeps its text in `unit`; a sum Gram refused (`INVALID_QUANTITY`) has `parts` only. Absent for a single quantity. Since 1.5.0."
+				},
+				"invalidNumber": {
+					"type": "string",
+					"description": "A number Gram refused, as written: a fraction over zero (`1/0`, `1 1/0`, `1/0-2`). It has no value, so the amount reads as if no number had been written (the compiler says so with INVALID_QUANTITY); kept so a reader can show what the author wrote. Omitted otherwise. Since 1.8.0."
+				},
+				"invalidParts": {
+					"type": "array",
+					"items": {
+						"$ref": "#/$defs/InvalidPart"
+					},
+					"description": "The terms of a sum whose number Gram refused, left out of `parts`, each with its place among the terms written. Omitted otherwise. Since 1.8.0."
 				},
 				"modifiers": {
 					"type": "array",
@@ -2029,6 +2154,10 @@
 				},
 				"text": {
 					"type": "string"
+				},
+				"invalidNumber": {
+					"type": "string",
+					"description": "A number Gram refused, as written (`^{1/0-200 °C}` gives `1/0-200`, `text` holding the rest). Omitted otherwise. Since 1.8.0."
 				},
 				"quantity": {
 					"$ref": "#/$defs/QuantityValueAST"
@@ -2289,6 +2418,17 @@
 									"$ref": "#/$defs/QuantityPart"
 								},
 								"description": "The terms of a sum (`{1 cup - 2 tbsp}`), as written, `qty` / `unit` being what they amount to (`14 tbsp`). A sum of several families (`{1 cup + 20 g}`) has no `qty` and keeps its text in `unit`; a sum Gram refused (`INVALID_QUANTITY`) has `parts` only. Absent for a single quantity. Since 1.5.0."
+							},
+							"invalidNumber": {
+								"type": "string",
+								"description": "A number Gram refused, as written: a fraction over zero (`1/0`, `1 1/0`, `1/0-2`). It has no value, so the amount reads as if no number had been written (the compiler says so with INVALID_QUANTITY); kept so a reader can show what the author wrote. Omitted otherwise. Since 1.8.0."
+							},
+							"invalidParts": {
+								"type": "array",
+								"items": {
+									"$ref": "#/$defs/InvalidPart"
+								},
+								"description": "The terms of a sum whose number Gram refused, left out of `parts`, each with its place among the terms written. Omitted otherwise. Since 1.8.0."
 							},
 							"modifiers": {
 								"type": "array",

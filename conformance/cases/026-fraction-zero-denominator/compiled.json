@@ -38,6 +38,7 @@
           "id": "flour",
           "_usageId": "1",
           "usageId": "1",
+          "invalidNumber": "1/0",
           "unit": "cups"
         }
       ],
@@ -51,6 +52,7 @@
               "id": "flour",
               "_usageId": "1",
               "usageId": "1",
+              "invalidNumber": "1/0",
               "unit": "cups"
             },
             "."

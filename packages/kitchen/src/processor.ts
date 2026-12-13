@@ -5,6 +5,7 @@ import { withNamePunctuation } from "./name-punctuation";
 import {
 	minifyQuantity,
 	createCleanUsage,
+	keepInvalidNumbers,
 	isDurationTooLong,
 	maxDurationIn,
 	quantityToMinutes,
@@ -949,6 +950,7 @@ function processReference(
 	const usageId = nextUsageId(ctx.usageCounter);
 	obj._usageId = usageId; // @remove-in: 2.0.0 [json-internal-usage-ids]
 	obj.usageId = usageId;
+	keepInvalidNumbers(obj, item.quantity);
 
 	if (item.quantity) {
 		if (item.quantity.type === ASTNodeType.Quantity) {
@@ -1279,6 +1281,7 @@ function processTemperature(
 ): ProcessedBlockResult {
 	const obj: ProcessedTemperature = { type: "temperature" };
 	if (item.name) obj.name = item.name;
+	if (item.invalidNumber) obj.invalidNumber = item.invalidNumber;
 	if (item.text) {
 		obj.text = item.text;
 	} else {
