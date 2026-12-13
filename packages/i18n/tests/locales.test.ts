@@ -91,3 +91,34 @@ describe("getDictionary with Object.prototype keys (#464)", () => {
 		expect(getDictionary(lang)).toBe(getDictionary("en"));
 	});
 });
+
+/** Every string of a dictionary, by its path ("renderer.serving.label"). */
+function strings(value: unknown, path = ""): Map<string, string> {
+	const out = new Map<string, string>();
+	if (typeof value === "string") out.set(path, value);
+	else if (value && typeof value === "object")
+		for (const [key, child] of Object.entries(value))
+			for (const [p, s] of strings(child, path ? `${path}.${key}` : key))
+				out.set(p, s);
+	return out;
+}
+
+/** The `{name}` placeholders `fillTemplate` fills in a string, sorted. */
+const placeholders = (text: string) =>
+	[...new Set(text.match(/\{\w+\}/g) ?? [])].sort().join(" ");
+
+describe("the dictionaries", () => {
+	it("give every string the same placeholders in French as in English", () => {
+		const french = strings(fr);
+		const mismatches = [...strings(en)].flatMap(([path, english]) => {
+			const translated = french.get(path);
+			if (translated === undefined) return [];
+			const expected = placeholders(english);
+			const actual = placeholders(translated);
+			return expected === actual
+				? []
+				: [`${path}: en has "${expected}", fr has "${actual}"`];
+		});
+		expect(mismatches).toEqual([]);
+	});
+});
