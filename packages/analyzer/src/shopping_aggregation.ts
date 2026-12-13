@@ -3,6 +3,7 @@ import type {
 	AnalyzedShoppingListItem,
 	IngredientData,
 } from "./types";
+import { combinedMethod } from "./combined_method";
 import { resolveCanonicalId } from "./ingredient_db";
 import { roundQuantity, slugify } from "@gram-lang/kitchen";
 import { usageIdsOfItem } from "./usage_id";
@@ -151,6 +152,12 @@ export function aggregateShoppingList(
 				unit: "g",
 				normalizedMass: roundQuantity(totalMass),
 				isEstimate: items.some((i) => i.isEstimate),
+				// Every entry has a mass, so each was weighed: the merge reports
+				// their method as any other entry adding up mentions does.
+				conversionMethod: combinedMethod(
+					items.map((i) => i.conversionMethod),
+					items.some((i) => i.isEstimate),
+				),
 			};
 			if (Math.abs(totalPurchasing - totalMass) > 0.001) {
 				merged.purchasingMass = roundQuantity(totalPurchasing);
