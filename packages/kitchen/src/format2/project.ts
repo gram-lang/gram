@@ -5,13 +5,22 @@
  * no `cleanObject`.
  *
  * Skeleton (1.8, step 4): root, meta, registry, sections and their tokens,
- * warnings. Shopping list, cookware, tasks and schedule come next.
+ * shopping list, cookware, warnings. Tasks and schedule come next.
  */
 import type { QuantityValueAST } from "@gram-lang/parser";
+import type { TermsTotal } from "@gram-lang/i18n/units";
+import { recipeCookwareGroups } from "../core";
+import {
+	type CompositeItem,
+	generateShoppingList,
+	type ShoppingListItem,
+	type ShoppingTrace,
+} from "../shopping";
 import type { QuantityPart } from "../terms";
 import type {
 	CompilationResult,
 	ProcessedSection,
+	Registry,
 	ProcessedStepItem,
 	ProcessedTemperature,
 	ProcessedTimer,
@@ -27,8 +36,11 @@ import type { Warning } from "../warnings";
 import type {
 	Amount2,
 	AtomicAmount2,
+	CompositeChild2,
 	CompositeRef2,
 	Compiled2,
+	CookwareEntry2,
+	CookwareItem2,
 	CookwareToken2,
 	Count2,
 	Formula2,
@@ -39,6 +51,9 @@ import type {
 	Registry2,
 	RetroPlanning2,
 	Section2,
+	ShoppingComposite2,
+	ShoppingEntry2,
+	ShoppingItem2,
 	StepContent2,
 	StepItem2,
 	StepToken2,
@@ -457,6 +472,181 @@ function registryOf(registry: CompilationResult["registry"]): Registry2 {
 	return out;
 }
 
+// --- Shopping list and cookware ------------------------------------------
+
+/**
+ * The shopping list computed again from the compiled sections, with what
+ * format 1 never wrote (`ShoppingTrace`): the same pure computation as
+ * `compile` (and `applyScale`), on a copy, since it marks the mentions of a
+ * cycle. Internal: the tests check it gives back `shopping_list`.
+ */
+export function shoppingWithTrace(result: CompilationResult): {
+	list: ReturnType<typeof generateShoppingList>;
+	trace: ShoppingTrace;
+} {
+	const registry: Registry = {
+		ingredients: new Map(Object.entries(result.registry.ingredients)),
+		cookware: new Map(Object.entries(result.registry.cookware)),
+		warnings: [],
+	};
+	const trace: ShoppingTrace = {
+		unaggregated: new Map(),
+		composites: new Map(),
+	};
+	const list = generateShoppingList(
+		structuredClone(result.sections),
+		registry,
+		undefined,
+		trace,
+	);
+	return { list, trace };
+}
+
+function totalAmount(
+	total: TermsTotal | null | undefined,
+): AtomicAmount2 | undefined {
+	if (!total) return undefined;
+	return atomic(total.qty, total.unit);
+}
+
+function flags<T extends object>(
+	target: T,
+	modifiers: readonly string[] | undefined,
+	keys: readonly ("optional" | "hidden")[],
+): T {
+	for (const key of keys)
+		if (modifiers?.includes(key))
+			(target as Record<string, unknown>)[key] = true;
+	return target;
+}
+
+function shoppingItem(
+	item: ShoppingListItem,
+	trace: ShoppingTrace,
+): ShoppingItem2 {
+	const out: ShoppingItem2 = {
+		kind: "item",
+		ref: item.id,
+		usageIds: item.usageIds ?? [],
+	};
+	const total: AtomicAmount2 | undefined = item.range
+		? {
+				kind: "range",
+				min: item.range.min,
+				max: item.range.max,
+				...(item.unit ? { unit: item.unit } : {}),
+			}
+		: item.qty !== undefined
+			? atomic(item.qty, item.unit)
+			: undefined;
+	if (item.parts && item.parts.length > 0) {
+		const compound = amountOf({ parts: item.parts });
+		if (compound?.kind === "compound") {
+			if (total) compound.total = total;
+			out.amount = compound;
+		}
+	} else if (total) out.amount = total;
+	const unaggregated = trace.unaggregated.get(item);
+	if (unaggregated) out.unaggregated = unaggregated;
+	flags(out, item.modifiers, ["optional", "hidden"]);
+	if (item.fixed) out.fixed = true;
+	return out;
+}
+
+function shoppingComposite(
+	item: CompositeItem,
+	trace: ShoppingTrace,
+): ShoppingComposite2 {
+	const lines = trace.composites.get(item) ?? [];
+	const out: ShoppingComposite2 = {
+		kind: "composite",
+		ref: item.id,
+		amount: atomic(item.qty, item.unit),
+		children: [],
+	};
+	item.usage.forEach((usage, i) => {
+		const line = lines[i];
+		const amount = amountOf(usage);
+		if (line?.direct) {
+			if (amount) out.direct = { amount, usageIds: line.usageIds };
+			return;
+		}
+		const child: CompositeChild2 = {
+			ref: usage.id as string,
+			usageIds: line?.usageIds ?? [],
+			parentAmount: totalAmount(line?.draw) ?? { kind: "single", value: 1 },
+		};
+		if (amount) child.amount = amount;
+		if (line?.implicit) child.implicit = true;
+		// Key order of the RFC: amount before parentAmount.
+		const { ref, usageIds, amount: a, parentAmount, implicit } = child;
+		out.children.push({
+			ref,
+			usageIds,
+			...(a ? { amount: a } : {}),
+			parentAmount,
+			...(implicit ? { implicit } : {}),
+		});
+	});
+	// Key order of the RFC: direct before children.
+	const { kind, ref, amount, direct, children } = out;
+	return { kind, ref, amount, ...(direct ? { direct } : {}), children };
+}
+
+function shoppingListOf(result: CompilationResult): ShoppingEntry2[] {
+	const { list, trace } = shoppingWithTrace(result);
+	return list.map((entry): ShoppingEntry2 => {
+		if (entry.type === "composite")
+			return shoppingComposite(entry as CompositeItem, trace);
+		if (entry.type === "alternative")
+			return {
+				kind: "alternative",
+				options: ((entry as Usage).options ?? []).map((o) => {
+					const option = o as Usage;
+					const out: ShoppingItem2 = {
+						kind: "item",
+						ref: option.id,
+						usageIds: [usageIdOf(option) ?? ""],
+					};
+					const amount = amountOf(option);
+					if (amount) out.amount = amount;
+					flags(out, option.modifiers, ["optional", "hidden"]);
+					if (option.fixed && typeof option.qty !== "string") out.fixed = true;
+					return out;
+				}),
+			};
+		return shoppingItem(entry as ShoppingListItem, trace);
+	});
+}
+
+function cookwareItem(entry: Usage, mentions: readonly Usage[]): CookwareItem2 {
+	const out: CookwareItem2 = {
+		kind: "item",
+		ref: entry.id,
+		usageIds: mentions.map((m) => usageIdOf(m) ?? ""),
+	};
+	const amount = amountOf(entry);
+	if (amount) out.amount = amount;
+	flags(out, entry.modifiers, ["optional"]);
+	if (entry.fixed === false) out.scalable = true;
+	return out;
+}
+
+function cookwareListOf(result: CompilationResult): CookwareEntry2[] {
+	return recipeCookwareGroups(result.sections).map(({ entry, mentions }) => {
+		if (entry.type !== "alternative") return cookwareItem(entry, mentions);
+		return {
+			kind: "alternative",
+			options: (entry.options ?? []).map((o, i) =>
+				cookwareItem(
+					o as Usage,
+					mentions.map((m) => (m.options?.[i] ?? m) as Usage),
+				),
+			),
+		};
+	});
+}
+
 // --- Warnings --------------------------------------------------------------
 
 function warningOf(w: Warning, lookup: Lookup): Warning2 {
@@ -520,6 +710,10 @@ export function toCompiled2(result: CompilationResult): Compiled2 {
 		registry: registryOf(result.registry),
 		sections: result.sections.map((s) => sectionOf(s, lookup)),
 	};
+	const shoppingList = shoppingListOf(result);
+	if (shoppingList.length > 0) out.shoppingList = shoppingList;
+	const cookware = cookwareListOf(result);
+	if (cookware.length > 0) out.cookware = cookware;
 	if (result.warnings.length > 0)
 		out.warnings = result.warnings.map((w) => warningOf(w, lookup));
 	return out;

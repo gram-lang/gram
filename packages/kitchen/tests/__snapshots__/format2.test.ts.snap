@@ -2,6 +2,24 @@
 
 exports[`format 2 projection: three cases in full Neapolitan pizza (percentages, tracks, retro-planning) 1`] = `
 {
+  "cookware": [
+    {
+      "kind": "item",
+      "ref": "mixing-bowl",
+      "scalable": true,
+      "usageIds": [
+        "5",
+      ],
+    },
+    {
+      "kind": "item",
+      "ref": "pizza-oven",
+      "scalable": true,
+      "usageIds": [
+        "7",
+      ],
+    },
+  ],
   "format": 2,
   "meta": {
     "category": "Main Dish",
@@ -364,6 +382,107 @@ exports[`format 2 projection: three cases in full Neapolitan pizza (percentages,
       "title": "Bake",
     },
   ],
+  "shoppingList": [
+    {
+      "amount": {
+        "kind": "single",
+        "unit": "g",
+        "value": 170,
+      },
+      "kind": "item",
+      "ref": "00-flour",
+      "usageIds": [
+        "1",
+      ],
+    },
+    {
+      "kind": "item",
+      "ref": "water",
+      "unaggregated": [
+        {
+          "reason": "unresolved",
+          "usageId": "2",
+        },
+      ],
+      "usageIds": [
+        "2",
+      ],
+    },
+    {
+      "kind": "item",
+      "ref": "salt",
+      "unaggregated": [
+        {
+          "reason": "unresolved",
+          "usageId": "3",
+        },
+      ],
+      "usageIds": [
+        "3",
+      ],
+    },
+    {
+      "kind": "item",
+      "ref": "fresh-yeast",
+      "unaggregated": [
+        {
+          "reason": "unresolved",
+          "usageId": "4",
+        },
+      ],
+      "usageIds": [
+        "4",
+      ],
+    },
+    {
+      "amount": {
+        "kind": "single",
+        "unit": "g",
+        "value": 80,
+      },
+      "kind": "item",
+      "ref": "crushed-tomatoes",
+      "usageIds": [
+        "8",
+      ],
+    },
+    {
+      "amount": {
+        "kind": "single",
+        "unit": "g",
+        "value": 85,
+      },
+      "kind": "item",
+      "ref": "mozzarella",
+      "usageIds": [
+        "9",
+      ],
+    },
+    {
+      "amount": {
+        "kind": "single",
+        "unit": "g",
+        "value": 4,
+      },
+      "kind": "item",
+      "ref": "fresh-basil",
+      "usageIds": [
+        "10",
+      ],
+    },
+    {
+      "amount": {
+        "kind": "single",
+        "unit": "tsp",
+        "value": 2,
+      },
+      "kind": "item",
+      "ref": "olive-oil",
+      "usageIds": [
+        "11",
+      ],
+    },
+  ],
   "slug": "neapolitan-pizza",
   "stage": "compiled",
 }
@@ -652,6 +771,115 @@ exports[`format 2 projection: three cases in full 051-ratio-with-unit 1`] = `
       "title": "Roast",
     },
   ],
+  "shoppingList": [
+    {
+      "amount": {
+        "kind": "single",
+        "unit": "g",
+        "value": 500,
+      },
+      "kind": "item",
+      "ref": "flour",
+      "usageIds": [
+        "1",
+      ],
+    },
+    {
+      "amount": {
+        "kind": "single",
+        "value": 5,
+      },
+      "kind": "item",
+      "ref": "eggs",
+      "usageIds": [
+        "2",
+      ],
+    },
+    {
+      "amount": {
+        "kind": "single",
+        "unit": "clove",
+        "value": 3,
+      },
+      "kind": "item",
+      "ref": "garlic",
+      "usageIds": [
+        "3",
+      ],
+    },
+    {
+      "amount": {
+        "kind": "single",
+        "unit": "tsp",
+        "value": 1.5,
+      },
+      "kind": "item",
+      "ref": "parsley",
+      "usageIds": [
+        "4",
+      ],
+    },
+    {
+      "amount": {
+        "kind": "single",
+        "unit": "g",
+        "value": 500,
+      },
+      "kind": "item",
+      "ref": "water",
+      "usageIds": [
+        "5",
+      ],
+    },
+    {
+      "kind": "item",
+      "ref": "salt",
+      "unaggregated": [
+        {
+          "reason": "unresolved",
+          "usageId": "6",
+        },
+      ],
+      "usageIds": [
+        "6",
+      ],
+    },
+    {
+      "amount": {
+        "kind": "single",
+        "unit": "kg",
+        "value": 1.2,
+      },
+      "kind": "item",
+      "ref": "roast",
+      "usageIds": [
+        "7",
+      ],
+    },
+    {
+      "amount": {
+        "kind": "single",
+        "unit": "kg",
+        "value": 2,
+      },
+      "kind": "item",
+      "ref": "shoulder",
+      "usageIds": [
+        "8",
+      ],
+    },
+    {
+      "amount": {
+        "kind": "single",
+        "value": 4,
+      },
+      "kind": "item",
+      "ref": "cutlet",
+      "usageIds": [
+        "9",
+      ],
+    },
+  ],
   "stage": "compiled",
 }
 `;
@@ -858,6 +1086,165 @@ exports[`format 2 projection: three cases in full 044-quantity-compound 1`] = `
         },
       ],
       "title": "Batter",
+    },
+  ],
+  "shoppingList": [
+    {
+      "amount": {
+        "kind": "compound",
+        "parts": [
+          {
+            "amount": {
+              "kind": "single",
+              "unit": "cup",
+              "value": 1,
+            },
+          },
+          {
+            "amount": {
+              "kind": "single",
+              "unit": "tbsp",
+              "value": 1,
+            },
+          },
+        ],
+        "total": {
+          "kind": "single",
+          "unit": "tbsp",
+          "value": 17,
+        },
+      },
+      "kind": "item",
+      "ref": "flour",
+      "usageIds": [
+        "1",
+      ],
+    },
+    {
+      "amount": {
+        "kind": "compound",
+        "parts": [
+          {
+            "amount": {
+              "kind": "single",
+              "unit": "cup",
+              "value": 1,
+            },
+          },
+          {
+            "amount": {
+              "kind": "single",
+              "unit": "tbsp",
+              "value": 2,
+            },
+            "minus": true,
+          },
+        ],
+        "total": {
+          "kind": "single",
+          "unit": "tbsp",
+          "value": 14,
+        },
+      },
+      "kind": "item",
+      "ref": "sugar",
+      "usageIds": [
+        "2",
+      ],
+    },
+    {
+      "amount": {
+        "kind": "compound",
+        "parts": [
+          {
+            "amount": {
+              "kind": "single",
+              "unit": "cup",
+              "value": 1,
+            },
+          },
+          {
+            "amount": {
+              "kind": "range",
+              "max": 2,
+              "min": 1,
+              "unit": "tbsp",
+            },
+          },
+        ],
+        "total": {
+          "kind": "range",
+          "max": 18,
+          "min": 17,
+          "unit": "tbsp",
+        },
+      },
+      "kind": "item",
+      "ref": "milk",
+      "usageIds": [
+        "3",
+      ],
+    },
+    {
+      "amount": {
+        "kind": "compound",
+        "parts": [
+          {
+            "amount": {
+              "den": 2,
+              "kind": "fraction",
+              "num": 5,
+              "unit": "tbsp",
+              "value": 2.5,
+            },
+          },
+          {
+            "amount": {
+              "den": 2,
+              "kind": "fraction",
+              "num": 1,
+              "unit": "tsp",
+              "value": 0.5,
+            },
+          },
+        ],
+        "total": {
+          "kind": "single",
+          "unit": "tsp",
+          "value": 8,
+        },
+      },
+      "kind": "item",
+      "ref": "butter",
+      "usageIds": [
+        "4",
+      ],
+    },
+    {
+      "amount": {
+        "kind": "single",
+        "unit": "g",
+        "value": 1.5,
+      },
+      "fixed": true,
+      "kind": "item",
+      "ref": "salt",
+      "usageIds": [
+        "5",
+      ],
+    },
+    {
+      "amount": {
+        "kind": "single",
+        "unit": "pinch",
+        "value": 1,
+      },
+      "fixed": true,
+      "kind": "item",
+      "ref": "salt",
+      "usageIds": [
+        "5",
+      ],
     },
   ],
   "slug": "quantity-compound",

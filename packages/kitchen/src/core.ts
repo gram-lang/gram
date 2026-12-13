@@ -169,6 +169,17 @@ function keepOneBakersReference(
  * own `cookware` keeps one entry per mention, like its `ingredients`.
  */
 function recipeCookware(sections: ProcessedSection[]): Usage[] {
+	return recipeCookwareGroups(sections).map(({ entry }) => entry);
+}
+
+/**
+ * The entries of the recipe's cookware list, each with every mention it
+ * merges (`recipeCookware`): the format 2 projection lists them all
+ * (`usageIds`). Internal: not exported from the package.
+ */
+export function recipeCookwareGroups(
+	sections: ProcessedSection[],
+): { entry: Usage; mentions: Usage[] }[] {
 	const merged = new Map<string, { entry: Usage; mentions: Usage[] }>();
 	for (const sec of sections) {
 		for (const cw of sec.cookware) {
@@ -192,7 +203,8 @@ function recipeCookware(sections: ProcessedSection[]): Usage[] {
 		}
 	}
 	return [...merged.values()].map(({ entry, mentions }) => {
-		if (mentions.length === 1 || entry.type === "alternative") return entry;
+		if (mentions.length === 1 || entry.type === "alternative")
+			return { entry, mentions };
 		// A copy: the section's entry and the step's token share the mention.
 		const copy: Usage = { ...entry };
 		const optional = mentions.every((m) => m.modifiers?.includes("optional"));
@@ -200,7 +212,7 @@ function recipeCookware(sections: ProcessedSection[]): Usage[] {
 			copy.modifiers = copy.modifiers.filter((m) => m !== "optional");
 			if (copy.modifiers.length === 0) delete copy.modifiers;
 		}
-		return copy;
+		return { entry: copy, mentions };
 	});
 }
 

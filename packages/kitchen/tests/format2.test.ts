@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { getAST } from "@gram-lang/parser";
 import { compile, type CompilationResult } from "../src/index";
 import { toCompiled2 } from "../src/format2";
+import { shoppingWithTrace } from "../src/format2/project";
 
 // The compiled goldens of the conformance suite are the format 1 JSON of the
 // reference pipeline: projecting them covers every case without compiling
@@ -110,6 +111,22 @@ describe("format 2 projection: invariants on every conformance case", () => {
 			expect(problems).toEqual([]);
 		});
 	}
+});
+
+// The projection computes the shopping list again from the compiled
+// sections: it must be the very list `compile` wrote, or format 2 would
+// describe another recipe.
+describe("format 2 projection: the shopping list is computed again identically", () => {
+	for (const name of cases)
+		it(name, () => {
+			const result = golden(name);
+			const { list } = shoppingWithTrace(result);
+			// `compile` drops the null keys of its result last (`cleanObject`).
+			const json = JSON.stringify(list, (_k, v) =>
+				v === null ? undefined : v,
+			);
+			expect(JSON.parse(json)).toEqual(result.shopping_list);
+		});
 });
 
 describe("format 2 projection: three cases in full", () => {

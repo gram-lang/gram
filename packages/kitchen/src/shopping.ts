@@ -25,6 +25,7 @@ import {
 	mergeKey,
 	normalizeUnit,
 	type Term,
+	type TermsTotal,
 	termsTotal,
 	termValueNumber,
 } from "@gram-lang/i18n/units";
@@ -217,6 +218,34 @@ export function variablePartsOf(item: Usage): string[] {
 	return [];
 }
 
+/** Why a mention adds no number to its shopping entry. */
+export type UnaggregatedReason = "text" | "unresolved" | "circular";
+
+/**
+ * What a composite entry gathers, in the order of its `usage`: the mentions
+ * behind each line, what a child draws on the parent, and whether that draw
+ * is the implicit piece (`<@lemon`).
+ */
+export interface CompositeUsageTrace {
+	usageIds: string[];
+	direct?: true;
+	draw?: TermsTotal | null;
+	implicit?: true;
+}
+
+/**
+ * What the shopping list knows and the format 1 JSON never wrote, kept for
+ * the format 2 projection (`./format2`). Internal: not exported from the
+ * package.
+ */
+export interface ShoppingTrace {
+	unaggregated: Map<
+		ShoppingListItem,
+		{ usageId: string; reason: UnaggregatedReason }[]
+	>;
+	composites: Map<CompositeItem, CompositeUsageTrace[]>;
+}
+
 /**
  * Working accumulator for a composite parent while `generateShoppingList` is
  * still folding sub-ingredient usages into it — kept separate from
@@ -230,6 +259,10 @@ interface CompositeAccumulator {
 	// unit, or one ladder (the accumulator's own), so they add up.
 	subTerms: Map<string, Term[]>;
 	usageAccumulator: Map<string, Partial<Usage>>;
+	// The mentions behind each `usageAccumulator` line, by the same key.
+	usageIdsByKey: Map<string, string[]>;
+	// The children whose every draw is the implicit piece (`<@lemon`).
+	implicitChildren: Map<string, boolean>;
 	// Direct (non-composite) usage of the parent ingredient itself (e.g. "3
 	// eggs, 2 used as yolks"), in this accumulator's unit — set once the
 	// parent's own standardList entries are folded in.
@@ -253,6 +286,8 @@ interface ShoppingAccumulator {
 	allFixed?: boolean;
 	// At least one contributing usage comes from a formula.
 	isRelative?: boolean;
+	// The mentions that add no number, and why (format 2 only).
+	unaggregated: { usageId: string; reason: UnaggregatedReason }[];
 }
 
 function newCompositeAccumulator(id: string): CompositeAccumulator {
@@ -260,6 +295,8 @@ function newCompositeAccumulator(id: string): CompositeAccumulator {
 		id,
 		subTerms: new Map(),
 		usageAccumulator: new Map(),
+		usageIdsByKey: new Map(),
+		implicitChildren: new Map(),
 		directTerms: [],
 	};
 }
@@ -295,6 +332,7 @@ export function generateShoppingList(
 	sections: ProcessedSection[],
 	registry: Registry,
 	_options?: CompilerOptions,
+	trace?: ShoppingTrace,
 ): (ShoppingListItem | CompositeItem | Usage)[] {
 	const listMap = new Map<string, ShoppingAccumulator>();
 	// The `listMap` key each built standard entry comes from.
@@ -357,9 +395,13 @@ export function generateShoppingList(
 			// What the child draws on its parent: one piece unless a number
 			// is written (`<@citron`, `<@beurre{une noix}`).
 			let draw: Term[] = [{ value: 1, unit: null }];
+			let implicit = true;
 			if (item.composite?.quantity || item.composite?.parts) {
 				const terms = termsOfComposite(item.composite);
-				if (numericTotal(terms) !== null) draw = terms;
+				if (numericTotal(terms) !== null) {
+					draw = terms;
+					implicit = false;
+				}
 			}
 			const drawUnit = termsTotal(draw)?.unit ?? null;
 			const comp = compositeGroup(parentId, mergeKey(drawUnit, "ladder"));
@@ -372,6 +414,10 @@ export function generateShoppingList(
 				const drawn = comp.subTerms.get(subId);
 				if (drawn) drawn.push(...draw);
 				else comp.subTerms.set(subId, [...draw]);
+				comp.implicitChildren.set(
+					subId,
+					implicit && (comp.implicitChildren.get(subId) ?? true),
+				);
 			}
 
 			// Spellings of one unit (`cup` / `cups`, `c.à.s` / `tbsp`) share an
@@ -391,6 +437,9 @@ export function generateShoppingList(
 				});
 			}
 			const uEntry = comp.usageAccumulator.get(uKey)!;
+			const ids = comp.usageIdsByKey.get(uKey) ?? [];
+			if (usageId && !ids.includes(usageId)) ids.push(usageId);
+			comp.usageIdsByKey.set(uKey, ids);
 
 			const numQ = numericTotal(termsOfUsage(item));
 			if (numQ !== null) {
@@ -426,6 +475,7 @@ export function generateShoppingList(
 				unit: unit,
 				variableParts: [],
 				usageIds: [],
+				unaggregated: [],
 			});
 		}
 
@@ -455,7 +505,16 @@ export function generateShoppingList(
 			if (entryTerms) entryTerms.push(...terms);
 			else termsByKey.set(key, [...terms]);
 		} else {
-			existing.variableParts.push(...variablePartsOf(item));
+			const parts = variablePartsOf(item);
+			existing.variableParts.push(...parts);
+			// A mention left out of the total, and why (format 2 only): a
+			// counted mention in a cycle is not one.
+			const circular = !isGhost && item.isCircular === true;
+			if (usageId && (parts.length > 0 || circular))
+				existing.unaggregated.push({
+					usageId,
+					reason: circular ? "circular" : item.formula ? "unresolved" : "text",
+				});
 		}
 		// Said once per entry, however many of its usages are in the cycle.
 		if (
@@ -499,6 +558,8 @@ export function generateShoppingList(
 		if (item.variableParts.length > 0) {
 			res.variable_entries = [...item.variableParts];
 		}
+		if (trace && item.unaggregated.length > 0)
+			trace.unaggregated.set(res, item.unaggregated);
 
 		return res;
 	}
@@ -526,6 +587,7 @@ export function generateShoppingList(
 			const key = keyOfStandard.get(stdItem) as string;
 			const unit = listMap.get(key)?.unit || null;
 			const comp = compositeGroup(stdItem.id, mergeKey(unit, "ladder"));
+			comp.usageIdsByKey.set(`__direct_${key}`, stdItem.usageIds ?? []);
 			comp.usageAccumulator.set(`__direct_${key}`, {
 				id: stdItem.id,
 				alias: "Direct Use",
@@ -565,6 +627,20 @@ export function generateShoppingList(
 				};
 				if (amount.unit) composite.unit = amount.unit;
 				if (groups.size > 1) composite.multiUnit = true;
+				trace?.composites.set(
+					composite,
+					[...c.usageAccumulator.entries()].map(([key, usage]) => {
+						const usageIds = c.usageIdsByKey.get(key) ?? [];
+						if (key.startsWith("__direct_")) return { usageIds, direct: true };
+						const subId = usage.id as string;
+						const line: CompositeUsageTrace = {
+							usageIds,
+							draw: termsTotal(c.subTerms.get(subId) ?? []),
+						};
+						if (c.implicitChildren.get(subId)) line.implicit = true;
+						return line;
+					}),
+				);
 				return composite;
 			}),
 	);

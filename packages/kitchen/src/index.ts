@@ -1,6 +1,14 @@
-export * from "./core";
+// Explicit lists: `./core` and `./shopping` also export internals for the
+// format 2 projection (`./format2`), never part of the package API.
+export { compile, type CompilerOptions } from "./core";
 export * from "./utils";
-export * from "./shopping";
+export {
+	formulaText,
+	generateShoppingList,
+	variablePartsOf,
+	type CompositeItem,
+	type ShoppingListItem,
+} from "./shopping";
 export * from "./processor";
 export * from "./metrics";
 export * from "./registry";
