@@ -5,10 +5,17 @@
  * no `cleanObject`.
  *
  * Skeleton (1.8, step 4): root, meta, registry, sections and their tokens,
- * shopping list, cookware, warnings. Tasks and schedule come next.
+ * shopping list, cookware, tasks and schedule, warnings.
  */
 import type { QuantityValueAST } from "@gram-lang/parser";
 import type { TermsTotal } from "@gram-lang/i18n/units";
+import type {
+	MiseEnPlaceItem,
+	Schedule,
+	ScheduleBlock,
+	Task,
+	TaskDuration,
+} from "@gram-lang/scheduler";
 import { recipeCookwareGroups } from "../core";
 import {
 	type CompositeItem,
@@ -29,6 +36,7 @@ import type {
 	StepToken,
 	Usage,
 } from "../types";
+import { stepTiming } from "../step-timing";
 import { tokenKind } from "../token-kind";
 import { slugify } from "../utils";
 import { usageIdOf } from "../usage-id";
@@ -45,6 +53,11 @@ import type {
 	Count2,
 	Formula2,
 	FormulaStatus2,
+	PrepItem2,
+	Schedule2,
+	ScheduleBlock2,
+	Task2,
+	TaskDuration2,
 	IngredientDef2,
 	IngredientToken2,
 	Meta2,
@@ -340,16 +353,20 @@ function stepItemOf(
 		: { kind: "step", content };
 }
 
-function sectionOf(section: ProcessedSection, lookup: Lookup): Section2 {
+function sectionOf(
+	section: ProcessedSection,
+	lookup: Lookup,
+	graph: CompilationResult["tasks"]["sections"][number] | undefined,
+): Section2 {
 	const out: Section2 = { steps: [] };
 	if (section.title) out.title = section.title;
-	if (section.retro_planning) {
+	// The scheduler's reading of the anchor: days count back from service
+	// (-1 the day before), the deadline in seconds before the end.
+	const day = graph?.day ?? 0;
+	if (day !== 0) out.day = -day;
+	if (graph?.deadline !== undefined) out.deadline = -seconds(graph.deadline);
+	if (section.retro_planning)
 		out.retroPlanning = retroPlanningOf(section.retro_planning);
-		// The deadline the author wrote, in seconds. `day` comes with the
-		// schedule (next step of the skeleton).
-		if (section.retro_planning.minutes !== undefined)
-			out.deadline = Math.round(section.retro_planning.minutes * 60);
-	}
 	// Format 1 writes the section's declared *name* here (`tofu$marinated`
 	// once modules renamed it), a step's id elsewhere: format 2 has one id
 	// space, the registry's, whose ids are slugs of the names.
@@ -647,6 +664,128 @@ function cookwareListOf(result: CompilationResult): CookwareEntry2[] {
 	});
 }
 
+// --- Tasks and schedule (whole seconds) -----------------------------------
+
+/**
+ * Minutes to whole seconds. Open point (RFC v0.3, 3.3): the RFC rounds in the
+ * internal computation, before ALAP; the skeleton rounds here, which keeps
+ * `end = start + duration` only while the minutes are whole seconds (every
+ * conformance case so far).
+ */
+function seconds(minutes: number): number {
+	return Math.round(minutes * 60);
+}
+
+function durationOf(d: TaskDuration, implicit?: boolean): TaskDuration2 {
+	const out: TaskDuration2 = { nominal: seconds(d.nominal) };
+	if (d.min !== undefined) out.min = seconds(d.min);
+	if (d.max !== undefined) out.max = seconds(d.max);
+	if (implicit) out.implicit = true;
+	return out;
+}
+
+function prepItemOf(item: MiseEnPlaceItem): PrepItem2 {
+	if (item.kind === "gather") {
+		const out: PrepItem2 = {
+			kind: "gather",
+			target: item.target,
+			count: item.count,
+			duration: seconds(item.duration),
+		};
+		if (item.intermediates) out.intermediates = item.intermediates;
+		return out;
+	}
+	const out: PrepItem2 = {
+		kind: "prepare",
+		target: item.ref.type,
+		ref: item.ref.id,
+		duration: seconds(item.duration),
+	};
+	if (item.intermediate) out.intermediate = true;
+	return out;
+}
+
+/** The steps whose duration is the default 2 minutes (#406), by task id. */
+function implicitSteps(result: CompilationResult): Set<string> {
+	const ids = new Set<string>();
+	result.sections.forEach((section, s) => {
+		section.steps.forEach((step, i) => {
+			if (step.type !== "step") return;
+			const { fact, schedule } = stepTiming(step.content, s, i);
+			if (fact.implicit) ids.add(schedule.taskId);
+		});
+	});
+	return ids;
+}
+
+function taskOf(task: Task, implicit: Set<string>): Task2 {
+	const after = task.after.length > 0 ? { after: [...task.after] } : {};
+	switch (task.kind) {
+		case "prep":
+			return {
+				kind: "prep",
+				id: task.id,
+				section: task.section,
+				...(task.intermediate ? { intermediate: task.intermediate } : {}),
+				duration: durationOf(task.duration),
+				items: task.items.map(prepItemOf),
+				...after,
+			};
+		case "step":
+			return {
+				kind: "step",
+				id: task.id,
+				section: task.section,
+				step: task.step,
+				duration: durationOf(task.duration, implicit.has(task.id)),
+				...(task.produces ? { produces: [...task.produces] } : {}),
+				...(task.consumes ? { consumes: [...task.consumes] } : {}),
+				...after,
+			};
+		case "passive":
+			return {
+				kind: "passive",
+				id: task.id,
+				section: task.section,
+				step: task.step,
+				...(task.track ? { track: task.track } : {}),
+				...(task.offset ? { offset: seconds(task.offset) } : {}),
+				duration: durationOf(task.duration),
+				...after,
+			};
+	}
+}
+
+function blockOf(block: ScheduleBlock): ScheduleBlock2 {
+	const out: ScheduleBlock2 = {
+		task: block.task,
+		start: seconds(block.start),
+		end: seconds(block.end),
+	};
+	if (block.kind === "prep") {
+		if (block.deferred) out.deferred = true;
+		if (block.items) out.items = block.items.map(prepItemOf);
+	}
+	return out;
+}
+
+function scheduleOf(schedule: Schedule): Schedule2 {
+	return {
+		options: { miseEnPlace: schedule.miseEnPlace, rests: schedule.rests },
+		totalTime: seconds(schedule.totalTime),
+		activeTime: seconds(schedule.activeTime),
+		preparationTime: seconds(schedule.preparationTime),
+		idleTime: seconds(schedule.idleTime),
+		blocks: schedule.blocks.map(blockOf),
+		days: schedule.days.map((d) => ({
+			day: d.day === 0 ? 0 : -d.day,
+			start: seconds(d.start),
+			end: seconds(d.end),
+			sections: [...d.sections],
+		})),
+	};
+}
+
 // --- Warnings --------------------------------------------------------------
 
 function warningOf(w: Warning, lookup: Lookup): Warning2 {
@@ -708,12 +847,19 @@ export function toCompiled2(result: CompilationResult): Compiled2 {
 			: {}),
 		meta: metaOf(result.meta),
 		registry: registryOf(result.registry),
-		sections: result.sections.map((s) => sectionOf(s, lookup)),
+		sections: result.sections.map((s, i) =>
+			sectionOf(s, lookup, result.tasks?.sections[i]),
+		),
 	};
 	const shoppingList = shoppingListOf(result);
 	if (shoppingList.length > 0) out.shoppingList = shoppingList;
 	const cookware = cookwareListOf(result);
 	if (cookware.length > 0) out.cookware = cookware;
+	if (result.tasks?.tasks.length) {
+		const implicit = implicitSteps(result);
+		out.tasks = result.tasks.tasks.map((t) => taskOf(t, implicit));
+	}
+	if (result.schedule) out.schedule = scheduleOf(result.schedule);
 	if (result.warnings.length > 0)
 		out.warnings = result.warnings.map((w) => warningOf(w, lookup));
 	return out;

@@ -426,8 +426,8 @@ export interface ScheduleDay2 {
 
 export interface Schedule2 {
 	options: {
-		miseEnPlace: "perSection" | "beforeAll" | "none";
-		rests: "shortest" | "longest";
+		miseEnPlace: "perSection" | "upfront" | "perDay";
+		rests: "shortest" | "balanced" | "longest";
 	};
 	totalTime: number;
 	activeTime: number;

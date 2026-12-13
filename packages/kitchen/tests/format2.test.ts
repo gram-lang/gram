@@ -108,6 +108,34 @@ describe("format 2 projection: invariants on every conformance case", () => {
 						`registry ${id}: parent ${def.parent} not in the registry`,
 					);
 
+			// Tasks and schedule: whole seconds, every link to a known task, and
+			// a step or a timer lasts what its task says.
+			const tasks = new Map((doc.tasks ?? []).map((t) => [t.id, t]));
+			const seconds = [
+				...(doc.tasks ?? []).flatMap((t) => [
+					t.duration.nominal,
+					t.duration.min ?? 0,
+					t.duration.max ?? 0,
+				]),
+				...(doc.schedule?.blocks ?? []).flatMap((b) => [b.start, b.end]),
+			];
+			if (!seconds.every(Number.isInteger))
+				problems.push("a duration is not a whole number of seconds");
+			for (const t of tasks.values())
+				for (const id of t.after ?? [])
+					if (!tasks.has(id)) problems.push(`${t.id}: after ${id} unknown`);
+			for (const b of doc.schedule?.blocks ?? []) {
+				const task = tasks.get(b.task);
+				if (!task) problems.push(`block of unknown task ${b.task}`);
+				else if (
+					task.kind !== "prep" &&
+					b.end - b.start !== task.duration.nominal
+				)
+					problems.push(
+						`${b.task}: ${b.end} - ${b.start} != ${task.duration.nominal}`,
+					);
+			}
+
 			expect(problems).toEqual([]);
 		});
 	}
