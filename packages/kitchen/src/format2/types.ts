@@ -46,18 +46,16 @@ export interface Meta2 {
 	language?: string;
 	/** A number or a range of portions (`portions: 4`, `portions: 6-7`). */
 	portions?: Count2;
-	servings?: number;
-	yields?: string;
 	makes?: string;
-	size?: string;
+	notes?: string;
 	author?: string[];
 	source?: string[];
 	tags?: string[];
 	/** By registry id, not by the name written in the frontmatter. */
 	densities?: Record<string, number>;
 	/**
-	 * What Gram does not read: unknown keys, and known keys whose value it
-	 * cannot read, kept as written.
+	 * What Gram does not read, kept as written: unknown keys, deprecated keys
+	 * (`servings`, `yield`, `yields`) and known keys whose value it cannot read.
 	 */
 	custom?: Record<string, string | string[]>;
 }

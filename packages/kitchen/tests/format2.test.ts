@@ -2,7 +2,12 @@ import { describe, expect, it } from "bun:test";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { getAST } from "@gram-lang/parser";
-import { compile, type CompilationResult } from "../src/index";
+import {
+	canonicalFrontmatterKeys,
+	compile,
+	type CompilationResult,
+	FRONTMATTER_KEYS,
+} from "../src/index";
 import { toCompiled2 } from "../src/format2";
 import { shoppingWithTrace } from "../src/format2/project";
 
@@ -119,6 +124,12 @@ describe("format 2 projection: invariants on every conformance case", () => {
 			for (const t of tasks.values())
 				for (const id of t.after ?? [])
 					if (!tasks.has(id)) problems.push(`${t.id}: after ${id} unknown`);
+			// One origin of time, the service: the plan ends at 0.
+			const blocks = doc.schedule?.blocks ?? [];
+			if (blocks.some((b) => b.end > 0))
+				problems.push("a block ends after the service");
+			if (blocks.length > 0 && Math.max(...blocks.map((b) => b.end)) !== 0)
+				problems.push("the last block does not end at the service");
 			for (const b of doc.schedule?.blocks ?? []) {
 				const task = tasks.get(b.task);
 				if (!task) problems.push(`block of unknown task ${b.task}`);
@@ -190,6 +201,34 @@ describe("format 2 projection: the shopping list is computed again identically",
 			);
 			expect(JSON.parse(json)).toEqual(result.shopping_list);
 		});
+});
+
+describe("format 2 projection: meta", () => {
+	const source = (keys: typeof FRONTMATTER_KEYS) =>
+		`---\n${keys.map((k) => k.example).join("\n")}\n---\n\nMix.\n`;
+
+	it("types exactly the canonical frontmatter keys", () => {
+		const { meta } = toCompiled2(
+			compile(getAST(source(canonicalFrontmatterKeys()))),
+		);
+		const { custom, ...typed } = meta;
+		expect(custom).toBeUndefined();
+		expect(Object.keys(typed).sort()).toEqual(
+			canonicalFrontmatterKeys()
+				.map((k) => k.key)
+				.sort(),
+		);
+	});
+
+	it("keeps a deprecated key in custom, as written", () => {
+		const deprecated = FRONTMATTER_KEYS.filter((k) => k.deprecated);
+		expect(deprecated.length).toBeGreaterThan(0);
+		const { meta } = toCompiled2(compile(getAST(source(deprecated))));
+		expect(Object.keys(meta).sort()).toEqual(["custom"]);
+		expect(Object.keys(meta.custom ?? {}).sort()).toEqual(
+			deprecated.map((k) => k.key).sort(),
+		);
+	});
 });
 
 describe("format 2 projection: three cases in full", () => {

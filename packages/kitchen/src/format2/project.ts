@@ -412,9 +412,8 @@ const TEXT_KEYS = [
 	"date",
 	"lastUpdated",
 	"language",
-	"yields",
 	"makes",
-	"size",
+	"notes",
 ] as const;
 const LIST_KEYS = ["author", "source", "tags"] as const;
 const COUNT = /^\s*(\d+(?:[.,]\d+)?)\s*(?:-\s*(\d+(?:[.,]\d+)?)\s*)?$/;
@@ -444,9 +443,12 @@ function densitiesOf(
 }
 
 /**
- * Open point (RFC v0.3): a known key whose value Gram cannot read goes to
- * `custom` as written; its warning code is still to be named. `notes` and
- * the deprecated `yield` have no typed key in the RFC: `custom` for now.
+ * The typed keys are the canonical frontmatter keys (`FRONTMATTER_KEYS`, a
+ * test checks it); everything else goes to `custom` as written: unknown keys,
+ * deprecated ones (`servings`, `yield`, `yields`, already warned about by
+ * `DEPRECATED_FRONTMATTER_KEY`), and a known key whose value Gram cannot read.
+ * Open point (RFC 8): that last one has no warning yet
+ * (`INVALID_FRONTMATTER_VALUE`, to create).
  */
 function metaOf(meta: CompilationResult["meta"]): Meta2 {
 	const out: Meta2 = {};
@@ -471,13 +473,6 @@ function metaOf(meta: CompilationResult["meta"]): Meta2 {
 			typeof meta.portions === "string" ? countOf(meta.portions) : undefined;
 		if (count) out.portions = count;
 		else custom.portions = meta.portions;
-	}
-	if (meta.servings !== undefined) {
-		handled.add("servings");
-		const n =
-			typeof meta.servings === "string" ? Number(meta.servings) : Number.NaN;
-		if (Number.isFinite(n) && n > 0) out.servings = n;
-		else custom.servings = meta.servings;
 	}
 	if (meta.densities !== undefined) {
 		handled.add("densities");
@@ -784,11 +779,16 @@ function taskOf(task: Task, implicit: Set<string>): Task2 {
 	}
 }
 
-function blockOf(block: ScheduleBlock): ScheduleBlock2 {
+/**
+ * One origin of time, the service (RFC 3.3): format 1 counts from the first
+ * task, and the last block ends at `totalTime`. Rounded first, then
+ * shifted, so a block still lasts what its task says.
+ */
+function blockOf(block: ScheduleBlock, service: number): ScheduleBlock2 {
 	const out: ScheduleBlock2 = {
 		task: block.task,
-		start: seconds(block.start),
-		end: seconds(block.end),
+		start: seconds(block.start) - service,
+		end: seconds(block.end) - service,
 	};
 	if (block.kind === "prep") {
 		if (block.deferred) out.deferred = true;
@@ -798,17 +798,18 @@ function blockOf(block: ScheduleBlock): ScheduleBlock2 {
 }
 
 function scheduleOf(schedule: Schedule): Schedule2 {
+	const service = seconds(schedule.totalTime);
 	return {
 		options: { miseEnPlace: schedule.miseEnPlace, rests: schedule.rests },
 		totalTime: seconds(schedule.totalTime),
 		activeTime: seconds(schedule.activeTime),
 		preparationTime: seconds(schedule.preparationTime),
 		idleTime: seconds(schedule.idleTime),
-		blocks: schedule.blocks.map(blockOf),
+		blocks: schedule.blocks.map((b) => blockOf(b, service)),
 		days: schedule.days.map((d) => ({
 			day: d.day === 0 ? 0 : -d.day,
-			start: seconds(d.start),
-			end: seconds(d.end),
+			start: seconds(d.start) - service,
+			end: seconds(d.end) - service,
 			sections: d.sections.map(sectionId),
 		})),
 	};
