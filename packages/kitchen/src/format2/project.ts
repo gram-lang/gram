@@ -9,14 +9,8 @@
  */
 import type { QuantityValueAST } from "@gram-lang/parser";
 import type { TermsTotal } from "@gram-lang/i18n/units";
-import {
-	layout,
-	type MiseEnPlaceItem,
-	type Schedule,
-	type ScheduleBlock,
-	type Task,
-	type TaskDuration,
-} from "@gram-lang/scheduler";
+import type { Task, TaskDuration } from "@gram-lang/scheduler";
+import { layout2, toPrepItem2 } from "@gram-lang/scheduler/format2";
 import { spaceAfterElement } from "../spacing";
 import { analyzeMiseEnPlace } from "../mise-en-place";
 import { recipeCookwareGroups } from "../core";
@@ -60,9 +54,6 @@ import type {
 	CookwareToken2,
 	Formula2,
 	FormulaStatus2,
-	PrepItem2,
-	Schedule2,
-	ScheduleBlock2,
 	Task2,
 	TaskDuration2,
 	IngredientDef2,
@@ -897,25 +888,6 @@ function durationOf(d: TaskDuration, implicit?: boolean): TaskDuration2 {
 	return out;
 }
 
-function prepItemOf(item: MiseEnPlaceItem): PrepItem2 {
-	if (item.kind === "gather")
-		return {
-			kind: "gather",
-			of: item.target,
-			// Set by `tasksWithRefs`, outside the format 1 type on purpose.
-			refs: (item as { refs?: string[] }).refs ?? [],
-			duration: seconds(item.duration),
-		};
-	const out: PrepItem2 = {
-		kind: "prepare",
-		of: item.ref.type,
-		ref: item.ref.id,
-		duration: seconds(item.duration),
-	};
-	if (item.intermediate) out.intermediate = true;
-	return out;
-}
-
 /** The steps whose duration is the default 2 minutes (#406), by task id. */
 function implicitSteps(result: CompilationResult): Set<string> {
 	const ids = new Set<string>();
@@ -939,7 +911,7 @@ function taskOf(task: Task, implicit: Set<string>): Task2 {
 				section: sectionId(task.section),
 				...(task.intermediate ? { intermediate: task.intermediate } : {}),
 				duration: durationOf(task.duration),
-				items: task.items.map(prepItemOf),
+				items: task.items.map(toPrepItem2),
 				...after,
 			};
 		case "step":
@@ -966,11 +938,6 @@ function taskOf(task: Task, implicit: Set<string>): Task2 {
 	}
 }
 
-/**
- * One origin of time, the service (RFC 3.3): format 1 counts from the first
- * task, and the last block ends at `totalTime`. Rounded first, then
- * shifted, so a block still lasts what its task says.
- */
 /**
  * The ids each gather item counts (RFC 7.6.3: `refs`, not a count). Format 1
  * writes counts only: the projection reads the owner of every id again
@@ -999,55 +966,6 @@ function tasksWithRefs(result: CompilationResult): Task[] {
 		});
 		return { ...task, items };
 	});
-}
-
-/**
- * The schedule with its gather items' `refs`: laid out again from the task
- * graph with `refs`, on the options it was laid out with (`layout` is pure,
- * and merges the `refs` of the items it merges). A test checks it gives back
- * the schedule of format 1, `refs` aside.
- */
-function scheduleWithRefs(
-	result: CompilationResult,
-	tasks: Task[],
-): Schedule | undefined {
-	const { schedule } = result;
-	if (!schedule) return undefined;
-	return layout(
-		{ tasks, sections: result.tasks.sections },
-		{ miseEnPlace: schedule.miseEnPlace, rests: schedule.rests },
-	).schedule;
-}
-
-function blockOf(block: ScheduleBlock, service: number): ScheduleBlock2 {
-	const out: ScheduleBlock2 = {
-		task: block.task,
-		start: seconds(block.start) - service,
-		end: seconds(block.end) - service,
-	};
-	if (block.kind === "prep") {
-		if (block.deferred) out.deferred = true;
-		if (block.items) out.items = block.items.map(prepItemOf);
-	}
-	return out;
-}
-
-function scheduleOf(schedule: Schedule): Schedule2 {
-	const service = seconds(schedule.totalTime);
-	return {
-		options: { miseEnPlace: schedule.miseEnPlace, rests: schedule.rests },
-		totalTime: seconds(schedule.totalTime),
-		activeTime: seconds(schedule.activeTime),
-		preparationTime: seconds(schedule.preparationTime),
-		idleTime: seconds(schedule.idleTime),
-		blocks: schedule.blocks.map((b) => blockOf(b, service)),
-		days: schedule.days.map((d) => ({
-			day: d.day === 0 ? 0 : -d.day,
-			start: seconds(d.start) - service,
-			end: seconds(d.end) - service,
-			sections: d.sections.map(sectionId),
-		})),
-	};
 }
 
 // --- Warnings --------------------------------------------------------------
@@ -1182,8 +1100,16 @@ export function toCompiled2(result: CompilationResult): Compiled2 {
 		const implicit = implicitSteps(result);
 		out.tasks = tasks.map((t) => taskOf(t, implicit));
 	}
-	const schedule = scheduleWithRefs(result, tasks);
-	if (schedule) out.schedule = scheduleOf(schedule);
+	// Laid out again from the document itself, on the options of format 1's
+	// schedule: replanning a `Compiled2` on its own options gives back its
+	// `schedule` (RFC 2.3), and the gather items carry their `refs`.
+	if (result.schedule) {
+		const { miseEnPlace, rests } = result.schedule;
+		out.schedule = layout2(
+			{ sections: out.sections, ...(out.tasks && { tasks: out.tasks }) },
+			{ miseEnPlace, rests },
+		).schedule;
+	}
 	if (result.warnings.length > 0)
 		out.warnings = result.warnings.map((w) => warningOf(w, lookup));
 	return out;

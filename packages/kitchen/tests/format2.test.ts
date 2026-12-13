@@ -14,6 +14,12 @@ import {
 	warningAnchors2,
 } from "../src/format2";
 import { shoppingWithTrace } from "../src/format2/project";
+import {
+	layout,
+	MISE_EN_PLACE_MODES,
+	REST_CHOICES,
+} from "@gram-lang/scheduler";
+import { layout2, toSchedule2 } from "@gram-lang/scheduler/format2";
 
 // The compiled goldens of the conformance suite are the format 1 JSON of the
 // reference pipeline: projecting them covers every case without compiling
@@ -433,6 +439,42 @@ describe("format 2 projection: gather refs", () => {
 					expect(lengths(blocks[k]?.items)).toEqual(counts(b.items));
 			});
 			expect(problems).toEqual([]);
+		});
+});
+
+// RFC 2.3: a `Compiled2` holds all a replan needs. `layout2` on the
+// document must give what format 1's graph gives, on every option, and
+// give back the document's own schedule on its own options.
+describe("format 2 replan: layout2 on the document", () => {
+	const withoutRefs = (value: unknown) =>
+		JSON.parse(JSON.stringify(value, (k, v) => (k === "refs" ? undefined : v)));
+
+	for (const name of cases)
+		it(name, () => {
+			const v1 = golden(name);
+			const doc = toCompiled2(v1);
+			if (!v1.schedule) {
+				expect(doc.schedule).toBeUndefined();
+				return;
+			}
+			const ids = doc.sections.map((s) => s.id);
+			const own = layout2(doc, {
+				miseEnPlace: v1.schedule.miseEnPlace,
+				rests: v1.schedule.rests,
+			});
+			expect(own.schedule).toEqual(doc.schedule!);
+			for (const miseEnPlace of MISE_EN_PLACE_MODES)
+				for (const rests of REST_CHOICES) {
+					const options = { miseEnPlace, rests };
+					const expected = layout(v1.tasks, options);
+					const got = layout2(doc, options);
+					expect(withoutRefs(got.schedule)).toEqual(
+						withoutRefs(toSchedule2(expected.schedule, ids)),
+					);
+					expect(got.diagnostics.map((d) => [d.code, d.section])).toEqual(
+						expected.diagnostics.map((d) => [d.code, ids[d.section]]),
+					);
+				}
 		});
 });
 
