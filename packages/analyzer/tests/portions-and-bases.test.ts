@@ -57,6 +57,38 @@ Mix @flour{200g}.
 		expect(result.metrics.nutrition?.perPortion?.calories).toBe(364);
 	});
 
+	it("leaves perPortion out on a portions range instead of dividing by its low bound", () => {
+		const result = run(`---
+title: Yule log
+portions: 4-6
+---
+
+## Section
+
+Mix @flour{200g}.
+`);
+		const nut = result.metrics.nutrition;
+		expect(nut?.total.calories).toBe(728);
+		expect(nut?.portions).toBeUndefined();
+		expect(nut?.perPortion).toBeUndefined();
+	});
+
+	it("still lets an explicit option pick a count on a portions range", () => {
+		const result = run(
+			`---
+title: Yule log
+portions: 4-6
+---
+
+## Section
+
+Mix @flour{200g}.
+`,
+			{ portions: 4 },
+		);
+		expect(result.metrics.nutrition?.perPortion?.calories).toBe(182);
+	});
+
 	it("tolerates a labelled count and rejects a nonsensical one", () => {
 		const labelled = run(`---
 title: Cake
