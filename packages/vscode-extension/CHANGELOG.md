@@ -1,5 +1,12 @@
 # @gram-lang/vscode-extension
 
+## 1.7.1
+
+### Patch Changes
+
+- @gram-lang/language-server@1.7.1
+  - @gram-lang/renderer@1.7.1
+
 ## 1.7.0
 
 ### Minor Changes

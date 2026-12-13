@@ -1,5 +1,17 @@
 # @gram-lang/kitchen
 
+## 1.7.1
+
+### Patch Changes
+
+- b7bb120: **Kitchen**: Trailing punctuation on a braced name (`@red berries.{}`, `#large pan.{}`, `&dough.{}`) is no longer dropped from step text, while keeping the name clean in ingredient and cookware lists.
+- efa6903: **Kitchen**: Recipe-level `cookware` now lists each item once instead of repeating it for every step, keeping the highest count (`#bowl{2}` and `#bowl{3}` -> 3) and marking it optional only if every mention is.
+- 842d2c1: **Modules, I18n & Kitchen**: Words matching JavaScript object properties (`toString`, `constructor`, `__proto__`) are no longer mistaken for declared aliases, units, languages, or intermediates.
+- Updated dependencies [842d2c1]
+  - @gram-lang/i18n@1.7.1
+  - @gram-lang/parser@1.7.1
+  - @gram-lang/scheduler@1.7.1
+
 ## 1.7.0
 
 ### Minor Changes

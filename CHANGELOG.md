@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.7.1](https://git.gram-lang.org/gram-lang/gram/compare/v.1.7.0...v.1.7.1) - 2026-12-13
+
+### Bug fixes and improvements
+- **Kitchen**: Recipe-level `cookware` now lists each item once instead of repeating it for every step, keeping the highest count (`#bowl{2}` and `#bowl{3}` -> 3) and marking it optional only if every mention is.
+- **Kitchen**: Trailing punctuation on a braced name (`@red berries.{}`, `#large pan.{}`, `&dough.{}`) is no longer dropped from step text, while keeping the name clean in ingredient and cookware lists.
+- **Analyzer**: Shopping list entries now keep the exact `conversionMethod` (`density`, `unit_weight`, `explicit`...) from the recipe instead of falling back to `estimate` when all quantities used the same method.
+- **Modules, I18n & Kitchen**: Words matching JavaScript object properties (`toString`, `constructor`, `__proto__`) are no longer mistaken for declared aliases, units, languages, or intermediates.
+
+---
+
 ## [1.7.0](https://git.gram-lang.org/gram-lang/gram/compare/v.1.6.4...v.1.7.0) - 2026-12-12
 
 ### New features

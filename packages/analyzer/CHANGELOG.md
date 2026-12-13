@@ -1,5 +1,17 @@
 # @gram-lang/analyzer
 
+## 1.7.1
+
+### Patch Changes
+
+- a4a96c0: **Analyzer**: Shopping list entries now keep the exact `conversionMethod` (`density`, `unit_weight`, `explicit`...) from the recipe instead of falling back to `estimate` when all quantities used the same method.
+- Updated dependencies [b7bb120]
+- Updated dependencies [efa6903]
+- Updated dependencies [842d2c1]
+  - @gram-lang/kitchen@1.7.1
+  - @gram-lang/i18n@1.7.1
+  - @gram-lang/parser@1.7.1
+
 ## 1.7.0
 
 ### Minor Changes

@@ -1,5 +1,11 @@
 # @gram-lang/format
 
+## 1.7.1
+
+### Patch Changes
+
+- @gram-lang/parser@1.7.1
+
 ## 1.7.0
 
 ### Minor Changes

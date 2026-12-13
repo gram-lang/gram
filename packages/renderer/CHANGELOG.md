@@ -1,5 +1,19 @@
 # @gram-lang/renderer
 
+## 1.7.1
+
+### Patch Changes
+
+- Updated dependencies [b7bb120]
+- Updated dependencies [efa6903]
+- Updated dependencies [842d2c1]
+- Updated dependencies [a4a96c0]
+  - @gram-lang/kitchen@1.7.1
+  - @gram-lang/i18n@1.7.1
+  - @gram-lang/analyzer@1.7.1
+  - @gram-lang/parser@1.7.1
+  - @gram-lang/scheduler@1.7.1
+
 ## 1.7.0
 
 ### Minor Changes
