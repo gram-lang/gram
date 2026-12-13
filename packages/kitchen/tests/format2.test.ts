@@ -8,7 +8,11 @@ import {
 	type CompilationResult,
 	FRONTMATTER_KEYS,
 } from "../src/index";
-import { toCompiled2 } from "../src/format2";
+import {
+	toCompiled2,
+	type WarningAnchor2,
+	warningAnchors2,
+} from "../src/format2";
 import { shoppingWithTrace } from "../src/format2/project";
 
 // The compiled goldens of the conformance suite are the format 1 JSON of the
@@ -234,6 +238,54 @@ describe("format 2 projection: invariants on every conformance case", () => {
 	}
 });
 
+// Keys that would repeat an anchor inside `data` (RFC 4.8).
+const ANCHOR_KEYS = new Set([
+	"item",
+	"targetName",
+	"id",
+	"ref",
+	"refKind",
+	"usageId",
+	"section",
+	"cookware",
+]);
+
+describe("format 2 projection: the anchors of each warning code", () => {
+	const table: Record<string, readonly WarningAnchor2[]> = warningAnchors2;
+	for (const name of cases) {
+		it(name, () => {
+			const v1 = golden(name);
+			const doc = toCompiled2(v1);
+			const problems: string[] = [];
+			const named = (item: string) =>
+				[
+					...Object.values(v1.registry.ingredients),
+					...Object.values(v1.registry.cookware),
+				].filter((e) => e.id === item || e.name === item).length;
+			for (const [i, w] of (doc.warnings ?? []).entries()) {
+				const required = table[w.code];
+				if (required === undefined) {
+					// A module code: in `@gram-lang/modules`' own table, checked there.
+					if (!name.startsWith("mod-"))
+						problems.push(`${w.code}: not in the table`);
+				} else
+					for (const anchor of required)
+						if (w[anchor] === undefined)
+							problems.push(`${w.code}: no ${anchor}`);
+				// About one element of one registry: anchored to it.
+				const item = v1.warnings?.[i]?.item;
+				if (w.ref === undefined && item != null && named(item) === 1)
+					problems.push(`${w.code}: no ref for "${item}"`);
+				for (const [k, v] of Object.entries(w.data ?? {})) {
+					if (ANCHOR_KEYS.has(k)) problems.push(`${w.code}: data.${k}`);
+					if (typeof v === "object") problems.push(`${w.code}: data.${k}`);
+				}
+			}
+			expect(problems).toEqual([]);
+		});
+	}
+});
+
 describe("format 2 projection: warning anchors", () => {
 	const anchors = (name: string) =>
 		(toCompiled2(golden(name)).warnings ?? []).map(
@@ -290,6 +342,25 @@ describe("format 2 projection: warning anchors", () => {
 			code: "AMBIGUOUS_NUMBER",
 			section: "s0",
 		});
+	});
+
+	const refsOf = (source: string) =>
+		(toCompiled2(compile(getAST(source))).warnings ?? []).map(
+			({ code, ref, refKind }) => [code, ref, refKind],
+		);
+
+	it("points a modifier conflict on a cookware at that cookware", () => {
+		expect(refsOf("Heat the #-&pan{} with @?*oil{1 tbsp}.\n")).toEqual([
+			["INVALID_MODIFIER_COMBINATION", "pan", "cookware"],
+			["INVALID_MODIFIER_COMBINATION", "oil", "ingredient"],
+		]);
+	});
+
+	it("by design: a name in both registries gives a modifier conflict no ref", () => {
+		// Format 1 does not say which registry the element belongs to.
+		expect(refsOf("Heat the #-&pan{} with @pan{1}.\n")).toEqual([
+			["INVALID_MODIFIER_COMBINATION", undefined, undefined],
+		]);
 	});
 });
 

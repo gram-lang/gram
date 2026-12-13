@@ -2,8 +2,16 @@ import { describe, expect, it } from "bun:test";
 import { readdirSync, readFileSync } from "node:fs";
 import { join, posix } from "node:path";
 import { toAnalyzed2 } from "@gram-lang/analyzer/format2";
-import { toCompiled2 } from "@gram-lang/kitchen/format2";
-import { toComposedAnalyzed2, toComposedCompiled2 } from "../src/format2";
+import {
+	toCompiled2,
+	type WarningAnchor2,
+	warningAnchors2,
+} from "@gram-lang/kitchen/format2";
+import {
+	moduleWarningAnchors2,
+	toComposedAnalyzed2,
+	toComposedCompiled2,
+} from "../src/format2";
 import type { ModuleHost } from "../src/host";
 import { loadModuleGraph } from "../src/graph";
 import { compileComposedGraph } from "../src/pipeline";
@@ -238,5 +246,18 @@ describe("format 2 composed projection: invariants on every module case", () => 
 			);
 			for (const s of analyzed.sections)
 				expect(stocked.has(s.module ?? "")).toBe(false);
+			// Every code in one of the two tables, with its anchors (RFC 4.8).
+			const table: Record<string, readonly WarningAnchor2[]> = {
+				...warningAnchors2,
+				...moduleWarningAnchors2,
+			};
+			const problems: string[] = [];
+			for (const w of analyzed.warnings ?? []) {
+				const required = table[w.code];
+				if (required === undefined) problems.push(`${w.code}: no table`);
+				for (const anchor of required ?? [])
+					if (w[anchor] === undefined) problems.push(`${w.code}: no ${anchor}`);
+			}
+			expect(problems).toEqual([]);
 		});
 });

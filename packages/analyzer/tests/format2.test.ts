@@ -7,6 +7,8 @@ import {
 	type ShoppingEntry2,
 	toCompiled2,
 	type UnaggregatedRef2,
+	type WarningAnchor2,
+	warningAnchors2,
 } from "@gram-lang/kitchen/format2";
 import { parse } from "yaml";
 import {
@@ -222,6 +224,20 @@ describe("format 2 analyzed projection: Compiled2 ⊂ Analyzed2", () => {
 				const ids = new Set((t2 ?? []).map((t) => t.id));
 				expect((t1 ?? []).filter((t) => !ids.has(t.id))).toEqual([]);
 			}
+		});
+});
+
+// The analyzer's own codes (`MISSING_INGREDIENT`, `UNKNOWN_MASS`...) only
+// show in an analyzed document: same table as kitchen's (RFC 4.8).
+describe("format 2 analyzed projection: the anchors of each warning code", () => {
+	const table: Record<string, readonly WarningAnchor2[]> = warningAnchors2;
+	for (const name of cases)
+		it(name, () => {
+			const problems: string[] = [];
+			for (const w of analyzed2(name).warnings ?? [])
+				for (const anchor of table[w.code] ?? [])
+					if (w[anchor] === undefined) problems.push(`${w.code}: no ${anchor}`);
+			expect(problems).toEqual([]);
 		});
 });
 

@@ -1049,6 +1049,15 @@ function warningRef(
 	const id = lookup.ingredientIds.has(w.item)
 		? w.item
 		: lookup.ingredientByName.get(w.item);
+	if (w.code === "INVALID_MODIFIER_COMBINATION") {
+		// Format 1 names the element, not its registry (the code predates
+		// 1.3.0, so no field is added there): a name in one registry only
+		// says which; a name in both gives no `ref`.
+		const tool = lookup.cookwareByName.get(w.item);
+		if (tool === undefined)
+			return id !== undefined ? { ref: id, refKind: "ingredient" } : {};
+		return id === undefined ? { ref: tool, refKind: "cookware" } : {};
+	}
 	if (id !== undefined) return { ref: id, refKind: "ingredient" };
 	if (w.code === "UNDEFINED_REFERENCE")
 		return { ref: slugify(w.item), refKind: "ingredient" };
