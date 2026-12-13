@@ -1,5 +1,11 @@
 # @gram-lang/i18n
 
+## 1.7.1
+
+### Patch Changes
+
+- 842d2c1: **Modules, I18n & Kitchen**: Words matching JavaScript object properties (`toString`, `constructor`, `__proto__`) are no longer mistaken for declared aliases, units, languages, or intermediates.
+
 ## 1.7.0
 
 ### Minor Changes
