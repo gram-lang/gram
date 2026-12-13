@@ -30,7 +30,14 @@ import {
 	type TextPatch,
 } from "@gram-lang/modules/lint";
 import { GramParseError, getAST, type RecipeAST } from "@gram-lang/parser";
-import { type RunSheet, runSheet } from "@gram-lang/scheduler";
+import {
+	ALL_DAY,
+	type Availability,
+	type RunSheet,
+	runSheet,
+	type ServeCandidate,
+	tryServeAt,
+} from "@gram-lang/scheduler";
 import {
 	ENTRY_URI,
 	isComposeSampled,
@@ -52,6 +59,42 @@ export const LAYOUT_CHOICES: readonly {
 }[] = MISE_EN_PLACE_MODES.flatMap((miseEnPlace) =>
 	REST_CHOICES.map((rests) => ({ miseEnPlace, rests })),
 );
+
+/** The serving time `tryServeAt` is tried at, read in `SERVE_TIME_ZONE`. */
+export const SERVE_AT = "2026-10-17T20:00";
+/** UTC: the local times of the plan are its instants, no daylight saving in the way. */
+export const SERVE_TIME_ZONE = "UTC";
+
+/**
+ * The availabilities a serving time is tried with: all day (nothing to
+ * move), then the evenings and mornings of a working week, so that rests
+ * written as a range get stretched or shrunk to fit.
+ */
+export const SERVE_AVAILABILITIES: readonly {
+	name: string;
+	availability: Availability;
+}[] = [
+	{ name: "all day", availability: ALL_DAY },
+	{
+		name: "mornings and evenings",
+		availability: {
+			daily: [
+				{ start: "07:00", end: "09:00" },
+				{ start: "18:00", end: "23:00" },
+			],
+			weekdays: { sat: [{ start: "08:00", end: "22:00" }] },
+		},
+	},
+];
+
+/**
+ * The longest plan `tryServeAt` is tried on, in minutes: a year, like the
+ * search of `findServeTimes`. The projection reads the availability day by
+ * day over the whole plan (`availableIntervals`), so a rest of centuries
+ * (which the compiler already warns about) costs seconds, not a bug of the
+ * contract `serve-contract` checks.
+ */
+export const SERVE_MAX_MINUTES = 366 * 24 * 60;
 
 /** The stage of the two-file chain that failed, and how. */
 export type ComposeOutcome =
@@ -152,6 +195,41 @@ export class Prepared {
 				choice,
 				outcome: attempt(() =>
 					runSheet(layout(graph, choice).schedule, { graph, title: "Fuzz" }),
+				),
+			}));
+		});
+	}
+
+	/**
+	 * `tryServeAt` of the compiled task graph at `SERVE_AT`, once per
+	 * availability of `SERVE_AVAILABILITIES`, with the default layout. Null
+	 * for a plan that may last more than `SERVE_MAX_MINUTES`, its rests
+	 * stretched to the longest.
+	 */
+	get served(): { name: string; outcome: Outcome<ServeCandidate> }[] | null {
+		return this.#memo("served", () => {
+			const compiled = this.compile;
+			if (!compiled?.ok) return null;
+			const graph = compiled.value.tasks;
+			const stretch = graph.tasks.reduce(
+				(sum, t) =>
+					t.kind === "passive" &&
+					t.duration.min !== undefined &&
+					t.duration.max !== undefined
+						? sum + (t.duration.max - t.duration.min)
+						: sum,
+				0,
+			);
+			if (compiled.value.schedule.totalTime + stretch > SERVE_MAX_MINUTES)
+				return null;
+			return SERVE_AVAILABILITIES.map(({ name, availability }) => ({
+				name,
+				outcome: attempt(() =>
+					tryServeAt(
+						{ graph, title: "Fuzz" },
+						{ serveAt: SERVE_AT, timeZone: SERVE_TIME_ZONE, availability },
+						SERVE_AT,
+					),
 				),
 			}));
 		});

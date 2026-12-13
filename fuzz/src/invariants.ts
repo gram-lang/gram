@@ -19,7 +19,7 @@ import {
 	normalize,
 	pathShape,
 } from "./normalize";
-import { type Outcome, Prepared } from "./prepared";
+import { type Outcome, Prepared, SERVE_AT } from "./prepared";
 import { signatureOf } from "./signature";
 
 export interface Violation {
@@ -315,6 +315,143 @@ function wrongCelsius(sections: ProcessedSection[]): string | undefined {
 					return `${written} has celsiusRange ${JSON.stringify(temp.celsiusRange)}, expected ${JSON.stringify(range) ?? "none"}`;
 			}
 		}
+	}
+	return undefined;
+}
+
+/** The keys a mention or a shopping entry carries an amount under. */
+const AMOUNT_KEYS = new Set([
+	"qty",
+	"value",
+	"min",
+	"max",
+	"normalizedMass",
+	"purchasingMass",
+]);
+
+/**
+ * The first number of `value` (walked whole) that is not finite, as a path;
+ * `undefined` when every one is. A compilation never holds one on purpose:
+ * `JSON.stringify` would write it `null`.
+ */
+function nonFinite(value: unknown, path = "$"): string | undefined {
+	if (typeof value === "number")
+		return Number.isFinite(value) ? undefined : path;
+	if (!value || typeof value !== "object") return undefined;
+	for (const [key, child] of Object.entries(value)) {
+		const found = nonFinite(child, step(value, path, key));
+		if (found) return found;
+	}
+	return undefined;
+}
+
+/** The path of `key` inside `parent`: `[i]` for an array, `.key` otherwise. */
+function step(parent: object, path: string, key: string): string {
+	return Array.isArray(parent) ? `${path}[${key}]` : `${path}.${key}`;
+}
+
+/** A path with its indices dropped, stable across inputs: `$.shopping_list[].qty`. */
+function amountPath(path: string): string {
+	return path.replace(/\[\d+\]/g, "[]");
+}
+
+/**
+ * The first amount below zero in the mentions (`sections[].ingredients`,
+ * `sections[].cookware`, `cookware`) and the shopping list of `result`, as
+ * a path; `undefined` when there is none. The parser refuses a negative
+ * quantity, and a subtracted term of a sum is a positive `qty` with
+ * `minus: true`. Temperatures (which go below zero) are not mentions.
+ */
+function negativeAmount(result: CompilationResult): string | undefined {
+	const walk = (value: unknown, path: string): string | undefined => {
+		if (!value || typeof value !== "object") return undefined;
+		for (const [key, child] of Object.entries(value)) {
+			const here = step(value, path, key);
+			if (typeof child === "number" && AMOUNT_KEYS.has(key) && child < 0)
+				return here;
+			const found = walk(child, here);
+			if (found) return found;
+		}
+		return undefined;
+	};
+	return (
+		result.sections
+			.map(
+				(section, i) =>
+					walk(section.ingredients, `$.sections[${i}].ingredients`) ??
+					walk(section.cookware, `$.sections[${i}].cookware`),
+			)
+			.find(Boolean) ??
+		walk(result.cookware, "$.cookware") ??
+		walk(result.shopping_list, "$.shopping_list")
+	);
+}
+
+/** The analyzed compilation of an `analyze` outcome, when there is one. */
+function analyzedResult(
+	outcome: Outcome<unknown> | null,
+): CompilationResult | undefined {
+	return outcome?.ok
+		? (outcome.value as { result: CompilationResult }).result
+		: undefined;
+}
+
+/**
+ * Every `id` and every `usageId` the mentions of `sections` carry, at any
+ * depth (the options of an alternative, the parent of a composite).
+ */
+function mentionNames(sections: readonly ProcessedSection[]): {
+	ids: Set<string>;
+	usageIds: Set<string>;
+} {
+	const ids = new Set<string>();
+	const usageIds = new Set<string>();
+	const walk = (value: unknown) => {
+		if (!value || typeof value !== "object") return;
+		const record = value as Record<string, unknown>;
+		if (typeof record.id === "string") ids.add(record.id);
+		if (typeof record.usageId === "string") usageIds.add(record.usageId);
+		for (const child of Object.values(record)) walk(child);
+	};
+	for (const section of sections) walk(section.ingredients);
+	return { ids, usageIds };
+}
+
+/**
+ * The first entry of the shopping list of `result` that no mention of the
+ * recipe accounts for, described: an `id` that is neither a mention's nor
+ * in the registry, a `usageIds` entry no mention has, a composite child no
+ * mention names. `undefined` when every entry comes from the recipe.
+ * `canonical`: the database the analyzer gathered the entries by, whose
+ * ids it puts on them (`farine` gathered under `flour`, on purpose: see
+ * `analyzer/src/shopping_aggregation.ts`).
+ */
+function inventedEntry(
+	result: CompilationResult,
+	canonical: Record<string, unknown> = {},
+): string | undefined {
+	const { ids, usageIds } = mentionNames(result.sections);
+	const known = (id: unknown) =>
+		typeof id === "string" &&
+		(ids.has(id) ||
+			Object.hasOwn(result.registry.ingredients, id) ||
+			Object.hasOwn(canonical, id));
+	for (const entry of result.shopping_list) {
+		const record = entry as {
+			id?: unknown;
+			usageIds?: unknown[];
+			usage?: { id?: unknown }[];
+		};
+		if (!known(record.id))
+			return `entry ${JSON.stringify(record.id)} is no mention of the recipe`;
+		const stray = record.usageIds?.find(
+			(u) => typeof u !== "string" || !usageIds.has(u),
+		);
+		if (stray !== undefined)
+			return `entry ${record.id} gathers usageId ${JSON.stringify(stray)}, which no mention has`;
+		const child = record.usage?.find((u) => u.id !== undefined && !known(u.id));
+		if (child)
+			return `composite ${record.id} draws ${JSON.stringify(child.id)}, which no mention names`;
 	}
 	return undefined;
 }
@@ -624,6 +761,138 @@ export const INVARIANTS: readonly Invariant[] = [
 				const wrong = result && wrongCelsius(result.sections);
 				if (wrong)
 					return violation("temperature-canonical", `after ${stage}, ${wrong}`);
+			}
+			return null;
+		},
+	},
+	{
+		// Compiling and analyzing the same source twice gives the same JSON
+		// (`schedule-properties.test.ts` holds it for compile on generated
+		// recipes, `conformance/` for the goldens it pins): no state leaks
+		// from one call into the next, no order depends on a Map or a clock.
+		id: "deterministic",
+		check: (p) => {
+			if (!p.compile?.ok) return null;
+			const again = new Prepared(p.source, p.database);
+			if (!again.compile?.ok)
+				return violation("deterministic", "a second compile threw");
+			const first = JSON.stringify(p.compile.value);
+			const second = JSON.stringify(again.compile.value);
+			if (first !== second) {
+				const diff = firstDifference(p.compile.value, again.compile.value);
+				return violation(
+					"deterministic",
+					`a second compile differs at ${diff ? pathShape(diff) : "?"}`,
+				);
+			}
+			const analyzed = analyzedResult(p.analyze);
+			const reanalyzed = analyzedResult(again.analyze);
+			if (
+				analyzed &&
+				(!reanalyzed || JSON.stringify(analyzed) !== JSON.stringify(reanalyzed))
+			) {
+				const diff = reanalyzed && firstDifference(analyzed, reanalyzed);
+				return violation(
+					"deterministic",
+					`a second analyze differs at ${diff ? pathShape(diff) : "?"}`,
+				);
+			}
+			return null;
+		},
+	},
+	{
+		// After `applyScale`, every number stays finite and every amount of a
+		// mention or of the shopping list stays at or above zero. Ratios are
+		// not compared: rounding and unit changes move them on purpose.
+		id: "scale-bounds",
+		check: (p) => {
+			if (!p.compile?.ok || !p.scaled) return null;
+			// What the source already writes (`{1e999}`) is not scaling's doing.
+			if (nonFinite(p.compile.value) || negativeAmount(p.compile.value))
+				return null;
+			for (const { factor, outcome } of p.scaled) {
+				if (!outcome.ok) continue; // scale-no-throw's business
+				const infinite = nonFinite(outcome.value);
+				if (infinite)
+					return violation(
+						"scale-bounds",
+						`after applyScale ×${factor}, ${amountPath(infinite)} is not finite`,
+					);
+				const negative = negativeAmount(outcome.value);
+				if (negative)
+					return violation(
+						"scale-bounds",
+						`after applyScale ×${factor}, ${amountPath(negative)} is below zero`,
+					);
+			}
+			return null;
+		},
+	},
+	{
+		// A plan for a serving time ends by it: `project()` lays the timeline
+		// out backwards from the service (offset = serve - totalTime), so no
+		// block of a plan declared feasible ends after it. Every block, feasible
+		// or not, has finite instants and starts before it ends. A plan declared
+		// impossible (reasons) is never asked to fit.
+		id: "serve-contract",
+		check: (p) => {
+			const serve = Date.parse(`${SERVE_AT}Z`);
+			for (const { name, outcome } of p.served ?? []) {
+				if (!outcome.ok)
+					return noThrow("serve-contract", outcome, `tryServeAt (${name})`);
+				const candidate = outcome.value;
+				for (const block of candidate.plan.recipes[0]?.blocks ?? []) {
+					const start = Date.parse(block.start);
+					const end = Date.parse(block.end);
+					if (!Number.isFinite(start) || !Number.isFinite(end))
+						return violation(
+							"serve-contract",
+							`${name}: a ${block.kind} block has an instant that is not finite`,
+						);
+					if (start > end)
+						return violation(
+							"serve-contract",
+							`${name}: a ${block.kind} block starts after it ends`,
+						);
+					if (candidate.ok && end > serve)
+						return violation(
+							"serve-contract",
+							`${name}: a feasible plan has a ${block.kind} block ending after the service`,
+						);
+				}
+			}
+			return null;
+		},
+	},
+	{
+		// The shopping list holds no amount that is not a number and invents
+		// no ingredient: every entry, after compile and after analyze, comes
+		// from a mention of the recipe (one entry per section and per unit is
+		// fine, as are intermediates `&ref` the cook buys, and the database's
+		// own id on an entry the analyzer gathered aliases under).
+		id: "shopping-list-sound",
+		check: (p) => {
+			const stages: [string, CompilationResult | undefined, object][] = [
+				["compile", p.compile?.ok ? p.compile.value : undefined, {}],
+				["analyze", analyzedResult(p.analyze), p.database],
+			];
+			for (const [stage, result, canonical] of stages) {
+				if (!result) continue;
+				const infinite = nonFinite(result.shopping_list, "$.shopping_list");
+				if (infinite)
+					return violation(
+						"shopping-list-sound",
+						`after ${stage}, ${amountPath(infinite)} is not finite`,
+					);
+				const invented = inventedEntry(
+					result,
+					canonical as Record<string, unknown>,
+				);
+				if (invented)
+					return violation(
+						"shopping-list-sound",
+						`after ${stage}, ${invented}`,
+					);
 			}
 			return null;
 		},

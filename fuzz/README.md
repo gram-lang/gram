@@ -28,6 +28,10 @@ Every invariant is awaited by the runner:
 - `diff-reflexive`: `diffRecipes(r, r)` reports no change.
 - `mention-copies`: after `compile`, `applyScale` and `analyze`, every copy of a mention in the steps matches its section entry (fields compared whatever their order).
 - `temperature-canonical`: after `compile` and `analyze`, every temperature carries `celsius` (and `celsiusRange` on a range) exactly when its number is finite and its unit `°C` or `°F`, finite and equal to `toCelsius` of its quantity and unit.
+- `deterministic`: compiling and analyzing the same source twice gives the same JSON.
+- `scale-bounds`: after `applyScale` (`×0.5`, `×2`, `×3.7`), every number stays finite and every amount of a mention or of the shopping list stays at or above zero (ratios are not compared: rounding and unit changes move them on purpose).
+- `serve-contract`: `tryServeAt` (all day, then mornings and evenings) gives blocks with finite instants that start before they end, and a plan declared feasible ends by the serving time. Plans that may last more than a year are left out (the projection reads the availability day by day).
+- `shopping-list-sound`: after `compile` and `analyze`, the shopping list holds only finite numbers and invents no ingredient: every entry, its `usageIds` and the children of a composite come from a mention of the recipe (or carry the database's canonical id, after `analyze`).
 - `compose-memory-host`: composing the source as a base behind a small `@use` importer on `createMemoryHost` runs load, compose, compile, finalize, and analyze without throwing.
 - Parse + compile + format + lint stay within a time budget.
 
