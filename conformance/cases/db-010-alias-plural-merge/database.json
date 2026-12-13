@@ -1,0 +1,7 @@
+{
+  "eggs": {
+    "name": "Eggs",
+    "aliases": ["oeuf", "oeufs"],
+    "physical": { "unit_weight": 50 }
+  }
+}

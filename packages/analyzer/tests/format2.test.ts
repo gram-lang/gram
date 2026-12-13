@@ -247,18 +247,15 @@ describe("format 2 analyzed projection: shopping list", () => {
 });
 
 describe("format 2 analyzed projection: merged lines", () => {
-	const database: Database = {
-		eggs: {
-			name: "eggs",
-			aliases: ["oeuf", "oeufs"],
-			physical: { unit_weight: 50 },
-		},
-	} as Database;
-	const project = (src: string) =>
+	const project = (src: string, database: Database = {}) =>
 		toAnalyzed2(analyze(compile(getAST(src)), database).result, database);
 
 	it("a line merged across names points to its first mention", () => {
-		const doc = project("Break @oeuf{1}.\n\nThen @oeufs{2}.");
+		const name = "db-010-alias-plural-merge";
+		const doc = project(
+			readFileSync(join(CASES, name, "input.gram"), "utf8"),
+			databaseOf(name),
+		);
 		expect(doc.shoppingList).toEqual([
 			{
 				kind: "item",

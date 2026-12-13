@@ -1,0 +1,125 @@
+{
+  "type": "Recipe",
+  "meta": {
+    "title": "Db Alias Plural Merge"
+  },
+  "imports": [],
+  "children": [
+    {
+      "type": "Section",
+      "title": "Section",
+      "retroPlanning": null,
+      "intermediateDecl": null,
+      "children": [
+        {
+          "type": "Step",
+          "action": null,
+          "children": [
+            {
+              "type": "Text",
+              "value": "Break ",
+              "loc": {
+                "start": 50,
+                "end": 56
+              }
+            },
+            {
+              "type": "Ingredient",
+              "name": "oeuf",
+              "modifiers": [],
+              "quantity": {
+                "type": "Quantity",
+                "value": {
+                  "type": "single",
+                  "value": 1,
+                  "text": "1"
+                },
+                "unit": null,
+                "fixed": false,
+                "loc": {
+                  "start": 62,
+                  "end": 63
+                }
+              },
+              "alias": null,
+              "preparation": null,
+              "composite": null,
+              "loc": {
+                "start": 56,
+                "end": 64
+              }
+            },
+            {
+              "type": "Text",
+              "value": "into a bowl.",
+              "loc": {
+                "start": 65,
+                "end": 77
+              }
+            }
+          ],
+          "loc": {
+            "start": 50,
+            "end": 79
+          }
+        },
+        {
+          "type": "Step",
+          "action": null,
+          "children": [
+            {
+              "type": "Text",
+              "value": "Then add ",
+              "loc": {
+                "start": 79,
+                "end": 88
+              }
+            },
+            {
+              "type": "Ingredient",
+              "name": "oeufs",
+              "modifiers": [],
+              "quantity": {
+                "type": "Quantity",
+                "value": {
+                  "type": "single",
+                  "value": 2,
+                  "text": "2"
+                },
+                "unit": null,
+                "fixed": false,
+                "loc": {
+                  "start": 95,
+                  "end": 96
+                }
+              },
+              "alias": null,
+              "preparation": null,
+              "composite": null,
+              "loc": {
+                "start": 88,
+                "end": 97
+              }
+            },
+            {
+              "type": "Text",
+              "value": "and whisk.",
+              "loc": {
+                "start": 98,
+                "end": 108
+              }
+            }
+          ],
+          "loc": {
+            "start": 79,
+            "end": 109
+          }
+        }
+      ],
+      "loc": {
+        "start": 38,
+        "end": 109
+      }
+    }
+  ]
+}
