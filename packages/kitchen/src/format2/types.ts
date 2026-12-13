@@ -32,10 +32,16 @@ export type ConversionMethod2 =
 	| "estimate"
 	| "relative";
 
-/** A count with no unit: an exact number or a range (same `kind` as `Amount2`). */
-export type Count2 =
+/**
+ * A value with no unit, its unit being in its key (`portions`, `celsius`,
+ * `seconds`): an exact number or a range (same `kind` as `Amount2`).
+ */
+export type Value2 =
 	| { kind: "single"; value: number }
 	| { kind: "range"; min: number; max: number };
+
+/** A count of portions. */
+export type Count2 = Value2;
 
 export interface Meta2 {
 	title?: string;
@@ -129,13 +135,11 @@ export type Formula2 =
 			status?: FormulaStatus2;
 	  };
 
-export interface RetroPlanning2 {
-	/** Signed offset in the unit written (-1 for -1d). Absent for free text. */
-	offset?: number;
-	unit?: "d" | "h" | "min";
-	/** Kept only when the duration could not be read. */
-	raw?: string;
-}
+export type RetroPlanning2 =
+	/** A signed offset in the unit written (-1 for `~{-1d}`). */
+	| { kind: "offset"; offset: number; unit: "d" | "h" | "min" }
+	/** An anchor written but not read. */
+	| { kind: "text"; text: string };
 
 export interface Mass2 {
 	/** Grams, rounded to 0.01 g. */
@@ -247,19 +251,19 @@ export interface DeclarationToken2 {
 export interface TimerToken2 {
 	kind: "timer";
 	passive?: true;
-	/** A named track (`~_oven{30min}`). */
-	track?: string;
+	/**
+	 * The name written (`~oven{4 min}`, `~_oven{30 min}`). On a passive timer it
+	 * opens the track of that name (`Task2.track`); on an active one it is a label.
+	 */
+	name?: string;
+	/** As written (RFC 4.4); omitted for an unresolved formula. */
 	amount?: Amount2;
 	formula?: Formula2;
-	/** Kept only when the duration written was refused. */
-	raw?: string;
+	/** The duration in whole seconds, whenever `amount` is a time Gram reads. */
+	seconds?: Value2;
 	/** The id of the timer's own `passive` task; absent on an active timer. */
 	task?: string;
 }
-
-export type CanonicalCelsius2 =
-	| { kind: "single"; value: number }
-	| { kind: "range"; min: number; max: number };
 
 export interface TemperatureToken2 {
 	kind: "temperature";
@@ -268,7 +272,7 @@ export interface TemperatureToken2 {
 	/** A number, a range, a fraction or free text (`kind: "text"`). */
 	amount?: Amount2;
 	/** In °C, rounded to 0.01 °C, whenever the unit is °C or °F. */
-	celsius?: CanonicalCelsius2;
+	celsius?: Value2;
 	/** `^{160°C}(fan)`. */
 	note?: string;
 }

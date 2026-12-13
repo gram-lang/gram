@@ -39,7 +39,9 @@ import type {
 import { stepTiming } from "../step-timing";
 import { taskIds } from "../task-graph";
 import { tokenKind } from "../token-kind";
-import { slugify } from "../utils";
+import { quantityToMinutesRange, slugify } from "../utils";
+import { DISPLAY_UNIT } from "../durations";
+import { parseDuration } from "@gram-lang/i18n/units";
 import { usageIdOf } from "../usage-id";
 import type { Warning } from "../warnings";
 import type {
@@ -73,6 +75,7 @@ import type {
 	StepToken2,
 	TemperatureToken2,
 	TimerToken2,
+	Value2,
 	Warning2,
 } from "./types";
 
@@ -264,16 +267,55 @@ function cookwareToken(usage: Usage): CookwareToken2 {
 	return token;
 }
 
+/**
+ * A timer's amount as written (RFC 4.4): a duration of several terms
+ * (`1h30`, `1:30 h`, `1h + 30min`) is a sum, like an ingredient's, its
+ * total the quantity kitchen computed. A single term keeps kitchen's
+ * quantity. A range of sums (`1h30-2h`) has no form of its own: kitchen's
+ * range, in the finest unit written.
+ */
+function timerAmount(timer: ProcessedTimer): Amount2 | undefined {
+	const amount = amountOf({ quantity: timer.quantity, unit: timer.unit });
+	if (!amount || !timer.raw || timer.ratio) return amount;
+	const parsed = parseDuration(timer.raw);
+	if (!parsed.ok || parsed.sides.length !== 1) return amount;
+	const parts = parsed.sides[0].parts;
+	if (parts.length < 2 || amount.kind === "compound" || amount.kind === "text")
+		return amount;
+	return {
+		kind: "compound",
+		parts: parts.map((p) => ({
+			amount: { kind: "single", value: p.value, unit: DISPLAY_UNIT[p.unit] },
+		})),
+		total: amount,
+	};
+}
+
+/** Whole seconds of a timer Gram reads, a range kept as one. */
+function timerSeconds(timer: ProcessedTimer): Value2 | undefined {
+	const { quantity, unit } = timer;
+	if (typeof quantity !== "number" && !isQuantityValue(quantity))
+		return undefined;
+	const { min, max } = quantityToMinutesRange({ value: quantity, unit });
+	if (!Number.isFinite(min) || !Number.isFinite(max)) return undefined;
+	return min === max
+		? { kind: "single", value: seconds(min) }
+		: { kind: "range", min: seconds(min), max: seconds(max) };
+}
+
 function timerToken(timer: ProcessedTimer): TimerToken2 {
 	const token: TimerToken2 = { kind: "timer" };
 	if (timer.isPassive) token.passive = true;
-	// Open point (RFC v0.3): an active timer can be named too (`~oven{5 min}`).
-	if (timer.name) token.track = timer.name;
-	const amount = amountOf({ quantity: timer.quantity, unit: timer.unit });
+	if (timer.name) token.name = timer.name;
+	const amount = timerAmount(timer);
 	if (amount) token.amount = amount;
+	// A duration Gram cannot read is kept as written, never guessed.
+	else if (!timer.ratio && timer.raw)
+		token.amount = { kind: "text", text: timer.raw };
 	if (timer.ratio)
 		token.formula = ratioFormula(timer.ratio, statusOf(timer.ratio.isGhost));
-	if (!amount && !timer.ratio && timer.raw) token.raw = timer.raw;
+	const secs = amount ? timerSeconds(timer) : undefined;
+	if (secs) token.seconds = secs;
 	return token;
 }
 
@@ -344,8 +386,8 @@ function tokenOf(
 
 function retroPlanningOf(rp: RetroPlanning): RetroPlanning2 {
 	if (rp.value === undefined || rp.sign === undefined || rp.unit === undefined)
-		return { raw: rp.raw };
-	return { offset: rp.sign * rp.value, unit: rp.unit };
+		return { kind: "text", text: rp.raw };
+	return { kind: "offset", offset: rp.sign * rp.value, unit: rp.unit };
 }
 
 function stepItemOf(

@@ -40,6 +40,7 @@ function* objects(
 // Format 1 keys that must never reach format 2.
 const V1_ONLY = new Set([
 	"type",
+	"raw",
 	"qty",
 	"modifiers",
 	"minutes",
@@ -166,6 +167,20 @@ describe("format 2 projection: invariants on every conformance case", () => {
 					const task = tasks.get(obj.task as string);
 					if (task?.kind !== "passive")
 						problems.push(`${path}: task ${obj.task} is not a passive task`);
+					// The timer's seconds are its task's duration.
+					const secs = obj.seconds as
+						| { kind: "single"; value: number }
+						| { kind: "range"; min: number; max: number }
+						| undefined;
+					const d = task?.duration;
+					const same =
+						secs?.kind === "single"
+							? d?.nominal === secs.value
+							: secs?.kind === "range" &&
+								d?.min === secs.min &&
+								d?.max === secs.max;
+					if (!same)
+						problems.push(`${path}: seconds differ from task ${obj.task}`);
 				}
 			const linked = [...objects(doc.sections)].filter(
 				([, o]) => o.kind === "timer" && o.task !== undefined,
