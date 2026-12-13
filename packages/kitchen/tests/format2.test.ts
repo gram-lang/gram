@@ -351,3 +351,54 @@ describe("format 2 projection: three cases in full", () => {
 			expect(toCompiled2(golden(name))).toMatchSnapshot();
 		});
 });
+
+describe("format 2 projection: blanks after an element", () => {
+	// A step's content with each element as `[kind]`, so the blanks show.
+	const read = (src: string) => {
+		const doc = toCompiled2(compile(getAST(src)));
+		const step = doc.sections[0]?.steps[0];
+		if (step?.kind !== "step") throw new Error("no step");
+		return step.content
+			.map((c) => (typeof c === "string" ? c : `[${c.kind}]`))
+			.join("|");
+	};
+
+	it("puts a space between an element and the next word", () => {
+		expect(read("Mix @flour{500%g} with @water{300%g}.\n")).toBe(
+			"Mix |[ingredient]| with |[ingredient]|.",
+		);
+	});
+
+	it("puts none before punctuation", () => {
+		expect(read("Add @salt{}, then @sugar{}; stir (@milk{}).\n")).toBe(
+			"Add |[ingredient]|, then |[ingredient]|; stir (|[ingredient]|).",
+		);
+	});
+
+	it("puts a string of one space between two elements", () => {
+		expect(read("Rest @dough ~{1%h}.\n")).toBe(
+			"Rest |[ingredient]| |[timer]|.",
+		);
+	});
+
+	it("puts none before a comment", () => {
+		expect(read("Add @salt{} // to taste\n")).toBe(
+			"Add |[ingredient]|[comment]",
+		);
+	});
+
+	// by design: the rule does not know what was written (2.0 carries the
+	// blanks as written, RFC format 2 §7.6.1).
+	it("by design: the known limits of the rule", () => {
+		expect(read("Add @egg{}s.\n")).toBe("Add |[ingredient]| s.");
+		expect(read("Rest @dough{}~{1%h}.\n")).toBe(
+			"Rest |[ingredient]| |[timer]|.",
+		);
+		expect(read("Add @salt{} , then stir.\n")).toBe(
+			"Add |[ingredient]|, then stir.",
+		);
+		expect(read("Add @salt{}   and stir.\n")).toBe(
+			"Add |[ingredient]| and stir.",
+		);
+	});
+});

@@ -17,6 +17,7 @@ import {
 	type Task,
 	type TaskDuration,
 } from "@gram-lang/scheduler";
+import { spaceAfterElement } from "../spacing";
 import { analyzeMiseEnPlace } from "../mise-en-place";
 import { recipeCookwareGroups } from "../core";
 import {
@@ -402,15 +403,28 @@ function stepItemOf(
 	// A passive timer with a duration has its own task, numbered in the step
 	// as the task graph numbers it (`stepTiming`).
 	let passive = 0;
-	const content: StepContent2[] = item.content.map((token) => {
-		if (typeof token === "string") return token;
+	const content: StepContent2[] = [];
+	item.content.forEach((token, i) => {
+		// The parser keeps no blank after an element: the text reads the space
+		// the views would draw (`spaceAfterElement`), as a string of its own
+		// between two elements.
+		const prev = item.content[i - 1];
+		const spaced =
+			typeof prev === "object" &&
+			prev.type !== "comment" &&
+			spaceAfterElement(token);
+		if (typeof token === "string") {
+			content.push(spaced ? ` ${token}` : token);
+			return;
+		}
+		if (spaced) content.push(" ");
 		const out = tokenOf(token, section, lookup);
 		const timer = token as ProcessedTimer;
 		if (out.kind === "timer" && timer.isPassive && timer.quantity) {
 			const task = taskIds.timer(at.section, at.step, passive++);
 			if (lookup.taskIds.has(task)) out.task = task;
 		}
-		return out;
+		content.push(out);
 	});
 	const id = taskIds.step(at.section, at.step);
 	return item.action

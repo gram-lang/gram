@@ -240,7 +240,7 @@ exports[`format 2 projection: three cases in full Neapolitan pizza (percentages,
               "ref": "fresh-yeast",
               "usageId": "4",
             },
-            "in a ",
+            " in a ",
             {
               "kind": "cookware",
               "ref": "mixing-bowl",
@@ -271,7 +271,7 @@ exports[`format 2 projection: three cases in full Neapolitan pizza (percentages,
                 "value": 600,
               },
             },
-            "until ",
+            " until ",
             {
               "kind": "checkpoint",
               "text": "smooth and elastic",
@@ -292,7 +292,7 @@ exports[`format 2 projection: three cases in full Neapolitan pizza (percentages,
               },
               "kind": "temperature",
             },
-            "for ",
+            " for ",
             {
               "amount": {
                 "kind": "single",
@@ -354,7 +354,7 @@ exports[`format 2 projection: three cases in full Neapolitan pizza (percentages,
               "reference": true,
               "usageId": "6",
             },
-            "out of the fridge and let it come to ",
+            " out of the fridge and let it come to ",
             {
               "amount": {
                 "kind": "text",
@@ -362,7 +362,7 @@ exports[`format 2 projection: three cases in full Neapolitan pizza (percentages,
               },
               "kind": "temperature",
             },
-            "for ",
+            " for ",
             {
               "amount": {
                 "kind": "single",
@@ -391,7 +391,7 @@ exports[`format 2 projection: three cases in full Neapolitan pizza (percentages,
               "ref": "pizza-oven",
               "usageId": "7",
             },
-            "to ",
+            " to ",
             {
               "amount": {
                 "kind": "single",
@@ -404,7 +404,7 @@ exports[`format 2 projection: three cases in full Neapolitan pizza (percentages,
               },
               "kind": "temperature",
             },
-            "for ",
+            " for ",
             {
               "amount": {
                 "kind": "single",
@@ -488,7 +488,7 @@ exports[`format 2 projection: three cases in full Neapolitan pizza (percentages,
               "reference": true,
               "usageId": "12",
             },
-            "for ",
+            " for ",
             {
               "amount": {
                 "kind": "range",
@@ -506,7 +506,7 @@ exports[`format 2 projection: three cases in full Neapolitan pizza (percentages,
               },
               "task": "s1.3.t0",
             },
-            "until the crust is ",
+            " until the crust is ",
             {
               "kind": "checkpoint",
               "text": "blistered and charred",
@@ -992,7 +992,7 @@ exports[`format 2 projection: three cases in full 051-ratio-with-unit 1`] = `
               "ref": "flour",
               "usageId": "1",
             },
-            "with ",
+            " with ",
             {
               "amount": {
                 "kind": "single",
@@ -1032,7 +1032,7 @@ exports[`format 2 projection: three cases in full 051-ratio-with-unit 1`] = `
               "ref": "garlic",
               "usageId": "3",
             },
-            "with ",
+            " with ",
             {
               "amount": {
                 "kind": "single",
@@ -1074,7 +1074,7 @@ exports[`format 2 projection: three cases in full 051-ratio-with-unit 1`] = `
               "ref": "water",
               "usageId": "5",
             },
-            "and ",
+            " and ",
             {
               "formula": {
                 "den": {
@@ -1117,7 +1117,7 @@ exports[`format 2 projection: three cases in full 051-ratio-with-unit 1`] = `
               "ref": "roast",
               "usageId": "7",
             },
-            "and roast ",
+            " and roast ",
             {
               "amount": {
                 "kind": "single",
@@ -1161,6 +1161,7 @@ exports[`format 2 projection: three cases in full 051-ratio-with-unit 1`] = `
               "ref": "shoulder",
               "usageId": "8",
             },
+            " ",
             {
               "amount": {
                 "kind": "single",
@@ -1205,6 +1206,7 @@ exports[`format 2 projection: three cases in full 051-ratio-with-unit 1`] = `
               "ref": "cutlet",
               "usageId": "9",
             },
+            " ",
             {
               "amount": {
                 "kind": "single",
@@ -1575,7 +1577,7 @@ exports[`format 2 projection: three cases in full 044-quantity-compound 1`] = `
               "ref": "flour",
               "usageId": "1",
             },
-            "with ",
+            " with ",
             {
               "amount": {
                 "kind": "compound",
@@ -1645,7 +1647,7 @@ exports[`format 2 projection: three cases in full 044-quantity-compound 1`] = `
               "ref": "milk",
               "usageId": "3",
             },
-            "and ",
+            " and ",
             {
               "amount": {
                 "kind": "compound",

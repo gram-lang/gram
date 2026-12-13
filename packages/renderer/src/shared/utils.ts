@@ -6,9 +6,11 @@ import {
 	normalizeTemperatureUnit,
 	roundTemperature,
 	temperatureCelsius,
+	spaceAfterElement,
 	termsOfUsage,
+	type AggregatedIngredient,
+	type StepToken,
 } from "@gram-lang/kitchen";
-import type { AggregatedIngredient, StepToken } from "@gram-lang/kitchen";
 import {
 	commonFraction,
 	fillTemplate,
@@ -720,16 +722,12 @@ export function trimBeforeComments(tokens: StepToken[]): StepToken[] {
 	return out;
 }
 
-function leadingChar(token: StepToken): string {
-	return typeof token === "string" ? token.charAt(0) : "";
-}
-
 /**
  * Joins a step's tokens into a single string, inserting a space after an
- * element unless the next token is text starting with punctuation or
- * whitespace (so "flour," never becomes "flour ,") or a comment. The three formatters (HTML, print,
- * Markdown) share this exact spacing rule — only how each token is rendered
- * to a string, and which tokens are eligible for a trailing space, differ.
+ * element as `spaceAfterElement` (kitchen) rules it: the format 2 projection
+ * rebuilds the same spaces. The three formatters (HTML, print, Markdown)
+ * share this rule; only how each token is rendered to a string, and which
+ * tokens are eligible for a trailing space, differ.
  */
 export function joinStepTokens(
 	tokens: StepToken[],
@@ -739,19 +737,7 @@ export function joinStepTokens(
 ): string {
 	const parts = tokens.map((token, i) => {
 		let str = renderToken(token);
-		if (isSpaceable(token)) {
-			const next = tokens[i + 1];
-			if (next !== undefined) {
-				const nextChar = leadingChar(next);
-				// The parser keeps no whitespace after an element, so two elements
-				// in a row (`@flour{500 g} ~{1h}`) get their space here too. A
-				// comment brings its own (or none, before a footnote mark).
-				const nextIsElement =
-					typeof next === "object" && next?.type !== "comment";
-				if (nextIsElement || (nextChar && !/^[.,!?:;)\s]/.test(nextChar)))
-					str += " ";
-			}
-		}
+		if (isSpaceable(token) && spaceAfterElement(tokens[i + 1])) str += " ";
 		return str;
 	});
 	if (!glue) return parts.join("");

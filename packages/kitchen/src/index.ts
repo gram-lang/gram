@@ -26,6 +26,7 @@ export * from "./ratio";
 export * from "./temperature";
 export { recomputeSchedule } from "./recompute";
 export * from "./schedule-mode";
+export { spaceAfterElement } from "./spacing";
 // How a section anchor reads (`-1h30`, `-1j 12h`): the editor's hover shows
 // it the way the compiler plans it.
 export {
