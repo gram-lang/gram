@@ -4,21 +4,26 @@
  * to which this one only adds keys (invariant 4), never a second analysis.
  *
  * Skeleton (1.8, step 4): root, registry `canonical`, mentions (`mass`,
- * `bakers`), section masses, `analysis`. The shopping list keeps kitchen's
- * projection for now (step 3 of the plan).
+ * `bakers`), section masses, the analyzed shopping list, `analysis`.
  */
 import {
 	type AggregateMass2,
 	type Count2,
-	type IngredientToken2,
 	type Mass2,
 	type Section2,
+	type ShoppingEntry2,
+	type ShoppingTrace,
 	type StepContent2,
+	type UnaggregatedRef2,
+	shoppingEntriesOf,
+	shoppingWithTrace,
 	toCompiled2,
 } from "@gram-lang/kitchen/format2";
 import {
 	type CompilationResult,
+	type CompositeItem,
 	type ConversionMethod,
+	type ShoppingListItem,
 	slugify,
 } from "@gram-lang/kitchen";
 import { isKnownIngredient, resolveCanonicalId } from "../ingredient_db";
@@ -28,6 +33,7 @@ import type {
 	AnalyzedCompilationResult,
 	AnalyzedMentionFields,
 	AnalyzedSection,
+	AnalyzedShoppingEntry,
 	IngredientData,
 	MassMetrics,
 	NutritionMetrics,
@@ -70,8 +76,11 @@ function massOf(fields: AnalyzedMentionFields): Mass2 | undefined {
 	return mass;
 }
 
-/** Adds `bakers` and `mass` to a token, after kitchen's keys. */
-function weigh(token: IngredientToken2, fields: AnalyzedMentionFields): void {
+/** Adds `bakers` and `mass` to a token or an entry, after kitchen's keys. */
+function weigh(
+	token: { bakers?: number; mass?: Mass2 },
+	fields: AnalyzedMentionFields,
+): void {
 	if (fields.bakersPercentage !== undefined)
 		token.bakers = fields.bakersPercentage;
 	const mass = massOf(fields);
@@ -139,6 +148,95 @@ function sectionWithMass(
 	// Key order of the type: `mass` just before `steps`.
 	const { steps, ...head } = section;
 	return { ...head, mass: aggregateOf(source.metrics, ids), steps };
+}
+
+// --- Shopping list ---------------------------------------------------------
+
+type Entry = CompilationResult["shopping_list"][number];
+
+/** The first in recipe order: usage ids are counted as the mentions come. */
+function firstOf(usageIds: readonly string[]): string | undefined {
+	let first: string | undefined;
+	for (const id of usageIds)
+		if (first === undefined || Number(id) < Number(first)) first = id;
+	return first;
+}
+
+/**
+ * The analyzer's own list, projected: a declared exception to invariant 4
+ * (RFC 4.6), since `analyze()` resolves formulas and merges entries
+ * (aliases, plurals, units, cross-section shares). No compiled usage id is
+ * lost on the way.
+ *
+ * What format 1 never wrote comes from kitchen's list built again from the
+ * analyzed sections, mapped onto the analyzer's entries by usage id: an
+ * entry keeps the `unaggregated` of its mentions still unresolved, and a
+ * composite (never merged) the lines of the composite of the same parent.
+ * A line's `ref` is the registry id of its first mention: the analyzer's
+ * `id` is the database key, which may match no registry entry (`eggs` for
+ * `oeuf` and `oeufs`).
+ */
+function shoppingListOf(result: AnalyzedCompilationResult): ShoppingEntry2[] {
+	const source = result.shopping_list as Entry[];
+	const { list: rebuilt, trace } = shoppingWithTrace(
+		result as unknown as CompilationResult,
+	);
+	const refOf = new Map<string, string>();
+	const unaggregatedOf = new Map<string, UnaggregatedRef2>();
+	const linesOf = new Map<string, CompositeItem[]>();
+	for (const entry of rebuilt) {
+		if (entry.type === "alternative") continue;
+		if (entry.type === "composite") {
+			const queue = linesOf.get(entry.id) ?? [];
+			queue.push(entry as CompositeItem);
+			linesOf.set(entry.id, queue);
+			continue;
+		}
+		const item = entry as ShoppingListItem;
+		for (const id of item.usageIds ?? []) refOf.set(id, item.id);
+		for (const ref of trace.unaggregated.get(item) ?? [])
+			unaggregatedOf.set(ref.usageId, ref);
+	}
+
+	const mapped: ShoppingTrace = {
+		unaggregated: new Map(),
+		composites: new Map(),
+	};
+	for (const entry of source) {
+		if (entry.type === "alternative") continue;
+		if (entry.type === "composite") {
+			const twin = linesOf.get(entry.id)?.shift();
+			const lines = twin && trace.composites.get(twin);
+			if (lines) mapped.composites.set(entry as CompositeItem, lines);
+			continue;
+		}
+		const item = entry as ShoppingListItem;
+		const refs = (item.usageIds ?? []).flatMap((id) => {
+			const ref = unaggregatedOf.get(id);
+			return ref ? [ref] : [];
+		});
+		if (refs.length > 0) mapped.unaggregated.set(item, refs);
+	}
+
+	return shoppingEntriesOf(source, mapped).map((entry, i) => {
+		const from = source[i] as AnalyzedShoppingEntry;
+		if (entry.kind === "alternative") {
+			const options = (from as { options?: AnalyzedMentionFields[] }).options;
+			entry.options.forEach((option, j) => {
+				const fields = options?.[j];
+				if (fields) weigh(option, fields);
+			});
+		} else if (entry.kind === "composite") {
+			const mass = massOf(from);
+			if (mass) entry.mass = mass;
+		} else {
+			const first = firstOf(entry.usageIds);
+			const ref = first !== undefined ? refOf.get(first) : undefined;
+			if (ref) entry.ref = ref;
+			weigh(entry, from);
+		}
+		return entry;
+	});
 }
 
 // --- Nutrition -------------------------------------------------------------
@@ -268,6 +366,11 @@ export function toAnalyzed2(
 		});
 		return sectionWithMass(section, source, ids);
 	});
+
+	// In kitchen's place, left out when empty as kitchen does.
+	const shoppingList = shoppingListOf(result);
+	if (shoppingList.length > 0) compiled.shoppingList = shoppingList;
+	else delete compiled.shoppingList;
 
 	const analysis: Analysis2 = { mass: aggregateOf(result.metrics, ids) };
 	if (result.metrics.nutrition)

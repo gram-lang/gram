@@ -600,7 +600,12 @@ exports[`format 2 analyzed projection: three cases in full Neapolitan pizza (pla
         "unit": "g",
         "value": 170,
       },
+      "bakers": 100,
       "kind": "item",
+      "mass": {
+        "g": 170,
+        "method": "physical",
+      },
       "ref": "00-flour",
       "usageIds": [
         "1",
@@ -612,7 +617,12 @@ exports[`format 2 analyzed projection: three cases in full Neapolitan pizza (pla
         "unit": "g",
         "value": 105.4,
       },
+      "bakers": 62,
       "kind": "item",
+      "mass": {
+        "g": 105.4,
+        "method": "relative",
+      },
       "ref": "water",
       "usageIds": [
         "2",
@@ -624,7 +634,12 @@ exports[`format 2 analyzed projection: three cases in full Neapolitan pizza (pla
         "unit": "g",
         "value": 4.76,
       },
+      "bakers": 2.8,
       "kind": "item",
+      "mass": {
+        "g": 4.76,
+        "method": "relative",
+      },
       "ref": "salt",
       "usageIds": [
         "3",
@@ -636,7 +651,12 @@ exports[`format 2 analyzed projection: three cases in full Neapolitan pizza (pla
         "unit": "g",
         "value": 1.02,
       },
+      "bakers": 0.6,
       "kind": "item",
+      "mass": {
+        "g": 1.02,
+        "method": "relative",
+      },
       "ref": "fresh-yeast",
       "usageIds": [
         "4",
@@ -648,7 +668,12 @@ exports[`format 2 analyzed projection: three cases in full Neapolitan pizza (pla
         "unit": "g",
         "value": 80,
       },
+      "bakers": 47.06,
       "kind": "item",
+      "mass": {
+        "g": 80,
+        "method": "physical",
+      },
       "ref": "crushed-tomatoes",
       "usageIds": [
         "8",
@@ -660,7 +685,12 @@ exports[`format 2 analyzed projection: three cases in full Neapolitan pizza (pla
         "unit": "g",
         "value": 85,
       },
+      "bakers": 50,
       "kind": "item",
+      "mass": {
+        "g": 85,
+        "method": "physical",
+      },
       "ref": "mozzarella",
       "usageIds": [
         "9",
@@ -672,7 +702,12 @@ exports[`format 2 analyzed projection: three cases in full Neapolitan pizza (pla
         "unit": "g",
         "value": 4,
       },
+      "bakers": 2.35,
       "kind": "item",
+      "mass": {
+        "g": 4,
+        "method": "physical",
+      },
       "ref": "fresh-basil",
       "usageIds": [
         "10",
@@ -684,7 +719,13 @@ exports[`format 2 analyzed projection: three cases in full Neapolitan pizza (pla
         "unit": "tsp",
         "value": 2,
       },
+      "bakers": 5.34,
       "kind": "item",
+      "mass": {
+        "estimate": true,
+        "g": 9.07,
+        "method": "density",
+      },
       "ref": "olive-oil",
       "usageIds": [
         "11",
@@ -1362,6 +1403,10 @@ exports[`format 2 analyzed projection: three cases in full 051-ratio-with-unit 1
         "value": 500,
       },
       "kind": "item",
+      "mass": {
+        "g": 500,
+        "method": "physical",
+      },
       "ref": "flour",
       "usageIds": [
         "1",
@@ -1373,6 +1418,11 @@ exports[`format 2 analyzed projection: three cases in full 051-ratio-with-unit 1
         "value": 5,
       },
       "kind": "item",
+      "mass": {
+        "estimate": true,
+        "g": 250,
+        "method": "unitWeight",
+      },
       "ref": "eggs",
       "usageIds": [
         "2",
@@ -1409,6 +1459,10 @@ exports[`format 2 analyzed projection: three cases in full 051-ratio-with-unit 1
         "value": 500,
       },
       "kind": "item",
+      "mass": {
+        "g": 500,
+        "method": "physical",
+      },
       "ref": "water",
       "usageIds": [
         "5",
@@ -1421,6 +1475,11 @@ exports[`format 2 analyzed projection: three cases in full 051-ratio-with-unit 1
         "value": 7.5,
       },
       "kind": "item",
+      "mass": {
+        "estimate": true,
+        "g": 7.5,
+        "method": "physical",
+      },
       "ref": "salt",
       "usageIds": [
         "6",
@@ -1433,6 +1492,10 @@ exports[`format 2 analyzed projection: three cases in full 051-ratio-with-unit 1
         "value": 1.2,
       },
       "kind": "item",
+      "mass": {
+        "g": 1200,
+        "method": "physical",
+      },
       "ref": "roast",
       "usageIds": [
         "7",
@@ -1445,6 +1508,10 @@ exports[`format 2 analyzed projection: three cases in full 051-ratio-with-unit 1
         "value": 2,
       },
       "kind": "item",
+      "mass": {
+        "g": 2000,
+        "method": "physical",
+      },
       "ref": "shoulder",
       "usageIds": [
         "8",
@@ -2037,6 +2104,10 @@ exports[`format 2 analyzed projection: three cases in full 044-quantity-compound
       },
       "fixed": true,
       "kind": "item",
+      "mass": {
+        "g": 1.5,
+        "method": "physical",
+      },
       "ref": "salt",
       "usageIds": [
         "5",

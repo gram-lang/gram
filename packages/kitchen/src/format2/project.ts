@@ -610,8 +610,15 @@ function shoppingComposite(
 	return { kind, ref, amount, ...(direct ? { direct } : {}), children };
 }
 
-function shoppingListOf(result: CompilationResult): ShoppingEntry2[] {
-	const { list, trace } = shoppingWithTrace(result);
+/**
+ * Projects a shopping list with the trace of its entries, looked up by object
+ * identity. Internal: the analyzer projects its own list (merged, its
+ * formulas resolved) with a trace it maps onto it.
+ */
+export function shoppingEntriesOf(
+	list: readonly CompilationResult["shopping_list"][number][],
+	trace: ShoppingTrace,
+): ShoppingEntry2[] {
 	return list.map((entry): ShoppingEntry2 => {
 		if (entry.type === "composite")
 			return shoppingComposite(entry as CompositeItem, trace);
@@ -851,7 +858,8 @@ export function toCompiled2(result: CompilationResult): Compiled2 {
 			sectionOf(s, lookup, result.tasks?.sections[i]),
 		),
 	};
-	const shoppingList = shoppingListOf(result);
+	const { list, trace } = shoppingWithTrace(result);
+	const shoppingList = shoppingEntriesOf(list, trace);
 	if (shoppingList.length > 0) out.shoppingList = shoppingList;
 	const cookware = cookwareListOf(result);
 	if (cookware.length > 0) out.cookware = cookware;

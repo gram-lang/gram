@@ -3,4 +3,4 @@
 // analyzer and modules can build their own stage on top of it.
 export type { ShoppingTrace } from "../shopping";
 export type * from "./types";
-export { shoppingWithTrace, toCompiled2 } from "./project";
+export { shoppingEntriesOf, shoppingWithTrace, toCompiled2 } from "./project";

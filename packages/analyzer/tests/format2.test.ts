@@ -3,7 +3,11 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { getAST } from "@gram-lang/parser";
 import { compile, type CompilationResult } from "@gram-lang/kitchen";
-import { toCompiled2 } from "@gram-lang/kitchen/format2";
+import {
+	type ShoppingEntry2,
+	toCompiled2,
+	type UnaggregatedRef2,
+} from "@gram-lang/kitchen/format2";
 import { parse } from "yaml";
 import {
 	analyze,
@@ -155,7 +159,13 @@ function notAdditive(a: unknown, b: unknown, path = "$", out: string[] = []) {
 	)
 		out.push(`${path}.length`);
 	for (const [key, value] of Object.entries(a)) {
-		if (path === "$" && (key === "stage" || key === "generator")) continue;
+		// Declared exceptions (RFC 4.6): the analyzed shopping list resolves
+		// formulas and merges entries; it loses no usage id (checked below).
+		if (
+			path === "$" &&
+			(key === "stage" || key === "generator" || key === "shoppingList")
+		)
+			continue;
 		if (!(key in b)) out.push(`${path}.${key}`);
 		else
 			notAdditive(
@@ -174,18 +184,8 @@ function notAdditive(a: unknown, b: unknown, path = "$", out: string[] = []) {
  * additive must leave the list.
  */
 const NOT_ADDITIVE_YET: Record<string, string[]> = {
-	// Step 3: the analyzed shopping list is not projected yet. A formula the
-	// analyzer resolves loses its `unaggregated`; resolved entries are merged.
-	"010-relative-quantity": ["shoppingList"],
-	"038-decimal-comma": ["shoppingList"],
-	"051-ratio-with-unit": ["shoppingList"],
-	"warn-003-circular-reference": ["shoppingList"],
-	"warn-010-invalid-bakers-reference": ["shoppingList"],
-	"mod-003-section-barrier": ["shoppingList"],
-	"mod-004-cross-section-no-false-cycle": ["shoppingList"],
-	"mod-028-relative-quantities-cross-module": ["shoppingList"],
 	// A proportional time resolved by the analyzer plans the recipe again.
-	"054-whole-intermediate": ["shoppingList", "tasks", "schedule"],
+	"054-whole-intermediate": ["tasks", "schedule"],
 };
 
 describe("format 2 analyzed projection: Compiled2 ⊂ Analyzed2", () => {
@@ -198,6 +198,89 @@ describe("format 2 analyzed projection: Compiled2 ⊂ Analyzed2", () => {
 			const roots = [...new Set(changed.map((p) => p.split(".")[1] ?? ""))];
 			expect(roots.sort()).toEqual([...(NOT_ADDITIVE_YET[name] ?? [])].sort());
 		});
+});
+
+// Every usage id of a shopping list, with the registry ids it points to.
+function shoppingIds(list: ShoppingEntry2[] = []): {
+	usageIds: string[];
+	refs: string[];
+} {
+	const usageIds: string[] = [];
+	const refs: string[] = [];
+	for (const entry of list) {
+		const items =
+			entry.kind === "alternative"
+				? entry.options
+				: entry.kind === "composite"
+					? [
+							...(entry.direct ? [{ ...entry.direct, ref: entry.ref }] : []),
+							...entry.children,
+						]
+					: [entry];
+		if (entry.kind === "composite") refs.push(entry.ref);
+		for (const item of items) {
+			usageIds.push(...item.usageIds);
+			refs.push(item.ref);
+		}
+	}
+	return { usageIds, refs };
+}
+
+describe("format 2 analyzed projection: shopping list", () => {
+	for (const name of cases)
+		it(name, () => {
+			const compiled = toCompiled2(
+				read<CompilationResult>(name, "compiled.json"),
+			);
+			const doc = analyzed2(name);
+			const before = shoppingIds(compiled.shoppingList);
+			const after = shoppingIds(doc.shoppingList);
+			// No compiled usage id is lost, none appears twice.
+			expect([...after.usageIds].sort()).toEqual([...before.usageIds].sort());
+			for (const ref of after.refs)
+				expect(doc.registry.ingredients).toHaveProperty([ref]);
+			// An unaggregated mention belongs to its own line.
+			for (const [, obj] of objects(doc.shoppingList))
+				for (const u of (obj.unaggregated as UnaggregatedRef2[]) ?? [])
+					expect((obj.usageIds as string[]).includes(u.usageId)).toBe(true);
+		});
+});
+
+describe("format 2 analyzed projection: merged lines", () => {
+	const database: Database = {
+		eggs: {
+			name: "eggs",
+			aliases: ["oeuf", "oeufs"],
+			physical: { unit_weight: 50 },
+		},
+	} as Database;
+	const project = (src: string) =>
+		toAnalyzed2(analyze(compile(getAST(src)), database).result, database);
+
+	it("a line merged across names points to its first mention", () => {
+		const doc = project("Break @oeuf{1}.\n\nThen @oeufs{2}.");
+		expect(doc.shoppingList).toEqual([
+			{
+				kind: "item",
+				ref: "oeuf",
+				usageIds: ["1", "2"],
+				amount: { kind: "single", value: 150, unit: "g" },
+				mass: { g: 150, method: "unitWeight", estimate: true },
+			},
+		]);
+		expect(doc.registry.ingredients.oeuf?.canonical).toBe("eggs");
+	});
+
+	it("a formula the analyzer resolves is no longer unaggregated", () => {
+		const doc = project("Mix @flour{250 g} and @water{60% @&flour}.");
+		const water = doc.shoppingList?.find(
+			(e) => e.kind === "item" && e.ref === "water",
+		);
+		expect(water).toMatchObject({
+			amount: { kind: "single", value: 150, unit: "g" },
+		});
+		expect(water).not.toHaveProperty("unaggregated");
+	});
 });
 
 describe("format 2 analyzed projection: nutrition per portion", () => {
