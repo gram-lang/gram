@@ -1015,6 +1015,13 @@ function scheduleOf(schedule: Schedule): Schedule2 {
  * dangling `ref` admitted); otherwise a name the registry does not hold gives
  * no `ref`.
  */
+/** Codes raised on an ingredient or a cookware alike, by name only. */
+const ON_INGREDIENT_OR_COOKWARE = new Set<string>([
+	"INVALID_MODIFIER_COMBINATION",
+	"INVALID_QUANTITY",
+	"AMBIGUOUS_NUMBER",
+]);
+
 function warningRef(
 	w: Warning,
 	lookup: Lookup,
@@ -1033,8 +1040,8 @@ function warningRef(
 	const id = lookup.ingredientIds.has(w.item)
 		? w.item
 		: lookup.ingredientByName.get(w.item);
-	if (w.code === "INVALID_MODIFIER_COMBINATION") {
-		// Format 1 names the element, not its registry (the code predates
+	if (ON_INGREDIENT_OR_COOKWARE.has(w.code)) {
+		// Format 1 names the element, not its registry (these codes predate
 		// 1.3.0, so no field is added there): a name in one registry only
 		// says which; a name in both gives no `ref`.
 		const tool = lookup.cookwareByName.get(w.item);

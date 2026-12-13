@@ -356,6 +356,13 @@ describe("format 2 projection: warning anchors", () => {
 		]);
 	});
 
+	it("points a number refused or ambiguous on a cookware at that cookware", () => {
+		expect(refsOf("Use #pan{1/0} and #pot{1,000}.\n")).toEqual([
+			["INVALID_QUANTITY", "pan", "cookware"],
+			["AMBIGUOUS_NUMBER", "pot", "cookware"],
+		]);
+	});
+
 	it("by design: a name in both registries gives a modifier conflict no ref", () => {
 		// Format 1 does not say which registry the element belongs to.
 		expect(refsOf("Heat the #-&pan{} with @pan{1}.\n")).toEqual([
