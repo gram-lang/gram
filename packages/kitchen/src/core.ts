@@ -7,7 +7,10 @@ import { RecipeRegistry } from "./registry";
 import type { RecipeAST } from "@gram-lang/parser";
 import type { CompilationResult, ProcessedSection, Usage } from "./types";
 import { pushWarning, WarningCode } from "./warnings";
-import { deprecatedFrontmatterKeysIn } from "./frontmatter";
+import {
+	deprecatedFrontmatterKeysIn,
+	invalidFrontmatterValuesIn,
+} from "./frontmatter";
 
 import { InvalidFactorError } from "./scale/types";
 
@@ -45,6 +48,7 @@ export function compile(
 
 	const registry = new RecipeRegistry();
 	warnDeprecatedFrontmatterKeys(ast.meta, registry);
+	warnInvalidFrontmatterValues(ast.meta, registry);
 
 	const resultPayload = processSections(
 		ast.children,
@@ -124,6 +128,22 @@ function warnDeprecatedFrontmatterKeys(
 	// @remove-in: 2.0.0 [frontmatter-servings-yield]
 	for (const payload of deprecatedFrontmatterKeysIn(meta)) {
 		pushWarning(registry, WarningCode.DEPRECATED_FRONTMATTER_KEY, payload);
+	}
+}
+
+/**
+ * A canonical frontmatter key whose value Gram cannot read (`portions:
+ * quatre`, `portions: 6 à 7`): the value stays as written, the strict
+ * readers of `frontmatter.ts` decide, the same ones format 2 types the
+ * meta with. Format 1 is unchanged (scaling and nutrition still read a
+ * leading number with `parseFloat`). No `loc`, as for a deprecated key.
+ */
+function warnInvalidFrontmatterValues(
+	meta: RecipeAST["meta"],
+	registry: RecipeRegistry,
+): void {
+	for (const payload of invalidFrontmatterValuesIn(meta)) {
+		pushWarning(registry, WarningCode.INVALID_FRONTMATTER_VALUE, payload);
 	}
 }
 

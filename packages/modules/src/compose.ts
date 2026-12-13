@@ -17,6 +17,7 @@ import {
 	WarningCode,
 	pushWarning,
 	deprecatedFrontmatterKeysIn,
+	invalidFrontmatterValuesIn,
 	forEachStep,
 	type Warning,
 	type CompilationResult,
@@ -265,20 +266,28 @@ function parseDensityEntries(meta: Meta): Map<string, string> {
 
 /**
  * A deprecated key in a spliced module's frontmatter (`servings`, `yield`,
- * `yields`), reported on the `@use` line that imports it, like
+ * `yields`), or a known key with a value Gram cannot read
+ * (INVALID_FRONTMATTER_VALUE), reported on the `@use` line that imports it, like
  * DENSITY_OVERRIDE_SHADOWED: the module's frontmatter never reaches the
  * composed AST, so kitchen cannot see it. The `uri` is the importing file's,
  * so a transitive import is anchored where it is written.
  */
-function warnDeprecatedModuleFrontmatter(
+function warnModuleFrontmatter(
 	depMeta: Meta,
 	decl: ImportDecl,
 	importerUri: string,
 	warnings: Warning[],
 ): void {
-	// @remove-in: 2.0.0 [frontmatter-servings-yield]
+	// @remove-in: 2.0.0 [frontmatter-servings-yield] (this loop only)
 	for (const payload of deprecatedFrontmatterKeysIn(depMeta)) {
 		pushWarning(warnings, WarningCode.DEPRECATED_FRONTMATTER_KEY, {
+			...payload,
+			specifier: decl.specifier,
+			...(decl.loc && { loc: { ...decl.loc, uri: importerUri } }),
+		});
+	}
+	for (const payload of invalidFrontmatterValuesIn(depMeta)) {
+		pushWarning(warnings, WarningCode.INVALID_FRONTMATTER_VALUE, {
 			...payload,
 			specifier: decl.specifier,
 			...(decl.loc && { loc: { ...decl.loc, uri: importerUri } }),
@@ -798,7 +807,7 @@ export function composeRecipe(
 				decl.loc,
 				warnings,
 			);
-			warnDeprecatedModuleFrontmatter(info.meta, decl, uri, warnings);
+			warnModuleFrontmatter(info.meta, decl, uri, warnings);
 		}
 
 		const offset = prepended.length;

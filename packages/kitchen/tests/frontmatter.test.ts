@@ -108,3 +108,60 @@ describe("DEPRECATED_FRONTMATTER_KEY", () => {
 		);
 	});
 });
+
+describe("INVALID_FRONTMATTER_VALUE", () => {
+	const invalid = (frontmatter: string) =>
+		compile(
+			getAST(`---\n${frontmatter}\n---\n\n[Mix] @flour{200g}.\n`),
+		).warnings.filter((w) => w.code === WarningCode.INVALID_FRONTMATTER_VALUE);
+
+	it("warns on a known key Gram cannot read, with the key only in data", () => {
+		const warnings = invalid(
+			"portions: quatre\ntitle: [A, B]\ndensities: [flour:0.55, milk]",
+		);
+		expect(warnings.map((w) => w.data)).toEqual([
+			{ key: "portions" },
+			{ key: "title" },
+			{ key: "densities" },
+		]);
+		expect(warnings[0]?.message).toBe(
+			'Frontmatter key "portions" is not read: "quatre" is not a number such as 4, or a range written with "-" such as 6-7.',
+		);
+		expect(warnings[1]?.message).toContain('"[A, B]" is not a single value');
+		// No position: the AST does not keep where a frontmatter key was written.
+		expect(warnings.every((w) => w.loc === undefined)).toBeTrue();
+	});
+
+	it("reads portions strictly: a range is written with -, not in words", () => {
+		expect(invalid("portions: 6 à 7").map((w) => w.data)).toEqual([
+			{ key: "portions" },
+		]);
+		expect(invalid("portions: 4 parts")).toHaveLength(1);
+		expect(invalid("portions: 0")).toHaveLength(1);
+		expect(invalid("portions: 7-6")).toHaveLength(1);
+		expect(invalid("portions: 6-7")).toEqual([]);
+		expect(invalid("portions: 4,5")).toEqual([]);
+	});
+
+	it("by design: format 1 keeps the value as written and still reads a leading number", () => {
+		// The warning tells the author; it changes nothing format 1 computes.
+		const compiled = compile(
+			getAST("---\nportions: 4 parts\n---\n\n[Mix] @flour{200g}.\n"),
+		);
+		expect(compiled.meta.portions).toBe("4 parts");
+	});
+
+	it("says nothing about readable, list, custom or deprecated keys", () => {
+		expect(
+			invalid(
+				"title: T\nportions: 4\ntags: dessert\nauthor: [A, B]\ndensities: [flour:0.55]\ndifficulty: [a, b]\nservings: deux",
+			),
+		).toEqual([]);
+	});
+
+	it("is a warning, so --strict fails on it", () => {
+		expect(warningSeverity[WarningCode.INVALID_FRONTMATTER_VALUE]).toBe(
+			"warning",
+		);
+	});
+});

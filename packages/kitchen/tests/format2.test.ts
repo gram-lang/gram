@@ -468,6 +468,27 @@ describe("format 2 projection: meta", () => {
 			deprecated.map((k) => k.key).sort(),
 		);
 	});
+
+	it("keeps a canonical key in custom exactly when INVALID_FRONTMATTER_VALUE names it", () => {
+		const fm = [
+			"title: [A, B]",
+			"portions: 6 à 7",
+			"densities: [flour:0.55, milk]",
+			"language: fr",
+			"tags: dessert",
+			"date: [2026-01-01, 2026-02-01]",
+		].join("\n");
+		const compiled = compile(getAST(`---\n${fm}\n---\n\nMix.\n`));
+		const { meta, warnings } = toCompiled2(compiled);
+		const warned = warnings
+			.filter((w) => w.code === "INVALID_FRONTMATTER_VALUE")
+			.map((w) => w.data?.key);
+		expect(Object.keys(meta.custom ?? {}).sort()).toEqual(
+			["date", "densities", "portions", "title"].sort(),
+		);
+		expect([...warned].sort()).toEqual(Object.keys(meta.custom ?? {}).sort());
+		expect(meta.custom?.portions).toBe("6 à 7");
+	});
 });
 
 describe("format 2 projection: three cases in full", () => {

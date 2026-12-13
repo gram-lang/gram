@@ -61,6 +61,8 @@ export const compilerSummaries: Record<WarningCode, string> = {
 		'"{item}" and "{parent}" are read as two separate ingredients: a composite takes "<" with no space around it. Write {suggestion} right after "{item}" if "{item}" comes from "{parent}"; as written, both are counted in the shopping list.',
 	[WarningCode.DEPRECATED_FRONTMATTER_KEY]:
 		'Frontmatter key "{key}" of module "{specifier}" is deprecated and will be removed in 2.0.0: write "{suggestion}" in that module instead.',
+	[WarningCode.INVALID_FRONTMATTER_VALUE]:
+		'Frontmatter key "{key}" of module "{specifier}" is not read: "{value}" is not {expected}.',
 	[WarningCode.REFERENCE_TO_INGREDIENT]:
 		'"&{name}" refers to an intermediate, but "{name}" is a raw ingredient: write {suggestion} to mention it again.',
 	[WarningCode.ALIAS_AFTER_BLANK]:

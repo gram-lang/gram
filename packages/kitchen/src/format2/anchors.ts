@@ -57,6 +57,7 @@ export const warningAnchors2: Record<WarningCode, readonly WarningAnchor2[]> = {
 	[WarningCode.DAY_OVERFLOW]: NONE,
 	[WarningCode.TRACK_CONTENTION]: NONE,
 	[WarningCode.DEPRECATED_FRONTMATTER_KEY]: NONE,
+	[WarningCode.INVALID_FRONTMATTER_VALUE]: NONE,
 	[WarningCode.NO_BAKERS_REFERENCE]: NONE,
 	// Kitchen raises it only when no module was resolved: the entry
 	// document itself may be the one missing.

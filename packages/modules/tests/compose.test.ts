@@ -637,6 +637,32 @@ Use &pate{200g}.
 		).toEqual([]);
 	});
 
+	it("reports a module's frontmatter value Gram cannot read on its @use line", async () => {
+		const source = `@use "./pate.gram" as &pate
+
+## Montage
+
+Use &pate{200g}.
+`;
+		const { result } = await build({
+			"/recipe.gram": source,
+			"/pate.gram":
+				"---\ntitle: Pate\nportions: quatre\n---\n\n## Pastry ->&pate\n\nMix @flour{150g}.\n",
+		});
+
+		const w = result.warnings.filter(
+			(x) => x.code === "INVALID_FRONTMATTER_VALUE",
+		);
+		expect(w.map((x) => x.data)).toEqual([
+			{ key: "portions", specifier: "./pate.gram" },
+		]);
+		expect(w[0]?.message).toContain('of module "./pate.gram"');
+		expect(w[0]?.loc?.uri).toBe("/recipe.gram");
+		expect(source.slice(w[0]?.loc?.start, w[0]?.loc?.end)).toStartWith(
+			'@use "./pate.gram"',
+		);
+	});
+
 	it("keeps the host's own density on conflict, with DENSITY_OVERRIDE_SHADOWED", async () => {
 		const { result, composed } = await build({
 			"/recipe.gram": `---

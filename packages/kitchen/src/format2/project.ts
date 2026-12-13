@@ -46,6 +46,7 @@ import { quantityToMinutesRange, slugify } from "../utils";
 import { DISPLAY_UNIT } from "../durations";
 import { parseDuration } from "@gram-lang/i18n/units";
 import { usageIdOf } from "../usage-id";
+import { readFrontmatterCount, readFrontmatterDensities } from "../frontmatter";
 import type { Warning } from "../warnings";
 import type {
 	Amount2,
@@ -56,7 +57,6 @@ import type {
 	CookwareEntry2,
 	CookwareItem2,
 	CookwareToken2,
-	Count2,
 	Formula2,
 	FormulaStatus2,
 	PrepItem2,
@@ -476,29 +476,14 @@ const TEXT_KEYS = [
 	"notes",
 ] as const;
 const LIST_KEYS = ["author", "source", "tags"] as const;
-const COUNT = /^\s*(\d+(?:[.,]\d+)?)\s*(?:-\s*(\d+(?:[.,]\d+)?)\s*)?$/;
-
-function countOf(value: string): Count2 | undefined {
-	const m = COUNT.exec(value);
-	if (!m?.[1]) return undefined;
-	const min = Number(m[1].replace(",", "."));
-	if (m[2] === undefined)
-		return min > 0 ? { kind: "single", value: min } : undefined;
-	const max = Number(m[2].replace(",", "."));
-	return min > 0 && max > min ? { kind: "range", min, max } : undefined;
-}
 
 function densitiesOf(
 	value: string | string[],
 ): Record<string, number> | undefined {
+	const read = readFrontmatterDensities(value);
+	if (!read) return undefined;
 	const out: Record<string, number> = {};
-	for (const entry of Array.isArray(value) ? value : [value]) {
-		const [name, density, ...rest] = entry.split(":");
-		const n = Number((density ?? "").trim());
-		if (rest.length > 0 || !name?.trim() || !Number.isFinite(n) || n <= 0)
-			return undefined;
-		out[slugify(name)] = n;
-	}
+	for (const [name, n] of read) out[slugify(name)] = n;
 	return out;
 }
 
@@ -506,10 +491,10 @@ function densitiesOf(
  * The typed keys are the canonical frontmatter keys (`FRONTMATTER_KEYS`, a
  * test checks it); everything else goes to `custom` as written: unknown keys,
  * deprecated ones (`servings`, `yield`, `yields`, already warned about by
- * `DEPRECATED_FRONTMATTER_KEY`), and a known key whose value Gram cannot read.
- * Open point (RFC 8): that last one has no warning yet
- * (`INVALID_FRONTMATTER_VALUE`, to create). Also reads an imported module's
- * frontmatter (`ModuleEntry2.meta`, `@gram-lang/modules/format2`).
+ * `DEPRECATED_FRONTMATTER_KEY`), and a known key whose value Gram cannot read
+ * (`INVALID_FRONTMATTER_VALUE`, same readers: `isReadableFrontmatterValue`).
+ * Also reads an imported module's frontmatter (`ModuleEntry2.meta`,
+ * `@gram-lang/modules/format2`).
  */
 export function metaOf(meta: CompilationResult["meta"]): Meta2 {
 	const out: Meta2 = {};
@@ -530,8 +515,7 @@ export function metaOf(meta: CompilationResult["meta"]): Meta2 {
 	}
 	if (meta.portions !== undefined) {
 		handled.add("portions");
-		const count =
-			typeof meta.portions === "string" ? countOf(meta.portions) : undefined;
+		const count = readFrontmatterCount(meta.portions);
 		if (count) out.portions = count;
 		else custom.portions = meta.portions;
 	}

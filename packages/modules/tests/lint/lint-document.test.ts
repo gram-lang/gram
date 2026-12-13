@@ -173,6 +173,15 @@ describe("lintDocument — what every diagnostic carries", () => {
 		expect(apply(text, d.fixes![0]!)).toContain("portions: 4");
 	});
 
+	it("puts a frontmatter value Gram cannot read on its key", () => {
+		const text = "---\ntitle: T\nportions: quatre\n---\n\nMix @a{1}.\n";
+		const d = lintSource(text).find(
+			(x) => x.code === "INVALID_FRONTMATTER_VALUE",
+		)!;
+		expect(text.slice(d.loc!.start, d.loc!.end)).toBe("portions");
+		expect(d.deprecated).toBeUndefined();
+	});
+
 	it("keeps the codes with no position an editor hides, without a loc", () => {
 		// A known ingredient with no nutrition and no mass: MISSING_MACROS,
 		// UNKNOWN_MASS. (An unknown one is UNKNOWN_INGREDIENT, on its mention.)
