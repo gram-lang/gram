@@ -45,6 +45,12 @@ export function pushSchedulingWarnings(
 					loc,
 				});
 				break;
+			default: {
+				// A new code in the scheduler is a compile error here, not a
+				// diagnostic dropped in silence.
+				const unhandled: never = d;
+				void unhandled;
+			}
 		}
 	}
 }
