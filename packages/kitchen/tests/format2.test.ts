@@ -136,6 +136,46 @@ describe("format 2 projection: invariants on every conformance case", () => {
 					);
 			}
 
+			// Relations by id only (RFC invariant 2): sections, steps, tasks.
+			const sectionIds = new Set(doc.sections.map((s) => s.id));
+			if (sectionIds.size !== doc.sections.length)
+				problems.push("two sections share an id");
+			const stepIds = new Set<string>();
+			for (const s of doc.sections)
+				for (const item of s.steps) {
+					if (item.kind !== "step") continue;
+					if (stepIds.has(item.id)) problems.push(`step ${item.id} twice`);
+					stepIds.add(item.id);
+				}
+			for (const t of tasks.values()) {
+				if (!sectionIds.has(t.section))
+					problems.push(`${t.id}: section ${t.section} unknown`);
+				if (t.kind === "step" && !stepIds.has(t.id))
+					problems.push(`${t.id}: no step with this id`);
+				if (t.kind === "passive" && !stepIds.has(t.step))
+					problems.push(`${t.id}: step ${t.step} unknown`);
+			}
+			for (const [path, obj] of objects(doc.sections))
+				if (obj.kind === "timer" && obj.task !== undefined) {
+					const task = tasks.get(obj.task as string);
+					if (task?.kind !== "passive")
+						problems.push(`${path}: task ${obj.task} is not a passive task`);
+				}
+			const linked = [...objects(doc.sections)].filter(
+				([, o]) => o.kind === "timer" && o.task !== undefined,
+			).length;
+			const passives = [...tasks.values()].filter(
+				(t) => t.kind === "passive",
+			).length;
+			if (linked !== passives)
+				problems.push(`${linked} timers linked, ${passives} passive tasks`);
+			for (const d of doc.schedule?.days ?? [])
+				for (const id of d.sections)
+					if (!sectionIds.has(id)) problems.push(`day ${d.day}: section ${id}`);
+			for (const w of doc.warnings ?? [])
+				if (w.section !== undefined && !sectionIds.has(w.section))
+					problems.push(`warning ${w.code}: section ${w.section}`);
+
 			expect(problems).toEqual([]);
 		});
 	}

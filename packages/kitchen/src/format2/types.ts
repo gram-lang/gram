@@ -158,6 +158,8 @@ export interface AggregateMass2 {
 }
 
 export interface Section2 {
+	/** Opaque, unique in the document: what tasks, days and warnings point to. */
+	id: string;
 	title?: string;
 	/** Work day relative to service (0 = the day itself, -1 = the day before). Omitted when 0. */
 	day?: number;
@@ -177,6 +179,8 @@ export type StepItem2 = Step2 | CommentToken2;
 
 export interface Step2 {
 	kind: "step";
+	/** Opaque, unique in the document: the id of the step's task too. */
+	id: string;
 	action?: string;
 	content: StepContent2[];
 }
@@ -252,6 +256,8 @@ export interface TimerToken2 {
 	formula?: Formula2;
 	/** Kept only when the duration written was refused. */
 	raw?: string;
+	/** The id of the timer's own `passive` task; absent on an active timer. */
+	task?: string;
 }
 
 export type CanonicalCelsius2 =
@@ -370,8 +376,8 @@ export interface Warning2 {
 	code: string;
 	/** Canonical English, not part of the contract. */
 	message: string;
-	/** A section index (never its title). */
-	section?: number;
+	/** A section id (never its title nor its index). */
+	section?: string;
 	/** The registry id concerned, if any. */
 	ref?: string;
 	/** Scalar values only. */

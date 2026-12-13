@@ -40,7 +40,8 @@ export type Task2 =
 	| {
 			kind: "prep";
 			id: string;
-			section: number;
+			/** A section id. */
+			section: string;
 			/** The intermediate prepared (absent for the section's raw part). */
 			intermediate?: string;
 			duration: TaskDuration2;
@@ -49,10 +50,9 @@ export type Task2 =
 	  }
 	| {
 			kind: "step";
+			/** The id of the step itself (`Step2.id`). */
 			id: string;
-			section: number;
-			/** Index in sections[section].steps (comments included). */
-			step: number;
+			section: string;
 			duration: TaskDuration2;
 			produces?: string[];
 			consumes?: string[];
@@ -61,8 +61,9 @@ export type Task2 =
 	| {
 			kind: "passive";
 			id: string;
-			section: number;
-			step: number;
+			section: string;
+			/** The id of the step the timer starts from (origin of `offset`). */
+			step: string;
 			track?: string;
 			/** Seconds after the step starts (omitted when 0). */
 			offset?: number;
@@ -85,7 +86,8 @@ export interface ScheduleDay2 {
 	day: number;
 	start: number;
 	end: number;
-	sections: number[];
+	/** Section ids. */
+	sections: string[];
 }
 
 export interface Schedule2 {

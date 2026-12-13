@@ -37,6 +37,7 @@ import type {
 	Usage,
 } from "../types";
 import { stepTiming } from "../step-timing";
+import { taskIds } from "../task-graph";
 import { tokenKind } from "../token-kind";
 import { slugify } from "../utils";
 import { usageIdOf } from "../usage-id";
@@ -191,6 +192,13 @@ interface Lookup {
 	ingredientIds: Set<string>;
 	ingredientByName: Map<string, string>;
 	sectionByTitle: Map<string, number>;
+	/** The ids of the task graph, to link a passive timer to its own task. */
+	taskIds: Set<string>;
+}
+
+/** Section ids: opaque for a consumer, `s0` the first (format 2 RFC 3.2). */
+function sectionId(index: number): string {
+	return `s${index}`;
 }
 
 function compositeOf(usage: Usage, lookup: Lookup): CompositeRef2 | undefined {
@@ -343,22 +351,35 @@ function stepItemOf(
 	item: ProcessedStepItem,
 	section: ProcessedSection,
 	lookup: Lookup,
+	at: { section: number; step: number },
 ): StepItem2 {
 	if (item.type === "comment") return { kind: "comment", text: item.value };
-	const content: StepContent2[] = item.content.map((token) =>
-		typeof token === "string" ? token : tokenOf(token, section, lookup),
-	);
+	// A passive timer with a duration has its own task, numbered in the step
+	// as the task graph numbers it (`stepTiming`).
+	let passive = 0;
+	const content: StepContent2[] = item.content.map((token) => {
+		if (typeof token === "string") return token;
+		const out = tokenOf(token, section, lookup);
+		const timer = token as ProcessedTimer;
+		if (out.kind === "timer" && timer.isPassive && timer.quantity) {
+			const task = taskIds.timer(at.section, at.step, passive++);
+			if (lookup.taskIds.has(task)) out.task = task;
+		}
+		return out;
+	});
+	const id = taskIds.step(at.section, at.step);
 	return item.action
-		? { kind: "step", action: item.action, content }
-		: { kind: "step", content };
+		? { kind: "step", id, action: item.action, content }
+		: { kind: "step", id, content };
 }
 
 function sectionOf(
 	section: ProcessedSection,
+	index: number,
 	lookup: Lookup,
 	graph: CompilationResult["tasks"]["sections"][number] | undefined,
 ): Section2 {
-	const out: Section2 = { steps: [] };
+	const out: Section2 = { id: sectionId(index), steps: [] };
 	if (section.title) out.title = section.title;
 	// The scheduler's reading of the anchor: days count back from service
 	// (-1 the day before), the deadline in seconds before the end.
@@ -375,7 +396,9 @@ function sectionOf(
 		out.produces = lookup.ingredientIds.has(produces)
 			? produces
 			: slugify(produces);
-	out.steps = section.steps.map((s) => stepItemOf(s, section, lookup));
+	out.steps = section.steps.map((s, step) =>
+		stepItemOf(s, section, lookup, { section: index, step }),
+	);
 	return out;
 }
 
@@ -732,7 +755,7 @@ function taskOf(task: Task, implicit: Set<string>): Task2 {
 			return {
 				kind: "prep",
 				id: task.id,
-				section: task.section,
+				section: sectionId(task.section),
 				...(task.intermediate ? { intermediate: task.intermediate } : {}),
 				duration: durationOf(task.duration),
 				items: task.items.map(prepItemOf),
@@ -742,8 +765,7 @@ function taskOf(task: Task, implicit: Set<string>): Task2 {
 			return {
 				kind: "step",
 				id: task.id,
-				section: task.section,
-				step: task.step,
+				section: sectionId(task.section),
 				duration: durationOf(task.duration, implicit.has(task.id)),
 				...(task.produces ? { produces: [...task.produces] } : {}),
 				...(task.consumes ? { consumes: [...task.consumes] } : {}),
@@ -753,8 +775,8 @@ function taskOf(task: Task, implicit: Set<string>): Task2 {
 			return {
 				kind: "passive",
 				id: task.id,
-				section: task.section,
-				step: task.step,
+				section: sectionId(task.section),
+				step: taskIds.step(task.section, task.step),
 				...(task.track ? { track: task.track } : {}),
 				...(task.offset ? { offset: seconds(task.offset) } : {}),
 				duration: durationOf(task.duration),
@@ -788,7 +810,7 @@ function scheduleOf(schedule: Schedule): Schedule2 {
 			day: d.day === 0 ? 0 : -d.day,
 			start: seconds(d.start),
 			end: seconds(d.end),
-			sections: [...d.sections],
+			sections: d.sections.map(sectionId),
 		})),
 	};
 }
@@ -797,9 +819,11 @@ function scheduleOf(schedule: Schedule): Schedule2 {
 
 function warningOf(w: Warning, lookup: Lookup): Warning2 {
 	const out: Warning2 = { code: w.code, message: w.message };
+	// Open point (RFC v0.3, 4.8): a warning carries its section's title only;
+	// two sections with one title (frequent with `@use`) take the first.
 	const section =
 		w.section != null ? lookup.sectionByTitle.get(w.section) : undefined;
-	if (section !== undefined) out.section = section;
+	if (section !== undefined) out.section = sectionId(section);
 	if (w.item !== undefined) {
 		const ref = lookup.ingredientIds.has(w.item)
 			? w.item
@@ -838,6 +862,7 @@ export function toCompiled2(result: CompilationResult): Compiled2 {
 			Object.values(result.registry.ingredients).map((e) => [e.name, e.id]),
 		),
 		sectionByTitle: new Map(),
+		taskIds: new Set((result.tasks?.tasks ?? []).map((t) => t.id)),
 	};
 	result.sections.forEach((s, i) => {
 		if (s.title && !lookup.sectionByTitle.has(s.title))
@@ -855,7 +880,7 @@ export function toCompiled2(result: CompilationResult): Compiled2 {
 		meta: metaOf(result.meta),
 		registry: registryOf(result.registry),
 		sections: result.sections.map((s, i) =>
-			sectionOf(s, lookup, result.tasks?.sections[i]),
+			sectionOf(s, i, lookup, result.tasks?.sections[i]),
 		),
 	};
 	const { list, trace } = shoppingWithTrace(result);
