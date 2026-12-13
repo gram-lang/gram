@@ -64,15 +64,14 @@ export interface Meta2 {
 
 export interface IngredientDef2 {
 	name: string;
-	/** The default unit seen while compiling. */
-	unit?: string;
-	/** The id in ingredients.yaml (added by analyze). */
+	/** The id in ingredients.yaml (added by analyze; never on an intermediate). */
 	canonical?: string;
 	intermediate?: true;
-	/** On the parent only; a child is known by its `parent`. */
+	/**
+	 * On a composite's parent. A child's parent lives on each mention
+	 * (`composite.parent`): a child can have two (`COMPOSITE_PARENT_CONFLICT`).
+	 */
 	composite?: true;
-	/** The parent's id in registry.ingredients (a composite child). */
-	parent?: string;
 	/** An ingredient synthesized by `@use --stock`. */
 	synthetic?: true;
 }
@@ -231,15 +230,15 @@ export interface CookwareToken2 {
 	preparation?: string;
 	optional?: true;
 	hidden?: true;
-	/** Follows the scale factor (cookware is fixed by default). */
-	scalable?: true;
+	/** `#=`: the amount does not follow the scale factor. */
+	fixed?: true;
 	/** `#&oven`. */
 	reference?: true;
 }
 
 export type AlternativeToken2 =
-	| { kind: "alternative"; target: "ingredient"; options: IngredientToken2[] }
-	| { kind: "alternative"; target: "cookware"; options: CookwareToken2[] };
+	| { kind: "alternative"; of: "ingredient"; options: IngredientToken2[] }
+	| { kind: "alternative"; of: "cookware"; options: CookwareToken2[] };
 
 export interface DeclarationToken2 {
 	kind: "declaration";
@@ -357,7 +356,7 @@ export interface CookwareItem2 {
 	usageIds: string[];
 	amount?: Amount2;
 	optional?: true;
-	scalable?: true;
+	fixed?: true;
 }
 
 export type CookwareEntry2 =

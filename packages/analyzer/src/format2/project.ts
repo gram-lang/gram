@@ -101,7 +101,7 @@ function weighContent(
 			options?: AnalyzedMentionFields[];
 		};
 		if (token.kind === "ingredient") weigh(token, mention);
-		else if (token.kind === "alternative" && token.target === "ingredient")
+		else if (token.kind === "alternative" && token.of === "ingredient")
 			token.options.forEach((option, j) => {
 				const source = mention.options?.[j];
 				if (source) weigh(option, source);
@@ -347,11 +347,10 @@ export function toAnalyzed2(
 
 	for (const [id, def] of Object.entries(compiled.registry.ingredients)) {
 		if (def.intermediate || !isKnownIngredient(def.name, database)) continue;
-		// Key order of the type: `canonical` after `name` and `unit`.
-		const { name, unit, ...rest } = def;
+		// Key order of the type: `canonical` right after `name`.
+		const { name, ...rest } = def;
 		compiled.registry.ingredients[id] = {
 			name,
-			...(unit ? { unit } : {}),
 			canonical: resolveCanonicalId(def.name, database),
 			...rest,
 		};

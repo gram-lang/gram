@@ -102,11 +102,6 @@ describe("format 2 projection: invariants on every conformance case", () => {
 					problems.push(
 						`sections[${i}].produces ${s.produces} not in the registry`,
 					);
-			for (const [id, def] of Object.entries(ingredients))
-				if (def.parent !== undefined && !(def.parent in ingredients))
-					problems.push(
-						`registry ${id}: parent ${def.parent} not in the registry`,
-					);
 
 			// Tasks and schedule: whole seconds, every link to a known task, and
 			// a step or a timer lasts what its task says.

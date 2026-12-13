@@ -256,9 +256,10 @@ function cookwareToken(usage: Usage): CookwareToken2 {
 	if (usage.preparation) token.preparation = usage.preparation;
 	if (modifiers.has("optional")) token.optional = true;
 	if (modifiers.has("hidden")) token.hidden = true;
-	// In 1.7 every cookware scales unless written `#=`: the parser sets
-	// `fixed: false` on each one (open point for the RFC v0.3).
-	if (usage.fixed === false) token.scalable = true;
+	// The documented rule (`cookware.mdx`, "Scaling behavior", RFC 7.6.7): an
+	// amount scales unless written `#=`, the only mention the parser leaves
+	// without `fixed: false`.
+	if (usage.fixed !== false) token.fixed = true;
 	if (modifiers.has("reference")) token.reference = true;
 	return token;
 }
@@ -311,12 +312,12 @@ function tokenOf(
 			if (first !== undefined && tokenKind(first, section) === "cookware")
 				return {
 					kind: "alternative",
-					target: "cookware",
+					of: "cookware",
 					options: options.map((o) => cookwareToken(o as Usage)),
 				};
 			return {
 				kind: "alternative",
-				target: "ingredient",
+				of: "ingredient",
 				options: options.map((o) => ingredientToken(o as Usage, lookup)),
 			};
 		}
@@ -496,10 +497,8 @@ function registryOf(registry: CompilationResult["registry"]): Registry2 {
 	const ingredients: Record<string, IngredientDef2> = {};
 	for (const [id, e] of Object.entries(registry.ingredients)) {
 		const def: IngredientDef2 = { name: e.name };
-		if (e.default_unit) def.unit = e.default_unit;
 		if (e.is_intermediate) def.intermediate = true;
 		if (e.is_composite && !e.parent) def.composite = true;
-		if (e.parent) def.parent = e.parent;
 		if (e.is_module_synthetic) def.synthetic = true;
 		ingredients[id] = def;
 	}
@@ -675,7 +674,7 @@ function cookwareItem(entry: Usage, mentions: readonly Usage[]): CookwareItem2 {
 	const amount = amountOf(entry);
 	if (amount) out.amount = amount;
 	flags(out, entry.modifiers, ["optional"]);
-	if (entry.fixed === false) out.scalable = true;
+	if (entry.fixed !== false) out.fixed = true;
 	return out;
 }
 
@@ -718,7 +717,7 @@ function prepItemOf(item: MiseEnPlaceItem): PrepItem2 {
 	if (item.kind === "gather") {
 		const out: PrepItem2 = {
 			kind: "gather",
-			target: item.target,
+			of: item.target,
 			count: item.count,
 			duration: seconds(item.duration),
 		};
@@ -727,7 +726,7 @@ function prepItemOf(item: MiseEnPlaceItem): PrepItem2 {
 	}
 	const out: PrepItem2 = {
 		kind: "prepare",
-		target: item.ref.type,
+		of: item.ref.type,
 		ref: item.ref.id,
 		duration: seconds(item.duration),
 	};

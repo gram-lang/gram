@@ -21,7 +21,7 @@ export interface TaskDuration2 {
 export type PrepItem2 =
 	| {
 			kind: "gather";
-			target: "ingredient" | "cookware";
+			of: "ingredient" | "cookware";
 			count: number;
 			/** Whole seconds. */
 			duration: number;
@@ -29,7 +29,7 @@ export type PrepItem2 =
 	  }
 	| {
 			kind: "prepare";
-			target: "ingredient" | "cookware";
+			of: "ingredient" | "cookware";
 			ref: string;
 			/** Whole seconds. */
 			duration: number;
