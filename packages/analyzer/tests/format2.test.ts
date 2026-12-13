@@ -305,6 +305,32 @@ describe("format 2 analyzed projection: merged lines", () => {
 	});
 });
 
+describe("format 2 analyzed projection: mention masses", () => {
+	const project = (src: string) =>
+		toAnalyzed2(analyze(compile(getAST(src)), {}).result, {});
+	const tokens = (src: string) =>
+		project(src).sections.flatMap((s) =>
+			s.steps.flatMap((st) =>
+				st.kind === "step"
+					? st.content.filter((c) => typeof c !== "string")
+					: [],
+			),
+		);
+
+	// Format 2 inserts the blank between two elements as a string of its own:
+	// the tokens no longer sit at the index of their format 1 mention.
+	it("two elements in a row each get their own mass and baker's percentage", () => {
+		expect(
+			tokens("Mix @*flour{500 g} @water{350 g} ~{1 min}, then @salt{10 g}.\n"),
+		).toMatchObject([
+			{ ref: "flour", mass: { g: 500 }, bakers: 100 },
+			{ ref: "water", mass: { g: 350 }, bakers: 70 },
+			{ kind: "timer" },
+			{ ref: "salt", mass: { g: 10 }, bakers: 2 },
+		]);
+	});
+});
+
 describe("format 2 analyzed projection: nutrition per portion", () => {
 	const name = "db-002-nutrition-full-macros";
 	const database = databaseOf(name);

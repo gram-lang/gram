@@ -128,16 +128,20 @@ function weighLine(
 }
 
 /**
- * Kitchen projects each step token to the token at the same index, and each
- * alternative's options in order: the analyzed mention is read there.
+ * Kitchen projects each element of a step to one token, in order, and each
+ * alternative's options in order: the analyzed mention is read there. Text
+ * does not line up (format 2 adds the blank between two elements as a string
+ * of its own), so only the elements are paired.
  */
 function weighContent(
 	content: StepContent2[],
 	source: readonly unknown[],
 ): void {
-	content.forEach((token, i) => {
+	const elements = source.filter((token) => typeof token !== "string");
+	let next = 0;
+	content.forEach((token) => {
 		if (typeof token === "string") return;
-		const mention = source[i] as AnalyzedMentionFields & {
+		const mention = elements[next++] as AnalyzedMentionFields & {
 			options?: AnalyzedMentionFields[];
 		};
 		if (token.kind === "ingredient") weigh(token, mention);
