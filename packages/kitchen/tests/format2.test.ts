@@ -1,0 +1,138 @@
+import { describe, expect, it } from "bun:test";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { getAST } from "@gram-lang/parser";
+import { compile, type CompilationResult } from "../src/index";
+import { toCompiled2 } from "../src/format2";
+
+// The compiled goldens of the conformance suite are the format 1 JSON of the
+// reference pipeline: projecting them covers every case without compiling
+// again (options, modules and scale factors included).
+const CASES = join(import.meta.dir, "..", "..", "..", "conformance", "cases");
+const cases = readdirSync(CASES).filter((name) =>
+	existsSync(join(CASES, name, "compiled.json")),
+);
+
+function golden(name: string): CompilationResult {
+	return JSON.parse(readFileSync(join(CASES, name, "compiled.json"), "utf8"));
+}
+
+// Every object of the document, with the path that leads to it.
+function* objects(
+	value: unknown,
+	path = "$",
+): Generator<[string, Record<string, unknown>]> {
+	if (Array.isArray(value)) {
+		for (const [i, v] of value.entries()) yield* objects(v, `${path}[${i}]`);
+	} else if (typeof value === "object" && value !== null) {
+		yield [path, value as Record<string, unknown>];
+		for (const [k, v] of Object.entries(value))
+			yield* objects(v, `${path}.${k}`);
+	}
+}
+
+// Format 1 keys that must never reach format 2.
+const V1_ONLY = new Set([
+	"type",
+	"qty",
+	"modifiers",
+	"minutes",
+	"isGhost",
+	"isCircular",
+	"_usageId",
+	"dependencies",
+	"intermediate_preparation",
+	"retro_planning",
+	"default_unit",
+	"is_composite",
+	"is_intermediate",
+]);
+
+describe("format 2 projection: invariants on every conformance case", () => {
+	it("finds the cases", () => {
+		expect(cases.length).toBeGreaterThan(100);
+	});
+
+	for (const name of cases) {
+		it(name, () => {
+			const doc = toCompiled2(golden(name));
+			expect(doc.format).toBe(2);
+			expect(doc.stage).toBe("compiled");
+
+			const problems: string[] = [];
+			const usageIds = new Set<string>();
+			const ingredients = doc.registry.ingredients;
+			const cookware = doc.registry.cookware ?? {};
+
+			for (const [path, obj] of objects(doc)) {
+				for (const [key, v] of Object.entries(obj)) {
+					if (v === null) problems.push(`${path}.${key} is null`);
+					if (v === false) problems.push(`${path}.${key} is false`);
+					// `meta.custom` holds the author's own keys, any name.
+					if (V1_ONLY.has(key) && !path.endsWith(".custom"))
+						problems.push(`${path}.${key} is a format 1 key`);
+				}
+				if (obj.kind === "ingredient" || obj.kind === "cookware") {
+					const id = obj.usageId as string;
+					if (!id) problems.push(`${path} has no usageId`);
+					else if (usageIds.has(id))
+						problems.push(`${path}: usageId ${id} twice`);
+					usageIds.add(id);
+					const registry = obj.kind === "ingredient" ? ingredients : cookware;
+					// Open point (RFC v0.3): a reference to an intermediate never
+					// defined keeps its ref, with the warning that says so.
+					const undefinedRef =
+						obj.reference === true &&
+						doc.warnings?.some((w) => w.code === "UNDEFINED_REFERENCE");
+					if (!((obj.ref as string) in registry) && !undefinedRef)
+						problems.push(`${path}: ref ${obj.ref} not in the registry`);
+				}
+				if (obj.kind === "declaration" && !((obj.ref as string) in ingredients))
+					problems.push(`${path}: declaration ${obj.ref} not in the registry`);
+				if (
+					(obj.kind === "percent" || obj.kind === "ratio") &&
+					obj.status !== "ghost" &&
+					!((obj.target as string) in ingredients)
+				)
+					problems.push(`${path}: target ${obj.target} not in the registry`);
+			}
+			for (const [i, s] of doc.sections.entries())
+				if (s.produces !== undefined && !(s.produces in ingredients))
+					problems.push(
+						`sections[${i}].produces ${s.produces} not in the registry`,
+					);
+			for (const [id, def] of Object.entries(ingredients))
+				if (def.parent !== undefined && !(def.parent in ingredients))
+					problems.push(
+						`registry ${id}: parent ${def.parent} not in the registry`,
+					);
+
+			expect(problems).toEqual([]);
+		});
+	}
+});
+
+describe("format 2 projection: three cases in full", () => {
+	it("Neapolitan pizza (percentages, tracks, retro-planning)", () => {
+		const src = readFileSync(
+			join(
+				import.meta.dir,
+				"..",
+				"..",
+				"docs",
+				"public",
+				"examples",
+				"pizza.gram",
+			),
+			"utf8",
+		);
+		const { generator, ...doc } = toCompiled2(compile(getAST(src)));
+		expect(generator).toMatch(/^@gram-lang\/kitchen@/);
+		expect(doc).toMatchSnapshot();
+	});
+
+	for (const name of ["051-ratio-with-unit", "044-quantity-compound"])
+		it(name, () => {
+			expect(toCompiled2(golden(name))).toMatchSnapshot();
+		});
+});

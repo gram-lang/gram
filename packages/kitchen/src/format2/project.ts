@@ -1,0 +1,526 @@
+/**
+ * The projection of a compiled recipe (format 1, `CompilationResult`) into
+ * format 2 (`Compiled2`): a pure function of the one internal result, never
+ * a second compilation. Each key is written on purpose, defaults left out:
+ * no `cleanObject`.
+ *
+ * Skeleton (1.8, step 4): root, meta, registry, sections and their tokens,
+ * warnings. Shopping list, cookware, tasks and schedule come next.
+ */
+import type { QuantityValueAST } from "@gram-lang/parser";
+import type { QuantityPart } from "../terms";
+import type {
+	CompilationResult,
+	ProcessedSection,
+	ProcessedStepItem,
+	ProcessedTemperature,
+	ProcessedTimer,
+	RatioSpec,
+	RetroPlanning,
+	StepToken,
+	Usage,
+} from "../types";
+import { tokenKind } from "../token-kind";
+import { slugify } from "../utils";
+import { usageIdOf } from "../usage-id";
+import type { Warning } from "../warnings";
+import type {
+	Amount2,
+	AtomicAmount2,
+	CompositeRef2,
+	Compiled2,
+	CookwareToken2,
+	Count2,
+	Formula2,
+	FormulaStatus2,
+	IngredientDef2,
+	IngredientToken2,
+	Meta2,
+	Registry2,
+	RetroPlanning2,
+	Section2,
+	StepContent2,
+	StepItem2,
+	StepToken2,
+	TemperatureToken2,
+	TimerToken2,
+	Warning2,
+} from "./types";
+
+// --- Amounts ---------------------------------------------------------------
+
+type TermValue = number | QuantityValueAST;
+
+function isQuantityValue(value: unknown): value is QuantityValueAST {
+	if (typeof value !== "object" || value === null) return false;
+	const type = (value as { type?: unknown }).type;
+	return type === "single" || type === "fraction" || type === "range";
+}
+
+function atomic(
+	value: TermValue,
+	unit: string | null | undefined,
+): AtomicAmount2 {
+	const u = unit ? { unit } : {};
+	if (typeof value === "number") return { kind: "single", value, ...u };
+	switch (value.type) {
+		case "single":
+			return { kind: "single", value: value.value, ...u };
+		case "fraction":
+			return {
+				kind: "fraction",
+				num: value.numerator,
+				den: value.denominator,
+				value: value.value,
+				...u,
+			};
+		case "range":
+			return {
+				kind: "range",
+				min: value.range.min,
+				max: value.range.max,
+				...u,
+			};
+	}
+}
+
+/**
+ * The amount of a mention, or of a composite child's draw on its parent.
+ * `qty` holding a pending percentage or ratio (an AST node) has no amount
+ * yet: `analyze` adds it when it resolves the formula.
+ */
+function amountOf(holder: {
+	qty?: unknown;
+	quantity?: unknown;
+	unit?: string | null;
+	parts?: QuantityPart[];
+}): Amount2 | undefined {
+	const qty = holder.qty ?? holder.quantity;
+	if (holder.parts && holder.parts.length > 0) {
+		const total =
+			typeof qty === "number" || isQuantityValue(qty)
+				? atomic(qty, holder.unit)
+				: undefined;
+		return {
+			kind: "compound",
+			parts: holder.parts.map((part) => ({
+				amount: atomic(part.qty, part.unit),
+				...(part.minus ? { minus: true as const } : {}),
+			})),
+			...(total ? { total } : {}),
+		};
+	}
+	if (typeof qty === "number" || isQuantityValue(qty))
+		return atomic(qty, holder.unit);
+	if (typeof qty === "string") return { kind: "text", text: qty };
+	// Open point (RFC v0.3): a unit with no number (`@salt{pinch}`) has no
+	// atomic form; kept as text until the RFC settles it.
+	if (qty === undefined && holder.unit)
+		return { kind: "text", text: holder.unit };
+	return undefined;
+}
+
+// --- Formulas --------------------------------------------------------------
+
+function statusOf(
+	ghost?: boolean,
+	circular?: boolean,
+): FormulaStatus2 | undefined {
+	if (circular) return "circular";
+	if (ghost) return "ghost";
+	return undefined;
+}
+
+function ratioFormula(spec: RatioSpec, status?: FormulaStatus2): Formula2 {
+	const den = spec.denominator.unit
+		? { value: spec.denominator.value, unit: spec.denominator.unit }
+		: { value: spec.denominator.value };
+	return {
+		kind: "ratio",
+		num: atomic(spec.numerator.value, spec.numerator.unit),
+		den,
+		target: spec.targetId,
+		...(status ? { status } : {}),
+	};
+}
+
+function formulaOf(usage: Usage): Formula2 | undefined {
+	const formula = usage.formula;
+	if (!formula) return undefined;
+	const status = statusOf(formula.isGhost, usage.isCircular);
+	if ("ratio" in formula) return ratioFormula(formula.ratio, status);
+	return {
+		kind: "percent",
+		percent: formula.percent,
+		target: usage.dependencies?.[0] ?? slugify(formula.target),
+		...(status ? { status } : {}),
+	};
+}
+
+// --- Tokens ----------------------------------------------------------------
+
+interface Lookup {
+	ingredientIds: Set<string>;
+	ingredientByName: Map<string, string>;
+	sectionByTitle: Map<string, number>;
+}
+
+function compositeOf(usage: Usage, lookup: Lookup): CompositeRef2 | undefined {
+	const c = usage.composite;
+	if (!c) return undefined;
+	const parent = lookup.ingredientIds.has(c.parent)
+		? c.parent
+		: slugify(c.parent);
+	const written = amountOf({ qty: c.quantity, unit: c.unit, parts: c.parts });
+	const ref: CompositeRef2 = { parent };
+	if (written) ref.amount = written;
+	else {
+		ref.amount = { kind: "single", value: 1 };
+		ref.implicit = true;
+	}
+	if (c.preparation) ref.preparation = c.preparation;
+	return ref;
+}
+
+function ingredientToken(usage: Usage, lookup: Lookup): IngredientToken2 {
+	const modifiers = new Set(usage.modifiers ?? []);
+	const token: IngredientToken2 = {
+		kind: "ingredient",
+		usageId: usageIdOf(usage) ?? "",
+		ref: usage.id,
+	};
+	const amount = amountOf(usage);
+	if (amount) token.amount = amount;
+	const formula = formulaOf(usage);
+	if (formula) token.formula = formula;
+	if (usage.alias) token.alias = usage.alias;
+	if (usage.preparation) token.preparation = usage.preparation;
+	const composite = compositeOf(usage, lookup);
+	if (composite) token.composite = composite;
+	if (modifiers.has("optional")) token.optional = true;
+	if (modifiers.has("hidden")) token.hidden = true;
+	// A text amount is never scaled, and says so itself: `fixed` is the `=`.
+	if (usage.fixed && typeof usage.qty !== "string") token.fixed = true;
+	if (modifiers.has("bakers_percentage")) token.bakersBase = true;
+	if (usage.type === "reference" || modifiers.has("reference"))
+		token.reference = true;
+	return token;
+}
+
+function cookwareToken(usage: Usage): CookwareToken2 {
+	const modifiers = new Set(usage.modifiers ?? []);
+	const token: CookwareToken2 = {
+		kind: "cookware",
+		usageId: usageIdOf(usage) ?? "",
+		ref: usage.id,
+	};
+	const amount = amountOf(usage);
+	if (amount) token.amount = amount;
+	if (usage.alias) token.alias = usage.alias;
+	if (usage.preparation) token.preparation = usage.preparation;
+	if (modifiers.has("optional")) token.optional = true;
+	if (modifiers.has("hidden")) token.hidden = true;
+	// In 1.7 every cookware scales unless written `#=`: the parser sets
+	// `fixed: false` on each one (open point for the RFC v0.3).
+	if (usage.fixed === false) token.scalable = true;
+	if (modifiers.has("reference")) token.reference = true;
+	return token;
+}
+
+function timerToken(timer: ProcessedTimer): TimerToken2 {
+	const token: TimerToken2 = { kind: "timer" };
+	if (timer.isPassive) token.passive = true;
+	// Open point (RFC v0.3): an active timer can be named too (`~oven{5 min}`).
+	if (timer.name) token.track = timer.name;
+	const amount = amountOf({ quantity: timer.quantity, unit: timer.unit });
+	if (amount) token.amount = amount;
+	if (timer.ratio)
+		token.formula = ratioFormula(timer.ratio, statusOf(timer.ratio.isGhost));
+	if (!amount && !timer.ratio && timer.raw) token.raw = timer.raw;
+	return token;
+}
+
+function temperatureToken(t: ProcessedTemperature): TemperatureToken2 {
+	const token: TemperatureToken2 = { kind: "temperature" };
+	if (t.name) token.name = t.name;
+	if (t.quantity) token.amount = atomic(t.quantity, t.unit);
+	else if (t.text) token.amount = { kind: "text", text: t.text };
+	if (t.celsiusRange)
+		token.celsius = {
+			kind: "range",
+			min: t.celsiusRange.min,
+			max: t.celsiusRange.max,
+		};
+	else if (t.celsius !== undefined)
+		token.celsius = { kind: "single", value: t.celsius };
+	if (t.note) token.note = t.note;
+	return token;
+}
+
+function tokenOf(
+	token: Exclude<StepToken, string>,
+	section: ProcessedSection,
+	lookup: Lookup,
+): StepToken2 {
+	const kind = tokenKind(token, section);
+	switch (kind) {
+		case "ingredient":
+		case "reference":
+			return ingredientToken(token as Usage, lookup);
+		case "cookware":
+			return cookwareToken(token as Usage);
+		case "alternative": {
+			const options = (token as Usage).options ?? [];
+			const first = options[0];
+			if (first !== undefined && tokenKind(first, section) === "cookware")
+				return {
+					kind: "alternative",
+					target: "cookware",
+					options: options.map((o) => cookwareToken(o as Usage)),
+				};
+			return {
+				kind: "alternative",
+				target: "ingredient",
+				options: options.map((o) => ingredientToken(o as Usage, lookup)),
+			};
+		}
+		case "declaration":
+			return { kind: "declaration", ref: (token as { id: string }).id };
+		case "timer":
+			return timerToken(token as ProcessedTimer);
+		case "temperature":
+			return temperatureToken(token as ProcessedTemperature);
+		case "checkpoint": {
+			const c = token as { state: string; note?: string };
+			return c.note
+				? { kind: "checkpoint", text: c.state, note: c.note }
+				: { kind: "checkpoint", text: c.state };
+		}
+		case "comment":
+			return { kind: "comment", text: (token as { value: string }).value };
+		case "text":
+			throw new Error("unreachable: text is handled by the caller");
+	}
+}
+
+// --- Sections --------------------------------------------------------------
+
+function retroPlanningOf(rp: RetroPlanning): RetroPlanning2 {
+	if (rp.value === undefined || rp.sign === undefined || rp.unit === undefined)
+		return { raw: rp.raw };
+	return { offset: rp.sign * rp.value, unit: rp.unit };
+}
+
+function stepItemOf(
+	item: ProcessedStepItem,
+	section: ProcessedSection,
+	lookup: Lookup,
+): StepItem2 {
+	if (item.type === "comment") return { kind: "comment", text: item.value };
+	const content: StepContent2[] = item.content.map((token) =>
+		typeof token === "string" ? token : tokenOf(token, section, lookup),
+	);
+	return item.action
+		? { kind: "step", action: item.action, content }
+		: { kind: "step", content };
+}
+
+function sectionOf(section: ProcessedSection, lookup: Lookup): Section2 {
+	const out: Section2 = { steps: [] };
+	if (section.title) out.title = section.title;
+	if (section.retro_planning) {
+		out.retroPlanning = retroPlanningOf(section.retro_planning);
+		// The deadline the author wrote, in seconds. `day` comes with the
+		// schedule (next step of the skeleton).
+		if (section.retro_planning.minutes !== undefined)
+			out.deadline = Math.round(section.retro_planning.minutes * 60);
+	}
+	// Format 1 writes the section's declared *name* here (`tofu$marinated`
+	// once modules renamed it), a step's id elsewhere: format 2 has one id
+	// space, the registry's, whose ids are slugs of the names.
+	const produces = section.intermediate_preparation;
+	if (produces)
+		out.produces = lookup.ingredientIds.has(produces)
+			? produces
+			: slugify(produces);
+	out.steps = section.steps.map((s) => stepItemOf(s, section, lookup));
+	return out;
+}
+
+// --- Meta ------------------------------------------------------------------
+
+const TEXT_KEYS = [
+	"title",
+	"description",
+	"category",
+	"date",
+	"lastUpdated",
+	"language",
+	"yields",
+	"makes",
+	"size",
+] as const;
+const LIST_KEYS = ["author", "source", "tags"] as const;
+const COUNT = /^\s*(\d+(?:[.,]\d+)?)\s*(?:-\s*(\d+(?:[.,]\d+)?)\s*)?$/;
+
+function countOf(value: string): Count2 | undefined {
+	const m = COUNT.exec(value);
+	if (!m?.[1]) return undefined;
+	const min = Number(m[1].replace(",", "."));
+	if (m[2] === undefined)
+		return min > 0 ? { kind: "single", value: min } : undefined;
+	const max = Number(m[2].replace(",", "."));
+	return min > 0 && max > min ? { kind: "range", min, max } : undefined;
+}
+
+function densitiesOf(
+	value: string | string[],
+): Record<string, number> | undefined {
+	const out: Record<string, number> = {};
+	for (const entry of Array.isArray(value) ? value : [value]) {
+		const [name, density, ...rest] = entry.split(":");
+		const n = Number((density ?? "").trim());
+		if (rest.length > 0 || !name?.trim() || !Number.isFinite(n) || n <= 0)
+			return undefined;
+		out[slugify(name)] = n;
+	}
+	return out;
+}
+
+/**
+ * Open point (RFC v0.3): a known key whose value Gram cannot read goes to
+ * `custom` as written; its warning code is still to be named. `notes` and
+ * the deprecated `yield` have no typed key in the RFC: `custom` for now.
+ */
+function metaOf(meta: CompilationResult["meta"]): Meta2 {
+	const out: Meta2 = {};
+	const custom: Record<string, string | string[]> = {};
+	const handled = new Set<string>();
+	for (const key of TEXT_KEYS) {
+		const v = meta[key];
+		if (v === undefined) continue;
+		handled.add(key);
+		if (typeof v === "string") out[key] = v;
+		else custom[key] = v;
+	}
+	for (const key of LIST_KEYS) {
+		const v = meta[key];
+		if (v === undefined) continue;
+		handled.add(key);
+		out[key] = Array.isArray(v) ? v : [v];
+	}
+	if (meta.portions !== undefined) {
+		handled.add("portions");
+		const count =
+			typeof meta.portions === "string" ? countOf(meta.portions) : undefined;
+		if (count) out.portions = count;
+		else custom.portions = meta.portions;
+	}
+	if (meta.servings !== undefined) {
+		handled.add("servings");
+		const n =
+			typeof meta.servings === "string" ? Number(meta.servings) : Number.NaN;
+		if (Number.isFinite(n) && n > 0) out.servings = n;
+		else custom.servings = meta.servings;
+	}
+	if (meta.densities !== undefined) {
+		handled.add("densities");
+		const d = densitiesOf(meta.densities);
+		if (d) out.densities = d;
+		else custom.densities = meta.densities;
+	}
+	for (const [key, v] of Object.entries(meta))
+		if (!handled.has(key)) custom[key] = v;
+	if (Object.keys(custom).length > 0) out.custom = custom;
+	return out;
+}
+
+// --- Registry --------------------------------------------------------------
+
+function registryOf(registry: CompilationResult["registry"]): Registry2 {
+	const ingredients: Record<string, IngredientDef2> = {};
+	for (const [id, e] of Object.entries(registry.ingredients)) {
+		const def: IngredientDef2 = { name: e.name };
+		if (e.default_unit) def.unit = e.default_unit;
+		if (e.is_intermediate) def.intermediate = true;
+		if (e.is_composite && !e.parent) def.composite = true;
+		if (e.parent) def.parent = e.parent;
+		if (e.is_module_synthetic) def.synthetic = true;
+		ingredients[id] = def;
+	}
+	const out: Registry2 = { ingredients };
+	const cookware = Object.entries(registry.cookware);
+	if (cookware.length > 0)
+		out.cookware = Object.fromEntries(
+			cookware.map(([id, e]) => [id, { name: e.name }]),
+		);
+	return out;
+}
+
+// --- Warnings --------------------------------------------------------------
+
+function warningOf(w: Warning, lookup: Lookup): Warning2 {
+	const out: Warning2 = { code: w.code, message: w.message };
+	const section =
+		w.section != null ? lookup.sectionByTitle.get(w.section) : undefined;
+	if (section !== undefined) out.section = section;
+	if (w.item !== undefined) {
+		const ref = lookup.ingredientIds.has(w.item)
+			? w.item
+			: lookup.ingredientByName.get(w.item);
+		if (ref !== undefined) out.ref = ref;
+	}
+	if (w.data) {
+		const data: Record<string, string | number | boolean> = {};
+		for (const [k, v] of Object.entries(w.data))
+			if (
+				typeof v === "string" ||
+				typeof v === "number" ||
+				typeof v === "boolean"
+			)
+				data[k] = v;
+		if (Object.keys(data).length > 0) out.data = data;
+	}
+	const uri = w.loc?.uri ?? w.uri;
+	if (w.loc)
+		out.loc = uri
+			? { start: w.loc.start, end: w.loc.end, uri }
+			: { start: w.loc.start, end: w.loc.end };
+	return out;
+}
+
+// --- Root ------------------------------------------------------------------
+
+/**
+ * Projects a compiled recipe into format 2. Experimental until 2.0: the
+ * shape follows the format 2 RFC and may still change in a 1.x minor.
+ */
+export function toCompiled2(result: CompilationResult): Compiled2 {
+	const lookup: Lookup = {
+		ingredientIds: new Set(Object.keys(result.registry.ingredients)),
+		ingredientByName: new Map(
+			Object.values(result.registry.ingredients).map((e) => [e.name, e.id]),
+		),
+		sectionByTitle: new Map(),
+	};
+	result.sections.forEach((s, i) => {
+		if (s.title && !lookup.sectionByTitle.has(s.title))
+			lookup.sectionByTitle.set(s.title, i);
+	});
+
+	const out: Compiled2 = {
+		format: 2,
+		stage: "compiled",
+		generator: result.generator,
+		...(result.slug ? { slug: result.slug } : {}),
+		...(result.scaleFactor != null && result.scaleFactor !== 1
+			? { scaleFactor: result.scaleFactor }
+			: {}),
+		meta: metaOf(result.meta),
+		registry: registryOf(result.registry),
+		sections: result.sections.map((s) => sectionOf(s, lookup)),
+	};
+	if (result.warnings.length > 0)
+		out.warnings = result.warnings.map((w) => warningOf(w, lookup));
+	return out;
+}
