@@ -203,7 +203,7 @@ jobs:
           PIDS=()
           FAILED=0
           if [ "$CPUS" -ge 4 ]; then
-            run_bg static-checks bash -c 'set -euo pipefail; bun run dedupe:check && bun run lint && bun run any-ratchet && bun run deprecations:check && bun run conformance'
+            run_bg static-checks bash -c 'set -euo pipefail; bun run dedupe:check && bun run lint && bun run any-ratchet && bun run deprecations:check && bun run architecture:check && bun run conformance'
             run_bg typecheck bun run typecheck
             run_bg unit-tests bun run test:parallel
             run_bg node-smoke bash scripts/ci-smoke.sh
@@ -211,7 +211,7 @@ jobs:
           else
             # Low-CPU runner (e.g. VPS fallback): avoid 5-way CPU starvation on
             # subprocess-heavy CLI/LSP tests by running checks before unit tests.
-            run_bg static-checks bash -c 'set -euo pipefail; bun run dedupe:check && bun run lint && bun run any-ratchet && bun run deprecations:check && bun run conformance'
+            run_bg static-checks bash -c 'set -euo pipefail; bun run dedupe:check && bun run lint && bun run any-ratchet && bun run deprecations:check && bun run architecture:check && bun run conformance'
             run_bg typecheck bun run typecheck
             run_bg node-smoke bash scripts/ci-smoke.sh
             wait_all || FAILED=1

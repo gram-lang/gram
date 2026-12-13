@@ -38,6 +38,7 @@
     "test:parallel": "bun run scripts/test-parallel.ts",
     "change": "changeset",
     "check-changesets": "bun run check-changesets.ts",
+    "architecture:check": "bun run scripts/check-architecture.ts",
     "version-packages": "bun run generate-release-note.ts && changeset version && bun run --cwd packages/kitchen prebuild && bun update && bun run tidy && bun run dedupe:check",
     "release": "bun run scripts/publish-release.ts",
     "conformance": "bun run --cwd conformance conformance",
@@ -54,7 +55,7 @@
     "audit:check": "bun audit",
     "dedupe:check": "bun dedupe --check",
     "tidy": "bun dedupe && bun prune",
-    "ci": "bun run build && git diff --exit-code packages/parser/src/grammar-content.ts packages/parser/syntaxes/gram.tmLanguage && bun run --parallel --no-exit-on-error lint typecheck any-ratchet deprecations:check test:parallel"
+    "ci": "bun run build && git diff --exit-code packages/parser/src/grammar-content.ts packages/parser/syntaxes/gram.tmLanguage && bun run --parallel --no-exit-on-error lint typecheck any-ratchet deprecations:check architecture:check test:parallel"
   },
   "workspaces": [
     "packages/*",
