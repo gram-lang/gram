@@ -126,6 +126,52 @@ describe("aggregateShoppingList", () => {
 		expect(result[0].multiUnit).toBeUndefined();
 	});
 
+	it("reports the conversion method of a merged entry", () => {
+		const merge = (
+			a: { conversionMethod: "physical" | "density" | "relative" },
+			b: { conversionMethod: "physical" | "density" | "relative" },
+			isEstimate = false,
+		) =>
+			aggregateShoppingList(
+				[
+					{
+						id: "flour",
+						name: "Flour",
+						qty: 100,
+						unit: "g",
+						normalizedMass: 100,
+						...a,
+					},
+					{
+						id: "flour",
+						name: "Flour",
+						qty: 1,
+						unit: "cup",
+						normalizedMass: 125.28,
+						isEstimate,
+						...b,
+					},
+				],
+				database,
+			)[0].conversionMethod;
+		expect(
+			merge({ conversionMethod: "density" }, { conversionMethod: "density" }),
+		).toBe("density");
+		expect(
+			merge({ conversionMethod: "physical" }, { conversionMethod: "density" }),
+		).toBe("physical");
+		expect(
+			merge(
+				{ conversionMethod: "physical" },
+				{ conversionMethod: "density" },
+				true,
+			),
+		).toBe("estimate");
+		expect(
+			merge({ conversionMethod: "physical" }, { conversionMethod: "relative" }),
+		).toBe("relative");
+	});
+
 	it("falls back to separate multiUnit-flagged entries when a mass is unresolved", () => {
 		const result = aggregateShoppingList(
 			[
