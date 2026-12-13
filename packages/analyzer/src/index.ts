@@ -996,6 +996,11 @@ function resolvePortions(
 	const declared = meta?.portions;
 	if (typeof declared !== "string") return undefined;
 
+	// A range (`portions: 4-6`) has no single divisor: parseFloat read its low
+	// bound and divided by 4 in silence. Format 1 has no shape for two bounds
+	// (and is frozen), so `perPortion` is left out rather than wrong.
+	if (/^\s*\d+(?:\.\d+)?\s*-\s*\d/.test(declared)) return undefined;
+
 	const parsed = parseFloat(declared);
 	return Number.isFinite(parsed) && parsed > 0 ? parsed : undefined;
 }

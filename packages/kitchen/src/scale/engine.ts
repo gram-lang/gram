@@ -293,6 +293,9 @@ function mutateUsageOrAlternative(
 	mutateUsage(item, factor, scaled);
 }
 
+/** A `portions` range at the start of the value: `4-6`, `4 - 6 servings`. */
+const PORTIONS_RANGE = /^\s*(\d+(?:\.\d+)?)\s*-\s*(\d+(?:\.\d+)?)/;
+
 /**
  * Applies a resolved factor to a CompilationResult. Pure: the input is never
  * mutated (via structuredClone), so callers can safely re-apply different
@@ -316,9 +319,20 @@ export function applyScale(
 	// Frontmatter values (Meta) are always string | string[] — see parser
 	// finding I3(3) — never a genuine `number`, so scaling only ever applies
 	// to the string form (e.g. `portions: "4"`).
+	// A range (`portions: 4-6`, `-` being the only range sign, #384) scales
+	// bound by bound: reading it with parseFloat alone kept only the low bound
+	// and lost the range ("4-6" x 2 gave "8").
 	if (cloned.meta && typeof basePortions === "string") {
-		const num = parseFloat(basePortions);
-		if (!Number.isNaN(num)) cloned.meta.portions = String(round2(num * factor));
+		const range = PORTIONS_RANGE.exec(basePortions);
+		if (range) {
+			const min = round2(Number(range[1]) * factor);
+			const max = round2(Number(range[2]) * factor);
+			cloned.meta.portions = `${min}-${max}`;
+		} else {
+			const num = parseFloat(basePortions);
+			if (!Number.isNaN(num))
+				cloned.meta.portions = String(round2(num * factor));
+		}
 	}
 
 	// A recipe with no ratio scales exactly as before. One with a ratio has

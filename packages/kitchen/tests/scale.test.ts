@@ -340,6 +340,22 @@ Heat @=oil{50ml} in a pan.
 		expect(applyScale(recipe, 1)).toBe(recipe);
 	});
 
+	it("scales a portions range bound by bound instead of keeping the low bound", () => {
+		const ranged = compileRecipe(`---
+portions: 4-6
+---
+[Mix] Add @flour{500g}.
+`);
+		expect((applyScale(ranged, 2) as any).meta.portions).toBe("8-12");
+		expect((applyScale(ranged, 1.5) as any).meta.portions).toBe("6-9");
+		const spaced = compileRecipe(`---
+portions: 4 - 6
+---
+[Mix] Add @flour{500g}.
+`);
+		expect((applyScale(spaced, 0.5) as any).meta.portions).toBe("2-3");
+	});
+
 	it("re-applying a different factor always starts from the same original (no compounding)", () => {
 		const scaledA: any = applyScale(recipe, 2);
 		const scaledB: any = applyScale(recipe, 3);
