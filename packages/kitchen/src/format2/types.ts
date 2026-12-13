@@ -401,6 +401,8 @@ export interface Warning2 {
 	section?: string;
 	/** The registry id concerned, if any. */
 	ref?: string;
+	/** Which registry `ref` belongs to: set whenever `ref` is. */
+	refKind?: "ingredient" | "cookware";
 	/** The mention concerned, if any. */
 	usageId?: string;
 	/** Scalar values only. */

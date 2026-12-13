@@ -212,6 +212,7 @@
     {
       "code": "REFERENCE_TO_INGREDIENT",
       "message": "\"&dough\" refers to an intermediate, but \"dough\" is a raw ingredient: write @&dough to mention it again.",
+      "item": "dough",
       "loc": {
         "start": 164,
         "end": 172

@@ -215,10 +215,82 @@ describe("format 2 projection: invariants on every conformance case", () => {
 			for (const w of doc.warnings ?? [])
 				if (w.section !== undefined && !sectionIds.has(w.section))
 					problems.push(`warning ${w.code}: section ${w.section}`);
+			// A `ref` says its registry and resolves there; only an undefined
+			// reference keeps a dangling one (RFC 7.6.10).
+			for (const w of doc.warnings ?? []) {
+				if ((w.ref === undefined) !== (w.refKind === undefined))
+					problems.push(`warning ${w.code}: ref without refKind`);
+				if (w.ref === undefined || w.code === "UNDEFINED_REFERENCE") continue;
+				const registry =
+					w.refKind === "cookware"
+						? doc.registry.cookware
+						: doc.registry.ingredients;
+				if (!registry?.[w.ref])
+					problems.push(`warning ${w.code}: ${w.refKind} ${w.ref}`);
+			}
 
 			expect(problems).toEqual([]);
 		});
 	}
+});
+
+describe("format 2 projection: warning anchors", () => {
+	const anchors = (name: string) =>
+		(toCompiled2(golden(name)).warnings ?? []).map(
+			({ code, ref, refKind, section, data }) => ({
+				code,
+				...(ref !== undefined ? { ref, refKind } : {}),
+				...(section !== undefined ? { section } : {}),
+				...(data?.cookware !== undefined || data?.kind !== undefined
+					? { leaked: true }
+					: {}),
+			}),
+		);
+
+	it("points a reference to a raw ingredient at that ingredient", () => {
+		expect(anchors("warn-026-reference-to-ingredient")).toEqual([
+			{ code: "REFERENCE_TO_INGREDIENT", ref: "flour", refKind: "ingredient" },
+		]);
+	});
+
+	it("points a composite conflict at the child", () => {
+		expect(anchors("warn-030-composite-parent-conflict")).toEqual([
+			{
+				code: "COMPOSITE_PARENT_CONFLICT",
+				ref: "juice",
+				refKind: "ingredient",
+			},
+		]);
+	});
+
+	it("points an overlap at the shared cookware, not repeated in data", () => {
+		expect(anchors("warn-032-passive-overlap-same-cookware")).toEqual([
+			{
+				code: "PASSIVE_OVERLAP_SAME_COOKWARE",
+				ref: "oven",
+				refKind: "cookware",
+			},
+		]);
+	});
+
+	it("points an alias after a blank at its cookware or ingredient", () => {
+		expect(anchors("warn-029-alias-after-blank").map((w) => w.refKind)).toEqual(
+			["ingredient", "ingredient", "cookware"],
+		);
+	});
+
+	it("keeps the dangling id of an undefined reference", () => {
+		expect(anchors("warn-004-undefined-reference")).toEqual([
+			{ code: "UNDEFINED_REFERENCE", ref: "ghost", refKind: "ingredient" },
+		]);
+	});
+
+	it("points an ambiguous anchor number at its section", () => {
+		expect(anchors("warn-019-ambiguous-number")[0]).toEqual({
+			code: "AMBIGUOUS_NUMBER",
+			section: "s0",
+		});
+	});
 });
 
 // The projection computes the shopping list again from the compiled

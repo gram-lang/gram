@@ -187,6 +187,7 @@ function checkAmbiguousText(
 	read: string,
 	item: string,
 	loc?: Location,
+	section?: string | null,
 ) {
 	if (!text || !looksLikeThousands(text)) return;
 	pushWarning(ctx, WarningCode.AMBIGUOUS_NUMBER, {
@@ -195,6 +196,7 @@ function checkAmbiguousText(
 		suggestion: dropThousandsCommas(text),
 		item,
 		loc,
+		...(section !== undefined ? { section } : {}),
 	});
 }
 
@@ -711,6 +713,7 @@ function processIngredient(
 					registry.ingredients.get(existingChild.parent)?.name ??
 					existingChild.parent,
 				newParent: item.composite.parent,
+				item: existingChild.name,
 				loc: item.loc,
 			});
 		}
@@ -931,6 +934,7 @@ function processReference(
 		pushWarning(ctx, WarningCode.REFERENCE_TO_INGREDIENT, {
 			name,
 			suggestion: `@&${name}`,
+			item: entry.name,
 			loc: item.loc,
 		});
 	}
@@ -1348,7 +1352,14 @@ function processRetroPlanning(
 
 	// Only an anchor that is kept: a dropped one was read as nothing, so how
 	// its number was read does not matter yet.
-	checkAmbiguousText(ctx, reading.text, String(reading.value), item, loc);
+	checkAmbiguousText(
+		ctx,
+		reading.text,
+		String(reading.value),
+		item,
+		loc,
+		section.title ?? null,
+	);
 
 	let value = reading.value;
 	const { unit } = reading;

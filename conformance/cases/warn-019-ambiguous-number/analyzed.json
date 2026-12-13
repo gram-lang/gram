@@ -193,7 +193,8 @@
       "loc": {
         "start": 49,
         "end": 59
-      }
+      },
+      "section": "Section"
     },
     {
       "code": "AMBIGUOUS_NUMBER",

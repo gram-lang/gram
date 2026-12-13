@@ -174,6 +174,8 @@ export interface WarningPayloads {
 		name: string;
 		/** What to write instead: the same name after `@&`, e.g. `@&flour`. */
 		suggestion: string;
+		/** The raw ingredient's registry name, which format 2 anchors to. */
+		item: string;
 		loc?: Location;
 	};
 	[WarningCode.ALIAS_AFTER_BLANK]: {
@@ -200,6 +202,8 @@ export interface WarningPayloads {
 		/** The number without its comma, e.g. `1000`. */
 		suggestion: string;
 		item: string;
+		/** The section's title, when the number is its anchor (`~{-1,000h}`). */
+		section?: string | null;
 		loc?: Location;
 	};
 	[WarningCode.SCOPE_CONFLICT]: {
@@ -219,6 +223,8 @@ export interface WarningPayloads {
 		childName: string;
 		previousParent: string;
 		newParent: string;
+		/** The child's registry name, which format 2 anchors to. */
+		item: string;
 		loc?: Location;
 	};
 	[WarningCode.INVALID_BAKERS_REFERENCE]: { item: string };
@@ -488,7 +494,12 @@ const warningData: {
 	[WarningCode.OZ_AFTER_VOLUME]: (p) => ({ suggestion: p.suggestion }),
 	[WarningCode.REFERENCE_TO_INGREDIENT]: (p) => ({ suggestion: p.suggestion }),
 	[WarningCode.SPACED_COMPOSITE]: (p) => ({ suggestion: p.suggestion }),
+	// The cookware's id: `item` already names the first step.
+	[WarningCode.PASSIVE_OVERLAP_SAME_COOKWARE]: (p) => ({
+		cookware: p.cookware,
+	}),
 	[WarningCode.ALIAS_AFTER_BLANK]: (p) => ({
+		kind: p.kind,
 		name: p.name,
 		alias: p.alias,
 		suggestion: p.suggestion,

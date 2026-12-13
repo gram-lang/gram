@@ -197,6 +197,8 @@ function formulaOf(usage: Usage): Formula2 | undefined {
 interface Lookup {
 	ingredientIds: Set<string>;
 	ingredientByName: Map<string, string>;
+	cookwareIds: Set<string>;
+	cookwareByName: Map<string, string>;
 	sectionByTitle: Map<string, number>;
 	/** The ids of the task graph, to link a passive timer to its own task. */
 	taskIds: Set<string>;
@@ -1023,6 +1025,42 @@ function scheduleOf(schedule: Schedule): Schedule2 {
 
 // --- Warnings --------------------------------------------------------------
 
+/**
+ * What a warning is about, as a registry id. `UNDEFINED_REFERENCE` keeps the
+ * id its token points at though it resolves to nothing (RFC 7.6.10, the only
+ * dangling `ref` admitted); otherwise a name the registry does not hold gives
+ * no `ref`.
+ */
+function warningRef(
+	w: Warning,
+	lookup: Lookup,
+): Pick<Warning2, "ref" | "refKind"> {
+	if (w.code === "PASSIVE_OVERLAP_SAME_COOKWARE") {
+		const id = w.data?.cookware;
+		return typeof id === "string" && lookup.cookwareIds.has(id)
+			? { ref: id, refKind: "cookware" }
+			: {};
+	}
+	if (w.item === undefined) return {};
+	if (w.code === "ALIAS_AFTER_BLANK" && w.data?.kind === "cookware") {
+		const id = lookup.cookwareByName.get(w.item);
+		return id !== undefined ? { ref: id, refKind: "cookware" } : {};
+	}
+	const id = lookup.ingredientIds.has(w.item)
+		? w.item
+		: lookup.ingredientByName.get(w.item);
+	if (id !== undefined) return { ref: id, refKind: "ingredient" };
+	if (w.code === "UNDEFINED_REFERENCE")
+		return { ref: slugify(w.item), refKind: "ingredient" };
+	return {};
+}
+
+// Copied into `ref`/`refKind`, never repeated in `data`.
+const DATA_IN_REF: Record<string, readonly string[]> = {
+	PASSIVE_OVERLAP_SAME_COOKWARE: ["cookware"],
+	ALIAS_AFTER_BLANK: ["kind"],
+};
+
 function warningOf(w: Warning, lookup: Lookup): Warning2 {
 	const out: Warning2 = { code: w.code, message: w.message };
 	// Open point (RFC v0.3, 4.8): a warning carries its section's title only;
@@ -1030,19 +1068,16 @@ function warningOf(w: Warning, lookup: Lookup): Warning2 {
 	const section =
 		w.section != null ? lookup.sectionByTitle.get(w.section) : undefined;
 	if (section !== undefined) out.section = sectionId(section);
-	if (w.item !== undefined) {
-		const ref = lookup.ingredientIds.has(w.item)
-			? w.item
-			: lookup.ingredientByName.get(w.item);
-		if (ref !== undefined) out.ref = ref;
-	}
+	Object.assign(out, warningRef(w, lookup));
 	if (w.data) {
 		const data: Record<string, string | number | boolean> = {};
+		const inRef = DATA_IN_REF[w.code] ?? [];
 		for (const [k, v] of Object.entries(w.data))
 			if (
-				typeof v === "string" ||
-				typeof v === "number" ||
-				typeof v === "boolean"
+				!inRef.includes(k) &&
+				(typeof v === "string" ||
+					typeof v === "number" ||
+					typeof v === "boolean")
 			)
 				data[k] = v;
 		if (Object.keys(data).length > 0) out.data = data;
@@ -1066,6 +1101,10 @@ export function toCompiled2(result: CompilationResult): Compiled2 {
 		ingredientIds: new Set(Object.keys(result.registry.ingredients)),
 		ingredientByName: new Map(
 			Object.values(result.registry.ingredients).map((e) => [e.name, e.id]),
+		),
+		cookwareIds: new Set(Object.keys(result.registry.cookware)),
+		cookwareByName: new Map(
+			Object.values(result.registry.cookware).map((e) => [e.name, e.id]),
 		),
 		sectionByTitle: new Map(),
 		taskIds: new Set((result.tasks?.tasks ?? []).map((t) => t.id)),
