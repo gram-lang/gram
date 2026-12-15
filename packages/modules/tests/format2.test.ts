@@ -187,6 +187,46 @@ describe("format 2 composed projection", () => {
 		]);
 	});
 
+	it("a warning on a private intermediate of a module points at its registry id", async () => {
+		// `mod-009`: format 1 names the intermediate `a$b`, registered as `a-b`.
+		const { run, compiled } = await composed({
+			"/recipe.gram": '@use "./a.gram" as &a\n\n## Section\n\nUse &a{1}.\n',
+			"/a.gram": '@use "./b.gram" as &b\n\n## A ->&a\n\nUse &b{1}.\n',
+			"/b.gram": '@use "./a.gram" as &a\n\n## B ->&b\n\nUse &a{1}.\n',
+		});
+		expect(
+			run.compiled.warnings
+				.filter((w) => w.code === "CIRCULAR_REFERENCE")
+				.map((w) => w.item),
+		).toEqual(["a", "a$b"]);
+		expect(
+			compiled.warnings
+				?.filter((w) => w.code === "CIRCULAR_REFERENCE")
+				.map((w) => [w.ref, w.refKind]),
+		).toEqual([
+			["a", "ingredient"],
+			["a-b", "ingredient"],
+		]);
+	});
+
+	it("by design: DENSITY_OVERRIDE_SHADOWED has no ref until 2.0", async () => {
+		// The code predates 1.3.0, so format 1 gets no field naming the
+		// ingredient, and rebuilding it would mean replaying the recursive
+		// merge of `densities:` (RFC 8).
+		const { compiled } = await composed({
+			"/recipe.gram":
+				'---\ndensities: ["honey: 1.4"]\n---\n\n@use "./glaze.gram" as &glaze\n\n## Assemble\n\nUse &glaze{100g}.\n',
+			"/glaze.gram":
+				'---\ndensities: ["honey: 1.3"]\n---\n\n## Glaze ->&glaze\n\nMix @honey{100g}.\n',
+		});
+		const w = compiled.warnings?.find(
+			(w) => w.code === "DENSITY_OVERRIDE_SHADOWED",
+		);
+		expect(compiled.registry.ingredients).toHaveProperty("honey");
+		expect(w?.loc).toBeDefined();
+		expect(w).not.toHaveProperty("ref");
+	});
+
 	it("modules sits after meta, module before a section's mass", async () => {
 		const { analyzed } = await composed({
 			"/recipe.gram": '@use "./d.gram" as &d\n\n## A\n\nMix &d{}.\n',

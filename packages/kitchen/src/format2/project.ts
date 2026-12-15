@@ -1004,9 +1004,15 @@ function warningRef(
 		const id = lookup.cookwareByName.get(w.item);
 		return id !== undefined ? { ref: id, refKind: "cookware" } : {};
 	}
+	// A name whose slug is a registry id names that entry: `@use` keeps a
+	// private intermediate as `a$b` in format 1's `item`, registered as `a-b`
+	// under its display name `b` (`mod-009`).
 	const id = lookup.ingredientIds.has(w.item)
 		? w.item
-		: lookup.ingredientByName.get(w.item);
+		: (lookup.ingredientByName.get(w.item) ??
+			(lookup.ingredientIds.has(slugify(w.item))
+				? slugify(w.item)
+				: undefined));
 	if (ON_INGREDIENT_OR_COOKWARE.has(w.code)) {
 		// Format 1 names the element, not its registry (these codes predate
 		// 1.3.0, so no field is added there): a name in one registry only
