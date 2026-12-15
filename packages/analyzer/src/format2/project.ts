@@ -26,13 +26,20 @@ import {
 	type CompilationResult,
 	type CompositeItem,
 	type ConversionMethod,
+	type QuantityHolder,
 	type ShoppingListItem,
 	slugify,
+	termsOfUsage,
 	WarningCode,
 	warningTemplates,
 } from "@gram-lang/kitchen";
 import { roundQuantity } from "@gram-lang/i18n/units";
 import { isKnownIngredient, resolveCanonicalId } from "../ingredient_db";
+import { methodOfTerms } from "../combined_method";
+import {
+	massOf as massOfTerms,
+	parseDensityOverrides,
+} from "../mass_standardization";
 import { calculateNutrition } from "../nutrition";
 import { type Macros, NUTRIENTS } from "../nutrients";
 import type {
@@ -40,6 +47,7 @@ import type {
 	AnalyzedMentionFields,
 	AnalyzedSection,
 	AnalyzedShoppingEntry,
+	AnalyzerOptions,
 	IngredientData,
 	MassMetrics,
 	NutritionMetrics,
@@ -61,8 +69,9 @@ type Database = Record<string, IngredientData>;
  * How a quantity became grams (RFC 7.6.4). Format 1's `relative` is a mass
  * already in grams (`analyze()` writes the resolved formula in `g`): the
  * formula says the rest. Its `estimate` is a sum of terms weighed in several
- * ways, never seen on a mention in the corpus. Open point (RFC 8): no method
- * says "mixed"; kept as `physical` with `estimate`.
+ * ways, one of them an estimate: `mixed`. A sum weighed in several ways with
+ * no estimate reads `physical` or `explicit` in format 1, as a single method
+ * would: `methodOf` weighs its terms again to tell them apart.
  */
 const METHOD: Record<ConversionMethod, Mass2["method"]> = {
 	physical: "physical",
@@ -70,22 +79,65 @@ const METHOD: Record<ConversionMethod, Mass2["method"]> = {
 	unit_weight: "unitWeight",
 	default: "default",
 	explicit: "explicit",
-	estimate: "physical",
+	estimate: "mixed",
 	relative: "physical",
 };
+
+/** What `analyze()` read amounts with: weighing a mention again needs the same. */
+interface Scales {
+	database: Database;
+	overrides: Record<string, number>;
+	lang?: string;
+}
+
+/** A format 1 mention as `analyze()` weighed it. */
+type WeighedMention = AnalyzedMentionFields &
+	QuantityHolder & { id?: string; name?: string };
+
+/**
+ * A mention's method. Format 1 says `physical` or `explicit` for a sum whose
+ * terms were weighed in several ways (`{1 cup + 20 g}` with no estimate),
+ * the same word as for a single method: the terms are weighed again, with
+ * what `analyze()` read them with, and the answer counts only when it gives
+ * format 1's own method back (the same database, overrides and language).
+ */
+function methodOf(mention: WeighedMention, scales: Scales): Mass2["method"] {
+	const method = mention.conversionMethod!;
+	if (method !== "physical" && method !== "explicit") return METHOD[method];
+	const terms = termsOfUsage(mention);
+	if (terms.length < 2) return METHOD[method];
+	const { known, unknown } = massOfTerms(
+		terms,
+		scales.database,
+		mention.name || mention.id,
+		scales.overrides,
+		scales.lang,
+	);
+	const several =
+		unknown.length === 0 &&
+		new Set(known.map((k) => k.method)).size > 1 &&
+		methodOfTerms(known) === method;
+	return several ? "mixed" : METHOD[method];
+}
 
 /** Grams with the relative precision of quantities (RFC 3.3): 0.004 g stays. */
 function grams(g: number): number {
 	return roundQuantity(g);
 }
 
-/** The mass of one mention. */
-function massOf(fields: AnalyzedMentionFields): Mass2 | undefined {
+/** The mass of one mention; with no `scales`, a sum keeps format 1's method. */
+function massOf(
+	fields: AnalyzedMentionFields,
+	scales?: Scales,
+): Mass2 | undefined {
 	const { normalizedMass, conversionMethod } = fields;
 	if (normalizedMass === undefined || conversionMethod === undefined)
 		return undefined;
 	const g = grams(normalizedMass);
-	const mass: Mass2 = { g, method: METHOD[conversionMethod] };
+	const method = scales
+		? methodOf(fields as WeighedMention, scales)
+		: METHOD[conversionMethod];
+	const mass: Mass2 = { g, method };
 	if (fields.isEstimate || conversionMethod === "estimate")
 		mass.estimate = true;
 	const purchasing =
@@ -109,10 +161,11 @@ function lineMassOf(fields: AnalyzedMentionFields): AggregateMass2 | undefined {
 function weigh(
 	token: { bakers?: number; mass?: Mass2 },
 	fields: AnalyzedMentionFields,
+	scales: Scales,
 ): void {
 	if (fields.bakersPercentage !== undefined)
 		token.bakers = fields.bakersPercentage;
-	const mass = massOf(fields);
+	const mass = massOf(fields, scales);
 	if (mass) token.mass = mass;
 }
 
@@ -136,6 +189,7 @@ function weighLine(
 function weighContent(
 	content: StepContent2[],
 	source: readonly unknown[],
+	scales: Scales,
 ): void {
 	const elements = source.filter((token) => typeof token !== "string");
 	let next = 0;
@@ -144,11 +198,11 @@ function weighContent(
 		const mention = elements[next++] as AnalyzedMentionFields & {
 			options?: AnalyzedMentionFields[];
 		};
-		if (token.kind === "ingredient") weigh(token, mention);
+		if (token.kind === "ingredient") weigh(token, mention, scales);
 		else if (token.kind === "alternative" && token.of === "ingredient")
 			token.options.forEach((option, j) => {
 				const source = mention.options?.[j];
-				if (source) weigh(option, source);
+				if (source) weigh(option, source, scales);
 			});
 	});
 }
@@ -478,13 +532,21 @@ function nutritionOf(
  *
  * Takes the database `analyze()` ran with: format 1 never wrote the
  * ingredients.yaml id (`canonical`) nor the per-portion profiles of a range.
+ * `options.lang` is the `lang` `analyze()` ran with: a mention summing terms
+ * weighed in several ways is weighed again, its units read in that language.
  */
 export function toAnalyzed2(
 	result: AnalyzedCompilationResult,
 	database: Database,
+	options?: Pick<AnalyzerOptions, "lang">,
 ): Analyzed2 {
 	const compiled = toCompiled2(result as unknown as CompilationResult);
 	const ids = idsByName(result);
+	const scales: Scales = {
+		database,
+		overrides: parseDensityOverrides(result.meta),
+		lang: options?.lang,
+	};
 
 	for (const [id, def] of Object.entries(compiled.registry.ingredients)) {
 		if (def.intermediate || !isKnownIngredient(def.name, database)) continue;
@@ -502,7 +564,7 @@ export function toAnalyzed2(
 		section.steps.forEach((step, j) => {
 			const item = source.steps[j];
 			if (step.kind === "step" && item?.type !== "comment" && item)
-				weighContent(step.content, item.content);
+				weighContent(step.content, item.content, scales);
 		});
 		return sectionWithMass(section, source, ids, compiled.registry.ingredients);
 	});

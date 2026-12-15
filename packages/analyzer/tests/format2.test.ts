@@ -81,6 +81,7 @@ const METHODS = new Set([
 	"unitWeight",
 	"default",
 	"explicit",
+	"mixed",
 ]);
 
 // The analyzer's warnings about an ingredient's data (RFC 7.6.10).
@@ -343,6 +344,46 @@ describe("format 2 analyzed projection: mention masses", () => {
 			{ ref: "water", mass: { g: 350 }, bakers: 70 },
 			{ kind: "timer" },
 			{ ref: "salt", mass: { g: 10 }, bakers: 2 },
+		]);
+	});
+});
+
+describe("format 2 analyzed projection: a sum weighed in several ways", () => {
+	const database: Database = {
+		sugar: { name: "sugar", physical: { density: 0.85, yield: 1 } },
+	};
+	const massOf = (src: string) =>
+		toAnalyzed2(analyze(compile(getAST(src)), database).result, database)
+			.sections.flatMap((s) =>
+				s.steps.flatMap((st) => (st.kind === "step" ? st.content : [])),
+			)
+			.flatMap((c) => (typeof c !== "string" && "mass" in c ? [c.mass] : []));
+
+	// Format 1 says `estimate`: only a sum of several methods gets it.
+	it("a volume by density plus grams is mixed, and an estimate", () => {
+		expect(massOf("Mix @sugar{1 cup + 20 g}.\n")).toEqual([
+			{ g: 221.1, method: "mixed", estimate: true },
+		]);
+	});
+
+	// Format 1 says `explicit`, as for a volume alone: the terms tell them apart.
+	it("a volume by the recipe's density plus grams is mixed, not an estimate", () => {
+		expect(
+			massOf(
+				"---\ndensities: [sugar:0.85]\n---\n\nMix @sugar{1 cup + 20 g}.\n",
+			),
+		).toEqual([{ g: 221.1, method: "mixed" }]);
+		expect(
+			massOf("---\ndensities: [sugar:0.85]\n---\n\nMix @sugar{1 cup}.\n"),
+		).toEqual([{ g: 201.1, method: "explicit" }]);
+	});
+
+	it("a sum weighed one way keeps that way", () => {
+		expect(massOf("Mix @sugar{1 cup + 1 tbsp}.\n")).toEqual([
+			{ g: 213.67, method: "density", estimate: true },
+		]);
+		expect(massOf("Mix @sugar{1 kg + 20 g}.\n")).toEqual([
+			{ g: 1020, method: "physical" },
 		]);
 	});
 });

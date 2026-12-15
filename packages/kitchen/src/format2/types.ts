@@ -25,13 +25,16 @@ export type {
 /**
  * How `analyze()` turned a mention's amount into grams. Never `relative`
  * (a formula says so itself) nor `estimate` (the `estimate` flag does).
+ * `mixed`: a sum of terms weighed in several ways (`{1 cup + 20 g}`, by
+ * density and by weight).
  */
 export type ConversionMethod2 =
 	| "physical"
 	| "density"
 	| "unitWeight"
 	| "default"
-	| "explicit";
+	| "explicit"
+	| "mixed";
 
 /**
  * A value with no unit, its unit being in its key (`portions`, `celsius`,

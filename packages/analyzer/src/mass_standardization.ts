@@ -16,6 +16,7 @@ import {
 	unitContainsQuantity,
 } from "@gram-lang/i18n/units";
 
+import { methodOfTerms } from "./combined_method";
 import { getIngredientData } from "./ingredient_db";
 import type { IngredientData } from "./types";
 
@@ -445,16 +446,8 @@ export function weighAmount(
 	// A sum Gram accepted never weighs less than nothing; a guard all the same.
 	if (normalizedMass < 0) return null;
 
-	const methods = new Set(known.map((k) => k.method));
 	const isEstimate = known.some((k) => k.isEstimate);
-	const method =
-		methods.size === 1
-			? known[0]!.method
-			: isEstimate
-				? "estimate"
-				: methods.has("explicit")
-					? "explicit"
-					: "physical";
+	const method = methodOfTerms(known);
 
 	const weighed: WeighedAmount = { normalizedMass, method, isEstimate };
 	if (hasPurchasing) weighed.purchasingMass = purchasingMass;

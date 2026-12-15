@@ -9,6 +9,7 @@
  */
 import type {
 	AnalyzedCompilationResult,
+	AnalyzerOptions,
 	IngredientData,
 } from "@gram-lang/analyzer";
 import { toAnalyzed2 } from "@gram-lang/analyzer/format2";
@@ -116,15 +117,17 @@ export function toComposedCompiled2(
 /**
  * `ComposedAnalyzed2` from the analysis of a composed recipe, the database
  * the analyzer ran with (stocked imports' synthetic entries included) and the
- * `composeRecipe` result it came from.
+ * `composeRecipe` result it came from. `options.lang` is the `lang` the
+ * analyzer ran with (`toAnalyzed2`): the pipeline's `recipeLanguage`.
  */
 export function toComposedAnalyzed2(
 	result: ComposedAnalyzedCompilationResult | AnalyzedCompilationResult,
 	database: Record<string, IngredientData>,
 	trace: ComposeTrace,
+	options?: Pick<AnalyzerOptions, "lang">,
 ): ComposedAnalyzed2 {
 	return withModules(
-		toAnalyzed2(result as AnalyzedCompilationResult, database),
+		toAnalyzed2(result as AnalyzedCompilationResult, database, options),
 		trace,
 	);
 }
