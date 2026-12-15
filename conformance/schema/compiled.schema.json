@@ -590,6 +590,10 @@
 								},
 								"description": "The terms of a sum whose number Gram refused, left out of `parts`, each with its place among the terms written. Omitted otherwise. Since 1.8.0."
 							},
+							"invalidQuantity": {
+								"type": "string",
+								"description": "A share or a ratio whose number Gram refused (`{1/0% &dough}`, `{1/0 / 100 g"
+							},
 							"modifiers": {
 								"type": "array",
 								"items": {
@@ -830,6 +834,10 @@
 						"$ref": "#/$defs/InvalidPart"
 					},
 					"description": "The terms of a sum whose number Gram refused, left out of `parts`, each with its place among the terms written. Omitted otherwise. Since 1.8.0."
+				},
+				"invalidQuantity": {
+					"type": "string",
+					"description": "A share or a ratio whose number Gram refused (`{1/0% &dough}`, `{1/0 / 100 g"
 				},
 				"modifiers": {
 					"type": "array",
@@ -1242,6 +1250,10 @@
 					},
 					"description": "The refused terms of a sum, like `Usage.invalidParts`. Since 1.8.0."
 				},
+				"invalidQuantity": {
+					"type": "string",
+					"description": "A share or a ratio whose number Gram refused, as written, like `Usage.invalidQuantity`. Since 1.8.0."
+				},
 				"preparation": {
 					"type": "string"
 				}
@@ -1432,6 +1444,10 @@
 					},
 					"description": "The terms of a sum whose number Gram refused, left out of `parts`, each with its place among the terms written. Omitted otherwise. Since 1.8.0."
 				},
+				"invalidQuantity": {
+					"type": "string",
+					"description": "A share or a ratio whose number Gram refused (`{1/0% &dough}`, `{1/0 / 100 g"
+				},
 				"modifiers": {
 					"type": "array",
 					"items": {
@@ -1584,6 +1600,10 @@
 						"$ref": "#/$defs/InvalidPart"
 					},
 					"description": "The terms of a sum whose number Gram refused, left out of `parts`, each with its place among the terms written. Omitted otherwise. Since 1.8.0."
+				},
+				"invalidQuantity": {
+					"type": "string",
+					"description": "A share or a ratio whose number Gram refused (`{1/0% &dough}`, `{1/0 / 100 g"
 				},
 				"modifiers": {
 					"type": "array",
@@ -1742,6 +1762,10 @@
 						"$ref": "#/$defs/InvalidPart"
 					},
 					"description": "The terms of a sum whose number Gram refused, left out of `parts`, each with its place among the terms written. Omitted otherwise. Since 1.8.0."
+				},
+				"invalidQuantity": {
+					"type": "string",
+					"description": "A share or a ratio whose number Gram refused (`{1/0% &dough}`, `{1/0 / 100 g"
 				},
 				"modifiers": {
 					"type": "array",

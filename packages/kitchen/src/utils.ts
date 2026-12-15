@@ -5,6 +5,7 @@ import {
 	type IngredientAST,
 	type CookwareAST,
 	type CompoundQuantityAST,
+	type RatioQuantityAST,
 	ASTNodeType,
 } from "@gram-lang/parser";
 import type { Usage, UsageComposite } from "./types";
@@ -120,15 +121,21 @@ export const nextUsageId = (counter: { value: number }): string =>
 
 /**
  * Keeps the numbers Gram refused in a quantity (`{1/0 g}`, `{1 cup + 1/0
- * tbsp}`) on the compiled holder, as written: `invalidNumber` for a single
- * quantity, `invalidParts` for the terms of a sum. The amount itself still
- * reads as if they had not been written (1.5.0, INVALID_QUANTITY): these
- * fields only let a reader show them. A share or a ratio (`{1/0% &dough}`)
- * is left out: its text needs the target, which format 1 does not keep once
- * refused.
+ * tbsp}`, `{1/0% &dough}`) on the compiled holder, as written:
+ * `invalidNumber` for a single quantity, `invalidParts` for the terms of a
+ * sum. The amount itself still reads as if they had not been written (1.5.0,
+ * INVALID_QUANTITY): these fields only let a reader show them. A share or a
+ * ratio also keeps its whole quantity (`invalidQuantity`), since its number
+ * alone does not say what was written: the share with the target its author
+ * wrote (not a name composition gave it), the ratio as written. Spacing is
+ * normalized, as everywhere a refused number is kept.
  */
 export function keepInvalidNumbers(
-	holder: { invalidNumber?: string; invalidParts?: InvalidPart[] },
+	holder: {
+		invalidNumber?: string;
+		invalidParts?: InvalidPart[];
+		invalidQuantity?: string;
+	},
 	node: { type: ASTNodeType } | null | undefined,
 ): void {
 	if (node?.type === ASTNodeType.Quantity) {
@@ -144,6 +151,19 @@ export function keepInvalidNumbers(
 			return [part];
 		});
 		if (refused.length > 0) holder.invalidParts = refused;
+	} else if (node?.type === ASTNodeType.RelativeQuantity) {
+		const share = node as RelativeQuantityAST;
+		if (!share.invalidNumber) return;
+		const sigil = share.referenceType === "variable" ? "&" : "@&";
+		holder.invalidNumber = share.invalidNumber;
+		holder.invalidQuantity = `${share.invalidNumber}% ${sigil}${share.targetDisplayName ?? share.target}`;
+	} else if (node?.type === ASTNodeType.RatioQuantity) {
+		const ratio = node as RatioQuantityAST;
+		// The first number refused, when both are (`1/0 / 1/0 g @&flour`).
+		const n = ratio.numerator.invalidNumber ?? ratio.denominator.invalidNumber;
+		if (!n) return;
+		holder.invalidNumber = n;
+		holder.invalidQuantity = ratio.raw.trim().replace(/\s+/g, " ");
 	}
 }
 

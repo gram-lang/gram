@@ -17,6 +17,14 @@
         "id": "egg",
         "name": "egg",
         "is_composite": true
+      },
+      "salt": {
+        "id": "salt",
+        "name": "salt"
+      },
+      "sugar": {
+        "id": "sugar",
+        "name": "sugar"
       }
     },
     "cookware": {
@@ -38,6 +46,26 @@
       ],
       "qty": 1,
       "unit": "cup"
+    },
+    {
+      "id": "salt",
+      "name": "salt",
+      "_usageIds": [
+        "4"
+      ],
+      "usageIds": [
+        "4"
+      ]
+    },
+    {
+      "id": "sugar",
+      "name": "sugar",
+      "_usageIds": [
+        "5"
+      ],
+      "usageIds": [
+        "5"
+      ]
     },
     {
       "type": "composite",
@@ -105,6 +133,20 @@
           "conversionMethod": "physical",
           "isEstimate": false,
           "normalizedMass": 20
+        },
+        {
+          "id": "salt",
+          "_usageId": "4",
+          "usageId": "4",
+          "invalidNumber": "1/0",
+          "invalidQuantity": "1/0% @&flour"
+        },
+        {
+          "id": "sugar",
+          "_usageId": "5",
+          "usageId": "5",
+          "invalidNumber": "1/0",
+          "invalidQuantity": "2 / 1/0 g @&flour"
         }
       ],
       "cookware": [
@@ -188,13 +230,42 @@
             "end": 4,
             "activeDuration": 2
           }
+        },
+        {
+          "type": "step",
+          "content": [
+            "Season with ",
+            {
+              "id": "salt",
+              "_usageId": "4",
+              "usageId": "4",
+              "invalidNumber": "1/0",
+              "invalidQuantity": "1/0% @&flour"
+            },
+            "and ",
+            {
+              "id": "sugar",
+              "_usageId": "5",
+              "usageId": "5",
+              "invalidNumber": "1/0",
+              "invalidQuantity": "2 / 1/0 g @&flour"
+            },
+            "."
+          ],
+          "timings": {
+            "start": 4,
+            "end": 6,
+            "activeDuration": 2
+          }
         }
       ],
       "metrics": {
         "totalMass": 20,
         "massStatus": "incomplete",
         "missingMassIngredients": [
-          "flour"
+          "flour",
+          "salt",
+          "sugar"
         ]
       }
     }
@@ -249,6 +320,30 @@
       }
     },
     {
+      "code": "INVALID_QUANTITY",
+      "message": "Number \"1/0\" of \"salt\" is not read: a fraction cannot have 0 below the bar (write e.g. 1/2). It is left out, as if no number had been written.",
+      "item": "salt",
+      "loc": {
+        "start": 133,
+        "end": 145
+      },
+      "data": {
+        "reason": "zeroDenominator"
+      }
+    },
+    {
+      "code": "INVALID_QUANTITY",
+      "message": "Number \"1/0\" of \"sugar\" is not read: a fraction cannot have 0 below the bar (write e.g. 1/2). It is left out, as if no number had been written.",
+      "item": "sugar",
+      "loc": {
+        "start": 158,
+        "end": 175
+      },
+      "data": {
+        "reason": "zeroDenominator"
+      }
+    },
+    {
       "code": "UNKNOWN_MASS",
       "message": "Cannot calculate mass for \"flour\" — omitted from nutritional totals."
     },
@@ -258,26 +353,26 @@
     }
   ],
   "metrics": {
-    "totalTime": 8,
+    "totalTime": 12,
     "totalBreakdown": [
       {
         "label": "section_active:Prep",
-        "duration": 4
+        "duration": 6
       }
     ],
     "idleTime": 0,
-    "activeTime": 4,
+    "activeTime": 6,
     "activeBreakdown": [
       {
         "label": "section_active:Prep",
-        "duration": 4
+        "duration": 6
       }
     ],
-    "preparationTime": 4,
+    "preparationTime": 6,
     "prepBreakdown": [
       {
         "label": "ingredients_overhead",
-        "duration": 3
+        "duration": 5
       },
       {
         "label": "cookware_overhead",
@@ -287,7 +382,9 @@
     "totalMass": 20,
     "massStatus": "incomplete",
     "missingMassIngredients": [
-      "flour"
+      "flour",
+      "salt",
+      "sugar"
     ],
     "nutrition": {
       "total": {
@@ -313,13 +410,13 @@
   "miseEnPlace": [
     {
       "section": 0,
-      "duration": 4,
+      "duration": 6,
       "items": [
         {
           "kind": "gather",
           "target": "ingredient",
-          "count": 3,
-          "duration": 3
+          "count": 5,
+          "duration": 5
         },
         {
           "kind": "gather",
@@ -337,14 +434,14 @@
         "kind": "prep",
         "section": 0,
         "duration": {
-          "nominal": 4
+          "nominal": 6
         },
         "items": [
           {
             "kind": "gather",
             "target": "ingredient",
-            "count": 3,
-            "duration": 3
+            "count": 5,
+            "duration": 5
           },
           {
             "kind": "gather",
@@ -376,6 +473,18 @@
         "after": [
           "s0.0"
         ]
+      },
+      {
+        "id": "s0.2",
+        "kind": "step",
+        "section": 0,
+        "step": 2,
+        "duration": {
+          "nominal": 2
+        },
+        "after": [
+          "s0.1"
+        ]
       }
     ],
     "sections": [
@@ -387,9 +496,9 @@
   "schedule": {
     "miseEnPlace": "perSection",
     "rests": "shortest",
-    "totalTime": 8,
-    "activeTime": 4,
-    "preparationTime": 4,
+    "totalTime": 12,
+    "activeTime": 6,
+    "preparationTime": 6,
     "idleTime": 0,
     "blocks": [
       {
@@ -397,30 +506,38 @@
         "task": "s0.prep",
         "section": 0,
         "start": 0,
-        "end": 4
+        "end": 6
       },
       {
         "kind": "step",
         "task": "s0.0",
         "section": 0,
         "step": 0,
-        "start": 4,
-        "end": 6
+        "start": 6,
+        "end": 8
       },
       {
         "kind": "step",
         "task": "s0.1",
         "section": 0,
         "step": 1,
-        "start": 6,
-        "end": 8
+        "start": 8,
+        "end": 10
+      },
+      {
+        "kind": "step",
+        "task": "s0.2",
+        "section": 0,
+        "step": 2,
+        "start": 10,
+        "end": 12
       }
     ],
     "days": [
       {
         "day": 0,
         "start": 0,
-        "end": 8,
+        "end": 12,
         "sections": [
           0
         ]

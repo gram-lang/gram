@@ -118,4 +118,53 @@ describe("a refused number is kept as written (invalidNumber, since 1.8.0)", () 
 		expect(usage).not.toHaveProperty("qty");
 		expect(usage).toMatchObject({ unit: "cups", invalidNumber: "1/0" });
 	});
+
+	it("on a share or a ratio, with the whole quantity as written (invalidQuantity)", () => {
+		const [salt, yeast, sugar] = tokensOf(
+			"Add @flour{100 g} and @salt{1/0% @&flour} and @yeast{1/0   /  100 g @&flour} and @sugar{2 / 1/0 g @&flour}.",
+		).slice(1);
+		expect(salt).toMatchObject({
+			invalidNumber: "1/0",
+			invalidQuantity: "1/0% @&flour",
+		});
+		// Spacing normalized, as for every refused number kept.
+		expect(yeast).toMatchObject({
+			invalidNumber: "1/0",
+			invalidQuantity: "1/0 / 100 g @&flour",
+		});
+		expect(sugar).toMatchObject({
+			invalidNumber: "1/0",
+			invalidQuantity: "2 / 1/0 g @&flour",
+		});
+	});
+
+	it("on a share of an intermediate, a reference and a composite parent", () => {
+		const result = compile(
+			getAST(
+				"## Dough ->&dough\n\nMix @flour{500 g}.\n\n## Bake\n\nAdd @salt{1/0% &dough}, &dough{1/0% @&flour} and @yolk{20 g}<@egg{1/0 / 100 g @&flour}.\n",
+			),
+		);
+		const tokens = result.sections[1]?.steps[0]?.content.filter(
+			(t) => typeof t !== "string",
+		);
+		expect(tokens).toMatchObject([
+			{ id: "salt", invalidQuantity: "1/0% &dough" },
+			{ type: "reference", invalidQuantity: "1/0% @&flour" },
+			{
+				id: "yolk",
+				composite: { parent: "egg", invalidQuantity: "1/0 / 100 g @&flour" },
+			},
+		]);
+	});
+
+	it("by design: a refused share or ratio has no formula and no dependency", () => {
+		const [, salt, yeast] = tokensOf(
+			"Add @flour{100 g}, @salt{1/0% @&flour} and @yeast{1/0 / 100 g @&flour}.",
+		);
+		for (const usage of [salt, yeast]) {
+			expect(usage).not.toHaveProperty("qty");
+			expect(usage).not.toHaveProperty("formula");
+			expect(usage).not.toHaveProperty("dependencies");
+		}
+	});
 });

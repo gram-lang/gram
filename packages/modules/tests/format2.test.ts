@@ -163,6 +163,30 @@ describe("format 2 composed projection", () => {
 		expect(analyzed.sections.map((s) => s.module)).toEqual([undefined]);
 	});
 
+	it("a refused share or ratio in a module keeps the target its author wrote", async () => {
+		const { run, compiled } = await composed({
+			"/recipe.gram": '@use "./b.gram" as &b\n\n## A\n\nMix &b{}.\n',
+			"/b.gram":
+				'@use "./d.gram" as &pate\n\n## B ->&b\n\nAdd &pate{}, @salt{1/0% &pate} and @sugar{1/0 / 100 g @&pate}.\n',
+			"/d.gram": D,
+		});
+		// Composition renames the target (`b-pate`): never shown.
+		expect(Object.keys(run.compiled.registry.ingredients)).toContain("b-pate");
+		const amounts = compiled.sections
+			.flatMap((s) => s.steps ?? [])
+			.flatMap((st) => (st.kind === "step" ? st.content : []))
+			.flatMap((t) =>
+				typeof t !== "string" && t.kind === "ingredient" && !t.reference
+					? [[t.ref, t.amount]]
+					: [],
+			)
+			.filter(([ref]) => ref === "salt" || ref === "sugar");
+		expect(amounts).toEqual([
+			["salt", { kind: "text", text: "1/0% &pate" }],
+			["sugar", { kind: "text", text: "1/0 / 100 g @&pate" }],
+		]);
+	});
+
 	it("modules sits after meta, module before a section's mass", async () => {
 		const { analyzed } = await composed({
 			"/recipe.gram": '@use "./d.gram" as &d\n\n## A\n\nMix &d{}.\n',

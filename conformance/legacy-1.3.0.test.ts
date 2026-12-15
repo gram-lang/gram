@@ -68,11 +68,13 @@ const QUANTITY_ADDED_SINCE_1_3_0 = new Set(["parts"]);
 const USAGE_ID_ADDED_SINCE_1_3_0 = new Set(["usageId", "usageIds"]);
 
 // Added after 1.3.0 on a mention, a composite parent and a temperature
-// (1.8): a number Gram refused (`{1/0 cups}`), as written. The amount reads
-// as before; listed so a refused number never moves a digest (026).
+// (1.8): a number Gram refused (`{1/0 cups}`), as written, and the whole
+// share or ratio that held it (`{1/0% &dough}`). The amount reads as
+// before; listed so a refused number never moves a digest (026).
 const INVALID_NUMBER_ADDED_SINCE_1_3_0 = new Set([
 	"invalidNumber",
 	"invalidParts",
+	"invalidQuantity",
 ]);
 
 // Added after 1.3.0 on a shopping entry (1.5): the bounds of a total with a

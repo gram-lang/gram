@@ -507,6 +507,22 @@ describe("format 2 projection: a refused number is kept as written (RFC 4.4)", (
 		]);
 	});
 
+	it("as text, with the whole quantity, on a share or a ratio (no formula)", () => {
+		expect(
+			amounts(
+				"Add @flour{100 g}, @salt{1/0% @&flour}, @yeast{2 / 1/0 g @&flour} and @yolk{20 g}<@egg{1/0% @&flour}.",
+			)?.slice(1),
+		).toEqual([
+			{ kind: "text", text: "1/0% @&flour" },
+			{ kind: "text", text: "2 / 1/0 g @&flour" },
+			{ kind: "text", text: "1/0% @&flour" },
+		]);
+		const salt = toCompiled2(
+			compile(getAST("## S\n\nAdd @flour{100 g}, @salt{1/0% @&flour}.\n")),
+		).sections[0]?.steps?.[0]?.content.filter((t) => typeof t !== "string")[1];
+		expect(salt).not.toHaveProperty("formula");
+	});
+
 	it("leaves a composite parent written with a refused number not implicit", () => {
 		const step = toCompiled2(
 			compile(getAST("## S\n\nAdd @yolk{20 g}<@egg{1/0}.\n")),

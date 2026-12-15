@@ -100,6 +100,8 @@ export interface UsageComposite {
 	invalidNumber?: string;
 	/** The refused terms of a sum, like `Usage.invalidParts`. Since 1.8.0. */
 	invalidParts?: InvalidPart[];
+	/** A share or a ratio whose number Gram refused, as written, like `Usage.invalidQuantity`. Since 1.8.0. */
+	invalidQuantity?: string;
 	preparation?: string;
 }
 
@@ -205,6 +207,14 @@ export interface MentionFields {
 	 * Since 1.8.0.
 	 */
 	invalidParts?: InvalidPart[];
+	/**
+	 * A share or a ratio whose number Gram refused (`{1/0% &dough}`,
+	 * `{1/0 / 100 g @&flour}`), as written, spacing normalized: its number
+	 * alone (`invalidNumber`) does not say what was written. The mention
+	 * reads as if no amount had been written: no `formula`, no
+	 * `dependencies`. Omitted otherwise. Since 1.8.0.
+	 */
+	invalidQuantity?: string;
 	modifiers?: string[];
 	fixed?: boolean;
 	alias?: string | null;

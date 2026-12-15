@@ -124,8 +124,10 @@ function writtenRefused(
  * `qty` holding a pending percentage or ratio (an AST node) has no amount
  * yet: `analyze` adds it when it resolves the formula. A number Gram refused
  * (`{1/0 g}`, format 1 `invalidNumber`) is kept as written, as text (RFC
- * 4.4); a refused term of a sum goes back in its written place, and the sum
- * then has no `total`.
+ * 4.4), and so is a share or a ratio whose number was refused (`{1/0%
+ * &dough}`, format 1 `invalidQuantity`), which has no `formula`; a refused
+ * term of a sum goes back in its written place, and the sum then has no
+ * `total`.
  */
 function amountOf(holder: {
 	qty?: unknown;
@@ -134,8 +136,11 @@ function amountOf(holder: {
 	parts?: QuantityPart[];
 	invalidNumber?: string;
 	invalidParts?: InvalidPart[];
+	invalidQuantity?: string;
 }): Amount2 | undefined {
 	const qty = holder.qty ?? holder.quantity;
+	if (holder.invalidQuantity !== undefined)
+		return { kind: "text", text: holder.invalidQuantity };
 	if (holder.invalidNumber !== undefined)
 		return {
 			kind: "text",
@@ -244,6 +249,7 @@ function compositeOf(usage: Usage, lookup: Lookup): CompositeRef2 | undefined {
 		parts: c.parts,
 		invalidNumber: c.invalidNumber,
 		invalidParts: c.invalidParts,
+		invalidQuantity: c.invalidQuantity,
 	});
 	const ref: CompositeRef2 = { parent };
 	if (written) ref.amount = written;
