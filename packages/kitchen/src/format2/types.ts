@@ -162,7 +162,10 @@ export interface AggregateMass2 {
 	g?: number;
 	/** At least one mass summed is an estimate. */
 	estimate?: true;
-	/** Registry ids whose mass is unknown, each once: present iff the sum is incomplete. */
+	/**
+	 * Registry ids the sum leaves out, each once: present iff the sum is
+	 * incomplete. An unknown mass, or for the nutrition basis no nutrition data.
+	 */
 	missing?: string[];
 	/** Shopping entries only: the mass to buy, when it differs from `g`. */
 	purchasing?: number;

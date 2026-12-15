@@ -432,6 +432,57 @@ describe("format 2 analyzed projection: nutrition per portion", () => {
 	});
 });
 
+describe("format 2 analyzed projection: nutrition basis", () => {
+	const database: Database = {
+		flour: {
+			name: "flour",
+			nutrition: { calories: 364, carbs: 76, protein: 10, fat: 1 },
+		},
+		water: { name: "water" },
+	};
+	const analysisOf = (body: string) =>
+		toAnalyzed2(analyze(compile(getAST(body)), database).result, database)
+			.analysis;
+
+	it("a basis equal to the recipe's mass is omitted", () => {
+		const analysis = analysisOf("Mix @flour{500 g}.\n");
+		expect(analysis.mass).toEqual({ g: 500 });
+		expect(analysis.nutrition?.basis).toBeUndefined();
+	});
+
+	// The rule `missing` present iff the sum is incomplete holds on the basis too.
+	it("lists the ingredients left out for no nutrition data or no database entry", () => {
+		const analysis = analysisOf(
+			"Mix @flour{500 g}, @water{300 g} and @butter{50 g}.\n",
+		);
+		expect(analysis.mass).toEqual({ g: 850 });
+		expect(analysis.nutrition?.basis).toEqual({
+			g: 500,
+			missing: ["water", "butter"],
+		});
+	});
+
+	it("a mass missing from both sums leaves the basis equal, so omitted", () => {
+		const analysis = analysisOf("Mix @flour{500 g} and @eggs{2}.\n");
+		expect(analysis.mass).toEqual({ g: 500, missing: ["eggs"] });
+		expect(analysis.nutrition?.basis).toBeUndefined();
+	});
+
+	// by design: an ingredient without a quantity is a trace for nutrition
+	// (`calculateNutrition`), an unknown mass for the recipe's total.
+	it("an ingredient without a quantity is missing from the mass, not the basis", () => {
+		const analysis = analysisOf("Mix @flour{500 g} and @salt{}.\n");
+		expect(analysis.mass).toEqual({ g: 500, missing: ["salt"] });
+		expect(analysis.nutrition?.basis).toEqual({ g: 500 });
+	});
+
+	it("a basis with nothing counted has no grams, only missing", () => {
+		const analysis = analysisOf("Pour @water{300 g}.\n");
+		expect(analysis.mass).toEqual({ g: 300 });
+		expect(analysis.nutrition?.basis).toEqual({ missing: ["water"] });
+	});
+});
+
 describe("format 2 analyzed projection: three cases in full", () => {
 	it("Neapolitan pizza (playground database)", () => {
 		const docs = join(import.meta.dir, "..", "..", "docs");

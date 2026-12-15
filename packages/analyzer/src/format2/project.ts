@@ -482,11 +482,49 @@ function perPortionOf(
 	};
 }
 
+/**
+ * The mass the nutrition figures rest on. Format 1 sums the masses that have
+ * nutrition data; each mention it leaves out raised `UNKNOWN_MASS`,
+ * `MISSING_INGREDIENT` or `MISSING_MACROS` once, anchored to the registry
+ * above: those ids are `missing`. An ingredient without a quantity
+ * (`@salt{}`) counts as a trace and is not missing (`calculateNutrition`).
+ * Omitted when identical to `analysis.mass` (RFC 4.2.1).
+ */
+function basisOf(
+	nutrition: NutritionMetrics,
+	mass: AggregateMass2,
+	warnings: readonly Warning2[] | undefined,
+): AggregateMass2 | undefined {
+	const missing = [
+		...new Set(
+			(warnings ?? [])
+				.filter((w) => (NUTRITION_CODES as readonly string[]).includes(w.code))
+				.map((w) => w.ref)
+				.filter((ref): ref is string => ref !== undefined),
+		),
+	];
+	const basis = nutrition.basis;
+	if (!basis && missing.length === 0) return undefined;
+	const out: AggregateMass2 = {};
+	if (basis) out.g = grams(basis.mass);
+	// Intentional: format 1 gives the basis the recipe's `massStatus`, so an
+	// estimated mass left out of the basis still marks it (RFC 8).
+	if (basis?.massStatus === "estimated") out.estimate = true;
+	if (missing.length > 0) out.missing = missing;
+	const same =
+		out.g === mass.g &&
+		out.estimate === mass.estimate &&
+		(out.missing ?? []).join("\n") === (mass.missing ?? []).join("\n");
+	return same ? undefined : out;
+}
+
 function nutritionOf(
 	nutrition: NutritionMetrics,
 	declared: Count2 | undefined,
 	result: AnalyzedCompilationResult,
 	database: Database,
+	mass: AggregateMass2,
+	warnings: readonly Warning2[] | undefined,
 ): Nutrition2 {
 	// The divisor actually used: the caller's `portions` option wins over
 	// the frontmatter, as in `analyze()`.
@@ -497,28 +535,13 @@ function nutritionOf(
 				? declared
 				: undefined;
 	const perPortion = perPortionOf(nutrition, portions, result, database);
-	const basis = nutrition.basis;
-	const sameBasis =
-		!basis ||
-		(basis.mass === result.metrics.totalMass &&
-			(basis.massStatus ?? "precise") === result.metrics.massStatus);
+	const basis = basisOf(nutrition, mass, warnings);
 	return {
 		total: macrosOf(nutrition.total),
 		...(perPortion ? { perPortion } : {}),
 		...(nutrition.per100g ? { per100g: macrosOf(nutrition.per100g) } : {}),
 		...(portions ? { portions } : {}),
-		...(basis && !sameBasis
-			? {
-					// Open point (RFC 8): format 1 does not say which masses the
-					// basis misses, so an incomplete basis has no `missing`.
-					basis: {
-						g: grams(basis.mass),
-						...(basis.massStatus === "estimated"
-							? { estimate: true as const }
-							: {}),
-					},
-				}
-			: {}),
+		...(basis ? { basis } : {}),
 		coverage: nutrition.coverage,
 		...(nutrition.isEstimate ? { estimate: true as const } : {}),
 	};
@@ -590,6 +613,8 @@ export function toAnalyzed2(
 			compiled.meta.portions,
 			result,
 			database,
+			analysis.mass,
+			compiled.warnings,
 		);
 
 	return {

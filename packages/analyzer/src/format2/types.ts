@@ -44,7 +44,11 @@ export interface Nutrition2 {
 	perPortion?: PerPortion2;
 	per100g?: Macros2;
 	portions?: Count2;
-	/** Omitted when equal to `analysis.mass`. */
+	/**
+	 * The mass the figures rest on: `missing` lists the ingredients left out
+	 * for an unknown mass or no nutrition data. Omitted when equal to
+	 * `analysis.mass`.
+	 */
 	basis?: AggregateMass2;
 	/** Share of the mass that found its macros, from 0 to 1. */
 	coverage: number;

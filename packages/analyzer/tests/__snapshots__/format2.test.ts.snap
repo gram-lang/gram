@@ -1021,6 +1021,19 @@ exports[`format 2 analyzed projection: three cases in full 051-ratio-with-unit 1
       ],
     },
     "nutrition": {
+      "basis": {
+        "missing": [
+          "flour",
+          "eggs",
+          "garlic",
+          "parsley",
+          "water",
+          "salt",
+          "roast",
+          "shoulder",
+          "cutlet",
+        ],
+      },
       "coverage": 0,
       "estimate": true,
       "total": {
