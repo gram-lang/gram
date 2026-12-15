@@ -986,7 +986,6 @@ function tasksWithRefs(result: CompilationResult): Task[] {
 const ON_INGREDIENT_OR_COOKWARE = new Set<string>([
 	"INVALID_MODIFIER_COMBINATION",
 	"INVALID_QUANTITY",
-	"AMBIGUOUS_NUMBER",
 ]);
 
 function warningRef(
@@ -1000,10 +999,16 @@ function warningRef(
 			: {};
 	}
 	if (w.item === undefined) return {};
-	if (w.code === "ALIAS_AFTER_BLANK" && w.data?.kind === "cookware") {
+	if (
+		(w.code === "ALIAS_AFTER_BLANK" || w.code === "AMBIGUOUS_NUMBER") &&
+		w.data?.kind === "cookware"
+	) {
 		const id = lookup.cookwareByName.get(w.item);
 		return id !== undefined ? { ref: id, refKind: "cookware" } : {};
 	}
+	// A timer or a temperature is in no registry, whatever its name; a
+	// section's anchor (no `kind`) is anchored by `section`.
+	if (w.code === "AMBIGUOUS_NUMBER" && w.data?.kind !== "ingredient") return {};
 	// A name whose slug is a registry id names that entry: `@use` keeps a
 	// private intermediate as `a$b` in format 1's `item`, registered as `a-b`
 	// under its display name `b` (`mod-009`).
@@ -1034,6 +1039,14 @@ const DATA_IN_REF: Record<string, readonly string[]> = {
 	ALIAS_AFTER_BLANK: ["kind"],
 };
 
+// `refKind` already says it; a timer's or a temperature's stays in `data`.
+const dataInRef = (w: Warning): readonly string[] =>
+	w.code === "AMBIGUOUS_NUMBER"
+		? w.data?.kind === "ingredient" || w.data?.kind === "cookware"
+			? ["kind"]
+			: []
+		: (DATA_IN_REF[w.code] ?? []);
+
 function warningOf(w: Warning, lookup: Lookup): Warning2 {
 	const out: Warning2 = { code: w.code, message: w.message };
 	// Open point (RFC v0.3, 4.8): a warning carries its section's title only;
@@ -1044,7 +1057,7 @@ function warningOf(w: Warning, lookup: Lookup): Warning2 {
 	Object.assign(out, warningRef(w, lookup));
 	if (w.data) {
 		const data: Record<string, string | number | boolean> = {};
-		const inRef = DATA_IN_REF[w.code] ?? [];
+		const inRef = dataInRef(w);
 		for (const [k, v] of Object.entries(w.data))
 			if (
 				!inRef.includes(k) &&

@@ -216,6 +216,12 @@ export interface WarningPayloads {
 		/** The number without its comma, e.g. `1000`. */
 		suggestion: string;
 		item: string;
+		/**
+		 * What holds the number: `item` names an ingredient (a reference or a
+		 * composite parent included), a cookware, a timer or a temperature.
+		 * Absent on a section's anchor, which `section` names. Since 1.8.0.
+		 */
+		kind?: "ingredient" | "cookware" | "timer" | "temperature";
 		/** The section's title, when the number is its anchor (`~{-1,000h}`). */
 		section?: string | null;
 		loc?: Location;
@@ -524,6 +530,8 @@ const warningData: {
 	[WarningCode.PASSIVE_OVERLAP_SAME_COOKWARE]: (p) => ({
 		cookware: p.cookware,
 	}),
+	[WarningCode.AMBIGUOUS_NUMBER]: (p) =>
+		p.kind !== undefined ? { kind: p.kind } : undefined,
 	[WarningCode.ALIAS_AFTER_BLANK]: (p) => ({
 		kind: p.kind,
 		name: p.name,

@@ -369,6 +369,30 @@ describe("format 2 projection: warning anchors", () => {
 		]);
 	});
 
+	it("gives an ambiguous number on a timer or a temperature no ref, whatever its name", () => {
+		const warnings = (source: string) =>
+			(toCompiled2(compile(getAST(source))).warnings ?? []).map(
+				({ code, ref, refKind, data }) => [code, ref, refKind, data?.kind],
+			);
+		expect(warnings("Mix @dough{1 kg}. Rest ~dough{1,000 min}.\n")).toEqual([
+			["AMBIGUOUS_NUMBER", undefined, undefined, "timer"],
+		]);
+		expect(warnings("Add @Timer{1 g}. Rest ~{1,000 min}.\n")).toEqual([
+			["AMBIGUOUS_NUMBER", undefined, undefined, "timer"],
+		]);
+		expect(warnings("Heat #oven{}. Preheat the ^oven{1,000°C}.\n")).toEqual([
+			["AMBIGUOUS_NUMBER", undefined, undefined, "temperature"],
+		]);
+	});
+
+	it("points an ambiguous number at the registry of the element that holds it", () => {
+		// `kind` says which, so a name in both registries keeps its `ref`.
+		expect(refsOf("Add @pan{1,000 g} to #pan{1,000}.\n")).toEqual([
+			["AMBIGUOUS_NUMBER", "pan", "ingredient"],
+			["AMBIGUOUS_NUMBER", "pan", "cookware"],
+		]);
+	});
+
 	it("by design: a name in both registries gives a modifier conflict no ref", () => {
 		// Format 1 does not say which registry the element belongs to.
 		expect(refsOf("Heat the #-&pan{} with @pan{1}.\n")).toEqual([

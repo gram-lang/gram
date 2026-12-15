@@ -84,6 +84,19 @@ describe("a comma that could be a thousands separator (1,000)", () => {
 		);
 	});
 
+	it("says what holds the number: ingredient, cookware, timer or temperature", () => {
+		const kinds = ambiguous(
+			"Add @flour{1,000 g} and &dough{1,000 g} in #pot{1,000}, rest ~{1,000 min} at ^{1,000°C}.",
+		).map((w) => [w.item, w.data?.kind]);
+		expect(kinds).toEqual([
+			["flour", "ingredient"],
+			["dough", "ingredient"],
+			["pot", "cookware"],
+			["Timer", "timer"],
+			["Temperature", "temperature"],
+		]);
+	});
+
 	it("is flagged in a section anchor, without its sign or unit", () => {
 		const result = compile(
 			getAST("## Dough ~{-1,000h}\n\nMix @flour{500 g}.\n"),
@@ -92,6 +105,8 @@ describe("a comma that could be a thousands separator (1,000)", () => {
 			WarningCode.AMBIGUOUS_NUMBER,
 		]);
 		expect(result.warnings[0]?.item).toBe("Dough");
+		// `section` names the anchor: no `kind`.
+		expect(result.warnings[0]?.data).toBeUndefined();
 		expect(result.warnings[0]?.message).toContain('"1,000" on "Dough"');
 		expect(result.warnings[0]?.message).toContain("Write 1000 ");
 		expect(result.sections[0]?.retro_planning?.minutes).toBe(-60);
