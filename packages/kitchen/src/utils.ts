@@ -4,6 +4,8 @@ import {
 	type RelativeQuantityAST,
 	type IngredientAST,
 	type CookwareAST,
+	type CompoundQuantityAST,
+	type RatioQuantityAST,
 	ASTNodeType,
 } from "@gram-lang/parser";
 import type { Usage, UsageComposite } from "./types";
@@ -22,7 +24,7 @@ import type { CompilerOptions } from "./core";
 // "./scale" re-exports engine.ts, which itself imports from this file.
 import { InvalidFactorError } from "./scale/types";
 import { readSum } from "./compound";
-import { writeSum } from "./terms";
+import { type InvalidPart, writeSum } from "./terms";
 
 /**
  * Deterministic short hash (djb2), used as a slug fallback when a name has no
@@ -118,6 +120,54 @@ export const nextUsageId = (counter: { value: number }): string =>
 	String(++counter.value);
 
 /**
+ * Keeps the numbers Gram refused in a quantity (`{1/0 g}`, `{1 cup + 1/0
+ * tbsp}`, `{1/0% &dough}`) on the compiled holder, as written:
+ * `invalidNumber` for a single quantity, `invalidParts` for the terms of a
+ * sum. The amount itself still reads as if they had not been written (1.5.0,
+ * INVALID_QUANTITY): these fields only let a reader show them. A share or a
+ * ratio also keeps its whole quantity (`invalidQuantity`), since its number
+ * alone does not say what was written: the share with the target its author
+ * wrote (not a name composition gave it), the ratio as written. Spacing is
+ * normalized, as everywhere a refused number is kept.
+ */
+export function keepInvalidNumbers(
+	holder: {
+		invalidNumber?: string;
+		invalidParts?: InvalidPart[];
+		invalidQuantity?: string;
+	},
+	node: { type: ASTNodeType } | null | undefined,
+): void {
+	if (node?.type === ASTNodeType.Quantity) {
+		const n = (node as QuantityAST).invalidNumber;
+		if (n) holder.invalidNumber = n;
+	} else if (node?.type === ASTNodeType.CompoundQuantity) {
+		const refused = (node as CompoundQuantityAST).terms.flatMap((term, at) => {
+			if (!term.invalidNumber) return [];
+			const part: InvalidPart = { at, invalidNumber: term.invalidNumber };
+			const unit = term.unit?.trim();
+			if (unit) part.unit = unit;
+			if (term.minus) part.minus = true;
+			return [part];
+		});
+		if (refused.length > 0) holder.invalidParts = refused;
+	} else if (node?.type === ASTNodeType.RelativeQuantity) {
+		const share = node as RelativeQuantityAST;
+		if (!share.invalidNumber) return;
+		const sigil = share.referenceType === "variable" ? "&" : "@&";
+		holder.invalidNumber = share.invalidNumber;
+		holder.invalidQuantity = `${share.invalidNumber}% ${sigil}${share.targetDisplayName ?? share.target}`;
+	} else if (node?.type === ASTNodeType.RatioQuantity) {
+		const ratio = node as RatioQuantityAST;
+		// The first number refused, when both are (`1/0 / 1/0 g @&flour`).
+		const n = ratio.numerator.invalidNumber ?? ratio.denominator.invalidNumber;
+		if (!n) return;
+		holder.invalidNumber = n;
+		holder.invalidQuantity = ratio.raw.trim().replace(/\s+/g, " ");
+	}
+}
+
+/**
  * Standardizes a raw step/section ingredient or cookware item into a clean, unified `Usage` object.
  *
  * Maps modifier symbols (?, -, &, *) to semantic names, handles fixed quantity states,
@@ -149,6 +199,7 @@ export const createCleanUsage = (
 			writeSum(obj, sum.terms, sum.problems.length > 0);
 		}
 	}
+	keepInvalidNumbers(obj, qtyNode);
 
 	if (cleanQty !== undefined) obj.qty = cleanQty;
 	if (qtyNode && qtyNode.type === ASTNodeType.Quantity && qtyNode.unit) {
@@ -213,6 +264,7 @@ export const createCleanUsage = (
 				if (compQty.type === ASTNodeType.Quantity && compQty.unit)
 					comp.unit = compQty.unit;
 			}
+			keepInvalidNumbers(comp, compQty);
 		}
 		if (item.composite.preparation)
 			comp.preparation = item.composite.preparation;

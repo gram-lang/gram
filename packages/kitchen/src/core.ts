@@ -7,7 +7,10 @@ import { RecipeRegistry } from "./registry";
 import type { RecipeAST } from "@gram-lang/parser";
 import type { CompilationResult, ProcessedSection, Usage } from "./types";
 import { pushWarning, WarningCode } from "./warnings";
-import { deprecatedFrontmatterKeysIn } from "./frontmatter";
+import {
+	deprecatedFrontmatterKeysIn,
+	invalidFrontmatterValuesIn,
+} from "./frontmatter";
 
 import { InvalidFactorError } from "./scale/types";
 
@@ -45,6 +48,7 @@ export function compile(
 
 	const registry = new RecipeRegistry();
 	warnDeprecatedFrontmatterKeys(ast.meta, registry);
+	warnInvalidFrontmatterValues(ast.meta, registry);
 
 	const resultPayload = processSections(
 		ast.children,
@@ -128,6 +132,22 @@ function warnDeprecatedFrontmatterKeys(
 }
 
 /**
+ * A canonical frontmatter key whose value Gram cannot read (`portions:
+ * quatre`, `portions: 6 à 7`): the value stays as written, the strict
+ * readers of `frontmatter.ts` decide, the same ones format 2 types the
+ * meta with. Format 1 is unchanged (scaling and nutrition still read a
+ * leading number with `parseFloat`). No `loc`, as for a deprecated key.
+ */
+function warnInvalidFrontmatterValues(
+	meta: RecipeAST["meta"],
+	registry: RecipeRegistry,
+): void {
+	for (const payload of invalidFrontmatterValuesIn(meta)) {
+		pushWarning(registry, WarningCode.INVALID_FRONTMATTER_VALUE, payload);
+	}
+}
+
+/**
  * A recipe has one baker's-percentage base (`*`). The first ingredient
  * marked keeps it; another ingredient marked too loses its `*` with a
  * MULTIPLE_BAKERS_PERCENTAGE warning, before the shopping list carries the
@@ -169,6 +189,17 @@ function keepOneBakersReference(
  * own `cookware` keeps one entry per mention, like its `ingredients`.
  */
 function recipeCookware(sections: ProcessedSection[]): Usage[] {
+	return recipeCookwareGroups(sections).map(({ entry }) => entry);
+}
+
+/**
+ * The entries of the recipe's cookware list, each with every mention it
+ * merges (`recipeCookware`): the format 2 projection lists them all
+ * (`usageIds`). Internal: not exported from the package.
+ */
+export function recipeCookwareGroups(
+	sections: ProcessedSection[],
+): { entry: Usage; mentions: Usage[] }[] {
 	const merged = new Map<string, { entry: Usage; mentions: Usage[] }>();
 	for (const sec of sections) {
 		for (const cw of sec.cookware) {
@@ -192,7 +223,8 @@ function recipeCookware(sections: ProcessedSection[]): Usage[] {
 		}
 	}
 	return [...merged.values()].map(({ entry, mentions }) => {
-		if (mentions.length === 1 || entry.type === "alternative") return entry;
+		if (mentions.length === 1 || entry.type === "alternative")
+			return { entry, mentions };
 		// A copy: the section's entry and the step's token share the mention.
 		const copy: Usage = { ...entry };
 		const optional = mentions.every((m) => m.modifiers?.includes("optional"));
@@ -200,7 +232,7 @@ function recipeCookware(sections: ProcessedSection[]): Usage[] {
 			copy.modifiers = copy.modifiers.filter((m) => m !== "optional");
 			if (copy.modifiers.length === 0) delete copy.modifiers;
 		}
-		return copy;
+		return { entry: copy, mentions };
 	});
 }
 

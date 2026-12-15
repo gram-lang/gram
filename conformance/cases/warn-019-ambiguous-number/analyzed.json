@@ -193,7 +193,8 @@
       "loc": {
         "start": 49,
         "end": 59
-      }
+      },
+      "section": "Section"
     },
     {
       "code": "AMBIGUOUS_NUMBER",
@@ -202,6 +203,9 @@
       "loc": {
         "start": 73,
         "end": 88
+      },
+      "data": {
+        "kind": "ingredient"
       }
     },
     {
@@ -211,6 +215,9 @@
       "loc": {
         "start": 105,
         "end": 125
+      },
+      "data": {
+        "kind": "ingredient"
       }
     },
     {

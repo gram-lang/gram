@@ -31,6 +31,11 @@ export interface StepFact {
 	timers: TimerFact[];
 	produced: string[];
 	consumed: string[];
+	/**
+	 * The step has no duration of its own and takes the default 2 minutes
+	 * (#406). Read by the format 2 projection only: never in the task graph.
+	 */
+	implicit?: true;
 }
 
 /** The task ids, stable and readable: `s0.prep`, `s1.prep.dough`, `s0.3`, `s0.3.t0`. */

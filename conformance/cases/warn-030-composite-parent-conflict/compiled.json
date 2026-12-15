@@ -115,6 +115,7 @@
     {
       "code": "COMPOSITE_PARENT_CONFLICT",
       "message": "Composite child \"juice\" was already linked to parent \"lemon\" — using it with a different parent \"orange\" here means both will share the same database entry, which is very likely wrong.",
+      "item": "juice",
       "loc": {
         "start": 49,
         "end": 69

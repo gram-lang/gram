@@ -177,6 +177,7 @@
         "end": 29
       },
       "data": {
+        "kind": "ingredient",
         "name": "salt",
         "alias": "fine",
         "suggestion": "@salt:fine{2 g}"
@@ -191,6 +192,7 @@
         "end": 62
       },
       "data": {
+        "kind": "ingredient",
         "name": "dry white wine",
         "alias": "wine",
         "suggestion": "@dry white wine:wine{10 ml}"
@@ -205,6 +207,7 @@
         "end": 85
       },
       "data": {
+        "kind": "cookware",
         "name": "big pan",
         "alias": "hot",
         "suggestion": "#big pan:hot{}"

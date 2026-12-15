@@ -71,7 +71,8 @@ export function stepTiming(
 		}
 	}
 
-	if (localActiveTime === 0 && passiveTasks.length === 0) {
+	const implicit = localActiveTime === 0 && passiveTasks.length === 0;
+	if (implicit) {
 		localActiveTime = 2;
 		nominalActive = 2;
 	}
@@ -89,6 +90,7 @@ export function stepTiming(
 			timers: timerFacts,
 			produced: [...produced],
 			consumed: [...consumed],
+			...(implicit && { implicit: true as const }),
 		},
 		schedule: {
 			taskId: taskIds.step(section, step),

@@ -69,6 +69,9 @@ describe("allDiagnosticInfo", () => {
 		const byHand: Record<string, string> = {
 			RELATIVE_QUANTITY_UNKNOWN_MASS: "Cannot compute the amount of '{item}': ",
 			DAY_OVERFLOW: "Working day {day} (from section '{section}') starts ",
+			// "{expected}" is a kind of value, told in words by the template.
+			INVALID_FRONTMATTER_VALUE:
+				'Frontmatter key "{key}" of module "{specifier}" is not read: "{value}" is not ',
 		};
 		for (const { code, template } of allWarningInfo) {
 			const summary = diagnosticInfoOf(code).summary;

@@ -1,0 +1,2291 @@
+// Bun Snapshot v1, https://bun.sh/docs/test/snapshots
+
+exports[`format 2 analyzed projection: three cases in full Neapolitan pizza (playground database) 1`] = `
+{
+  "analysis": {
+    "mass": {
+      "estimate": true,
+      "g": 459.25,
+    },
+    "nutrition": {
+      "coverage": 1,
+      "estimate": true,
+      "per100g": {
+        "calories": 209,
+        "carbs": 28.6,
+        "fat": 5.8,
+        "fiber": 1.3,
+        "protein": 9.1,
+        "satFat": 2.4,
+        "sodium": 520,
+        "sugar": 1.1,
+      },
+      "portions": {
+        "kind": "single",
+        "value": 1,
+      },
+      "total": {
+        "calories": 959,
+        "carbs": 131.3,
+        "fat": 26.4,
+        "fiber": 5.7,
+        "protein": 42,
+        "satFat": 11.1,
+        "sodium": 2386,
+        "sugar": 4.9,
+      },
+    },
+  },
+  "cookware": [
+    {
+      "kind": "item",
+      "ref": "mixing-bowl",
+      "usageIds": [
+        "5",
+      ],
+    },
+    {
+      "kind": "item",
+      "ref": "pizza-oven",
+      "usageIds": [
+        "7",
+      ],
+    },
+  ],
+  "format": 2,
+  "meta": {
+    "category": "Main Dish",
+    "description": "24-hour cold-fermented pizza dough using baker's percentages, topped Margherita-style.",
+    "makes": "1 pizza",
+    "portions": {
+      "kind": "single",
+      "value": 1,
+    },
+    "tags": [
+      "italian",
+      "pizza",
+      "dough",
+      "fermentation",
+    ],
+    "title": "Neapolitan pizza",
+  },
+  "registry": {
+    "cookware": {
+      "mixing-bowl": {
+        "name": "mixing bowl",
+      },
+      "pizza-oven": {
+        "name": "pizza oven",
+      },
+    },
+    "ingredients": {
+      "00-flour": {
+        "canonical": "bread-flour",
+        "name": "00 flour",
+      },
+      "crushed-tomatoes": {
+        "canonical": "crushed-tomatoes",
+        "name": "crushed tomatoes",
+      },
+      "dough": {
+        "intermediate": true,
+        "name": "dough",
+      },
+      "fresh-basil": {
+        "canonical": "fresh-basil",
+        "name": "fresh basil",
+      },
+      "fresh-yeast": {
+        "canonical": "fresh-yeast",
+        "name": "fresh yeast",
+      },
+      "mozzarella": {
+        "canonical": "mozzarella",
+        "name": "mozzarella",
+      },
+      "olive-oil": {
+        "canonical": "oil",
+        "name": "olive oil",
+      },
+      "salt": {
+        "canonical": "salt",
+        "name": "salt",
+      },
+      "water": {
+        "canonical": "water",
+        "name": "water",
+      },
+    },
+  },
+  "schedule": {
+    "activeTime": 840,
+    "blocks": [
+      {
+        "end": -92520,
+        "start": -92820,
+        "task": "s0.prep",
+      },
+      {
+        "end": -92400,
+        "start": -92520,
+        "task": "s0.0",
+      },
+      {
+        "end": -91800,
+        "start": -92400,
+        "task": "s0.1",
+      },
+      {
+        "end": -91800,
+        "start": -91800,
+        "task": "s0.2",
+      },
+      {
+        "end": -91800,
+        "start": -91800,
+        "task": "s0.3",
+      },
+      {
+        "end": -88200,
+        "start": -91800,
+        "task": "s0.2.t0",
+      },
+      {
+        "end": -27000,
+        "start": -91800,
+        "task": "s0.3.t0",
+      },
+      {
+        "end": -7200,
+        "start": -7680,
+        "task": "s1.prep",
+      },
+      {
+        "end": -7200,
+        "start": -7200,
+        "task": "s1.0",
+      },
+      {
+        "end": -7200,
+        "start": -7200,
+        "task": "s1.1",
+      },
+      {
+        "end": -5400,
+        "start": -7200,
+        "task": "s1.1.t0",
+      },
+      {
+        "end": 0,
+        "start": -7200,
+        "task": "s1.0.t0",
+      },
+      {
+        "end": -5400,
+        "start": -5520,
+        "task": "s1.2",
+      },
+      {
+        "end": -5400,
+        "start": -5400,
+        "task": "s1.3",
+      },
+      {
+        "end": -5340,
+        "start": -5400,
+        "task": "s1.3.t0",
+      },
+    ],
+    "days": [
+      {
+        "day": -1,
+        "end": -91800,
+        "sections": [
+          "s0",
+        ],
+        "start": -92820,
+      },
+      {
+        "day": 0,
+        "end": -5400,
+        "sections": [
+          "s1",
+        ],
+        "start": -7680,
+      },
+    ],
+    "idleTime": 91200,
+    "options": {
+      "miseEnPlace": "perSection",
+      "rests": "shortest",
+    },
+    "preparationTime": 780,
+    "totalTime": 92820,
+  },
+  "sections": [
+    {
+      "day": -1,
+      "deadline": -86400,
+      "id": "s0",
+      "mass": {
+        "g": 281.18,
+      },
+      "produces": "dough",
+      "retroPlanning": {
+        "kind": "offset",
+        "offset": -1,
+        "unit": "d",
+      },
+      "steps": [
+        {
+          "action": "Mix",
+          "content": [
+            "Combine ",
+            {
+              "amount": {
+                "kind": "single",
+                "unit": "g",
+                "value": 170,
+              },
+              "bakers": 100,
+              "bakersBase": true,
+              "kind": "ingredient",
+              "mass": {
+                "g": 170,
+                "method": "physical",
+              },
+              "ref": "00-flour",
+              "usageId": "1",
+            },
+            ", ",
+            {
+              "amount": {
+                "kind": "single",
+                "unit": "g",
+                "value": 105.4,
+              },
+              "bakers": 62,
+              "formula": {
+                "kind": "percent",
+                "percent": 62,
+                "target": "00-flour",
+              },
+              "kind": "ingredient",
+              "mass": {
+                "g": 105.4,
+                "method": "physical",
+              },
+              "ref": "water",
+              "usageId": "2",
+            },
+            ", ",
+            {
+              "amount": {
+                "kind": "single",
+                "unit": "g",
+                "value": 4.76,
+              },
+              "bakers": 2.8,
+              "formula": {
+                "kind": "percent",
+                "percent": 2.8,
+                "target": "00-flour",
+              },
+              "kind": "ingredient",
+              "mass": {
+                "g": 4.76,
+                "method": "physical",
+              },
+              "ref": "salt",
+              "usageId": "3",
+            },
+            ", and ",
+            {
+              "amount": {
+                "kind": "single",
+                "unit": "g",
+                "value": 1.02,
+              },
+              "bakers": 0.6,
+              "formula": {
+                "kind": "percent",
+                "percent": 0.6,
+                "target": "00-flour",
+              },
+              "kind": "ingredient",
+              "mass": {
+                "g": 1.02,
+                "method": "physical",
+              },
+              "ref": "fresh-yeast",
+              "usageId": "4",
+            },
+            " in a ",
+            {
+              "kind": "cookware",
+              "ref": "mixing-bowl",
+              "usageId": "5",
+            },
+            ". ",
+            {
+              "kind": "comment",
+              "text": "Try changing 170 g to 500 g to watch all ratios update",
+            },
+          ],
+          "id": "s0.0",
+          "kind": "step",
+        },
+        {
+          "action": "Knead",
+          "content": [
+            "Turn out onto a work surface and knead for ",
+            {
+              "amount": {
+                "kind": "single",
+                "unit": "min",
+                "value": 10,
+              },
+              "kind": "timer",
+              "seconds": {
+                "kind": "single",
+                "value": 600,
+              },
+            },
+            " until ",
+            {
+              "kind": "checkpoint",
+              "text": "smooth and elastic",
+            },
+            ".",
+          ],
+          "id": "s0.1",
+          "kind": "step",
+        },
+        {
+          "action": "Rest",
+          "content": [
+            "Cover and let rise at ",
+            {
+              "amount": {
+                "kind": "text",
+                "text": "room temperature",
+              },
+              "kind": "temperature",
+            },
+            " for ",
+            {
+              "amount": {
+                "kind": "single",
+                "unit": "h",
+                "value": 1,
+              },
+              "kind": "timer",
+              "passive": true,
+              "seconds": {
+                "kind": "single",
+                "value": 3600,
+              },
+              "task": "s0.2.t0",
+            },
+            ".",
+          ],
+          "id": "s0.2",
+          "kind": "step",
+        },
+        {
+          "action": "Shape",
+          "content": [
+            "Shape into a tight dough ball and cold-ferment in the fridge for ",
+            {
+              "amount": {
+                "kind": "range",
+                "max": 24,
+                "min": 18,
+                "unit": "h",
+              },
+              "kind": "timer",
+              "name": "fridge",
+              "passive": true,
+              "seconds": {
+                "kind": "range",
+                "max": 86400,
+                "min": 64800,
+              },
+              "task": "s0.3.t0",
+            },
+            ".",
+          ],
+          "id": "s0.3",
+          "kind": "step",
+        },
+      ],
+      "title": "Dough",
+    },
+    {
+      "id": "s1",
+      "mass": {
+        "estimate": true,
+        "g": 178.07,
+        "missing": [
+          "dough",
+        ],
+      },
+      "steps": [
+        {
+          "action": "Temper",
+          "content": [
+            "Take the ",
+            {
+              "kind": "ingredient",
+              "ref": "dough",
+              "reference": true,
+              "usageId": "6",
+            },
+            " out of the fridge and let it come to ",
+            {
+              "amount": {
+                "kind": "text",
+                "text": "room temperature",
+              },
+              "kind": "temperature",
+            },
+            " for ",
+            {
+              "amount": {
+                "kind": "single",
+                "unit": "h",
+                "value": 2,
+              },
+              "kind": "timer",
+              "passive": true,
+              "seconds": {
+                "kind": "single",
+                "value": 7200,
+              },
+              "task": "s1.0.t0",
+            },
+            ".",
+          ],
+          "id": "s1.0",
+          "kind": "step",
+        },
+        {
+          "action": "Preheat",
+          "content": [
+            "Heat the ",
+            {
+              "kind": "cookware",
+              "ref": "pizza-oven",
+              "usageId": "7",
+            },
+            " to ",
+            {
+              "amount": {
+                "kind": "single",
+                "unit": "°F",
+                "value": 850,
+              },
+              "celsius": {
+                "kind": "single",
+                "value": 454.44,
+              },
+              "kind": "temperature",
+            },
+            " for ",
+            {
+              "amount": {
+                "kind": "single",
+                "unit": "min",
+                "value": 30,
+              },
+              "kind": "timer",
+              "name": "oven",
+              "passive": true,
+              "seconds": {
+                "kind": "single",
+                "value": 1800,
+              },
+              "task": "s1.1.t0",
+            },
+            ".",
+          ],
+          "id": "s1.1",
+          "kind": "step",
+        },
+        {
+          "action": "Top",
+          "content": [
+            "Stretch the dough by hand, spread the ",
+            {
+              "amount": {
+                "kind": "single",
+                "unit": "g",
+                "value": 80,
+              },
+              "bakers": 47.06,
+              "kind": "ingredient",
+              "mass": {
+                "g": 80,
+                "method": "physical",
+              },
+              "ref": "crushed-tomatoes",
+              "usageId": "8",
+            },
+            ", add ",
+            {
+              "amount": {
+                "kind": "single",
+                "unit": "g",
+                "value": 85,
+              },
+              "bakers": 50,
+              "kind": "ingredient",
+              "mass": {
+                "g": 85,
+                "method": "physical",
+              },
+              "preparation": "torn",
+              "ref": "mozzarella",
+              "usageId": "9",
+            },
+            ", a few leaves of ",
+            {
+              "amount": {
+                "kind": "single",
+                "unit": "g",
+                "value": 4,
+              },
+              "bakers": 2.35,
+              "kind": "ingredient",
+              "mass": {
+                "g": 4,
+                "method": "physical",
+              },
+              "ref": "fresh-basil",
+              "usageId": "10",
+            },
+            ", and a drizzle of ",
+            {
+              "amount": {
+                "kind": "single",
+                "unit": "tsp",
+                "value": 2,
+              },
+              "bakers": 5.34,
+              "kind": "ingredient",
+              "mass": {
+                "estimate": true,
+                "g": 9.07,
+                "method": "density",
+              },
+              "ref": "olive-oil",
+              "usageId": "11",
+            },
+            ".",
+          ],
+          "id": "s1.2",
+          "kind": "step",
+        },
+        {
+          "action": "Bake",
+          "content": [
+            "Slide into the ",
+            {
+              "kind": "cookware",
+              "ref": "pizza-oven",
+              "reference": true,
+              "usageId": "12",
+            },
+            " for ",
+            {
+              "amount": {
+                "kind": "range",
+                "max": 90,
+                "min": 60,
+                "unit": "s",
+              },
+              "kind": "timer",
+              "name": "oven",
+              "passive": true,
+              "seconds": {
+                "kind": "range",
+                "max": 90,
+                "min": 60,
+              },
+              "task": "s1.3.t0",
+            },
+            " until the crust is ",
+            {
+              "kind": "checkpoint",
+              "text": "blistered and charred",
+            },
+            ".",
+          ],
+          "id": "s1.3",
+          "kind": "step",
+        },
+      ],
+      "title": "Bake",
+    },
+  ],
+  "shoppingList": [
+    {
+      "amount": {
+        "kind": "single",
+        "unit": "g",
+        "value": 170,
+      },
+      "bakers": 100,
+      "kind": "item",
+      "mass": {
+        "g": 170,
+      },
+      "ref": "00-flour",
+      "usageIds": [
+        "1",
+      ],
+    },
+    {
+      "amount": {
+        "kind": "single",
+        "unit": "g",
+        "value": 105.4,
+      },
+      "bakers": 62,
+      "kind": "item",
+      "mass": {
+        "g": 105.4,
+      },
+      "ref": "water",
+      "usageIds": [
+        "2",
+      ],
+    },
+    {
+      "amount": {
+        "kind": "single",
+        "unit": "g",
+        "value": 4.76,
+      },
+      "bakers": 2.8,
+      "kind": "item",
+      "mass": {
+        "g": 4.76,
+      },
+      "ref": "salt",
+      "usageIds": [
+        "3",
+      ],
+    },
+    {
+      "amount": {
+        "kind": "single",
+        "unit": "g",
+        "value": 1.02,
+      },
+      "bakers": 0.6,
+      "kind": "item",
+      "mass": {
+        "g": 1.02,
+      },
+      "ref": "fresh-yeast",
+      "usageIds": [
+        "4",
+      ],
+    },
+    {
+      "amount": {
+        "kind": "single",
+        "unit": "g",
+        "value": 80,
+      },
+      "bakers": 47.06,
+      "kind": "item",
+      "mass": {
+        "g": 80,
+      },
+      "ref": "crushed-tomatoes",
+      "usageIds": [
+        "8",
+      ],
+    },
+    {
+      "amount": {
+        "kind": "single",
+        "unit": "g",
+        "value": 85,
+      },
+      "bakers": 50,
+      "kind": "item",
+      "mass": {
+        "g": 85,
+      },
+      "ref": "mozzarella",
+      "usageIds": [
+        "9",
+      ],
+    },
+    {
+      "amount": {
+        "kind": "single",
+        "unit": "g",
+        "value": 4,
+      },
+      "bakers": 2.35,
+      "kind": "item",
+      "mass": {
+        "g": 4,
+      },
+      "ref": "fresh-basil",
+      "usageIds": [
+        "10",
+      ],
+    },
+    {
+      "amount": {
+        "kind": "single",
+        "unit": "tsp",
+        "value": 2,
+      },
+      "bakers": 5.34,
+      "kind": "item",
+      "mass": {
+        "estimate": true,
+        "g": 9.07,
+      },
+      "ref": "olive-oil",
+      "usageIds": [
+        "11",
+      ],
+    },
+  ],
+  "slug": "neapolitan-pizza",
+  "stage": "analyzed",
+  "tasks": [
+    {
+      "duration": {
+        "nominal": 300,
+      },
+      "id": "s0.prep",
+      "items": [
+        {
+          "duration": 240,
+          "kind": "gather",
+          "of": "ingredient",
+          "refs": [
+            "00-flour",
+            "water",
+            "salt",
+            "fresh-yeast",
+          ],
+        },
+        {
+          "duration": 60,
+          "kind": "gather",
+          "of": "cookware",
+          "refs": [
+            "mixing-bowl",
+          ],
+        },
+      ],
+      "kind": "prep",
+      "section": "s0",
+    },
+    {
+      "duration": {
+        "implicit": true,
+        "nominal": 120,
+      },
+      "id": "s0.0",
+      "kind": "step",
+      "section": "s0",
+    },
+    {
+      "after": [
+        "s0.0",
+      ],
+      "duration": {
+        "nominal": 600,
+      },
+      "id": "s0.1",
+      "kind": "step",
+      "section": "s0",
+    },
+    {
+      "after": [
+        "s0.1",
+      ],
+      "duration": {
+        "nominal": 0,
+      },
+      "id": "s0.2",
+      "kind": "step",
+      "section": "s0",
+    },
+    {
+      "after": [
+        "s0.2",
+      ],
+      "duration": {
+        "nominal": 3600,
+      },
+      "id": "s0.2.t0",
+      "kind": "passive",
+      "section": "s0",
+      "step": "s0.2",
+    },
+    {
+      "after": [
+        "s0.2",
+      ],
+      "duration": {
+        "nominal": 0,
+      },
+      "id": "s0.3",
+      "kind": "step",
+      "section": "s0",
+    },
+    {
+      "after": [
+        "s0.3",
+      ],
+      "duration": {
+        "max": 86400,
+        "min": 64800,
+        "nominal": 64800,
+      },
+      "id": "s0.3.t0",
+      "kind": "passive",
+      "section": "s0",
+      "step": "s0.3",
+      "track": "fridge",
+    },
+    {
+      "duration": {
+        "nominal": 420,
+      },
+      "id": "s1.prep",
+      "items": [
+        {
+          "duration": 240,
+          "kind": "gather",
+          "of": "ingredient",
+          "refs": [
+            "crushed-tomatoes",
+            "mozzarella",
+            "fresh-basil",
+            "olive-oil",
+          ],
+        },
+        {
+          "duration": 60,
+          "kind": "gather",
+          "of": "cookware",
+          "refs": [
+            "pizza-oven",
+          ],
+        },
+        {
+          "duration": 120,
+          "kind": "prepare",
+          "of": "ingredient",
+          "ref": "mozzarella",
+        },
+      ],
+      "kind": "prep",
+      "section": "s1",
+    },
+    {
+      "after": [
+        "s0.3",
+      ],
+      "duration": {
+        "nominal": 60,
+      },
+      "id": "s1.prep.dough",
+      "intermediate": "dough",
+      "items": [
+        {
+          "duration": 60,
+          "kind": "gather",
+          "of": "ingredient",
+          "refs": [
+            "dough",
+          ],
+        },
+      ],
+      "kind": "prep",
+      "section": "s1",
+    },
+    {
+      "after": [
+        "s0.3",
+      ],
+      "consumes": [
+        "dough",
+      ],
+      "duration": {
+        "nominal": 0,
+      },
+      "id": "s1.0",
+      "kind": "step",
+      "section": "s1",
+    },
+    {
+      "after": [
+        "s1.0",
+      ],
+      "duration": {
+        "nominal": 7200,
+      },
+      "id": "s1.0.t0",
+      "kind": "passive",
+      "section": "s1",
+      "step": "s1.0",
+    },
+    {
+      "after": [
+        "s1.0",
+      ],
+      "duration": {
+        "nominal": 0,
+      },
+      "id": "s1.1",
+      "kind": "step",
+      "section": "s1",
+    },
+    {
+      "after": [
+        "s1.1",
+      ],
+      "duration": {
+        "nominal": 1800,
+      },
+      "id": "s1.1.t0",
+      "kind": "passive",
+      "section": "s1",
+      "step": "s1.1",
+      "track": "oven",
+    },
+    {
+      "after": [
+        "s1.1",
+      ],
+      "duration": {
+        "implicit": true,
+        "nominal": 120,
+      },
+      "id": "s1.2",
+      "kind": "step",
+      "section": "s1",
+    },
+    {
+      "after": [
+        "s1.2",
+      ],
+      "duration": {
+        "nominal": 0,
+      },
+      "id": "s1.3",
+      "kind": "step",
+      "section": "s1",
+    },
+    {
+      "after": [
+        "s1.3",
+      ],
+      "duration": {
+        "max": 90,
+        "min": 60,
+        "nominal": 60,
+      },
+      "id": "s1.3.t0",
+      "kind": "passive",
+      "section": "s1",
+      "step": "s1.3",
+      "track": "oven",
+    },
+  ],
+}
+`;
+
+exports[`format 2 analyzed projection: three cases in full 051-ratio-with-unit 1`] = `
+{
+  "analysis": {
+    "mass": {
+      "g": 4457.5,
+      "missing": [
+        "garlic",
+        "parsley",
+        "cutlet",
+      ],
+    },
+    "nutrition": {
+      "basis": {
+        "missing": [
+          "flour",
+          "eggs",
+          "garlic",
+          "parsley",
+          "water",
+          "salt",
+          "roast",
+          "shoulder",
+          "cutlet",
+        ],
+      },
+      "coverage": 0,
+      "estimate": true,
+      "total": {
+        "calories": 0,
+        "carbs": 0,
+        "fat": 0,
+        "protein": 0,
+      },
+    },
+  },
+  "format": 2,
+  "meta": {},
+  "registry": {
+    "ingredients": {
+      "cutlet": {
+        "name": "cutlet",
+      },
+      "eggs": {
+        "canonical": "eggs",
+        "name": "eggs",
+      },
+      "flour": {
+        "name": "flour",
+      },
+      "garlic": {
+        "name": "garlic",
+      },
+      "parsley": {
+        "name": "parsley",
+      },
+      "roast": {
+        "name": "roast",
+      },
+      "salt": {
+        "canonical": "salt",
+        "name": "salt",
+      },
+      "shoulder": {
+        "name": "shoulder",
+      },
+      "water": {
+        "canonical": "water",
+        "name": "water",
+      },
+    },
+  },
+  "schedule": {
+    "activeTime": 3480,
+    "blocks": [
+      {
+        "end": -13500,
+        "start": -13860,
+        "task": "s0.prep",
+      },
+      {
+        "end": -13380,
+        "start": -13500,
+        "task": "s0.0",
+      },
+      {
+        "end": -13260,
+        "start": -13380,
+        "task": "s0.1",
+      },
+      {
+        "end": -13140,
+        "start": -13260,
+        "task": "s0.2",
+      },
+      {
+        "end": -12960,
+        "start": -13140,
+        "task": "s1.prep",
+      },
+      {
+        "end": -10800,
+        "start": -12960,
+        "task": "s1.0",
+      },
+      {
+        "end": -10800,
+        "start": -10800,
+        "task": "s1.1",
+      },
+      {
+        "end": -9840,
+        "start": -10800,
+        "task": "s1.2",
+      },
+      {
+        "end": 0,
+        "start": -10800,
+        "task": "s1.1.t0",
+      },
+    ],
+    "days": [
+      {
+        "day": 0,
+        "end": -9840,
+        "sections": [
+          "s0",
+          "s1",
+        ],
+        "start": -13860,
+      },
+    ],
+    "idleTime": 9840,
+    "options": {
+      "miseEnPlace": "perSection",
+      "rests": "shortest",
+    },
+    "preparationTime": 540,
+    "totalTime": 13860,
+  },
+  "sections": [
+    {
+      "id": "s0",
+      "mass": {
+        "g": 1257.5,
+        "missing": [
+          "garlic",
+          "parsley",
+        ],
+      },
+      "steps": [
+        {
+          "content": [
+            "Mix ",
+            {
+              "amount": {
+                "kind": "single",
+                "unit": "g",
+                "value": 500,
+              },
+              "kind": "ingredient",
+              "mass": {
+                "g": 500,
+                "method": "physical",
+              },
+              "ref": "flour",
+              "usageId": "1",
+            },
+            " with ",
+            {
+              "amount": {
+                "kind": "single",
+                "value": 5,
+              },
+              "formula": {
+                "den": {
+                  "unit": "g",
+                  "value": 100,
+                },
+                "kind": "ratio",
+                "num": {
+                  "kind": "single",
+                  "value": 1,
+                },
+                "target": "flour",
+              },
+              "kind": "ingredient",
+              "mass": {
+                "estimate": true,
+                "g": 250,
+                "method": "unitWeight",
+              },
+              "ref": "eggs",
+              "usageId": "2",
+            },
+            ".",
+          ],
+          "id": "s0.0",
+          "kind": "step",
+        },
+        {
+          "content": [
+            "Crush ",
+            {
+              "amount": {
+                "kind": "single",
+                "unit": "clove",
+                "value": 3,
+              },
+              "kind": "ingredient",
+              "ref": "garlic",
+              "usageId": "3",
+            },
+            " with ",
+            {
+              "amount": {
+                "kind": "single",
+                "unit": "tsp",
+                "value": 1.5,
+              },
+              "formula": {
+                "den": {
+                  "unit": "cloves",
+                  "value": 2,
+                },
+                "kind": "ratio",
+                "num": {
+                  "kind": "single",
+                  "unit": "tsp",
+                  "value": 1,
+                },
+                "target": "garlic",
+              },
+              "kind": "ingredient",
+              "ref": "parsley",
+              "usageId": "4",
+            },
+            ".",
+          ],
+          "id": "s0.1",
+          "kind": "step",
+        },
+        {
+          "content": [
+            "Pour ",
+            {
+              "amount": {
+                "kind": "single",
+                "unit": "g",
+                "value": 500,
+              },
+              "kind": "ingredient",
+              "mass": {
+                "g": 500,
+                "method": "physical",
+              },
+              "ref": "water",
+              "usageId": "5",
+            },
+            " and ",
+            {
+              "amount": {
+                "kind": "single",
+                "unit": "g",
+                "value": 7.5,
+              },
+              "formula": {
+                "den": {
+                  "unit": "L",
+                  "value": 1,
+                },
+                "kind": "ratio",
+                "num": {
+                  "kind": "single",
+                  "unit": "g",
+                  "value": 15,
+                },
+                "target": "water",
+              },
+              "kind": "ingredient",
+              "mass": {
+                "estimate": true,
+                "g": 7.5,
+                "method": "physical",
+              },
+              "ref": "salt",
+              "usageId": "6",
+            },
+            ".",
+          ],
+          "id": "s0.2",
+          "kind": "step",
+        },
+      ],
+      "title": "Batter",
+    },
+    {
+      "id": "s1",
+      "mass": {
+        "g": 3200,
+        "missing": [
+          "cutlet",
+        ],
+      },
+      "steps": [
+        {
+          "content": [
+            "Season ",
+            {
+              "amount": {
+                "kind": "single",
+                "unit": "kg",
+                "value": 1.2,
+              },
+              "kind": "ingredient",
+              "mass": {
+                "g": 1200,
+                "method": "physical",
+              },
+              "ref": "roast",
+              "usageId": "7",
+            },
+            " and roast ",
+            {
+              "amount": {
+                "kind": "single",
+                "unit": "min",
+                "value": 36,
+              },
+              "formula": {
+                "den": {
+                  "unit": "g",
+                  "value": 500,
+                },
+                "kind": "ratio",
+                "num": {
+                  "kind": "single",
+                  "unit": "min",
+                  "value": 15,
+                },
+                "target": "roast",
+              },
+              "kind": "timer",
+              "seconds": {
+                "kind": "single",
+                "value": 2160,
+              },
+            },
+            ".",
+          ],
+          "id": "s1.0",
+          "kind": "step",
+        },
+        {
+          "content": [
+            "Braise ",
+            {
+              "amount": {
+                "kind": "single",
+                "unit": "kg",
+                "value": 2,
+              },
+              "kind": "ingredient",
+              "mass": {
+                "g": 2000,
+                "method": "physical",
+              },
+              "ref": "shoulder",
+              "usageId": "8",
+            },
+            " ",
+            {
+              "amount": {
+                "kind": "single",
+                "unit": "min",
+                "value": 180,
+              },
+              "formula": {
+                "den": {
+                  "unit": "kg",
+                  "value": 1,
+                },
+                "kind": "ratio",
+                "num": {
+                  "kind": "single",
+                  "unit": "min",
+                  "value": 90,
+                },
+                "target": "shoulder",
+              },
+              "kind": "timer",
+              "passive": true,
+              "seconds": {
+                "kind": "single",
+                "value": 10800,
+              },
+              "task": "s1.1.t0",
+            },
+            ".",
+          ],
+          "id": "s1.1",
+          "kind": "step",
+        },
+        {
+          "content": [
+            "Fry ",
+            {
+              "amount": {
+                "kind": "single",
+                "value": 4,
+              },
+              "kind": "ingredient",
+              "ref": "cutlet",
+              "usageId": "9",
+            },
+            " ",
+            {
+              "amount": {
+                "kind": "single",
+                "unit": "min",
+                "value": 16,
+              },
+              "formula": {
+                "den": {
+                  "value": 1,
+                },
+                "kind": "ratio",
+                "num": {
+                  "kind": "single",
+                  "unit": "min",
+                  "value": 4,
+                },
+                "target": "cutlet",
+              },
+              "kind": "timer",
+              "seconds": {
+                "kind": "single",
+                "value": 960,
+              },
+            },
+            ".",
+          ],
+          "id": "s1.2",
+          "kind": "step",
+        },
+      ],
+      "title": "Roast",
+    },
+  ],
+  "shoppingList": [
+    {
+      "amount": {
+        "kind": "single",
+        "unit": "g",
+        "value": 500,
+      },
+      "kind": "item",
+      "mass": {
+        "g": 500,
+      },
+      "ref": "flour",
+      "usageIds": [
+        "1",
+      ],
+    },
+    {
+      "amount": {
+        "kind": "single",
+        "value": 5,
+      },
+      "kind": "item",
+      "mass": {
+        "estimate": true,
+        "g": 250,
+      },
+      "ref": "eggs",
+      "usageIds": [
+        "2",
+      ],
+    },
+    {
+      "amount": {
+        "kind": "single",
+        "unit": "clove",
+        "value": 3,
+      },
+      "kind": "item",
+      "ref": "garlic",
+      "usageIds": [
+        "3",
+      ],
+    },
+    {
+      "amount": {
+        "kind": "single",
+        "unit": "tsp",
+        "value": 1.5,
+      },
+      "kind": "item",
+      "ref": "parsley",
+      "usageIds": [
+        "4",
+      ],
+    },
+    {
+      "amount": {
+        "kind": "single",
+        "unit": "g",
+        "value": 500,
+      },
+      "kind": "item",
+      "mass": {
+        "g": 500,
+      },
+      "ref": "water",
+      "usageIds": [
+        "5",
+      ],
+    },
+    {
+      "amount": {
+        "kind": "single",
+        "unit": "g",
+        "value": 7.5,
+      },
+      "kind": "item",
+      "mass": {
+        "estimate": true,
+        "g": 7.5,
+      },
+      "ref": "salt",
+      "usageIds": [
+        "6",
+      ],
+    },
+    {
+      "amount": {
+        "kind": "single",
+        "unit": "kg",
+        "value": 1.2,
+      },
+      "kind": "item",
+      "mass": {
+        "g": 1200,
+      },
+      "ref": "roast",
+      "usageIds": [
+        "7",
+      ],
+    },
+    {
+      "amount": {
+        "kind": "single",
+        "unit": "kg",
+        "value": 2,
+      },
+      "kind": "item",
+      "mass": {
+        "g": 2000,
+      },
+      "ref": "shoulder",
+      "usageIds": [
+        "8",
+      ],
+    },
+    {
+      "amount": {
+        "kind": "single",
+        "value": 4,
+      },
+      "kind": "item",
+      "ref": "cutlet",
+      "usageIds": [
+        "9",
+      ],
+    },
+  ],
+  "stage": "analyzed",
+  "tasks": [
+    {
+      "duration": {
+        "nominal": 360,
+      },
+      "id": "s0.prep",
+      "items": [
+        {
+          "duration": 360,
+          "kind": "gather",
+          "of": "ingredient",
+          "refs": [
+            "flour",
+            "eggs",
+            "garlic",
+            "parsley",
+            "water",
+            "salt",
+          ],
+        },
+      ],
+      "kind": "prep",
+      "section": "s0",
+    },
+    {
+      "duration": {
+        "implicit": true,
+        "nominal": 120,
+      },
+      "id": "s0.0",
+      "kind": "step",
+      "section": "s0",
+    },
+    {
+      "after": [
+        "s0.0",
+      ],
+      "duration": {
+        "implicit": true,
+        "nominal": 120,
+      },
+      "id": "s0.1",
+      "kind": "step",
+      "section": "s0",
+    },
+    {
+      "after": [
+        "s0.1",
+      ],
+      "duration": {
+        "implicit": true,
+        "nominal": 120,
+      },
+      "id": "s0.2",
+      "kind": "step",
+      "section": "s0",
+    },
+    {
+      "duration": {
+        "nominal": 180,
+      },
+      "id": "s1.prep",
+      "items": [
+        {
+          "duration": 180,
+          "kind": "gather",
+          "of": "ingredient",
+          "refs": [
+            "roast",
+            "shoulder",
+            "cutlet",
+          ],
+        },
+      ],
+      "kind": "prep",
+      "section": "s1",
+    },
+    {
+      "duration": {
+        "nominal": 2160,
+      },
+      "id": "s1.0",
+      "kind": "step",
+      "section": "s1",
+    },
+    {
+      "after": [
+        "s1.0",
+      ],
+      "duration": {
+        "nominal": 0,
+      },
+      "id": "s1.1",
+      "kind": "step",
+      "section": "s1",
+    },
+    {
+      "after": [
+        "s1.1",
+      ],
+      "duration": {
+        "nominal": 10800,
+      },
+      "id": "s1.1.t0",
+      "kind": "passive",
+      "section": "s1",
+      "step": "s1.1",
+    },
+    {
+      "after": [
+        "s1.1",
+      ],
+      "duration": {
+        "nominal": 960,
+      },
+      "id": "s1.2",
+      "kind": "step",
+      "section": "s1",
+    },
+  ],
+  "warnings": [
+    {
+      "code": "MISSING_INGREDIENT",
+      "message": "Ingredient "flour" not found in database — nutritional metrics and density conversions unavailable.",
+      "ref": "flour",
+    },
+    {
+      "code": "MISSING_MACROS",
+      "message": "Ingredient "eggs" has no macronutrient data in database — nutritional totals are partial.",
+      "ref": "eggs",
+    },
+    {
+      "code": "UNKNOWN_MASS",
+      "message": "Cannot calculate mass for "garlic" — omitted from nutritional totals.",
+      "ref": "garlic",
+    },
+    {
+      "code": "UNKNOWN_MASS",
+      "message": "Cannot calculate mass for "parsley" — omitted from nutritional totals.",
+      "ref": "parsley",
+    },
+    {
+      "code": "MISSING_MACROS",
+      "message": "Ingredient "water" has no macronutrient data in database — nutritional totals are partial.",
+      "ref": "water",
+    },
+    {
+      "code": "MISSING_MACROS",
+      "message": "Ingredient "salt" has no macronutrient data in database — nutritional totals are partial.",
+      "ref": "salt",
+    },
+    {
+      "code": "MISSING_INGREDIENT",
+      "message": "Ingredient "roast" not found in database — nutritional metrics and density conversions unavailable.",
+      "ref": "roast",
+    },
+    {
+      "code": "MISSING_INGREDIENT",
+      "message": "Ingredient "shoulder" not found in database — nutritional metrics and density conversions unavailable.",
+      "ref": "shoulder",
+    },
+    {
+      "code": "UNKNOWN_MASS",
+      "message": "Cannot calculate mass for "cutlet" — omitted from nutritional totals.",
+      "ref": "cutlet",
+    },
+  ],
+}
+`;
+
+exports[`format 2 analyzed projection: three cases in full 044-quantity-compound 1`] = `
+{
+  "analysis": {
+    "mass": {
+      "missing": [
+        "flour",
+        "sugar",
+        "milk",
+        "butter",
+        "salt",
+      ],
+    },
+    "nutrition": {
+      "coverage": 0,
+      "total": {
+        "calories": 0,
+        "carbs": 0,
+        "fat": 0,
+        "protein": 0,
+      },
+    },
+  },
+  "format": 2,
+  "meta": {
+    "title": "Quantity Compound",
+  },
+  "registry": {
+    "ingredients": {
+      "butter": {
+        "name": "butter",
+      },
+      "flour": {
+        "name": "flour",
+      },
+      "milk": {
+        "name": "milk",
+      },
+      "salt": {
+        "name": "salt",
+      },
+      "sugar": {
+        "name": "sugar",
+      },
+    },
+  },
+  "schedule": {
+    "activeTime": 360,
+    "blocks": [
+      {
+        "end": -360,
+        "start": -660,
+        "task": "s0.prep",
+      },
+      {
+        "end": -240,
+        "start": -360,
+        "task": "s0.0",
+      },
+      {
+        "end": -120,
+        "start": -240,
+        "task": "s0.1",
+      },
+      {
+        "end": 0,
+        "start": -120,
+        "task": "s0.2",
+      },
+    ],
+    "days": [
+      {
+        "day": 0,
+        "end": 0,
+        "sections": [
+          "s0",
+        ],
+        "start": -660,
+      },
+    ],
+    "idleTime": 0,
+    "options": {
+      "miseEnPlace": "perSection",
+      "rests": "shortest",
+    },
+    "preparationTime": 300,
+    "totalTime": 660,
+  },
+  "sections": [
+    {
+      "id": "s0",
+      "mass": {
+        "missing": [
+          "flour",
+          "sugar",
+          "milk",
+          "butter",
+          "salt",
+        ],
+      },
+      "steps": [
+        {
+          "content": [
+            "Whisk ",
+            {
+              "amount": {
+                "kind": "compound",
+                "parts": [
+                  {
+                    "amount": {
+                      "kind": "single",
+                      "unit": "cup",
+                      "value": 1,
+                    },
+                  },
+                  {
+                    "amount": {
+                      "kind": "single",
+                      "unit": "tbsp",
+                      "value": 1,
+                    },
+                  },
+                ],
+                "total": {
+                  "kind": "single",
+                  "unit": "tbsp",
+                  "value": 17,
+                },
+              },
+              "kind": "ingredient",
+              "ref": "flour",
+              "usageId": "1",
+            },
+            " with ",
+            {
+              "amount": {
+                "kind": "compound",
+                "parts": [
+                  {
+                    "amount": {
+                      "kind": "single",
+                      "unit": "cup",
+                      "value": 1,
+                    },
+                  },
+                  {
+                    "amount": {
+                      "kind": "single",
+                      "unit": "tbsp",
+                      "value": 2,
+                    },
+                    "minus": true,
+                  },
+                ],
+                "total": {
+                  "kind": "single",
+                  "unit": "tbsp",
+                  "value": 14,
+                },
+              },
+              "kind": "ingredient",
+              "ref": "sugar",
+              "usageId": "2",
+            },
+            ".",
+          ],
+          "id": "s0.0",
+          "kind": "step",
+        },
+        {
+          "content": [
+            "Add ",
+            {
+              "amount": {
+                "kind": "compound",
+                "parts": [
+                  {
+                    "amount": {
+                      "kind": "single",
+                      "unit": "cup",
+                      "value": 1,
+                    },
+                  },
+                  {
+                    "amount": {
+                      "kind": "range",
+                      "max": 2,
+                      "min": 1,
+                      "unit": "tbsp",
+                    },
+                  },
+                ],
+                "total": {
+                  "kind": "range",
+                  "max": 18,
+                  "min": 17,
+                  "unit": "tbsp",
+                },
+              },
+              "kind": "ingredient",
+              "ref": "milk",
+              "usageId": "3",
+            },
+            " and ",
+            {
+              "amount": {
+                "kind": "compound",
+                "parts": [
+                  {
+                    "amount": {
+                      "den": 2,
+                      "kind": "fraction",
+                      "num": 5,
+                      "unit": "tbsp",
+                      "value": 2.5,
+                    },
+                  },
+                  {
+                    "amount": {
+                      "den": 2,
+                      "kind": "fraction",
+                      "num": 1,
+                      "unit": "tsp",
+                      "value": 0.5,
+                    },
+                  },
+                ],
+                "total": {
+                  "kind": "single",
+                  "unit": "tsp",
+                  "value": 8,
+                },
+              },
+              "kind": "ingredient",
+              "ref": "butter",
+              "usageId": "4",
+            },
+            ".",
+          ],
+          "id": "s0.1",
+          "kind": "step",
+        },
+        {
+          "content": [
+            "Season with ",
+            {
+              "amount": {
+                "kind": "compound",
+                "parts": [
+                  {
+                    "amount": {
+                      "kind": "single",
+                      "unit": "g",
+                      "value": 1.5,
+                    },
+                  },
+                  {
+                    "amount": {
+                      "kind": "single",
+                      "unit": "pinch",
+                      "value": 1,
+                    },
+                  },
+                ],
+              },
+              "fixed": true,
+              "kind": "ingredient",
+              "ref": "salt",
+              "usageId": "5",
+            },
+            ".",
+          ],
+          "id": "s0.2",
+          "kind": "step",
+        },
+      ],
+      "title": "Batter",
+    },
+  ],
+  "shoppingList": [
+    {
+      "amount": {
+        "kind": "compound",
+        "parts": [
+          {
+            "amount": {
+              "kind": "single",
+              "unit": "cup",
+              "value": 1,
+            },
+          },
+          {
+            "amount": {
+              "kind": "single",
+              "unit": "tbsp",
+              "value": 1,
+            },
+          },
+        ],
+        "total": {
+          "kind": "single",
+          "unit": "tbsp",
+          "value": 17,
+        },
+      },
+      "kind": "item",
+      "ref": "flour",
+      "usageIds": [
+        "1",
+      ],
+    },
+    {
+      "amount": {
+        "kind": "compound",
+        "parts": [
+          {
+            "amount": {
+              "kind": "single",
+              "unit": "cup",
+              "value": 1,
+            },
+          },
+          {
+            "amount": {
+              "kind": "single",
+              "unit": "tbsp",
+              "value": 2,
+            },
+            "minus": true,
+          },
+        ],
+        "total": {
+          "kind": "single",
+          "unit": "tbsp",
+          "value": 14,
+        },
+      },
+      "kind": "item",
+      "ref": "sugar",
+      "usageIds": [
+        "2",
+      ],
+    },
+    {
+      "amount": {
+        "kind": "compound",
+        "parts": [
+          {
+            "amount": {
+              "kind": "single",
+              "unit": "cup",
+              "value": 1,
+            },
+          },
+          {
+            "amount": {
+              "kind": "range",
+              "max": 2,
+              "min": 1,
+              "unit": "tbsp",
+            },
+          },
+        ],
+        "total": {
+          "kind": "range",
+          "max": 18,
+          "min": 17,
+          "unit": "tbsp",
+        },
+      },
+      "kind": "item",
+      "ref": "milk",
+      "usageIds": [
+        "3",
+      ],
+    },
+    {
+      "amount": {
+        "kind": "compound",
+        "parts": [
+          {
+            "amount": {
+              "den": 2,
+              "kind": "fraction",
+              "num": 5,
+              "unit": "tbsp",
+              "value": 2.5,
+            },
+          },
+          {
+            "amount": {
+              "den": 2,
+              "kind": "fraction",
+              "num": 1,
+              "unit": "tsp",
+              "value": 0.5,
+            },
+          },
+        ],
+        "total": {
+          "kind": "single",
+          "unit": "tsp",
+          "value": 8,
+        },
+      },
+      "kind": "item",
+      "ref": "butter",
+      "usageIds": [
+        "4",
+      ],
+    },
+    {
+      "amount": {
+        "kind": "single",
+        "unit": "g",
+        "value": 1.5,
+      },
+      "fixed": true,
+      "kind": "item",
+      "mass": {
+        "g": 1.5,
+      },
+      "ref": "salt",
+      "usageIds": [
+        "5",
+      ],
+    },
+    {
+      "amount": {
+        "kind": "single",
+        "unit": "pinch",
+        "value": 1,
+      },
+      "fixed": true,
+      "kind": "item",
+      "ref": "salt",
+      "usageIds": [
+        "5",
+      ],
+    },
+  ],
+  "slug": "quantity-compound",
+  "stage": "analyzed",
+  "tasks": [
+    {
+      "duration": {
+        "nominal": 300,
+      },
+      "id": "s0.prep",
+      "items": [
+        {
+          "duration": 300,
+          "kind": "gather",
+          "of": "ingredient",
+          "refs": [
+            "flour",
+            "sugar",
+            "milk",
+            "butter",
+            "salt",
+          ],
+        },
+      ],
+      "kind": "prep",
+      "section": "s0",
+    },
+    {
+      "duration": {
+        "implicit": true,
+        "nominal": 120,
+      },
+      "id": "s0.0",
+      "kind": "step",
+      "section": "s0",
+    },
+    {
+      "after": [
+        "s0.0",
+      ],
+      "duration": {
+        "implicit": true,
+        "nominal": 120,
+      },
+      "id": "s0.1",
+      "kind": "step",
+      "section": "s0",
+    },
+    {
+      "after": [
+        "s0.1",
+      ],
+      "duration": {
+        "implicit": true,
+        "nominal": 120,
+      },
+      "id": "s0.2",
+      "kind": "step",
+      "section": "s0",
+    },
+  ],
+  "warnings": [
+    {
+      "code": "UNKNOWN_MASS",
+      "message": "Cannot calculate mass for "flour" — omitted from nutritional totals.",
+      "ref": "flour",
+    },
+    {
+      "code": "UNKNOWN_MASS",
+      "message": "Cannot calculate mass for "sugar" — omitted from nutritional totals.",
+      "ref": "sugar",
+    },
+    {
+      "code": "UNKNOWN_MASS",
+      "message": "Cannot calculate mass for "milk" — omitted from nutritional totals.",
+      "ref": "milk",
+    },
+    {
+      "code": "UNKNOWN_MASS",
+      "message": "Cannot calculate mass for "butter" — omitted from nutritional totals.",
+      "ref": "butter",
+    },
+    {
+      "code": "MISSING_INGREDIENT",
+      "message": "Ingredient "salt" not found in database — nutritional metrics and density conversions unavailable.",
+      "ref": "salt",
+    },
+    {
+      "code": "UNKNOWN_MASS",
+      "message": "Cannot calculate mass for "salt" — omitted from nutritional totals.",
+      "ref": "salt",
+    },
+  ],
+}
+`;

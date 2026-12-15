@@ -5,6 +5,7 @@ import { withNamePunctuation } from "./name-punctuation";
 import {
 	minifyQuantity,
 	createCleanUsage,
+	keepInvalidNumbers,
 	isDurationTooLong,
 	maxDurationIn,
 	quantityToMinutes,
@@ -72,7 +73,12 @@ import {
 	unitContainsQuantity,
 	isMeasureUnit,
 } from "@gram-lang/i18n/units";
-import { type Warning, WarningCode, pushWarning } from "./warnings";
+import {
+	type Warning,
+	WarningCode,
+	type WarningPayloads,
+	pushWarning,
+} from "./warnings";
 import { looksLikeTwoQuantities, readSum } from "./compound";
 import { writeSum } from "./terms";
 import { type DurationProblem, readAnchor, readTimer } from "./durations";
@@ -158,9 +164,11 @@ function checkAmbiguousNumber(
 	ctx: ProcessorContext,
 	value: QuantityValue | null | undefined,
 	item: string,
+	kind: AmbiguousKind,
 	loc?: Location,
 ) {
-	if (value) checkAmbiguousText(ctx, value.text, readAs(value), item, loc);
+	if (value)
+		checkAmbiguousText(ctx, value.text, readAs(value), item, kind, loc);
 }
 
 /**
@@ -181,12 +189,17 @@ function dropThousandsCommas(text: string): string {
 	});
 }
 
+/** What holds an ambiguous number; none for a section's anchor. */
+type AmbiguousKind = WarningPayloads[WarningCode.AMBIGUOUS_NUMBER]["kind"];
+
 function checkAmbiguousText(
 	ctx: ProcessorContext,
 	text: string | undefined,
 	read: string,
 	item: string,
+	kind: AmbiguousKind,
 	loc?: Location,
+	section?: string | null,
 ) {
 	if (!text || !looksLikeThousands(text)) return;
 	pushWarning(ctx, WarningCode.AMBIGUOUS_NUMBER, {
@@ -194,7 +207,9 @@ function checkAmbiguousText(
 		read,
 		suggestion: dropThousandsCommas(text),
 		item,
+		...(kind !== undefined ? { kind } : {}),
 		loc,
+		...(section !== undefined ? { section } : {}),
 	});
 }
 
@@ -230,13 +245,14 @@ function checkAmbiguousNumbers(
 	switch (item.type) {
 		case ASTNodeType.Ingredient:
 			for (const value of quantityValues(item.quantity))
-				checkAmbiguousNumber(ctx, value, item.name, item.loc);
+				checkAmbiguousNumber(ctx, value, item.name, "ingredient", item.loc);
 			if (item.quantity?.type === ASTNodeType.RelativeQuantity) {
 				checkAmbiguousText(
 					ctx,
 					item.quantity.text,
 					String(item.quantity.percent),
 					item.name,
+					"ingredient",
 					item.loc,
 				);
 			}
@@ -245,17 +261,18 @@ function checkAmbiguousNumbers(
 					ctx,
 					value,
 					item.composite?.parent ?? item.name,
+					"ingredient",
 					item.loc,
 				);
 			checkRatioNumbers(ctx, item.quantity, item.name, item.loc);
 			return;
 		case ASTNodeType.Cookware:
 			for (const value of quantityValues(item.quantity))
-				checkAmbiguousNumber(ctx, value, item.name, item.loc);
+				checkAmbiguousNumber(ctx, value, item.name, "cookware", item.loc);
 			return;
 		case ASTNodeType.Reference:
 			for (const value of quantityValues(item.quantity))
-				checkAmbiguousNumber(ctx, value, item.name, item.loc);
+				checkAmbiguousNumber(ctx, value, item.name, "ingredient", item.loc);
 			checkRatioNumbers(ctx, item.quantity, item.name, item.loc);
 			return;
 		case ASTNodeType.Timer:
@@ -270,6 +287,7 @@ function checkAmbiguousNumbers(
 							text,
 							String(Number(text.replace(",", "."))),
 							item.name || "Timer",
+							"timer",
 							item.loc,
 						);
 				}
@@ -277,6 +295,7 @@ function checkAmbiguousNumbers(
 					ctx,
 					item.quantity.denominator.value,
 					item.name || "Timer",
+					"timer",
 					item.loc,
 				);
 			} else if (item.quantity?.type === ASTNodeType.Quantity) {
@@ -284,6 +303,7 @@ function checkAmbiguousNumbers(
 					ctx,
 					quantityValue(item.quantity),
 					item.name || "Timer",
+					"timer",
 					item.loc,
 				);
 			} else if (parseDuration(item.raw).ok) {
@@ -296,6 +316,7 @@ function checkAmbiguousNumbers(
 						text,
 						String(Number(text.replace(",", "."))),
 						item.name || "Timer",
+						"timer",
 						item.loc,
 					);
 			}
@@ -305,6 +326,7 @@ function checkAmbiguousNumbers(
 				ctx,
 				item.value,
 				item.name || "Temperature",
+				"temperature",
 				item.loc,
 			);
 			return;
@@ -320,8 +342,8 @@ function checkRatioNumbers(
 ) {
 	if (quantity?.type !== ASTNodeType.RatioQuantity) return;
 	const ratio = quantity as RatioQuantityAST;
-	checkAmbiguousNumber(ctx, ratio.numerator.value, item, loc);
-	checkAmbiguousNumber(ctx, ratio.denominator.value, item, loc);
+	checkAmbiguousNumber(ctx, ratio.numerator.value, item, "ingredient", loc);
+	checkAmbiguousNumber(ctx, ratio.denominator.value, item, "ingredient", loc);
 }
 
 /** The numbers the parser refused in a `{…}` (`invalidNumber`), one per term of a sum. */
@@ -711,6 +733,7 @@ function processIngredient(
 					registry.ingredients.get(existingChild.parent)?.name ??
 					existingChild.parent,
 				newParent: item.composite.parent,
+				item: existingChild.name,
 				loc: item.loc,
 			});
 		}
@@ -931,6 +954,7 @@ function processReference(
 		pushWarning(ctx, WarningCode.REFERENCE_TO_INGREDIENT, {
 			name,
 			suggestion: `@&${name}`,
+			item: entry.name,
 			loc: item.loc,
 		});
 	}
@@ -945,6 +969,7 @@ function processReference(
 	const usageId = nextUsageId(ctx.usageCounter);
 	obj._usageId = usageId; // @remove-in: 2.0.0 [json-internal-usage-ids]
 	obj.usageId = usageId;
+	keepInvalidNumbers(obj, item.quantity);
 
 	if (item.quantity) {
 		if (item.quantity.type === ASTNodeType.Quantity) {
@@ -1275,6 +1300,7 @@ function processTemperature(
 ): ProcessedBlockResult {
 	const obj: ProcessedTemperature = { type: "temperature" };
 	if (item.name) obj.name = item.name;
+	if (item.invalidNumber) obj.invalidNumber = item.invalidNumber;
 	if (item.text) {
 		obj.text = item.text;
 	} else {
@@ -1348,7 +1374,15 @@ function processRetroPlanning(
 
 	// Only an anchor that is kept: a dropped one was read as nothing, so how
 	// its number was read does not matter yet.
-	checkAmbiguousText(ctx, reading.text, String(reading.value), item, loc);
+	checkAmbiguousText(
+		ctx,
+		reading.text,
+		String(reading.value),
+		item,
+		undefined,
+		loc,
+		section.title ?? null,
+	);
 
 	let value = reading.value;
 	const { unit } = reading;

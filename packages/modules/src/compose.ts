@@ -17,6 +17,7 @@ import {
 	WarningCode,
 	pushWarning,
 	deprecatedFrontmatterKeysIn,
+	invalidFrontmatterValuesIn,
 	forEachStep,
 	type Warning,
 	type CompilationResult,
@@ -59,6 +60,20 @@ export interface ComposeOptions {
 	stock?: Set<string>;
 }
 
+/**
+ * One insertion of a module into the composed document, for format 2
+ * (`ModuleEntry2`): the same file inserted twice (a diamond, or two `@use` of
+ * it) is two insertions, where format 1's `modules` keeps one entry per uri.
+ * A stocked insertion has no children: nothing of the module is inserted.
+ */
+export interface ModuleInsertion {
+	info: ModuleInfo;
+	/** Every local name the `@use` binds (a destructured import binds several). */
+	bindings: string[];
+	/** The insertions of the module's own imports, in source order. */
+	children: ModuleInsertion[];
+}
+
 export interface ComposeResult {
 	ast: RecipeAST;
 	warnings: Warning[];
@@ -70,6 +85,12 @@ export interface ComposeResult {
 	// output carries no location info to correlate a section back to its
 	// origin any other way.
 	sectionOrigins: (ModuleInfo | undefined)[];
+	// The entry's own imports, in source order, each with the insertions of
+	// its module's imports: the tree format 2 lists (`ModuleEntry2`).
+	insertions: ModuleInsertion[];
+	// Aligned 1:1 with `sectionOrigins`: the insertion a section comes from,
+	// one node of `insertions` (the innermost one).
+	sectionInsertions: (ModuleInsertion | undefined)[];
 	// Per-slug synthetic `ingredients.yaml`-shaped entries for every stocked
 	// leaf, derived from the imported module's own real composition — merged
 	// into the analyzer's `database` argument by the caller (never mutated
@@ -245,20 +266,28 @@ function parseDensityEntries(meta: Meta): Map<string, string> {
 
 /**
  * A deprecated key in a spliced module's frontmatter (`servings`, `yield`,
- * `yields`), reported on the `@use` line that imports it, like
+ * `yields`), or a known key with a value Gram cannot read
+ * (INVALID_FRONTMATTER_VALUE), reported on the `@use` line that imports it, like
  * DENSITY_OVERRIDE_SHADOWED: the module's frontmatter never reaches the
  * composed AST, so kitchen cannot see it. The `uri` is the importing file's,
  * so a transitive import is anchored where it is written.
  */
-function warnDeprecatedModuleFrontmatter(
+function warnModuleFrontmatter(
 	depMeta: Meta,
 	decl: ImportDecl,
 	importerUri: string,
 	warnings: Warning[],
 ): void {
-	// @remove-in: 2.0.0 [frontmatter-servings-yield]
+	// @remove-in: 2.0.0 [frontmatter-servings-yield] (this loop only)
 	for (const payload of deprecatedFrontmatterKeysIn(depMeta)) {
 		pushWarning(warnings, WarningCode.DEPRECATED_FRONTMATTER_KEY, {
+			...payload,
+			specifier: decl.specifier,
+			...(decl.loc && { loc: { ...decl.loc, uri: importerUri } }),
+		});
+	}
+	for (const payload of invalidFrontmatterValuesIn(depMeta)) {
+		pushWarning(warnings, WarningCode.INVALID_FRONTMATTER_VALUE, {
 			...payload,
 			specifier: decl.specifier,
 			...(decl.loc && { loc: { ...decl.loc, uri: importerUri } }),
@@ -304,6 +333,37 @@ interface Resolved {
 	ast: RecipeAST;
 	exports: Map<string, ExportInfo>;
 	sectionOrigins: (ModuleInfo | undefined)[];
+	insertions: ModuleInsertion[];
+	sectionInsertions: (ModuleInsertion | undefined)[];
+}
+
+/**
+ * The insertion of `dep` under `info`, with a fresh copy of `dep`'s own
+ * insertions: `dep` is resolved once and may be inserted several times, and
+ * each insertion of it inserts its imports again. `copies` maps each node of
+ * `dep`'s tree to its copy, to place `dep`'s sections.
+ */
+function insertionOf(
+	dep: Resolved | undefined,
+	info: ModuleInfo,
+	bindings: readonly ImportBinding[],
+): { node: ModuleInsertion; copies: Map<ModuleInsertion, ModuleInsertion> } {
+	const copies = new Map<ModuleInsertion, ModuleInsertion>();
+	const copy = (n: ModuleInsertion): ModuleInsertion => {
+		const c: ModuleInsertion = {
+			info: n.info,
+			bindings: n.bindings,
+			children: n.children.map(copy),
+		};
+		copies.set(n, c);
+		return c;
+	};
+	const node: ModuleInsertion = {
+		info,
+		bindings: bindings.map((b) => b.local),
+		children: dep ? dep.insertions.map(copy) : [],
+	};
+	return { node, copies };
 }
 
 /** One resolved `@use` with at least one valid binding, as both splice modes see it. */
@@ -612,6 +672,8 @@ export function composeRecipe(
 		const deferredImports: DeferredImport[] = [];
 		const prepended: SectionAST[] = [];
 		const prependedOrigins: (ModuleInfo | undefined)[] = [];
+		const insertions: ModuleInsertion[] = [];
+		const prependedInsertions: (ModuleInsertion | undefined)[] = [];
 		// Scoped to *this* record's own imports, not shared across the whole
 		// compose() call: two unrelated modules can each independently import
 		// the same dependency under the same local name (e.g. both `b.gram`
@@ -725,11 +787,17 @@ export function composeRecipe(
 				deferredImports.push(stocked.deferred);
 				Object.assign(syntheticIngredients, stocked.synthetic);
 				stockedInfos.push(info);
+				insertions.push(insertionOf(undefined, info, validBindings).node);
 			} else {
 				const inline = spliceInlineImport(site, factor, info, claimedIds);
 				prepended.push(...inline.sections);
 				prependedOrigins.push(...inline.origins);
 				deferredImports.push(...inline.deferred);
+				const { node, copies } = insertionOf(dep, info, validBindings);
+				insertions.push(node);
+				prependedInsertions.push(
+					...dep.sectionInsertions.map((n) => (n ? copies.get(n) : node)),
+				);
 			}
 
 			meta = mergeDensities(
@@ -739,7 +807,7 @@ export function composeRecipe(
 				decl.loc,
 				warnings,
 			);
-			warnDeprecatedModuleFrontmatter(info.meta, decl, uri, warnings);
+			warnModuleFrontmatter(info.meta, decl, uri, warnings);
 		}
 
 		const offset = prepended.length;
@@ -765,6 +833,11 @@ export function composeRecipe(
 			ast: composedAst,
 			exports: shiftedExports,
 			sectionOrigins,
+			insertions,
+			sectionInsertions: [
+				...prependedInsertions,
+				...ownSections.map(() => undefined),
+			],
 		});
 	}
 
@@ -775,6 +848,8 @@ export function composeRecipe(
 			warnings,
 			modules: [],
 			sectionOrigins: [],
+			insertions: [],
+			sectionInsertions: [],
 			syntheticIngredients: {},
 			usedStock: new Set(),
 		};
@@ -797,6 +872,8 @@ export function composeRecipe(
 		warnings,
 		modules: [...modulesByUri.values()],
 		sectionOrigins: entry.sectionOrigins,
+		insertions: entry.insertions,
+		sectionInsertions: entry.sectionInsertions,
 		syntheticIngredients,
 		usedStock,
 	};

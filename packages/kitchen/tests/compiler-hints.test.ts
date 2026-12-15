@@ -311,6 +311,7 @@ describe("ALIAS_AFTER_BLANK", () => {
 		expect(warningInfo[WarningCode.ALIAS_AFTER_BLANK].severity).toBe("warning");
 		expect(w?.item).toBe("salt");
 		expect(w?.data).toEqual({
+			kind: "ingredient",
 			name: "salt",
 			alias: "fine",
 			suggestion: "@salt:fine{2 g}",
@@ -328,11 +329,13 @@ describe("ALIAS_AFTER_BLANK", () => {
 		);
 		expect(warnings.map((w) => w.data)).toEqual([
 			{
+				kind: "ingredient",
 				name: "dry white wine",
 				alias: "wine",
 				suggestion: "@dry white wine:wine{10 ml}",
 			},
 			{
+				kind: "ingredient",
 				name: "fleur de sel",
 				alias: "sel",
 				suggestion: "@fleur de sel:sel{1 g}",
@@ -347,6 +350,7 @@ describe("ALIAS_AFTER_BLANK", () => {
 		const { source, warnings } = aliases("Heat #big pan: hot{} now.");
 		expect(warnings).toHaveLength(1);
 		expect(warnings[0]?.data).toEqual({
+			kind: "cookware",
 			name: "big pan",
 			alias: "hot",
 			suggestion: "#big pan:hot{}",
@@ -359,6 +363,7 @@ describe("ALIAS_AFTER_BLANK", () => {
 
 	it("keeps the modifiers in the suggestion", () => {
 		expect(aliases("Add @?salt: fine{2 g}.").warnings[0]?.data).toEqual({
+			kind: "ingredient",
 			name: "salt",
 			alias: "fine",
 			suggestion: "@?salt:fine{2 g}",

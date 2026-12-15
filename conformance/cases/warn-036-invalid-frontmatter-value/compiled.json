@@ -1,0 +1,230 @@
+{
+  "title": "Bûche",
+  "slug": "buche",
+  "meta": {
+    "title": "Bûche",
+    "portions": "6 à 7",
+    "densities": [
+      "cream:1.01",
+      "sugar"
+    ]
+  },
+  "registry": {
+    "ingredients": {
+      "cream": {
+        "id": "cream",
+        "name": "cream",
+        "default_unit": "ml"
+      },
+      "sugar": {
+        "id": "sugar",
+        "name": "sugar",
+        "default_unit": "g"
+      }
+    },
+    "cookware": {}
+  },
+  "shopping_list": [
+    {
+      "id": "cream",
+      "name": "cream",
+      "_usageIds": [
+        "1"
+      ],
+      "usageIds": [
+        "1"
+      ],
+      "qty": 300,
+      "unit": "ml"
+    },
+    {
+      "id": "sugar",
+      "name": "sugar",
+      "_usageIds": [
+        "2"
+      ],
+      "usageIds": [
+        "2"
+      ],
+      "qty": 40,
+      "unit": "g"
+    }
+  ],
+  "cookware": [],
+  "sections": [
+    {
+      "title": "Prep",
+      "ingredients": [
+        {
+          "id": "cream",
+          "_usageId": "1",
+          "usageId": "1",
+          "qty": 300,
+          "unit": "ml"
+        },
+        {
+          "id": "sugar",
+          "_usageId": "2",
+          "usageId": "2",
+          "qty": 40,
+          "unit": "g"
+        }
+      ],
+      "cookware": [],
+      "steps": [
+        {
+          "type": "step",
+          "content": [
+            "Whip ",
+            {
+              "id": "cream",
+              "_usageId": "1",
+              "usageId": "1",
+              "qty": 300,
+              "unit": "ml"
+            },
+            "with ",
+            {
+              "id": "sugar",
+              "_usageId": "2",
+              "usageId": "2",
+              "qty": 40,
+              "unit": "g"
+            },
+            "."
+          ],
+          "timings": {
+            "start": 0,
+            "end": 2,
+            "activeDuration": 2
+          }
+        }
+      ]
+    }
+  ],
+  "warnings": [
+    {
+      "code": "INVALID_FRONTMATTER_VALUE",
+      "message": "Frontmatter key \"portions\" is not read: \"6 à 7\" is not a number such as 4, or a range written with \"-\" such as 6-7.",
+      "data": {
+        "key": "portions"
+      }
+    },
+    {
+      "code": "INVALID_FRONTMATTER_VALUE",
+      "message": "Frontmatter key \"densities\" is not read: \"[cream:1.01, sugar]\" is not a list of name:density entries, such as [flour:0.55, milk:1.03].",
+      "data": {
+        "key": "densities"
+      }
+    }
+  ],
+  "metrics": {
+    "totalTime": 4,
+    "totalBreakdown": [
+      {
+        "label": "section_active:Prep",
+        "duration": 2
+      }
+    ],
+    "idleTime": 0,
+    "activeTime": 2,
+    "activeBreakdown": [
+      {
+        "label": "section_active:Prep",
+        "duration": 2
+      }
+    ],
+    "preparationTime": 2,
+    "prepBreakdown": [
+      {
+        "label": "ingredients_overhead",
+        "duration": 2
+      }
+    ]
+  },
+  "miseEnPlace": [
+    {
+      "section": 0,
+      "duration": 2,
+      "items": [
+        {
+          "kind": "gather",
+          "target": "ingredient",
+          "count": 2,
+          "duration": 2
+        }
+      ]
+    }
+  ],
+  "tasks": {
+    "tasks": [
+      {
+        "id": "s0.prep",
+        "kind": "prep",
+        "section": 0,
+        "duration": {
+          "nominal": 2
+        },
+        "items": [
+          {
+            "kind": "gather",
+            "target": "ingredient",
+            "count": 2,
+            "duration": 2
+          }
+        ],
+        "after": []
+      },
+      {
+        "id": "s0.0",
+        "kind": "step",
+        "section": 0,
+        "step": 0,
+        "duration": {
+          "nominal": 2
+        },
+        "after": []
+      }
+    ],
+    "sections": [
+      {
+        "day": 0
+      }
+    ]
+  },
+  "schedule": {
+    "miseEnPlace": "perSection",
+    "rests": "shortest",
+    "totalTime": 4,
+    "activeTime": 2,
+    "preparationTime": 2,
+    "idleTime": 0,
+    "blocks": [
+      {
+        "kind": "prep",
+        "task": "s0.prep",
+        "section": 0,
+        "start": 0,
+        "end": 2
+      },
+      {
+        "kind": "step",
+        "task": "s0.0",
+        "section": 0,
+        "step": 0,
+        "start": 2,
+        "end": 4
+      }
+    ],
+    "days": [
+      {
+        "day": 0,
+        "start": 0,
+        "end": 4,
+        "sections": [
+          0
+        ]
+      }
+    ]
+  }
+}

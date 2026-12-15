@@ -49,7 +49,17 @@ export interface PrepWork {
  * preparation in order.
  */
 export function mergeItems(parts: MiseEnPlaceItem[][]): MiseEnPlaceItem[] {
-	const zero = () => ({ count: 0, duration: 0, intermediates: 0 });
+	// Intentional: a gather item may carry the registry ids it counts
+	// (`refs`), set by kitchen's format 2 projection only, which lays the tasks
+	// out again with them. Kept out of `MiseEnPlaceItem` on purpose, so the
+	// frozen format 1 (its types and its schema) never gains the key; merged
+	// along with the counts.
+	const zero = () => ({
+		count: 0,
+		duration: 0,
+		intermediates: 0,
+		refs: undefined as string[] | undefined,
+	});
 	const gathered = { ingredient: zero(), cookware: zero() };
 	const prepares: MiseEnPlaceItem[] = [];
 	for (const items of parts) {
@@ -62,19 +72,22 @@ export function mergeItems(parts: MiseEnPlaceItem[][]): MiseEnPlaceItem[] {
 			total.count += item.count;
 			total.duration += item.duration;
 			total.intermediates += item.intermediates ?? 0;
+			const { refs } = item as { refs?: string[] };
+			if (refs) total.refs = [...(total.refs ?? []), ...refs];
 		}
 	}
 	const merged: MiseEnPlaceItem[] = [];
 	for (const target of ["ingredient", "cookware"] as const) {
-		const { count, duration, intermediates } = gathered[target];
+		const { count, duration, intermediates, refs } = gathered[target];
 		if (count === 0) continue;
-		merged.push({
+		const item: MiseEnPlaceItem = {
 			kind: "gather",
 			target,
 			count,
 			duration,
 			...(intermediates > 0 && { intermediates }),
-		});
+		};
+		merged.push(refs ? Object.assign(item, { refs }) : item);
 	}
 	return [...merged, ...prepares];
 }

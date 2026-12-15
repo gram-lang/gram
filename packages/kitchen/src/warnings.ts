@@ -1,6 +1,7 @@
 import type { Location } from "@gram-lang/parser";
 import { type InvalidQuantityReason, twoQuantitiesSum } from "./compound";
 import type { InvalidDurationReason } from "./durations";
+import type { FrontmatterValueKind } from "./frontmatter";
 import type { RatioFailure } from "./ratio";
 
 export enum WarningCode {
@@ -36,6 +37,8 @@ export enum WarningCode {
 	SPACED_COMPOSITE = "SPACED_COMPOSITE",
 	/** `servings:`, `yield:` or `yields:` in the frontmatter (see `FRONTMATTER_KEYS`). Since 1.6.0. */
 	DEPRECATED_FRONTMATTER_KEY = "DEPRECATED_FRONTMATTER_KEY",
+	/** `portions: quatre`: a known frontmatter key with a value Gram cannot read (see `isReadableFrontmatterValue`). Since 1.8.0. */
+	INVALID_FRONTMATTER_VALUE = "INVALID_FRONTMATTER_VALUE",
 	/** `&flour` on a raw ingredient: `@&flour` mentions it again. Since 1.6.0. */
 	REFERENCE_TO_INGREDIENT = "REFERENCE_TO_INGREDIENT",
 	/** `@salt: fine{2 g}`: a blank after `:` closes the name, the alias and quantity become text. Since 1.6.0. */
@@ -169,11 +172,24 @@ export interface WarningPayloads {
 		specifier?: string;
 		loc?: Location;
 	};
+	[WarningCode.INVALID_FRONTMATTER_VALUE]: {
+		/** The key as written, e.g. `portions`. */
+		key: string;
+		/** The value as written, a list shown as `[a, b]`. */
+		value: string;
+		/** The kind of value the key takes (`FRONTMATTER_KEYS`). */
+		expected: FrontmatterValueKind;
+		/** As in DEPRECATED_FRONTMATTER_KEY: set for an imported module, `loc` being its `@use` line. */
+		specifier?: string;
+		loc?: Location;
+	};
 	[WarningCode.REFERENCE_TO_INGREDIENT]: {
 		/** The name as written after `&`, e.g. `flour`. */
 		name: string;
 		/** What to write instead: the same name after `@&`, e.g. `@&flour`. */
 		suggestion: string;
+		/** The raw ingredient's registry name, which format 2 anchors to. */
+		item: string;
 		loc?: Location;
 	};
 	[WarningCode.ALIAS_AFTER_BLANK]: {
@@ -200,6 +216,14 @@ export interface WarningPayloads {
 		/** The number without its comma, e.g. `1000`. */
 		suggestion: string;
 		item: string;
+		/**
+		 * What holds the number: `item` names an ingredient (a reference or a
+		 * composite parent included), a cookware, a timer or a temperature.
+		 * Absent on a section's anchor, which `section` names. Since 1.8.0.
+		 */
+		kind?: "ingredient" | "cookware" | "timer" | "temperature";
+		/** The section's title, when the number is its anchor (`~{-1,000h}`). */
+		section?: string | null;
 		loc?: Location;
 	};
 	[WarningCode.SCOPE_CONFLICT]: {
@@ -219,6 +243,8 @@ export interface WarningPayloads {
 		childName: string;
 		previousParent: string;
 		newParent: string;
+		/** The child's registry name, which format 2 anchors to. */
+		item: string;
 		loc?: Location;
 	};
 	[WarningCode.INVALID_BAKERS_REFERENCE]: { item: string };
@@ -350,6 +376,16 @@ const QUANTITY_HINTS: Record<InvalidQuantityReason, string> = {
 		"an amount is only taken away from one of its kind: a volume from a volume, a weight from a weight. Here nothing of its kind is added to take it from. {1 cup - 2 tbsp + 30 g} works (the 2 tbsp come off the cup); {1 cup - 20 g} does not.",
 };
 
+/** What INVALID_FRONTMATTER_VALUE says a key takes, by its kind of value. */
+const EXPECTED_VALUE: Record<FrontmatterValueKind, string> = {
+	text: "a single value",
+	date: "a single value",
+	languageTag: "a single value",
+	list: "a list",
+	number: 'a number such as 4, or a range written with "-" such as 6-7',
+	densities: "a list of name:density entries, such as [flour:0.55, milk:1.03]",
+};
+
 export const warningTemplates: {
 	[K in WarningCode]: (payload: WarningPayloads[K]) => string;
 } = {
@@ -403,6 +439,8 @@ export const warningTemplates: {
 		p.specifier === undefined
 			? `Frontmatter key "${p.key}" is deprecated and will be removed in 2.0.0: write "${p.suggestion}" instead.`
 			: `Frontmatter key "${p.key}" of module "${p.specifier}" is deprecated and will be removed in 2.0.0: write "${p.suggestion}" in that module instead.`,
+	[WarningCode.INVALID_FRONTMATTER_VALUE]: (p) =>
+		`Frontmatter key "${p.key}"${p.specifier === undefined ? "" : ` of module "${p.specifier}"`} is not read: "${p.value}" is not ${EXPECTED_VALUE[p.expected]}.`,
 	[WarningCode.REFERENCE_TO_INGREDIENT]: (p) =>
 		`"&${p.name}" refers to an intermediate, but "${p.name}" is a raw ingredient: write ${p.suggestion} to mention it again.`,
 	[WarningCode.ALIAS_AFTER_BLANK]: (p) =>
@@ -488,7 +526,14 @@ const warningData: {
 	[WarningCode.OZ_AFTER_VOLUME]: (p) => ({ suggestion: p.suggestion }),
 	[WarningCode.REFERENCE_TO_INGREDIENT]: (p) => ({ suggestion: p.suggestion }),
 	[WarningCode.SPACED_COMPOSITE]: (p) => ({ suggestion: p.suggestion }),
+	// The cookware's id: `item` already names the first step.
+	[WarningCode.PASSIVE_OVERLAP_SAME_COOKWARE]: (p) => ({
+		cookware: p.cookware,
+	}),
+	[WarningCode.AMBIGUOUS_NUMBER]: (p) =>
+		p.kind !== undefined ? { kind: p.kind } : undefined,
 	[WarningCode.ALIAS_AFTER_BLANK]: (p) => ({
+		kind: p.kind,
 		name: p.name,
 		alias: p.alias,
 		suggestion: p.suggestion,
@@ -497,6 +542,10 @@ const warningData: {
 		p.specifier === undefined
 			? { key: p.key, suggestion: p.suggestion }
 			: { key: p.key, suggestion: p.suggestion, specifier: p.specifier },
+	[WarningCode.INVALID_FRONTMATTER_VALUE]: (p) =>
+		p.specifier === undefined
+			? { key: p.key }
+			: { key: p.key, specifier: p.specifier },
 	[WarningCode.INVALID_UNIT]: (p) => {
 		if (p.type !== "Ingredient" || !p.reason) return undefined;
 		if (p.reason === "cooklangSeparator")
@@ -553,6 +602,7 @@ export const warningInfo: Record<WarningCode, WarningCodeInfo> = {
 		severity: "warning",
 		deprecated: true,
 	},
+	[WarningCode.INVALID_FRONTMATTER_VALUE]: { severity: "warning" },
 	[WarningCode.SCOPE_CONFLICT]: { severity: "error" },
 	[WarningCode.MISSING_INGREDIENT]: { severity: "warning" },
 	[WarningCode.MISSING_MACROS]: { severity: "info" },

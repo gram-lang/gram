@@ -82,8 +82,8 @@ export const EDITOR_HIDDEN_CODES: ReadonlySet<string> = new Set([
 ]);
 
 /**
- * Where a deprecated key of this file's own frontmatter is written: the
- * warning has no `loc` (the AST keeps no position for the frontmatter's
+ * Where a deprecated key, or a key with a value Gram cannot read, of this
+ * file's own frontmatter is written: the warning has no `loc` (the AST keeps no position for the frontmatter's
  * keys), so its `data.key` is looked up in the text. Null for any other
  * warning, and for a key raised by an imported module (`data.specifier`),
  * which stays on its `@use` line.
@@ -92,7 +92,11 @@ function ownFrontmatterKey(
 	text: string,
 	w: Warning,
 ): { start: number; end: number } | null {
-	if (w.code !== "DEPRECATED_FRONTMATTER_KEY") return null;
+	if (
+		w.code !== "DEPRECATED_FRONTMATTER_KEY" &&
+		w.code !== "INVALID_FRONTMATTER_VALUE"
+	)
+		return null;
 	if (w.data?.specifier !== undefined) return null;
 	const at = scanFrontmatter(text)?.keys.find((k) => k.key === w.data?.key);
 	return at ? { start: at.start, end: at.end } : null;

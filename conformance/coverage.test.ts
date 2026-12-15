@@ -117,9 +117,9 @@ const UNREACHABLE: Record<string, string> = {
 	deferred: "default layout never defers",
 	// AST fields that `PendingRatio` and `RelativeQuantityAST` inherit: kitchen
 	// builds the pending node from a fixed list (`pendingRatio`), writes the
-	// shown name into `target` and drops a quantity whose number was refused.
+	// shown name into `target` and drops a quantity whose number was refused
+	// (a mention's own `invalidNumber`, since 1.8.0, is covered by warn-037).
 	durationRaw: "AST only",
-	invalidNumber: "AST only",
 	targetDisplayName: "AST only",
 };
 

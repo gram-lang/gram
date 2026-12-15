@@ -87,6 +87,14 @@ export interface MiseEnPlaceAnalysis {
 	producers: Map<string, number>;
 	/** Section index -> ids of the intermediates its gather item counts. */
 	gathered: Map<number, string[]>;
+	/**
+	 * Section index -> every id its gather items count, in registry order: the
+	 * format 2 projection lists them (`gather.refs`).
+	 */
+	owned: {
+		ingredient: Map<number, string[]>;
+		cookware: Map<number, string[]>;
+	};
 }
 
 /**
@@ -164,10 +172,20 @@ export function analyzeMiseEnPlace(
 	const ingredientCount = new Map<number, number>();
 	const intermediateCount = new Map<number, number>();
 	const gathered = new Map<number, string[]>();
+	const owned = {
+		ingredient: new Map<number, string[]>(),
+		cookware: new Map<number, string[]>(),
+	};
+	const own = (map: Map<number, string[]>, owner: number, id: string) => {
+		const ids = map.get(owner);
+		if (ids) ids.push(id);
+		else map.set(owner, [id]);
+	};
 	for (const id of registry.ingredients.keys()) {
 		const owner = resolveOwner(ingredientOwner.get(id) ?? producerOf.get(id));
 		if (owner === -1) continue;
 		ingredientCount.set(owner, (ingredientCount.get(owner) ?? 0) + 1);
+		own(owned.ingredient, owner, id);
 		if (producerOf.has(id)) {
 			intermediateCount.set(owner, (intermediateCount.get(owner) ?? 0) + 1);
 			const ids = gathered.get(owner);
@@ -180,6 +198,7 @@ export function analyzeMiseEnPlace(
 		const owner = resolveOwner(cookwareOwner.get(id));
 		if (owner === -1) continue;
 		cookwareCount.set(owner, (cookwareCount.get(owner) ?? 0) + 1);
+		own(owned.cookware, owner, id);
 	}
 
 	const result: SectionMiseEnPlace[] = [];
@@ -252,5 +271,5 @@ export function analyzeMiseEnPlace(
 			});
 		}
 	});
-	return { entries: result, producers: producerOf, gathered };
+	return { entries: result, producers: producerOf, gathered, owned };
 }

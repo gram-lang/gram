@@ -24,7 +24,7 @@ interface Warning {
 
 `compile()` les retourne dans le tableau `CompilationResult.warnings`. De son côté, `analyze()` les propage (et en ajoute potentiellement de nouveaux) dans `AnalyzedCompilationResult.warnings`. Ce ne sont jamais de simples chaînes de caractères : le champ `.message` est toujours garanti.
 
-Certains codes fournissent aussi un champ `data` structuré permettant aux outils et aux correctifs rapides du serveur de langage d'agir sans analyser `.message`. Seuls `INVALID_QUANTITY` (`{ reason, suggestion? }`), `OZ_AFTER_VOLUME` (`{ suggestion }`), `SPACED_COMPOSITE` (`{ suggestion }`), `DEPRECATED_FRONTMATTER_KEY` (`{ key, suggestion, specifier? }`), `REFERENCE_TO_INGREDIENT` (`{ suggestion }`), `ALIAS_AFTER_BLANK` (`{ name, alias, suggestion }`), `INVALID_DURATION` sur un minuteur (`{ suggestion }` quand Gram sait quoi proposer) et `INVALID_UNIT` sur un ingrédient (`{ reason, suggestion? }`) renseignent `data`.
+Certains codes fournissent aussi un champ `data` structuré permettant aux outils et aux correctifs rapides du serveur de langage d'agir sans analyser `.message`. Seuls `INVALID_QUANTITY` (`{ reason, suggestion? }`), `OZ_AFTER_VOLUME` (`{ suggestion }`), `SPACED_COMPOSITE` (`{ suggestion }`), `DEPRECATED_FRONTMATTER_KEY` (`{ key, suggestion, specifier? }`), `INVALID_FRONTMATTER_VALUE` (`{ key, specifier? }`), `REFERENCE_TO_INGREDIENT` (`{ suggestion }`), `ALIAS_AFTER_BLANK` (`{ name, alias, suggestion }`), `INVALID_DURATION` sur un minuteur (`{ suggestion }` quand Gram sait quoi proposer) et `INVALID_UNIT` sur un ingrédient (`{ reason, suggestion? }`) renseignent `data`.
 
 ## Sévérité & `--strict`
 
@@ -99,7 +99,7 @@ Un `Timer` (minuteur) ou une `Temperature` a été écrit sans unité explicite 
 | `nonPositiveTotal` | `{1 càs - 1 tasse}` | La quantité retirée atteint ou dépasse ce qui est ajouté. |
 | `rangeAfterMinus` | `{1 tasse - 1-2 càs}` | Placez les fourchettes sur un terme ajouté, ou écrivez le total en fourchette. |
 | `minusAcrossFamilies` | `{1 tasse - 20 g}` | Soustrayez uniquement au sein d'une même famille d'unités (volume d'un volume, masse d'une masse). |
-| `zeroDenominator` | `{1/0 tasse}`, `{1/0% &pâte}`, `#poêle{1/0}`, `^{1/0 °C}` | Une division par zéro est ignorée ; écrivez une fraction valide (`1/2`). |
+| `zeroDenominator` | `{1/0 tasse}`, `{1/0% &pâte}`, `#poêle{1/0}`, `^{1/0 °C}` | Une division par zéro est ignorée ; écrivez une fraction valide (`1/2`). Le nombre reste tel qu'écrit dans le JSON compilé (`invalidNumber`, `invalidParts` sur une somme, et la part ou la proportion entière dans `invalidQuantity`). |
 | `zeroRatioDenominator` | `{2 g / 0 g @&farine}`, `~{15 min / 0 g @&rôti}` | Une proportion rapportée à rien est ignorée ; indiquez la quantité de référence (`/ 100 g`). |
 | `relativeNotSupported` | `@œufs{3}<@boîte{50% @&farine}`, `@œufs{1}<@boîte{1 / 100 g @&farine}` | Pourcentages et proportions ne sont pas encore pris en charge sur un parent composite ; indiquez sa quantité (`@œufs{3}<@boîte{1}`). |
 
@@ -137,6 +137,10 @@ Un minuteur ou une ancre de section emploie des nombres et unités connus de Gra
 ### `DEPRECATED_FRONTMATTER_KEY`
 
 Le frontmatter utilise une clé dépréciée, retirée en 2.0.0 : `servings` (écrivez `portions`), `yield` ou `yields` (écrivez `makes`). L'avertissement est levé même si la clé à écrire est aussi présente (c'est elle qui l'emporte). Il n'a pas de `loc` (l'AST ne garde pas la position des clés du frontmatter), mais porte `data: { key, suggestion }` : le serveur de langage le barre sur la clé et propose de la renommer, ou de retirer sa ligne si la clé à écrire est déjà là. Levé par un module importé, `data.specifier` le nomme et le diagnostic reste sur sa ligne `@use`. **Correction** : renommez la clé comme l'indique le message. Voir [Fonctionnalités dépréciées](/fr/docs/how-to/deprecations/).
+
+### `INVALID_FRONTMATTER_VALUE`
+
+Une clé que Gram connaît porte une valeur qu'il ne sait pas lire : `portions: quatre` ou `portions: 6 à 7` (un nombre comme `4`, ou une plage écrite avec `-` comme `6-7`), une entrée de `densities` qui n'a pas la forme `nom:densité`, ou une clé de texte écrite en liste (`title: [A, B]`). Gram ne devine pas : la valeur reste telle qu'écrite dans `meta`. L'avertissement n'a pas de `loc` mais porte `data: { key }`, et le serveur de langage l'affiche sur la clé. Levé par un module importé, `data.specifier` le nomme et le diagnostic reste sur sa ligne `@use`. **Correction** : écrivez la valeur que demande le message.
 
 ### `SCOPE_CONFLICT`
 Deux sections déclarent un même nom de variable (`->&nom`). Les noms de variables doivent être uniques à l'échelle de toute la recette, pas juste de la section. **Correction** : renommez l'une des deux variables.
