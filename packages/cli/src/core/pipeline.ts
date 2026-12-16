@@ -14,6 +14,11 @@ import {
 	resolveRecipeLanguage,
 	type ModuleGraph,
 } from "@gram-lang/modules";
+import {
+	compileComposedGraph2,
+	type ComposedAnalyzed2,
+	type ComposedCompiled2,
+} from "@gram-lang/modules/format2";
 import type { CompilationResult } from "@gram-lang/kitchen";
 import type { AnalysisResult } from "@gram-lang/analyzer";
 import type { PipelineOptions } from "../types";
@@ -98,6 +103,18 @@ function compileOptionsOf(opts: PipelineOptions) {
  * the pipeline every surface shares (`compileComposedGraph`): the recipe
  * language is the frontmatter's `language:`, else the project's.
  */
+/** The options `compileComposedGraph` (and its format 2) take from the CLI's. */
+function composedGraphOptionsOf(opts: PipelineOptions) {
+	return {
+		db: opts.db ?? {},
+		recipeLanguageFallback: opts.lang,
+		cache: opts.moduleCache,
+		stock: opts.stock,
+		compile: compileOptionsOf(opts),
+		analyzer: !opts.skipAnalyzer && opts.db ? analyzerOptionsOf(opts) : null,
+	};
+}
+
 function compileEntry(
 	{ graph }: LoadedEntry,
 	opts: PipelineOptions,
@@ -106,14 +123,10 @@ function compileEntry(
 	analyzed: AnalysisResult | null;
 	usedStock: Set<string>;
 } {
-	const { compiled, analyzed, usedStock } = compileComposedGraph(graph, {
-		db: opts.db ?? {},
-		recipeLanguageFallback: opts.lang,
-		cache: opts.moduleCache,
-		stock: opts.stock,
-		compile: compileOptionsOf(opts),
-		analyzer: !opts.skipAnalyzer && opts.db ? analyzerOptionsOf(opts) : null,
-	});
+	const { compiled, analyzed, usedStock } = compileComposedGraph(
+		graph,
+		composedGraphOptionsOf(opts),
+	);
 	return { compiled, analyzed, usedStock };
 }
 
@@ -135,6 +148,47 @@ export async function runPipeline(
 	filePath: string,
 	opts: PipelineOptions = {},
 ): Promise<PipelineResult> {
+	const entry = await loadCompilableEntry(filePath, opts);
+	const { compiled, analyzed, usedStock } = compileEntry(entry, opts);
+
+	return {
+		content: entry.content,
+		compiled,
+		analyzed,
+		usedStock,
+		dependencies: [...entry.dependencies],
+	};
+}
+
+/** What `runPipeline2` gives: the recipe in format 2 (experimental). */
+export interface PipelineResult2 {
+	compiled: ComposedCompiled2;
+	analyzed: ComposedAnalyzed2 | null;
+	usedStock: Set<string>;
+}
+
+/**
+ * `runPipeline` with its results in format 2 (`gram build --format 2`),
+ * through `compileComposedGraph2`, which keeps the module insertions.
+ * Experimental until 2.0.
+ */
+export async function runPipeline2(
+	filePath: string,
+	opts: PipelineOptions = {},
+): Promise<PipelineResult2> {
+	const { graph } = await loadCompilableEntry(filePath, opts);
+	const { compiled, analyzed, usedStock } = compileComposedGraph2(
+		graph,
+		composedGraphOptionsOf(opts),
+	);
+	return { compiled, analyzed, usedStock };
+}
+
+/** `loadEntry`, throwing the parser's error when the recipe itself does not parse. */
+async function loadCompilableEntry(
+	filePath: string,
+	opts: PipelineOptions,
+): Promise<LoadedEntry> {
 	const entry = await loadEntry(filePath, opts);
 	// A syntax error in an imported module is a diagnostic: the recipe still
 	// compiles around it. One in the recipe itself leaves nothing to compile,
@@ -150,15 +204,7 @@ export async function runPipeline(
 	) {
 		getAST(entry.content);
 	}
-	const { compiled, analyzed, usedStock } = compileEntry(entry, opts);
-
-	return {
-		content: entry.content,
-		compiled,
-		analyzed,
-		usedStock,
-		dependencies: [...entry.dependencies],
-	};
+	return entry;
 }
 
 /** What `lintDocument` needs of one file, as `gram check` prepared it. */

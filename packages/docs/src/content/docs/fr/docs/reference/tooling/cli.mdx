@@ -102,12 +102,14 @@ Compile vos fichiers `.gram` en JSON minifié (avec calcul nutritionnel et stand
 gram build "**/*.gram" --output ./dist
 gram build brioche.gram --pretty
 gram build brioche.gram --scale 2 --output ./dist-double
+gram build brioche.gram --format 2 --pretty
 ```
 
 - Écrit le JSON sur `stdout` par défaut pour l'enchaînement en pipeline.
 - `--scale <facteur>` applique un multiplicateur numérique à la sortie (le mode par référence comme `farine=300g` est volontairement désactivé en traitement par lots ; calculez d'abord le facteur avec `gram scale`).
+- <Since v="1.8.0" /> `--format 2` écrit le JSON au [format 2](/fr/docs/reference/api/data-formats/#format-2), expérimental jusqu'à Gram 2.0 : sa forme peut encore changer dans une version mineure. `1`, la valeur par défaut, reste le format stable.
 - Sur un lot de fichiers, les modules `@use` déjà importés par une autre recette du lot sont exclus par défaut pour éviter les doublons ; passez `--include-modules` pour les inclure.
-- Options : `--output/-o <dossier>`, `--pretty`, `--scale <facteur>`, `--db <chemin>`, `--skip-db`, `--include-modules`, ainsi que les [réglages](#les-réglages-en-ligne-de-commande) de l'analyseur.
+- Options : `--output/-o <dossier>`, `--pretty`, `--scale <facteur>`, `--format <1|2>`, `--db <chemin>`, `--skip-db`, `--include-modules`, ainsi que les [réglages](#les-réglages-en-ligne-de-commande) de l'analyseur.
 
 #### `gram view <fichier>`
 Affiche une recette dans le terminal ([format `text`](/fr/docs/reference/api/renderer/#tomarkdown--tohtml--toprinthtml--totext) coloré avec en-tête, liste de courses, matériel, sections, notes et nutrition ; pagination automatique sauf avec `--no-pager`).

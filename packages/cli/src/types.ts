@@ -424,4 +424,10 @@ export interface BuildOptions extends ModuleResolutionOptions {
 	pretty?: boolean;
 	scaleFactor?: number;
 	lang?: string;
+	/** The JSON format written: 1 (stable, default) or 2 (experimental). */
+	format?: BuildFormat;
 }
+
+/** The JSON formats `gram build --format` writes, the stable one first. */
+export const BUILD_FORMATS = ["1", "2"] as const;
+export type BuildFormat = (typeof BUILD_FORMATS)[number];

@@ -2647,6 +2647,29 @@ An absent key means "no value": the compiled JSON leaves out `null` fields, and 
 
 The TypeScript types declare these fields optional too (`title?: string | null`): code that reads `result.title` as `string | null` must also handle `undefined`, which the compiler already returned.
 
+### Format 2
+
+*(since v1.8.0)*
+
+:::caution[Experimental]
+Format 2 is opt-in and experimental until Gram 2.0: its shape may still change in a minor release. Its design is discussed in [RFC #535](https://git.gram-lang.org/gram-lang/gram/issues/535).
+:::
+
+Format 2 carries `format: 2` and its `stage` (`"compiled"` or `"analyzed"`) at the root, and links sections, tokens, tasks and warnings by stable ids rather than by array positions. It is served apart from the stable API, by the `/format2` entry points:
+
+```typescript
+
+
+
+
+
+const ast = getAST(source);
+const compiled = compile2(ast); // compile(), then toCompiled2()
+const analyzed = toAnalyzed2(analyze(compile(ast), database).result, database);
+```
+
+The analyzer still reads format 1: `toAnalyzed2()` projects its result and takes the same database (and the same `lang`, when `analyze()` had one). A recipe with `@use` goes through [`compileComposedGraph2()`](/docs/reference/api/modules/#compilecomposedgraph), which keeps its module insertions. On the command line, `gram build --format 2` writes it.
+
 ## 3. Composed recipes (`@gram-lang/modules`)
 
 When a recipe imports sub-modules via the `@use` directive, `finalizeComposed()` decorates the standard `CompilationResult` into a `ComposedCompilationResult`. It adds module metadata to both the root payload and individual spliced sections. Here for the lemon tart of the Playground, whose pastry comes from another file:
