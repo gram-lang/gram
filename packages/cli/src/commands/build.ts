@@ -17,6 +17,7 @@ import {
 } from "../services/setting-args";
 import { parseScaleArg } from "../services/scaler";
 import { ExitCode, exitOnError, getErrorMessage } from "../errors";
+import { BUILD_FORMATS, type BuildFormat } from "../types";
 
 export default defineCommand({
 	meta: {
@@ -37,6 +38,10 @@ export default defineCommand({
 			type: "string",
 			alias: "o",
 			description: "Output directory (omit to write JSON to stdout)",
+		},
+		format: {
+			type: "string",
+			description: `JSON format: ${BUILD_FORMATS.join(" | ")} (default: 1). Format 2 is experimental: its shape may still change before Gram 2.0`,
 		},
 		pretty: {
 			type: "boolean",
@@ -83,12 +88,24 @@ export default defineCommand({
 			}
 		}
 
+		const format = String(args.format ?? "1") as BuildFormat;
+		if (!BUILD_FORMATS.includes(format)) {
+			process.stderr.write(
+				`gram build: Unknown --format value "${args.format}". Expected one of: ${BUILD_FORMATS.join(", ")}.\n`,
+			);
+			process.exit(ExitCode.Error);
+		}
+
 		const toStdout = !args.output;
 
 		// In pipe mode, ALL errors must go to stderr to preserve stdout purity
 		if (toStdout) {
 			try {
-				await runToStdout({ ...args, _scaleFactor: scaleFactor });
+				await runToStdout({
+					...args,
+					_scaleFactor: scaleFactor,
+					_format: format,
+				});
 			} catch (err) {
 				const msg = getErrorMessage(err);
 				process.stderr.write(`gram build: ${msg}\n`);
@@ -97,7 +114,7 @@ export default defineCommand({
 			return;
 		}
 
-		await runToFiles({ ...args, _scaleFactor: scaleFactor });
+		await runToFiles({ ...args, _scaleFactor: scaleFactor, _format: format });
 	},
 });
 
@@ -106,6 +123,7 @@ type Args = {
 	pattern?: string;
 	scale?: string;
 	_scaleFactor?: number;
+	_format: BuildFormat;
 	output?: string;
 	pretty: boolean;
 	db?: string;
@@ -146,6 +164,7 @@ async function runToStdout(args: Args) {
 		db: db ?? undefined,
 		recipe,
 		scaleFactor: args._scaleFactor,
+		format: args._format,
 		lang,
 		paths,
 		stock,
@@ -169,6 +188,7 @@ async function runToFiles(args: Args) {
 		db: db ?? undefined,
 		recipe,
 		scaleFactor: args._scaleFactor,
+		format: args._format,
 		lang,
 		paths,
 		stock,

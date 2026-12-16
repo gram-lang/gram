@@ -1,7 +1,7 @@
 import pLimit from "p-limit";
 import { basename } from "node:path";
 import type { AnalyzedCompilationResult } from "@gram-lang/analyzer";
-import { runPipeline } from "../core/pipeline";
+import { runPipeline, runPipeline2 } from "../core/pipeline";
 import type { BuildOptions, BuildResult } from "../types";
 
 export async function buildFiles(
@@ -16,7 +16,7 @@ export async function buildFiles(
 	return Promise.all(
 		files.map((file) =>
 			limit(async () => {
-				const { compiled, analyzed, usedStock } = await runPipeline(file, {
+				const pipelineOpts = {
 					db: opts.db,
 					recipe: opts.recipe,
 					scaleFactor: opts.scaleFactor,
@@ -24,11 +24,15 @@ export async function buildFiles(
 					paths: opts.paths,
 					stock: opts.stock,
 					moduleCache,
-				});
+				};
+				const { compiled, analyzed, usedStock } =
+					opts.format === "2"
+						? await runPipeline2(file, pipelineOpts)
+						: await runPipeline(file, pipelineOpts);
 				return {
 					slug: basename(file, ".gram"),
 					file,
-					data: (analyzed ?? compiled) as object,
+					data: analyzed ?? compiled,
 					usedStock,
 				};
 			}),

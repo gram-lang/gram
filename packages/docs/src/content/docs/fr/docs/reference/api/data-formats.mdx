@@ -354,6 +354,30 @@ Une clé absente veut dire « pas de valeur » : le JSON compilé omet les champ
 
 Les types TypeScript déclarent eux aussi ces champs optionnels (`title?: string | null`) : un code qui lit `result.title` comme `string | null` doit aussi traiter `undefined`, que le compilateur renvoyait déjà.
 
+### Format 2
+
+<Since v="1.8.0" />
+
+:::caution[Expérimental]
+Le format 2 est optionnel et expérimental jusqu'à Gram 2.0 : sa forme peut encore changer dans une version mineure. Sa conception est discutée dans la [RFC #535](https://git.gram-lang.org/gram-lang/gram/issues/535).
+:::
+
+Le format 2 porte `format: 2` et son `stage` (`"compiled"` ou `"analyzed"`) à la racine, et relie sections, éléments, tâches et avertissements par des identifiants stables plutôt que par leur position dans un tableau. Il est servi à part de l'API stable, par les points d'entrée `/format2` :
+
+```typescript
+import { getAST } from '@gram-lang/parser';
+import { compile } from '@gram-lang/kitchen';
+import { compile2 } from '@gram-lang/kitchen/format2';
+import { analyze } from '@gram-lang/analyzer';
+import { toAnalyzed2 } from '@gram-lang/analyzer/format2';
+
+const ast = getAST(source);
+const compiled = compile2(ast); // compile(), puis toCompiled2()
+const analyzed = toAnalyzed2(analyze(compile(ast), database).result, database);
+```
+
+L'analyseur lit toujours le format 1 : `toAnalyzed2()` projette son résultat et reçoit la même base (et la même `lang`, si `analyze()` en avait une). Une recette avec `@use` passe par [`compileComposedGraph2()`](/fr/docs/reference/api/modules/#compilecomposedgraph), qui garde les insertions de ses modules. En ligne de commande, `gram build --format 2` l'écrit.
+
 ## 3. Recettes composées (`@gram-lang/modules`)
 
 Lorsqu'une recette importe des sous-modules via la directive modulaire `@use`, `finalizeComposed()` transforme le `CompilationResult` standard en un `ComposedCompilationResult`. Il ajoute des métadonnées modulaires à la racine de la charge utile ainsi que sur chaque section injectée. Ici pour la tarte au citron du Playground, dont la pâte vient d'un autre fichier :

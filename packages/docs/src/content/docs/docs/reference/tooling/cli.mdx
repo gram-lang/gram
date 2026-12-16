@@ -102,12 +102,14 @@ Compiles `.gram` files into minified JSON (with nutrition and mass standardizati
 gram build "**/*.gram" --output ./dist
 gram build brioche.gram --pretty
 gram build brioche.gram --scale 2 --output ./dist-doubled
+gram build brioche.gram --format 2 --pretty
 ```
 
 - Writes JSON to `stdout` by default for piping.
 - `--scale <factor>` bakes a numeric multiplier into the output (reference mode like `flour=300g` is intentionally unavailable in batch builds; compute the factor with `gram scale` first).
+- <Since v="1.8.0" /> `--format 2` writes [format 2](/docs/reference/api/data-formats/#format-2) of the JSON, experimental until Gram 2.0: its shape may still change in a minor release. `1`, the default, is the stable format.
 - In multi-file batches, `@use` modules imported by another recipe in the batch are excluded by default to avoid double-counting; pass `--include-modules` to emit them too.
-- Options: `--output/-o <dir>`, `--pretty`, `--scale <factor>`, `--db <path>`, `--skip-db`, `--include-modules`, plus analyzer [settings flags](#settings-flags).
+- Options: `--output/-o <dir>`, `--pretty`, `--scale <factor>`, `--format <1|2>`, `--db <path>`, `--skip-db`, `--include-modules`, plus analyzer [settings flags](#settings-flags).
 
 #### `gram view <file>`
 Displays a recipe in the terminal (colored [`text` format](/docs/reference/api/renderer/#tomarkdown--tohtml--toprinthtml--totext) with header, shopping list, cookware, sections, notes, and nutrition; auto-paged unless `--no-pager` is passed).

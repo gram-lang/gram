@@ -18,6 +18,7 @@ import {
 	type ComposeResult,
 } from "./compose";
 import type { ComposedCompilationResult } from "./types";
+import { analyzerDatabase } from "./analyzer-database";
 
 export interface CompileComposedGraphOptions {
 	/** The ingredient database. Default: none (`{}`). */
@@ -106,10 +107,7 @@ export function compileComposedGraph(
 		cache: options.cache,
 		stock: options.stock,
 	});
-	const database =
-		Object.keys(composed.syntheticIngredients).length === 0
-			? db
-			: { ...composed.syntheticIngredients, ...db };
+	const database = analyzerDatabase(composed, db);
 
 	let compiled = compile(composed.ast, options.compile);
 	let scaleError: string | undefined;

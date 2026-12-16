@@ -9,6 +9,7 @@ import {
 	FRONTMATTER_KEYS,
 } from "../src/index";
 import {
+	compile2,
 	toCompiled2,
 	type WarningAnchor2,
 	warningAnchors2,
@@ -703,5 +704,23 @@ describe("format 2 projection: blanks after an element", () => {
 		expect(read("Add @salt{}   and stir.\n")).toBe(
 			"Add |[ingredient]| and stir.",
 		);
+	});
+});
+
+describe("compile2: the experimental entry point", () => {
+	const source =
+		"---\ntitle: Toast\n---\n\nToast @bread{2 slices} for 3 minutes.\n";
+
+	it("is compile() then toCompiled2()", () => {
+		const ast = getAST(source);
+		expect(compile2(ast)).toEqual(toCompiled2(compile(ast)));
+	});
+
+	it("passes its options to compile()", () => {
+		const ast = getAST(source);
+		expect(compile2(ast, { scaleFactor: 2 })).toEqual(
+			toCompiled2(compile(ast, { scaleFactor: 2 })),
+		);
+		expect(compile2(ast, { scaleFactor: 2 })).not.toEqual(compile2(ast));
 	});
 });

@@ -25,6 +25,8 @@ const compiled = compile(ast);
 
 On any valid `RecipeAST`, `compile()` never throws: non-fatal issues (including multiple ingredients marked with `*`, which raises `MULTIPLE_BAKERS_PERCENTAGE`) are collected in `warnings`. It only throws on invalid inputs (such as an object that is not a `Recipe` AST or an invalid `scaleFactor`).
 
+<Since v="1.8.0" /> `compile2(ast, options)`, from the experimental `@gram-lang/kitchen/format2` entry point, returns the same recipe in [format 2](/docs/reference/api/data-formats/#format-2).
+
 ### `CompilerOptions`
 
 ```typescript
