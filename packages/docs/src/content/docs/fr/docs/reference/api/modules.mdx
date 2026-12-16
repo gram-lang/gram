@@ -227,6 +227,8 @@ const { analyzed, scaleError } = compileComposedGraph(graph, {
 });
 ```
 
+<Since v="1.8.0" /> `compileComposedGraph2(graph, options)`, du point d'entrée expérimental `@gram-lang/modules/format2`, suit le même pipeline avec les mêmes options et renvoie `compiled` et `analyzed` au [format 2](/fr/docs/reference/api/data-formats/#format-2), avec `usedStock`, `recipeLanguage` et `scaleError`. Son `modules` liste chaque insertion d'un module : un module importé par deux autres y figure deux fois.
+
 ## Utilitaires & fonctions avancées
 
 ### Extraction d'exports & calcul de proportions

@@ -8,6 +8,7 @@ import {
 	warningAnchors2,
 } from "@gram-lang/kitchen/format2";
 import {
+	compileComposedGraph2,
 	moduleWarningAnchors2,
 	toComposedAnalyzed2,
 	toComposedCompiled2,
@@ -324,4 +325,53 @@ describe("format 2 composed projection: invariants on every module case", () => 
 			}
 			expect(problems).toEqual([]);
 		});
+});
+
+describe("compileComposedGraph2: the experimental pipeline", () => {
+	const files = {
+		"/recipe.gram":
+			'---\nlanguage: en\n---\n\n@use "./d.gram" as &d\n\n## Bake\n\nAdd &d{} and @water{60 g}.\n',
+		"/d.gram": D,
+	};
+	const db = {
+		flour: { density: 0.6, aliases: ["flour"] },
+		water: { density: 1, aliases: ["water"] },
+	};
+
+	it("is compileComposedGraph() then the projections, modules kept", async () => {
+		const graph = await loadModuleGraph("/recipe.gram", createFakeHost(files));
+		const options = { db, analyzer: {}, compile: { scaleFactor: 2 } };
+		const v1 = compileComposedGraph(graph, options);
+		const v2 = compileComposedGraph2(graph, options);
+		expect(v2.compiled).toEqual(toComposedCompiled2(v1.compiled, v1.composed));
+		expect(v2.analyzed).toEqual(
+			toComposedAnalyzed2(v1.analyzed!.result, db, v1.composed, {
+				lang: "en",
+			}),
+		);
+		expect(v2.compiled.modules?.map((m) => m.uri)).toEqual(["/d.gram"]);
+		expect(v2.recipeLanguage).toBe("en");
+		expect(v2.usedStock).toEqual(v1.usedStock);
+	});
+
+	it("gives no analysis when none is asked for", async () => {
+		const graph = await loadModuleGraph("/recipe.gram", createFakeHost(files));
+		expect(compileComposedGraph2(graph, { db }).analyzed).toBeNull();
+	});
+
+	it("weighs a stocked import with its synthetic entry", async () => {
+		const graph = await loadModuleGraph("/recipe.gram", createFakeHost(files));
+		const stock = new Set(["/d.gram"]);
+		const v1 = compileComposedGraph(graph, { db, analyzer: {}, stock });
+		const v2 = compileComposedGraph2(graph, { db, analyzer: {}, stock });
+		expect(v2.usedStock).toEqual(stock);
+		expect(v2.analyzed).toEqual(
+			toComposedAnalyzed2(
+				v1.analyzed!.result,
+				{ ...v1.composed.syntheticIngredients, ...db },
+				v1.composed,
+				{ lang: "en" },
+			),
+		);
+	});
 });

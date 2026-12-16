@@ -3,6 +3,10 @@
 export type * from "./types";
 export { moduleWarningAnchors2 } from "./anchors";
 export {
+	type CompiledComposedGraph2,
+	compileComposedGraph2,
+} from "./pipeline";
+export {
 	type ComposeTrace,
 	toComposedAnalyzed2,
 	toComposedCompiled2,
