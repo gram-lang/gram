@@ -25,6 +25,8 @@ const compiled = compile(ast);
 
 Sur un `RecipeAST` valide, `compile()` ne lève jamais d'exception : les anomalies non bloquantes (y compris la présence de plusieurs ingrédients annotés du marqueur `*`, qui émet `MULTIPLE_BAKERS_PERCENTAGE`) sont collectées dans `warnings`. Elle ne lève une `Error` qu'en cas d'entrée invalide (par exemple un objet qui n'est pas un AST `Recipe` ou un `scaleFactor` invalide).
 
+<Since v="1.8.0" /> `compile2(ast, options)`, du point d'entrée expérimental `@gram-lang/kitchen/format2`, renvoie la même recette au [format 2](/fr/docs/reference/api/data-formats/#format-2).
+
 ### `CompilerOptions`
 
 ```typescript
