@@ -331,18 +331,23 @@ describe("formatGram", () => {
 			expect(hasChanges(second.changes)).toBe(false);
 		});
 
-		// Found by the fuzz (#284): the parser reads a fenced block holding anything
-		// but `key: value` lines as a step, so its comments and elements must
-		// be kept as written, like in any other step.
-		it("leaves a block comment inside a fenced block the parser reads as a step untouched", () => {
+		// Since #383 the parser reads every closed fenced block as frontmatter,
+		// leaving out the lines that are not `key: value`: the formatter keeps
+		// the block as frontmatter too, so a blank inside it changes nothing
+		// read (#284 was a comment of a step losing its blank).
+		it("keeps a block comment inside a fenced block as frontmatter, as the parser reads it", () => {
 			const input =
 				"---\n/* This \nis a block comment */\n---\n\n## Section\n\nStep.\n";
 			const { content } = formatGram(input);
-			expect(content).toContain("/* This \nis a block comment */");
-			// The parser keeps the blank before the line break in the comment.
-			expect(JSON.stringify(getAST(content))).toContain(
-				'"value":"This \\nis a block comment"',
+			expect(content).toBe(
+				"---\n/* This\nis a block comment */\n---\n\n## Section\n\nStep.\n",
 			);
+			const ast = getAST(content);
+			expect(ast.meta).toEqual({});
+			expect(ast.unreadFrontmatter?.map((u) => u.kind)).toEqual([
+				"not-key-value",
+			]);
+			expect(formatGram(content).content).toBe(content);
 		});
 
 		// Found by the fuzz: decided on the raw text, which only the repairs
@@ -353,17 +358,18 @@ describe("formatGram", () => {
 			const input =
 				"---\nau Jean@Example{1.0}\n---\n\nSeparate @yolks{3}^ < @eggs{3}.\n";
 			const first = formatGram(input);
+			// The block is frontmatter (#383): its line is left as written.
 			expect(first.content).toBe(
-				"---\nau Jean@Example{1}\n---\n\nSeparate @yolks{3}^<@eggs{3}.\n",
+				"---\nau Jean@Example{1.0}\n---\n\nSeparate @yolks{3}^<@eggs{3}.\n",
 			);
 			const second = formatGram(first.content);
 			expect(second.content).toBe(first.content);
 			expect(hasChanges(second.changes)).toBe(false);
 		});
 
-		it("formats the elements of a fenced block the parser reads as a step", () => {
+		it("leaves an element written in a closed fenced block as written: it is frontmatter (#383)", () => {
 			const input = "---\nAdd @Flour {500.0g}.\n---\n\nStep.\n";
-			expect(formatGram(input).content).toContain("Add @Flour{500g}.");
+			expect(formatGram(input).content).toBe(input);
 		});
 
 		it("treats content as body (applies gram rules) when frontmatter has no closing delimiter", () => {

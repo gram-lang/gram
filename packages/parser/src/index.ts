@@ -1,8 +1,11 @@
 import * as ohm from "ohm-js";
 import { grammarContent } from "./grammar-content";
 import {
+	type Location,
 	type Meta,
 	type RecipeAST,
+	type UnreadFrontmatter,
+	type UnreadFrontmatterKind,
 	type RetroPlanningAST,
 	type SectionAST,
 	type StepAST,
@@ -301,6 +304,16 @@ const splitList = (inner: string): string[] => {
 	return items;
 };
 
+// A flow mapping or a nested list (`{ a: 1 }`, `[{ a: 1, b: 2 }]`, `[[a]]`)
+// is no flat value: cut at its commas it gave fragments of the structure
+// with no warning (#453). Kept whole as written, reported as `nested-value`.
+const isNestedValue = (val: string): boolean => {
+	if (val.startsWith("{")) return true;
+	if (!(val.startsWith("[") && val.endsWith("]"))) return false;
+	const inner = val.slice(1, -1).trim();
+	return inner !== "" && splitList(inner).some((s) => /^[[{]/.test(s.trim()));
+};
+
 const parseFrontmatterValue = (val: string): string | string[] => {
 	val = val.trim();
 	if (val.startsWith("[") && val.endsWith("]")) {
@@ -309,6 +322,27 @@ const parseFrontmatterValue = (val: string): string | string[] => {
 	}
 	return unquote(val);
 };
+
+// What a frontmatter line the grammar does not read as `key: value` holds.
+// Shape only, never words (decisions, #529).
+const unreadLineKind = (line: string): UnreadFrontmatterKind => {
+	if (/^[ \t]/.test(line)) return "indented";
+	if (line.startsWith("#")) return "comment";
+	if (/^[\p{L}\p{N}_-]+(?:\.[\p{L}\p{N}_-]*)+[ \t]*:/u.test(line))
+		return "dotted-key";
+	return "not-key-value";
+};
+
+interface FrontmatterResult {
+	meta: Meta;
+	unread: UnreadFrontmatter[];
+	comments: CommentAST[];
+}
+
+type FrontmatterLineResult =
+	| { meta: Meta; nested?: Location }
+	| { unread: UnreadFrontmatter }
+	| null;
 
 // ----------------------------------------------------------------------------
 // SEMANTICS
@@ -329,25 +363,104 @@ interface HeaderResult extends HeaderExtensionResult {
 
 const semantics = grammar.createSemantics();
 
-semantics.addOperation("toAST", {
+// `unknown`: each action keeps its own return type. Inferred, the operation
+// type was `any` only because the old `Frontmatter` action returned `any`.
+semantics.addOperation<unknown>("toAST", {
 	// --- Structure ---
 
 	Recipe(_bom, frontmatter, useBlock, content, _trailingBlankLines): RecipeAST {
-		const meta = (getOpt(frontmatter) || {}) as Meta;
+		const front = getOpt(frontmatter) as FrontmatterResult | null;
+		const meta = front?.meta ?? {};
 
 		const imports = (getOpt(useBlock) || []) as ImportDecl[];
 		const children = (getOpt(content) || []) as RecipeAST["children"];
-		return { type: ASTNodeType.Recipe, meta, imports, children };
+		return {
+			type: ASTNodeType.Recipe,
+			meta,
+			...(front?.unread.length ? { unreadFrontmatter: front.unread } : {}),
+			imports,
+			// The `//` comments written before the frontmatter come first, as
+			// they do in the source (#400).
+			children: front?.comments.length
+				? [...front.comments, ...children]
+				: children,
+		};
 	},
 
-	Frontmatter(_1, _2, kv, _3, _4) {
-		return kv.children
+	frontmatter(lead, _open, _nl1, lines, _close, _end): FrontmatterResult {
+		const comments = lead.children
 			.map((c) => c.toAST())
-			.reduce((acc, curr) => Object.assign(acc, curr), {});
+			.filter((c): c is CommentAST => c !== null);
+		const meta: Meta = {};
+		const unread: UnreadFrontmatter[] = [];
+		// A blank line ends a run: two runs of `#` lines around a blank are
+		// two warnings, each on its own lines.
+		let previousWasUnread = false;
+		for (const line of lines.children) {
+			const result = line.toAST() as FrontmatterLineResult;
+			if (result && "unread" in result) {
+				const last = unread[unread.length - 1];
+				if (previousWasUnread && last && last.kind === result.unread.kind) {
+					last.loc = { start: last.loc.start, end: result.unread.loc.end };
+				} else {
+					unread.push(result.unread);
+				}
+				previousWasUnread = true;
+				continue;
+			}
+			previousWasUnread = false;
+			if (result) {
+				// One key at a time, as before: `Object.assign` keeps the
+				// `__proto__` key inert (grammar-edge-cases, P-005).
+				Object.assign(meta, result.meta);
+				if (result.nested) {
+					unread.push({ kind: "nested-value", loc: result.nested });
+				}
+			}
+		}
+		return { meta, unread, comments };
 	},
 
-	KeyValue(_newlines, key, _1, _2, value, _3) {
-		return { [key.sourceString]: parseFrontmatterValue(value.sourceString) };
+	frontmatterLead_blank(_sp, _nl): null {
+		return null;
+	},
+	frontmatterLead_comment(_sp, comment, _nl): CommentAST {
+		return comment.toAST() as CommentAST;
+	},
+
+	frontmatterLine_blank(_sp, _nl): FrontmatterLineResult {
+		return null;
+	},
+	frontmatterLine_keyValue(
+		key,
+		_sp1,
+		_colon,
+		_sp2,
+		value,
+		_nl,
+	): FrontmatterLineResult {
+		const raw = value.sourceString;
+		const trimmed = raw.trim();
+		const nested = isNestedValue(trimmed);
+		const start = value.source.startIdx + (raw.length - raw.trimStart().length);
+		return {
+			meta: {
+				[key.sourceString]: nested ? trimmed : parseFrontmatterValue(raw),
+			},
+			...(nested ? { nested: { start, end: start + trimmed.length } } : {}),
+		};
+	},
+	frontmatterLine_unread(value, _nl): FrontmatterLineResult {
+		const raw = value.sourceString;
+		return {
+			unread: {
+				kind: unreadLineKind(raw),
+				loc: {
+					start: value.source.startIdx,
+					end: value.source.startIdx + raw.replace(/\r$/, "").length,
+				},
+			},
+		};
 	},
 
 	Content_explicit(_nls1, blocks, _nls2, sections): RecipeAST["children"] {

@@ -14,6 +14,29 @@ export interface Location {
 // list for `[a, b]`. No producer emits anything else.
 export type Meta = Record<string, string | string[]>;
 
+/**
+ * Why a part of the frontmatter is not read into `meta` (#383, #400, #453):
+ * a dotted key (`publication.canonical:`), an indented line (a sub-key, a
+ * block list item), a `# …` line, any other line that is not `key: value`,
+ * or a value holding a flow mapping or a nested list (`[{ a: 1 }]`), kept
+ * as written instead of being cut at its commas.
+ */
+export type UnreadFrontmatterKind =
+	| "dotted-key"
+	| "indented"
+	| "comment"
+	| "not-key-value"
+	| "nested-value";
+
+/**
+ * A part of the frontmatter that is not read. Consecutive lines of the same
+ * kind make one entry, `loc` covering them all (line breaks excluded).
+ */
+export interface UnreadFrontmatter {
+	kind: UnreadFrontmatterKind;
+	loc: Location;
+}
+
 export enum ASTNodeType {
 	Recipe = "Recipe",
 	Section = "Section",
@@ -50,6 +73,9 @@ export interface NodeAST {
 export interface RecipeAST extends NodeAST {
 	type: ASTNodeType.Recipe;
 	meta: Meta;
+	// The parts of the frontmatter left out of `meta`, in source order.
+	// Absent when everything was read (or there is no frontmatter).
+	unreadFrontmatter?: UnreadFrontmatter[];
 	// Always present (empty array when the document declares no `@use`
 	// directive), populated from the `UseBlock` that sits between the
 	// frontmatter and the content — never mixed into `children`.

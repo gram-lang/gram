@@ -4,15 +4,29 @@ GRAM {
   // frontmatter or after the last `@use`.
   // A byte order mark opening the file is an encoding signature, not content:
   // without `bom?`, `\uFEFF## Prep` read its header as a step.
-  Recipe = bom? Frontmatter? UseBlock? Content? nl*
+  Recipe = bom? frontmatter? UseBlock? Content? nl*
 
   Content =
     | (nl* Block)* (nl* Section)+      -- explicit
     | (nl* Block)+        -- implicit
 
-  Frontmatter = "---" nl KeyValue* "---" (nl | end)
-  emptyLine = sp* nl
-  KeyValue = emptyLine* key ":" sp* value nl
+  // A `---` block is always the frontmatter (#383, #400, #453): blank lines
+  // and `//` comments may come before it, and a line that is not a flat
+  // `key: value` (a dotted key, an indented line, a `# …` line, plain text)
+  // is kept as `unread`, so the keys around it are still read and the
+  // compiler warns on that line instead of the whole block turning into the
+  // text of a step. Only a block with no closing `---` stays content (the
+  // block being typed). Lexical: a key starts its line, an indented line is
+  // not one.
+  frontmatter = frontmatterLead* frontmatterFence nl frontmatterLine* frontmatterFence (nl | end)
+  frontmatterLead =
+    | sp* nl                          -- blank
+    | sp* applySyntactic<Comment> nl  -- comment
+  frontmatterFence = sp* "---" sp*
+  frontmatterLine =
+    | sp* nl                                -- blank
+    | key sp* ":" sp* value nl              -- keyValue
+    | ~(frontmatterFence (nl | end)) value nl -- unread
   key = (alnum | "_" | "-")+
   value = (~nl any)*
 

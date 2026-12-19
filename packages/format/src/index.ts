@@ -705,12 +705,14 @@ export function formatGram(
 	// Order: the repairs (rules 6-8) first, then rules 1-5 on the elements
 	// the parser finds in the repaired text, then rules 9-12.
 	// The fenced block opening the file is frontmatter only when the parser reads
-	// it as frontmatter too: its grammar takes `key: value` lines only, and a
-	// block holding anything else (`/* a comment */`, `lan@guage:` alone on a
-	// line) is a step, with its elements and comments. Handled as frontmatter,
-	// it got rule 10, which stripped a blank inside such a comment (#284). Any
-	// span the parser finds inside the block makes it body, repaired like the
-	// rest. Decided on the repaired text, never the raw one: a file only the
+	// it as frontmatter too. Since #383 it reads every closed block opening
+	// the file as frontmatter (the lines that are not `key: value` are left
+	// out with a warning), but a block that once held a step got rule 10,
+	// which stripped a blank inside its comment (#284): any span the parser
+	// finds inside the block still makes it body, repaired like the rest.
+	// This is also how a block after a `//` comment is handled (#400): the
+	// comment is a span, so the whole text is body, and the parser finds no
+	// element in the block to touch. Decided on the repaired text, never the raw one: a file only the
 	// repairs make readable would otherwise change its mind at the second pass.
 	// A file that still does not parse keeps the textual split.
 	const split = splitFrontmatter(source);
