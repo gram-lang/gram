@@ -49,6 +49,13 @@ function* objects(
 	}
 }
 
+// The closed list of warnings under which an id may resolve nowhere (RFC 4.8).
+const DANGLING_CODES = new Set([
+	"UNDEFINED_REFERENCE",
+	"VARIABLE_NOT_FOUND",
+	"RELATIVE_QUANTITY_UNRESOLVED",
+]);
+
 // Format 1 keys that must never reach format 2.
 const V1_ONLY = new Set([
 	"type",
@@ -90,6 +97,10 @@ describe("format 2 projection: invariants on every conformance case", () => {
 			const problems: string[] = [];
 			const usageIds = new Set<string>();
 			const ingredients = doc.registry.ingredients;
+			// The only warnings that excuse an id resolving nowhere (RFC 4.8).
+			const dangling = (doc.warnings ?? []).some((w) =>
+				DANGLING_CODES.has(w.code),
+			);
 			const cookware = doc.registry.cookware ?? {};
 
 			for (const [path, obj] of objects(doc)) {
@@ -107,20 +118,17 @@ describe("format 2 projection: invariants on every conformance case", () => {
 						problems.push(`${path}: usageId ${id} twice`);
 					usageIds.add(id);
 					const registry = obj.kind === "ingredient" ? ingredients : cookware;
-					// Open point (RFC v0.3): a reference to an intermediate never
-					// defined keeps its ref, with the warning that says so.
-					const undefinedRef =
-						obj.reference === true &&
-						doc.warnings?.some((w) => w.code === "UNDEFINED_REFERENCE");
-					if (!((obj.ref as string) in registry) && !undefinedRef)
+					// A reference to an intermediate never defined keeps its ref,
+					// with a warning of the closed list that says so (RFC 4.8).
+					if (!((obj.ref as string) in registry) && !dangling)
 						problems.push(`${path}: ref ${obj.ref} not in the registry`);
 				}
 				if (obj.kind === "declaration" && !((obj.ref as string) in ingredients))
 					problems.push(`${path}: declaration ${obj.ref} not in the registry`);
 				if (
 					(obj.kind === "percent" || obj.kind === "ratio") &&
-					obj.status !== "ghost" &&
-					!((obj.target as string) in ingredients)
+					!((obj.target as string) in ingredients) &&
+					!(obj.status === "ghost" && dangling)
 				)
 					problems.push(`${path}: target ${obj.target} not in the registry`);
 			}
@@ -162,6 +170,13 @@ describe("format 2 projection: invariants on every conformance case", () => {
 			);
 			if (firsts.some((f, i) => i > 0 && f < (firsts[i - 1] ?? 0)))
 				problems.push("the shopping list is not in first-mention order");
+			// Every line points at mentions of the document.
+			for (const [path, obj] of objects(doc.shoppingList ?? []))
+				for (const id of (obj.usageIds as string[] | undefined) ?? [])
+					if (!usageIds.has(id))
+						problems.push(
+							`shoppingList${path.slice(1)}: usageId ${id} unknown`,
+						);
 
 			// One origin of time, the service: the plan ends at 0.
 			const blocks = doc.schedule?.blocks ?? [];
