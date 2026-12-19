@@ -288,6 +288,9 @@ describe("format 2 composed projection: invariants on every module case", () => 
 				"input.gram",
 				caseHost(dir),
 			);
+			// Deterministic, key order included: a second run writes the same JSON.
+			const again = await composed({}, stock, "input.gram", caseHost(dir));
+			expect(JSON.stringify(again.analyzed)).toBe(JSON.stringify(analyzed));
 			const unique = (ids: string[]) =>
 				expect(new Set(ids).size).toBe(ids.length);
 			const modules = analyzed.modules ?? [];

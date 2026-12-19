@@ -103,6 +103,11 @@ describe("format 2 analyzed projection: invariants on every conformance case", (
 			const doc = toAnalyzed2(v1, database);
 			expect(doc.format).toBe(2);
 			expect(doc.stage).toBe("analyzed");
+			// Deterministic, key order included, and pure: a second projection
+			// of a fresh copy writes the same JSON, the inputs are left as read.
+			expect(JSON.stringify(analyzed2(name))).toBe(JSON.stringify(doc));
+			expect(v1).toEqual(read(name, "analyzed.json"));
+			expect(database).toEqual(databaseOf(name));
 			expect(doc.generator).toMatch(/^@gram-lang\/analyzer@\d/);
 			const problems: string[] = [];
 			const ingredients = doc.registry.ingredients;

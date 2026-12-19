@@ -75,8 +75,15 @@ describe("format 2 projection: invariants on every conformance case", () => {
 
 	for (const name of cases) {
 		it(name, () => {
-			const doc = toCompiled2(golden(name));
+			const v1 = golden(name);
+			const doc = toCompiled2(v1);
 			expect(doc.format).toBe(2);
+			// Deterministic, key order included, and pure: a second projection
+			// of a fresh copy writes the same JSON, the input is left as read.
+			expect(JSON.stringify(toCompiled2(golden(name)))).toBe(
+				JSON.stringify(doc),
+			);
+			expect(v1).toEqual(golden(name));
 			expect(doc.stage).toBe("compiled");
 
 			const problems: string[] = [];
