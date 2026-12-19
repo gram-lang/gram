@@ -24,7 +24,6 @@ import {
 	lostIngredients,
 	mergedStepLines,
 	suspectIngredientNames,
-	unreadFrontmatter,
 } from "./rules-writing";
 
 /**
@@ -288,14 +287,7 @@ function lintLineFeeds(input: LintInput): LintDiagnostic[] {
 	found.push(...lostIngredients(ctx, registry ? { registry } : undefined));
 	found.push(...mergedStepLines(ctx));
 	found.push(...suspectIngredientNames(ctx));
-	const unread = unreadFrontmatter(ctx);
-	found.push(...unread);
-	// A title written in a frontmatter that is not read is not missing: the
-	// block's own diagnostic says why it is not seen.
-	const titleWritten =
-		unread.length > 0 &&
-		(scanFrontmatter(input.text)?.keys.some((k) => k.key === "title") ?? false);
-	if (!titleWritten) found.push(...missingTitle(ctx));
+	found.push(...missingTitle(ctx));
 
 	return applyLintConfig(
 		finish(input, withoutCoveredMissing(found, unknown)),

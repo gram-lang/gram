@@ -267,13 +267,15 @@ function parseDensityEntries(meta: Meta): Map<string, string> {
 /**
  * A deprecated key in a spliced module's frontmatter (`servings`, `yield`,
  * `yields`), or a known key with a value Gram cannot read
- * (INVALID_FRONTMATTER_VALUE), reported on the `@use` line that imports it, like
+ * (INVALID_FRONTMATTER_VALUE), or a part of it the parser left out
+ * (UNREAD_FRONTMATTER_LINE), reported on the `@use` line that imports it, like
  * DENSITY_OVERRIDE_SHADOWED: the module's frontmatter never reaches the
  * composed AST, so kitchen cannot see it. The `uri` is the importing file's,
  * so a transitive import is anchored where it is written.
  */
 function warnModuleFrontmatter(
 	depMeta: Meta,
+	depUnread: RecipeAST["unreadFrontmatter"],
 	decl: ImportDecl,
 	importerUri: string,
 	warnings: Warning[],
@@ -289,6 +291,14 @@ function warnModuleFrontmatter(
 	for (const payload of invalidFrontmatterValuesIn(depMeta)) {
 		pushWarning(warnings, WarningCode.INVALID_FRONTMATTER_VALUE, {
 			...payload,
+			specifier: decl.specifier,
+			...(decl.loc && { loc: { ...decl.loc, uri: importerUri } }),
+		});
+	}
+	// One warning per kind: the module's own lines are not in this file.
+	for (const kind of new Set((depUnread ?? []).map((u) => u.kind))) {
+		pushWarning(warnings, WarningCode.UNREAD_FRONTMATTER_LINE, {
+			kind,
 			specifier: decl.specifier,
 			...(decl.loc && { loc: { ...decl.loc, uri: importerUri } }),
 		});
@@ -807,7 +817,13 @@ export function composeRecipe(
 				decl.loc,
 				warnings,
 			);
-			warnModuleFrontmatter(info.meta, decl, uri, warnings);
+			warnModuleFrontmatter(
+				info.meta,
+				graph.modules.get(depUri)?.ast.unreadFrontmatter,
+				decl,
+				uri,
+				warnings,
+			);
 		}
 
 		const offset = prepended.length;

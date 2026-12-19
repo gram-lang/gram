@@ -88,6 +88,25 @@ describe("scanFrontmatter", () => {
 	it("is null when the text opens no frontmatter", () => {
 		expect(scanFrontmatter("")).toBeNull();
 		expect(scanFrontmatter("## Dough\n\n---\n")).toBeNull();
+		expect(scanFrontmatter("/* c */\n---\ntitle: X\n---\n")).toBeNull();
+	});
+
+	it("opens past blank lines and `//` comments, as the grammar does (#400)", () => {
+		const text = "// Family recipe\n\n---\ntitle: X\n---\n";
+		const block = scanFrontmatter(text)!;
+		expect(block.startLine).toBe(2);
+		expect(block.endLine).toBe(4);
+		expect(block.closed).toBe(true);
+		expect(block.keys.map((k) => [k.key, k.line])).toEqual([["title", 3]]);
+	});
+
+	it("keeps reading a closed block past a line it cannot hold, up to its closing `---`", () => {
+		const block = scanFrontmatter(
+			"---\ntitle: X\nnot a key\nportions : 4\n---\n\nMix.\n",
+		)!;
+		expect(block.closed).toBe(true);
+		expect(block.endLine).toBe(4);
+		expect(block.keys.map((k) => k.key)).toEqual(["title", "portions"]);
 	});
 });
 
@@ -136,6 +155,16 @@ describe("completing a frontmatter key", () => {
 		);
 		expect((fr.documentation as MarkupContent).value).not.toBe(
 			(en.documentation as MarkupContent).value,
+		);
+	});
+
+	it("works on a frontmatter after a `//` comment (#400)", () => {
+		expect(labels(complete("// note\n---\ntitle: X\nla|\n---\n"))).toContain(
+			"language",
+		);
+		// On the comment before it: not a key, nothing of the frontmatter offered.
+		expect(labels(complete("// no|\n---\ntitle: X\n---\n"))).not.toContain(
+			"language",
 		);
 	});
 

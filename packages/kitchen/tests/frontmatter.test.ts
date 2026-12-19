@@ -165,3 +165,45 @@ describe("INVALID_FRONTMATTER_VALUE", () => {
 		);
 	});
 });
+
+describe("UNREAD_FRONTMATTER_LINE (#383, #400, #453)", () => {
+	const unread = (source: string) =>
+		compile(getAST(source)).warnings.filter(
+			(w) => w.code === WarningCode.UNREAD_FRONTMATTER_LINE,
+		);
+
+	it("warns on each part of the frontmatter left out, where it is written", () => {
+		const source =
+			"---\ntitle: T\npublication.canonical: '/x/'\npublication:\n  canonical: '/x/'\n# note\nnot a key\nindex: [{ a: 1, b: 2 }]\n---\n\n[Mix] @flour{200g}.\n";
+		const warnings = unread(source);
+		expect(
+			warnings.map((w) => [w.data, source.slice(w.loc!.start, w.loc!.end)]),
+		).toEqual([
+			[{ kind: "dotted-key" }, "publication.canonical: '/x/'"],
+			[{ kind: "indented" }, "  canonical: '/x/'"],
+			[{ kind: "comment" }, "# note"],
+			[{ kind: "not-key-value" }, "not a key"],
+			[{ kind: "nested-value" }, "[{ a: 1, b: 2 }]"],
+		]);
+		expect(warnings[0]?.message).toBe(
+			'This part of the frontmatter is not read: a dotted key is not read, the frontmatter is flat (write e.g. "canonical: /x/").',
+		);
+	});
+
+	it("keeps the title, so MISSING_TITLE-like checks see it", () => {
+		const result = compile(
+			getAST("---\ntitle: T\n# note\n---\n\n[Mix] @flour{200g}.\n"),
+		);
+		expect(result.meta).toEqual({ title: "T" });
+	});
+
+	it("says nothing for a frontmatter read whole", () => {
+		expect(unread("---\ntitle: T\ntags: [a, b]\n---\n\nMix.\n")).toEqual([]);
+	});
+
+	it("is a warning, so --strict fails on it", () => {
+		expect(warningSeverity[WarningCode.UNREAD_FRONTMATTER_LINE]).toBe(
+			"warning",
+		);
+	});
+});

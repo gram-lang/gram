@@ -28,16 +28,21 @@ interface RuleContext {
 
 /**
  * `MISSING_TITLE`: no `title:` in the frontmatter. The fix adds one when the
- * file opens a frontmatter: `---` alone on its first line, after an optional
- * byte order mark, as the grammar reads it (`scanFrontmatter`).
+ * file opens a frontmatter: a `---` line with only blank lines and `//`
+ * comments before it, as the grammar reads it (`scanFrontmatter`).
  */
 export function missingTitle(ctx: RuleContext): RuleDiagnostic[] {
 	if (ctx.ast.meta && (ctx.ast.meta as { title?: unknown }).title) return [];
 	const fixes: LintFix[] = [];
-	if (scanFrontmatter(ctx.text)) {
-		// After the opening line: a BOM in front holds no line break.
-		const nl = ctx.text.indexOf("\n");
-		const at = nl === -1 ? ctx.text.length : nl + 1;
+	const block = scanFrontmatter(ctx.text);
+	if (block) {
+		// After the opening line, past what comes before it (blank lines,
+		// `//` comments): a BOM in front holds no line break.
+		let at = 0;
+		for (let line = 0; line <= block.startLine; line++) {
+			const nl = ctx.text.indexOf("\n", at);
+			at = nl === -1 ? ctx.text.length : nl + 1;
+		}
 		fixes.push({
 			title: "Add 'title' to frontmatter",
 			edits: [

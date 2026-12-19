@@ -178,10 +178,10 @@ A Gram recipe file (`.gram`) has four parts: metadata, sections, steps, and comm
 
 ## 1. Metadata (frontmatter)
 
-The frontmatter is a **YAML** block at the very start of the file, enclosed by `---`.
+The frontmatter is a **YAML** block at the start of the file, enclosed by `---`. Only blank lines and `//` comments may come before it; such a comment stays in the recipe, before the first step.
 
 :::caution[Flat lines only]
-It looks like YAML, but Gram only reads flat `key: value` lines (blank lines are fine), with lists written inline (`tags: ['brownie', 'matcha']`). A comment line (`# …`) or an indented line makes the whole block unreadable: it is then read as a step of text, with no metadata. A `#` at the end of a line is part of the value. Quotes read as in YAML: inside single quotes, `''` writes an apostrophe (`'baker''s'`); inside double quotes, `\"` writes a quote and `\\` a backslash. A value without quotes is read as is, apostrophes included.
+It looks like YAML, but Gram only reads flat `key: value` lines (blank lines are fine), with lists written inline (`tags: ['brownie', 'matcha']`). A dotted key (`publication.canonical:`), an indented line, a comment line (`# …`) or a mapping (`[{ flavour: sweet }]`) is not read: the compiler shows an [`UNREAD_FRONTMATTER_LINE`](/docs/reference/api/warnings#unread_frontmatter_line) warning on that line, and the rest of the block is read as usual. A mapping stays as written, as one text value. A `#` at the end of a line is part of the value. Quotes read as in YAML: inside single quotes, `''` writes an apostrophe (`'baker''s'`); inside double quotes, `\"` writes a quote and `\\` a backslash. A value without quotes is read as is, apostrophes included.
 :::
 
 The Gram parser accepts **any** key-value pair in this block: a key Gram does not know is your own metadata, shown as is in the recipe's byline. The keys below are Gram's own. **Functional** keys change what the compiler, the analyzer or the views compute; **informational** keys are shown, never computed with.
@@ -2901,6 +2901,7 @@ const warningInfo: Record<WarningCode, WarningCodeInfo>;
 | [`SPACED_COMPOSITE`](#spaced_composite) | warning | `"{item}" and "{parent}" are read as two separate ingredients: a composite takes "<" with no space around it. Write {suggestion} right after "{item}" if "{item}" comes from "{parent}"; as written, both are counted in the shopping list.` |
 | [`DEPRECATED_FRONTMATTER_KEY`](#deprecated_frontmatter_key) | warning | `Frontmatter key "{key}" of module "{specifier}" is deprecated and will be removed in 2.0.0: write "{suggestion}" in that module instead.` |
 | [`INVALID_FRONTMATTER_VALUE`](#invalid_frontmatter_value) | warning | `Frontmatter key "{key}" of module "{specifier}" is not read: "{value}" is not {expected}.` |
+| [`UNREAD_FRONTMATTER_LINE`](#unread_frontmatter_line) | warning | `A part of the frontmatter of module "{specifier}" is not read: the frontmatter only holds flat "key: value" lines.` |
 | [`REFERENCE_TO_INGREDIENT`](#reference_to_ingredient) | warning | `"&{name}" refers to an intermediate, but "{name}" is a raw ingredient: write {suggestion} to mention it again.` |
 | [`ALIAS_AFTER_BLANK`](#alias_after_blank) | warning | `"{written}" is read as "{item}" then text: an alias is glued to the colon. Write {suggestion} if "{alias}" is the name to show; as written, {quantity} is not read.` |
 | [`MODULE_NOT_FOUND`](#module_not_found) | error | `Module "{specifier}" could not be found or resolved.` |
@@ -2930,7 +2931,6 @@ const warningInfo: Record<WarningCode, WarningCodeInfo>;
 | [`LOST_INGREDIENT`](#lost_ingredient) | warning | `'@{name}' is written but not read as an ingredient: the '//' before it on this line starts a comment.` |
 | [`MERGED_STEP_LINE`](#merged_step_line) | info | `This line is read as text of the step above: leave a blank line before it.` |
 | [`SUSPECT_INGREDIENT_NAME`](#suspect_ingredient_name) | hint | `'{name}' reads more like a sentence than an ingredient name: a preparation may belong in parentheses after the quantity.` |
-| [`UNREAD_FRONTMATTER`](#unread_frontmatter) | warning | `The frontmatter is not read: a '#' or indented line is not a 'key: value' line, so the whole block is taken as the text of a step.` |
 
 ### `VARIABLE_NOT_FOUND`
 A relative quantity references an intermediate variable (`50% of &name`) that hasn't been declared as an intermediate output (`->&name`) anywhere in the recipe. **Fix**: declare the variable before referencing it, or check for a typo in the name.
@@ -3026,6 +3026,10 @@ The frontmatter uses a deprecated key, removed in 2.0.0: `servings` (write `port
 ### `INVALID_FRONTMATTER_VALUE`
 
 A key Gram knows is written with a value it cannot read: `portions: quatre` or `portions: 6 à 7` (a number such as `4`, or a range written with `-` such as `6-7`), a `densities` entry that is not `name:density`, or a text key written as a list (`title: [A, B]`). Gram does not guess: the value stays as written in `meta`. The warning carries no `loc` but `data: { key }`, and the language server shows it on the key. Raised by an imported module, `data.specifier` names it and the diagnostic stays on its `@use` line. **Fix**: write the value the message asks for.
+
+### `UNREAD_FRONTMATTER_LINE`
+
+A part of the frontmatter is left out of `meta`, and the other keys of the block are still read. The frontmatter is flat `key: value` lines, so Gram leaves out a dotted key (`publication.canonical: /x/`), an indented line (a sub-key, a list item written as a block), a `# …` line and any other line with no `key:`. A value holding a mapping or a nested list (`index: [{ flavour: sweet }]`) is kept as written, as one text value, instead of being cut at its commas. The warning is on the lines left out (`loc`), with `data: { kind }`: `dotted-key`, `indented`, `comment`, `not-key-value` or `nested-value`. Consecutive lines of the same kind make one warning. On a `# …` line, the language server offers to remove it (not as the preferred fix); never on the other kinds, which hold data. Raised by an imported module, `data.specifier` names it and the diagnostic stays on its `@use` line, once per kind. It replaces the lint code `UNREAD_FRONTMATTER`, which flagged the whole block once it had turned into the text of a step. **Fix**: write one `key: value` per line, lists inline (`tags: [dessert, christmas]`), and a comment with `//` before the frontmatter.
 
 ### `SCOPE_CONFLICT`
 Two sections declare the same intermediate/global variable name (`->&name`). Variable names must be unique across the whole recipe, not just within a section. **Fix**: rename one of the two declarations.
@@ -3182,10 +3186,6 @@ A line meant to start a new block is read as more text of the step above, becaus
 ### `SUSPECT_INGREDIENT_NAME`
 
 The name of an ingredient written with braces reads like a sentence: it holds `, `, `; `, `. ` (after a word of four letters or more, so `St. John's wort` is left alone), `、` or `。`, or it has more than 6 words or more than 40 characters. Only a hint: `@dark chocolate 70%, in drops{200 g}` is a valid name, but `drops` most likely belongs in the preparation. Where a break splits the name, the language server offers, never as the preferred fix, to move the rest into parentheses: `@dark chocolate 70%{200 g}(in drops)`. **Fix**: keep the name short, and the rest in the preparation.
-
-### `UNREAD_FRONTMATTER`
-
-The file opens a `---` block with keys, but the recipe has no metadata at all: a line the frontmatter does not accept, a `# …` comment or an indented line (`  - flour: 0.55`), made the whole block plain text of a step, title included. Shown on that line; `MISSING_TITLE` is then left out when the block writes a `title:`. On a `# …` line, the language server offers to remove it (not as the preferred fix); never on an indented line, which holds data. **Fix**: remove the comment, and write lists inline (`densities: [flour:0.55, milk:1.03]`).
 
 ## Configure the lint
 

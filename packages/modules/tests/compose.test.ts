@@ -663,6 +663,54 @@ Use &pate{200g}.
 		);
 	});
 
+	it("reports the unread parts of a module's frontmatter on its @use line, once per kind", async () => {
+		const source = `@use "./pate.gram" as &pate
+
+## Montage
+
+Use &pate{200g}.
+`;
+		const { result } = await build({
+			"/recipe.gram": source,
+			"/pate.gram":
+				"---\ntitle: Pate\n# a\nportions: 4\n# b\npublication.x: y\n---\n\n## Pastry ->&pate\n\nMix @flour{150g}.\n",
+		});
+
+		const w = result.warnings.filter(
+			(x) => x.code === "UNREAD_FRONTMATTER_LINE",
+		);
+		expect(w.map((x) => x.data)).toEqual([
+			{ kind: "comment", specifier: "./pate.gram" },
+			{ kind: "dotted-key", specifier: "./pate.gram" },
+		]);
+		expect(w[0]?.message).toContain('of module "./pate.gram"');
+		expect(w[0]?.loc?.uri).toBe("/recipe.gram");
+		expect(source.slice(w[0]?.loc?.start, w[0]?.loc?.end)).toStartWith(
+			'@use "./pate.gram"',
+		);
+	});
+
+	it("keeps the host's own unread frontmatter lines in the composed recipe", async () => {
+		const source = `---
+title: Host
+# note
+---
+@use "./pate.gram" as &pate
+
+Use &pate{200g}.
+`;
+		const { result } = await build({
+			"/recipe.gram": source,
+			"/pate.gram":
+				"---\ntitle: Pate\n---\n\n## Pastry ->&pate\n\nMix @flour{150g}.\n",
+		});
+		const w = result.warnings.filter(
+			(x) => x.code === "UNREAD_FRONTMATTER_LINE",
+		);
+		expect(w.map((x) => x.data)).toEqual([{ kind: "comment" }]);
+		expect(source.slice(w[0]?.loc?.start, w[0]?.loc?.end)).toBe("# note");
+	});
+
 	it("keeps the host's own density on conflict, with DENSITY_OVERRIDE_SHADOWED", async () => {
 		const { result, composed } = await build({
 			"/recipe.gram": `---

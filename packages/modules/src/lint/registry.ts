@@ -66,12 +66,6 @@ export const LINT_RULES = [
 		summary:
 			"'{name}' reads more like a sentence than an ingredient name: a preparation may belong in parentheses after the quantity.",
 	},
-	{
-		code: "UNREAD_FRONTMATTER",
-		defaultSeverity: "warning",
-		summary:
-			"The frontmatter is not read: a '#' or indented line is not a 'key: value' line, so the whole block is taken as the text of a step.",
-	},
 ] as const satisfies readonly LintRuleInfo[];
 
 /**

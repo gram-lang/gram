@@ -1,0 +1,147 @@
+{
+  "type": "Recipe",
+  "meta": {
+    "title": "Mini-linz",
+    "publication": "",
+    "index": "[{ flavour: 'sweet', section: 'Bredele (biscuits, Noël)' }]",
+    "portions": "12"
+  },
+  "unreadFrontmatter": [
+    {
+      "kind": "comment",
+      "loc": {
+        "start": 21,
+        "end": 34
+      }
+    },
+    {
+      "kind": "dotted-key",
+      "loc": {
+        "start": 35,
+        "end": 66
+      }
+    },
+    {
+      "kind": "indented",
+      "loc": {
+        "start": 80,
+        "end": 116
+      }
+    },
+    {
+      "kind": "nested-value",
+      "loc": {
+        "start": 124,
+        "end": 183
+      }
+    },
+    {
+      "kind": "not-key-value",
+      "loc": {
+        "start": 184,
+        "end": 193
+      }
+    }
+  ],
+  "imports": [],
+  "children": [
+    {
+      "type": "Section",
+      "title": "Dough",
+      "retroPlanning": null,
+      "intermediateDecl": null,
+      "children": [
+        {
+          "type": "Step",
+          "action": null,
+          "children": [
+            {
+              "type": "Text",
+              "value": "Mix ",
+              "loc": {
+                "start": 222,
+                "end": 226
+              }
+            },
+            {
+              "type": "Ingredient",
+              "name": "flour",
+              "modifiers": [],
+              "quantity": {
+                "type": "Quantity",
+                "value": {
+                  "type": "single",
+                  "value": 125,
+                  "text": "125"
+                },
+                "unit": "g",
+                "fixed": false,
+                "loc": {
+                  "start": 233,
+                  "end": 238
+                }
+              },
+              "alias": null,
+              "preparation": null,
+              "composite": null,
+              "loc": {
+                "start": 226,
+                "end": 239
+              }
+            },
+            {
+              "type": "Text",
+              "value": "with ",
+              "loc": {
+                "start": 240,
+                "end": 245
+              }
+            },
+            {
+              "type": "Ingredient",
+              "name": "butter",
+              "modifiers": [],
+              "quantity": {
+                "type": "Quantity",
+                "value": {
+                  "type": "single",
+                  "value": 100,
+                  "text": "100"
+                },
+                "unit": "g",
+                "fixed": false,
+                "loc": {
+                  "start": 253,
+                  "end": 258
+                }
+              },
+              "alias": null,
+              "preparation": null,
+              "composite": null,
+              "loc": {
+                "start": 245,
+                "end": 259
+              }
+            },
+            {
+              "type": "Text",
+              "value": ".",
+              "loc": {
+                "start": 259,
+                "end": 260
+              }
+            }
+          ],
+          "loc": {
+            "start": 222,
+            "end": 261
+          }
+        }
+      ],
+      "loc": {
+        "start": 212,
+        "end": 261
+      }
+    }
+  ]
+}

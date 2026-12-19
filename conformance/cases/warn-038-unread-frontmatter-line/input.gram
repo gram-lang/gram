@@ -1,0 +1,15 @@
+---
+title: Mini-linz
+# Publication
+publication.canonical: '/linz/'
+publication:
+  canonical: '/linz/'
+  draft: false
+index: [{ flavour: 'sweet', section: 'Bredele (biscuits, Noël)' }]
+not a key
+portions: 12
+---
+
+## Dough
+
+Mix @flour{125 g} with @butter{100 g}.

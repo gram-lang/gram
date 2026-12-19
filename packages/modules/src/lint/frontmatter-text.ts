@@ -1,10 +1,10 @@
 /**
  * Where the frontmatter's keys are written, read from the text. The AST
- * keeps the frontmatter as a plain `meta` object, with no position, and has
- * none at all while the block is being typed (no closing `---` yet) or once a
- * line the grammar does not take (`# …`, an indented line) has emptied it: the
- * completion, the hover and the deprecated key's diagnostic read the text
- * instead, and tolerate those lines without taking them for keys.
+ * keeps the frontmatter as a plain `meta` object, with no position for its
+ * keys, and has none at all while the block is being typed (no closing `---`
+ * yet): the completion, the hover and the deprecated key's diagnostic read
+ * the text instead, and tolerate the lines the grammar leaves out (`# …`, an
+ * indented line) without taking them for keys.
  *
  * @experimental Part of `@gram-lang/modules/lint`, whose shape may still
  * change in a minor release.
@@ -24,6 +24,8 @@ export interface FrontmatterKeyLine {
 }
 
 export interface FrontmatterBlock {
+	/** 0-based line of the opening `---`: past the blank lines and `//` comments before it. */
+	startLine: number;
 	/** The key lines, in the order written. */
 	keys: FrontmatterKeyLine[];
 	/**
@@ -35,7 +37,7 @@ export interface FrontmatterBlock {
 	closed: boolean;
 }
 
-const KEY_LINE = /^([\p{L}\p{N}_-]+):/u;
+const KEY_LINE = /^([\p{L}\p{N}_-]+)[ \t]*:/u;
 
 /** A line a frontmatter being written can hold: a key, a blank, a `# …` or an indented line. */
 function looksLikeFrontmatter(line: string): boolean {
@@ -47,45 +49,75 @@ function looksLikeFrontmatter(line: string): boolean {
 	);
 }
 
+const FENCE = /^[ \t]*---[ \t]*$/;
+
+/** A line the grammar takes before the opening `---`: a blank or a `//` comment (#400). */
+const isLead = (line: string) => /^[ \t]*(?:\/\/.*)?$/.test(line);
+
+interface TextLine {
+	content: string;
+	start: number;
+	next: number;
+}
+
+function linesOf(text: string, from: number): TextLine[] {
+	const lines: TextLine[] = [];
+	let offset = from;
+	while (true) {
+		const nl = text.indexOf("\n", offset);
+		const next = nl === -1 ? text.length : nl + 1;
+		lines.push({
+			content: text
+				.slice(offset, nl === -1 ? text.length : nl)
+				.replace(/\r$/, ""),
+			start: offset,
+			next,
+		});
+		if (nl === -1) return lines;
+		offset = next;
+	}
+}
+
 /**
- * The frontmatter of `text`, or null when the text does not open one (`---`
- * on its first line, after an optional byte order mark).
+ * The frontmatter of `text`, or null when the text does not open one: a
+ * `---` line with only blank lines and `//` comments before it, after an
+ * optional byte order mark, as the grammar reads it. A closed block holds
+ * every line up to its closing `---`, whatever they are (the grammar reads
+ * the keys and leaves the rest out); one still being typed stops at the
+ * first line that cannot belong to a frontmatter.
  */
 export function scanFrontmatter(text: string): FrontmatterBlock | null {
 	const bom = text.charCodeAt(0) === 0xfeff ? 1 : 0;
+	const lines = linesOf(text, bom);
+	let startLine = 0;
+	while (startLine < lines.length && isLead(lines[startLine]!.content))
+		startLine++;
+	if (startLine >= lines.length || !FENCE.test(lines[startLine]!.content))
+		return null;
+	let close = startLine + 1;
+	while (close < lines.length && !FENCE.test(lines[close]!.content)) close++;
+	const closed = close < lines.length;
+
 	const keys: FrontmatterKeyLine[] = [];
-	let offset = bom;
-	let line = 0;
-	while (offset <= text.length) {
-		const nl = text.indexOf("\n", offset);
-		const next = nl === -1 ? text.length : nl + 1;
-		const content = text
-			.slice(offset, nl === -1 ? text.length : nl)
-			.replace(/\r$/, "");
-		if (line === 0) {
-			if (content !== "---") return null;
-		} else if (content === "---") {
-			return { keys, endLine: line, closed: true };
-		} else if (!looksLikeFrontmatter(content)) {
-			return { keys, endLine: line, closed: false };
-		} else {
-			const key = KEY_LINE.exec(content)?.[1];
-			if (key !== undefined) {
-				keys.push({
-					key,
-					line,
-					start: offset,
-					end: offset + key.length,
-					lineStart: offset,
-					lineEnd: next,
-				});
-			}
+	for (let line = startLine + 1; line < lines.length; line++) {
+		const { content, start, next } = lines[line]!;
+		if (closed && line === close)
+			return { keys, startLine, endLine: line, closed: true };
+		if (!closed && !looksLikeFrontmatter(content))
+			return { keys, startLine, endLine: line, closed: false };
+		const key = KEY_LINE.exec(content)?.[1];
+		if (key !== undefined) {
+			keys.push({
+				key,
+				line,
+				start,
+				end: start + key.length,
+				lineStart: start,
+				lineEnd: next,
+			});
 		}
-		if (nl === -1) break;
-		offset = next;
-		line++;
 	}
-	return { keys, endLine: line + 1, closed: false };
+	return { keys, startLine, endLine: lines.length, closed: false };
 }
 
 /** True when `line` lies inside the block, between its opening line and its end. */
@@ -93,7 +125,7 @@ export function isFrontmatterLine(
 	block: FrontmatterBlock,
 	line: number,
 ): boolean {
-	return line >= 1 && line < block.endLine;
+	return line > block.startLine && line < block.endLine;
 }
 
 /** The key whose name covers `offset`, if any. */
