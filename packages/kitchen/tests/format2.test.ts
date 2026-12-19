@@ -9,6 +9,7 @@ import {
 	FRONTMATTER_KEYS,
 } from "../src/index";
 import {
+	type Compiled2,
 	compile2,
 	toCompiled2,
 	type WarningAnchor2,
@@ -48,6 +49,13 @@ function* objects(
 	}
 }
 
+// The closed list of warnings under which an id may resolve nowhere (RFC 4.8).
+const DANGLING_CODES = new Set([
+	"UNDEFINED_REFERENCE",
+	"VARIABLE_NOT_FOUND",
+	"RELATIVE_QUANTITY_UNRESOLVED",
+]);
+
 // Format 1 keys that must never reach format 2.
 const V1_ONLY = new Set([
 	"type",
@@ -75,13 +83,24 @@ describe("format 2 projection: invariants on every conformance case", () => {
 
 	for (const name of cases) {
 		it(name, () => {
-			const doc = toCompiled2(golden(name));
+			const v1 = golden(name);
+			const doc = toCompiled2(v1);
 			expect(doc.format).toBe(2);
+			// Deterministic, key order included, and pure: a second projection
+			// of a fresh copy writes the same JSON, the input is left as read.
+			expect(JSON.stringify(toCompiled2(golden(name)))).toBe(
+				JSON.stringify(doc),
+			);
+			expect(v1).toEqual(golden(name));
 			expect(doc.stage).toBe("compiled");
 
 			const problems: string[] = [];
 			const usageIds = new Set<string>();
 			const ingredients = doc.registry.ingredients;
+			// The only warnings that excuse an id resolving nowhere (RFC 4.8).
+			const dangling = (doc.warnings ?? []).some((w) =>
+				DANGLING_CODES.has(w.code),
+			);
 			const cookware = doc.registry.cookware ?? {};
 
 			for (const [path, obj] of objects(doc)) {
@@ -99,20 +118,17 @@ describe("format 2 projection: invariants on every conformance case", () => {
 						problems.push(`${path}: usageId ${id} twice`);
 					usageIds.add(id);
 					const registry = obj.kind === "ingredient" ? ingredients : cookware;
-					// Open point (RFC v0.3): a reference to an intermediate never
-					// defined keeps its ref, with the warning that says so.
-					const undefinedRef =
-						obj.reference === true &&
-						doc.warnings?.some((w) => w.code === "UNDEFINED_REFERENCE");
-					if (!((obj.ref as string) in registry) && !undefinedRef)
+					// A reference to an intermediate never defined keeps its ref,
+					// with a warning of the closed list that says so (RFC 4.8).
+					if (!((obj.ref as string) in registry) && !dangling)
 						problems.push(`${path}: ref ${obj.ref} not in the registry`);
 				}
 				if (obj.kind === "declaration" && !((obj.ref as string) in ingredients))
 					problems.push(`${path}: declaration ${obj.ref} not in the registry`);
 				if (
 					(obj.kind === "percent" || obj.kind === "ratio") &&
-					obj.status !== "ghost" &&
-					!((obj.target as string) in ingredients)
+					!((obj.target as string) in ingredients) &&
+					!(obj.status === "ghost" && dangling)
 				)
 					problems.push(`${path}: target ${obj.target} not in the registry`);
 			}
@@ -154,6 +170,13 @@ describe("format 2 projection: invariants on every conformance case", () => {
 			);
 			if (firsts.some((f, i) => i > 0 && f < (firsts[i - 1] ?? 0)))
 				problems.push("the shopping list is not in first-mention order");
+			// Every line points at mentions of the document.
+			for (const [path, obj] of objects(doc.shoppingList ?? []))
+				for (const id of (obj.usageIds as string[] | undefined) ?? [])
+					if (!usageIds.has(id))
+						problems.push(
+							`shoppingList${path.slice(1)}: usageId ${id} unknown`,
+						);
 
 			// One origin of time, the service: the plan ends at 0.
 			const blocks = doc.schedule?.blocks ?? [];
@@ -241,6 +264,98 @@ describe("format 2 projection: invariants on every conformance case", () => {
 			}
 
 			expect(problems).toEqual([]);
+		});
+	}
+});
+
+// Exact text (RFC 4.1, 7.6.1): a step of format 2, its elements left out, is
+// the source of the step, its elements left out. The marker stands for an
+// element on both sides; the blank the author wrote after an element is read
+// from the source, a line break inside a step counts as one space. A composed
+// case (`mod-*`) is checked in `@gram-lang/modules` on its own sections.
+const ELEMENT = "\u0000";
+
+function sourceSteps(source: string): string[] {
+	const steps: string[] = [];
+	for (const [, node] of objects(getAST(source))) {
+		if (node.type !== "Step" || !Array.isArray(node.children)) continue;
+		const children = node.children as {
+			type: string;
+			value?: string;
+			loc?: { start: number; end: number };
+		}[];
+		let text = "";
+		for (const [i, child] of children.entries()) {
+			if (child.type === "Text") {
+				text += child.value ?? "";
+				continue;
+			}
+			text += ELEMENT;
+			const next = children[i + 1];
+			if (child.loc && next?.loc)
+				text += source
+					.slice(child.loc.end, next.loc.start)
+					.replace(/\s*\n\s*/g, " ");
+		}
+		steps.push(text);
+	}
+	return steps;
+}
+
+function documentSteps(doc: Compiled2): string[] {
+	return doc.sections.flatMap((section) =>
+		section.steps.flatMap((item) =>
+			item.kind === "step"
+				? [
+						item.content
+							.map((c) => (typeof c === "string" ? c : ELEMENT))
+							.join(""),
+					]
+				: [],
+		),
+	);
+}
+
+// The cases where format 2 does not give the source back, each with why.
+// Every other case must match exactly; a case listed here must still differ,
+// so that the list shrinks when a limit is lifted.
+const GLUED = (c: string) =>
+	`the view rule puts a space after an element, before a glued \`${c}\` (RFC 4.1 note; exact blanks in 2.0)`;
+const TEXT_EXCEPTIONS: Record<string, string> = {
+	"047-temperature-note": GLUED("("),
+	"048-preparation-single-line": GLUED("("),
+	"049-target-state": GLUED("("),
+	"059-sigil-only-name": GLUED("<"),
+	"warn-022-relative-not-supported": GLUED(">"),
+	"warn-023-ratio-unit-guardrail": GLUED(">"),
+	"057-line-break-in-elements":
+		"format 1 drops the blank after a block comment, and format 2 follows it (released bug, to fix on main)",
+};
+
+describe("format 2 projection: exact text on every conformance case", () => {
+	for (const name of cases.filter((n) => !n.startsWith("mod-"))) {
+		const input = join(CASES, name, "input.gram");
+		if (!existsSync(input)) continue;
+		it(name, () => {
+			const want = sourceSteps(readFileSync(input, "utf8"));
+			const got = documentSteps(toCompiled2(golden(name)));
+			expect(got.length).toBe(want.length);
+			const blanksOnly = got.every(
+				(step, i) => step.replace(/\s+/g, "") === want[i]?.replace(/\s+/g, ""),
+			);
+			const differing = got.flatMap((step, i) =>
+				step === want[i] || step === want[i]?.trim()
+					? []
+					: [
+							`${JSON.stringify(want[i]?.replaceAll(ELEMENT, "|·|"))} -> ${JSON.stringify(step.replaceAll(ELEMENT, "|·|"))}`,
+						],
+			);
+			if (TEXT_EXCEPTIONS[name] === undefined) expect(differing).toEqual([]);
+			else {
+				// Only blanks differ, and something still does.
+				expect(blanksOnly).toBe(true);
+				expect(differing.length).toBeGreaterThan(0);
+			}
 		});
 	}
 });

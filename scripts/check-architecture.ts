@@ -16,6 +16,8 @@ const ROOT = resolve(import.meta.dir, "..");
 interface Rule {
 	/** Directory whose sources are read, from the repository root. */
 	dir: string;
+	/** Only the sources whose path (from the repository root) matches. Default: every source of `dir`. */
+	only?: RegExp;
 	/** package.json whose dependencies are read, when the rule covers them. */
 	manifest?: string;
 	/** Why the boundary exists, printed with each breach. */
@@ -54,6 +56,18 @@ export const RULES: readonly Rule[] = [
 				resolved !== null
 					? !resolved.startsWith("packages/modules/")
 					: packageName(s) !== "@gram-lang/modules",
+		}),
+	),
+	...(["scheduler", "kitchen", "analyzer", "modules"] as const).map(
+		(name): Rule => ({
+			dir: `packages/${name}/src/format2`,
+			only: /\/types\.ts$/,
+			reason:
+				"the format 2 types are a contract of their own (format 2 RFC, 2.1): they import only from their own format2/ folder or another @gram-lang/*/format2, never format 1's internal types",
+			allows: (s, resolved) =>
+				resolved !== null
+					? resolved.startsWith(`packages/${name}/src/format2/`)
+					: /^@gram-lang\/[a-z-]+\/format2$/.test(s),
 		}),
 	),
 	{
@@ -116,6 +130,7 @@ export function checkArchitecture(root = ROOT): string[] {
 	for (const rule of RULES) {
 		for (const file of sources(join(root, rule.dir))) {
 			const where = relative(root, file);
+			if (rule.only && !rule.only.test(where)) continue;
 			for (const specifier of importsOf(readFileSync(file, "utf8"))) {
 				const resolved = specifier.startsWith(".")
 					? relative(root, resolve(dirname(file), specifier))

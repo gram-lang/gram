@@ -103,6 +103,11 @@ describe("format 2 analyzed projection: invariants on every conformance case", (
 			const doc = toAnalyzed2(v1, database);
 			expect(doc.format).toBe(2);
 			expect(doc.stage).toBe("analyzed");
+			// Deterministic, key order included, and pure: a second projection
+			// of a fresh copy writes the same JSON, the inputs are left as read.
+			expect(JSON.stringify(analyzed2(name))).toBe(JSON.stringify(doc));
+			expect(v1).toEqual(read(name, "analyzed.json"));
+			expect(database).toEqual(databaseOf(name));
 			expect(doc.generator).toMatch(/^@gram-lang\/analyzer@\d/);
 			const problems: string[] = [];
 			const ingredients = doc.registry.ingredients;
@@ -483,19 +488,46 @@ describe("format 2 analyzed projection: nutrition basis", () => {
 	});
 });
 
-describe("format 2 analyzed projection: three cases in full", () => {
-	it("Neapolitan pizza (playground database)", () => {
-		const docs = join(import.meta.dir, "..", "..", "docs");
-		const src = readFileSync(
-			join(docs, "public", "examples", "pizza.gram"),
-			"utf8",
-		);
-		const database: Database = parse(
+// The playground's Neapolitan pizza and the database it runs with.
+function pizza(): { src: string; database: Database } {
+	const docs = join(import.meta.dir, "..", "..", "docs");
+	return {
+		src: readFileSync(join(docs, "public", "examples", "pizza.gram"), "utf8"),
+		database: parse(
 			readFileSync(
 				join(docs, "src", "components", "playground", "ingredients.yaml"),
 				"utf8",
 			),
-		);
+		),
+	};
+}
+
+describe("format 2 size: an indicator, not a target (RFC 1, 3.5)", () => {
+	// Minified JSON of the pizza, in bytes, measured on 2026-12-19. A growth
+	// past 10 % fails, to be looked at: when it is wanted (a field the
+	// contract needs), measure again and raise the reference here, with the
+	// date. Size alone never justifies dropping a field.
+	const REFERENCE = { compiled: 8420, analyzed: 9868 };
+	const bytes = (doc: unknown) =>
+		new TextEncoder().encode(JSON.stringify(doc)).length;
+
+	it("the pizza grows less than 10 % past its reference", () => {
+		const { src, database } = pizza();
+		const compiled = compile(getAST(src));
+		const size = {
+			compiled: bytes(toCompiled2(compiled)),
+			analyzed: bytes(
+				toAnalyzed2(analyze(compiled, database).result, database),
+			),
+		};
+		expect(size.compiled).toBeLessThanOrEqual(REFERENCE.compiled * 1.1);
+		expect(size.analyzed).toBeLessThanOrEqual(REFERENCE.analyzed * 1.1);
+	});
+});
+
+describe("format 2 analyzed projection: three cases in full", () => {
+	it("Neapolitan pizza (playground database)", () => {
+		const { src, database } = pizza();
 		const { result } = analyze(compile(getAST(src)), database);
 		const { generator, ...doc } = toAnalyzed2(result, database);
 		expect(generator).toMatch(/^@gram-lang\/analyzer@/);

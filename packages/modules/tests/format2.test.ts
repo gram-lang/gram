@@ -1,6 +1,7 @@
 import { describe, expect, it } from "bun:test";
 import { readdirSync, readFileSync } from "node:fs";
 import { join, posix } from "node:path";
+import { getAST } from "@gram-lang/parser";
 import { toAnalyzed2 } from "@gram-lang/analyzer/format2";
 import {
 	toCompiled2,
@@ -263,6 +264,48 @@ function caseHost(dir: string): ModuleHost {
 	};
 }
 
+// Exact text (RFC 4.1, 7.6.1), as `@gram-lang/kitchen` checks it on the
+// other cases: a step of the recipe's own sections, its elements left out, is
+// its source, its elements left out. Spliced sections come from the modules'
+// files, not the entry's.
+const ELEMENT = "\u0000";
+
+function sourceSteps(source: string): string[] {
+	const steps: string[] = [];
+	const visit = (node: unknown): void => {
+		if (Array.isArray(node)) {
+			for (const child of node) visit(child);
+			return;
+		}
+		if (typeof node !== "object" || node === null) return;
+		const n = node as Record<string, unknown>;
+		if (n.type === "Step" && Array.isArray(n.children)) {
+			const children = n.children as {
+				type: string;
+				value?: string;
+				loc?: { start: number; end: number };
+			}[];
+			let text = "";
+			for (const [i, child] of children.entries()) {
+				if (child.type === "Text") {
+					text += child.value ?? "";
+					continue;
+				}
+				text += ELEMENT;
+				const next = children[i + 1];
+				if (child.loc && next?.loc)
+					text += source
+						.slice(child.loc.end, next.loc.start)
+						.replace(/\s*\n\s*/g, " ");
+			}
+			steps.push(text);
+		}
+		for (const child of Object.values(n)) visit(child);
+	};
+	visit(getAST(source));
+	return steps;
+}
+
 describe("format 2 composed projection: invariants on every module case", () => {
 	it("finds the cases", () => {
 		expect(modCases.length).toBeGreaterThan(30);
@@ -288,6 +331,9 @@ describe("format 2 composed projection: invariants on every module case", () => 
 				"input.gram",
 				caseHost(dir),
 			);
+			// Deterministic, key order included: a second run writes the same JSON.
+			const again = await composed({}, stock, "input.gram", caseHost(dir));
+			expect(JSON.stringify(again.analyzed)).toBe(JSON.stringify(analyzed));
 			const unique = (ids: string[]) =>
 				expect(new Set(ids).size).toBe(ids.length);
 			const modules = analyzed.modules ?? [];
@@ -324,6 +370,31 @@ describe("format 2 composed projection: invariants on every module case", () => 
 					if (w[anchor] === undefined) problems.push(`${w.code}: no ${anchor}`);
 			}
 			expect(problems).toEqual([]);
+			// The recipe's own sections give their source back.
+			const own = analyzed.sections
+				.filter((s) => s.module === undefined)
+				.flatMap((s) =>
+					s.steps.flatMap((item) =>
+						item.kind === "step"
+							? [
+									item.content
+										.map((c) => (typeof c === "string" ? c : ELEMENT))
+										.join(""),
+								]
+							: [],
+					),
+				);
+			const source = sourceSteps(readFileSync(join(dir, "input.gram"), "utf8"));
+			expect(own.length).toBe(source.length);
+			const show = (t?: string) =>
+				JSON.stringify(t?.replaceAll(ELEMENT, "|·|"));
+			expect(
+				own.flatMap((step, i) =>
+					step === source[i] || step === source[i]?.trim()
+						? []
+						: [`${show(source[i])} -> ${show(step)}`],
+				),
+			).toEqual([]);
 		});
 });
 
