@@ -1,0 +1,72 @@
+{
+  "type": "Recipe",
+  "meta": {},
+  "imports": [],
+  "children": [
+    {
+      "type": "Section",
+      "title": "Prep",
+      "retroPlanning": null,
+      "intermediateDecl": null,
+      "children": [
+        {
+          "type": "Step",
+          "action": null,
+          "children": [
+            {
+              "type": "Text",
+              "value": "Use a ",
+              "loc": {
+                "start": 9,
+                "end": 15
+              }
+            },
+            {
+              "type": "Cookware",
+              "name": "casserole",
+              "modifiers": [],
+              "alias": null,
+              "quantity": {
+                "type": "Quantity",
+                "fixed": false,
+                "loc": {
+                  "start": 15,
+                  "end": 33
+                }
+              },
+              "preparation": null,
+              "unreadQuantity": {
+                "type": "TextQuantity",
+                "value": "grande",
+                "loc": {
+                  "start": 25,
+                  "end": 33
+                }
+              },
+              "loc": {
+                "start": 15,
+                "end": 33
+              }
+            },
+            {
+              "type": "Text",
+              "value": "here.",
+              "loc": {
+                "start": 34,
+                "end": 39
+              }
+            }
+          ],
+          "loc": {
+            "start": 9,
+            "end": 40
+          }
+        }
+      ],
+      "loc": {
+        "start": 0,
+        "end": 40
+      }
+    }
+  ]
+}

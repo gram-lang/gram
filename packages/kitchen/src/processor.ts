@@ -12,6 +12,7 @@ import {
 	nextUsageId,
 } from "./utils";
 import {
+	getAST,
 	type ASTNode,
 	type SectionAST,
 	type StepAST,
@@ -415,6 +416,90 @@ function checkRefusedNumbers(
 					item.loc,
 				);
 			return;
+	}
+}
+
+/** A degree sign before C or F, as in `{180°C}` or `{350 ° F}`. */
+const TEMPERATURE_TEXT = /\d\s*[°º]\s*[CF]\b/i;
+
+/** A ratio written with its slash glued to both numbers: `1/100g @&flour`. */
+const GLUED_RATIO_TEXT = /^(\d+)\/(\d+)(\s*\p{L}*\s*(?:@&|&).*)$/u;
+
+/**
+ * Whether `text` in braces reads as a ratio, so the spaced form of a glued
+ * one is only suggested when its fix works: `{1/100g @&flour(}` spaced out
+ * is still not one, and `{1/00g @&flour}` is one per nothing (both found by
+ * the fuzzer).
+ */
+function readsAsRatio(text: string): boolean {
+	try {
+		const step = getAST(`@x{${text}}\n`).children[0] as StepAST | undefined;
+		const node = step?.children[0];
+		const ratio =
+			step?.children.length === 1 &&
+			node?.type === ASTNodeType.Ingredient &&
+			node.quantity?.type === ASTNodeType.RatioQuantity
+				? node.quantity
+				: undefined;
+		// A ratio Gram refuses (`1 / 00g @&flour`, per nothing) would only
+		// trade this warning for another INVALID_QUANTITY.
+		return (
+			ratio !== undefined &&
+			ratioRefusedNumbers(ratio).length === 0 &&
+			ratio.denominator.value?.value !== 0
+		);
+	} catch {
+		return false;
+	}
+}
+
+/**
+ * `@yeast{1 sachet de 7,5 g}`, `#pot{large}`: braces the parser kept as
+ * written because they are not a quantity (a parse error before 1.8.0,
+ * #385). Said here so the rest of the recipe compiles: an ingredient or a
+ * reference keeps the text (never scaled), a composite parent reads with no
+ * quantity, a tool with no count.
+ */
+function checkUnreadQuantity(
+	item: StepAST["children"][number],
+	ctx: ProcessorContext,
+) {
+	const pushText = (text: { value: string; loc?: Location }, name: string) => {
+		const glued = GLUED_RATIO_TEXT.exec(text.value);
+		const spaced = glued ? `${glued[1]} / ${glued[2]}${glued[3]}` : undefined;
+		const ratio = spaced !== undefined && readsAsRatio(spaced);
+		pushWarning(ctx, WarningCode.INVALID_QUANTITY, {
+			value: text.value,
+			reason: ratio ? "gluedRatio" : "notAQuantity",
+			...(ratio ? { suggestion: spaced } : {}),
+			item: name,
+			...(text.loc ? { loc: text.loc } : {}),
+		});
+	};
+	switch (item.type) {
+		case ASTNodeType.Ingredient:
+			if (item.quantity?.type === ASTNodeType.TextQuantity)
+				pushText(item.quantity, item.name);
+			if (item.composite?.unreadQuantity)
+				pushText(item.composite.unreadQuantity, item.composite.parent);
+			return;
+		case ASTNodeType.Reference:
+			if (item.quantity?.type === ASTNodeType.TextQuantity)
+				pushText(item.quantity, item.displayName ?? item.name);
+			return;
+		case ASTNodeType.Cookware: {
+			const text = item.unreadQuantity;
+			if (!text) return;
+			const temperature = TEMPERATURE_TEXT.test(text.value);
+			pushWarning(ctx, WarningCode.INVALID_QUANTITY, {
+				value: text.value,
+				reason: temperature ? "cookwareTemperature" : "cookwareCount",
+				...(temperature ? { suggestion: `^${item.name}{${text.value}}` } : {}),
+				item: item.name,
+				...(text.loc ? { loc: text.loc } : {}),
+			});
+			return;
+		}
 	}
 }
 
@@ -1430,6 +1515,7 @@ export function processBlockItem(
 	if (!item) return null;
 	checkAmbiguousNumbers(item, ctx);
 	checkRefusedNumbers(item, ctx);
+	checkUnreadQuantity(item, ctx);
 
 	switch (item.type) {
 		case ASTNodeType.Ingredient: {

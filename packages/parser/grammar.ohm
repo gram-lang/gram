@@ -169,7 +169,7 @@ GRAM {
   // for ~" as a bogus multi-word name with the timer's quantity attached.
   simpleIngredient =
     | "@" modifier* refName alias? ingredientAmount preparation? composite? -- full
-    | "@" modifier* refName alias? malformedBraces -- malformed
+    | "@" modifier* refName alias? malformedBraces preparation? composite? -- malformed
     | "@" modifier* singleWordName alias? preparation? composite? -- bare
 
   modifier = "?" | "-" | "*" | "&" | "="
@@ -225,7 +225,11 @@ GRAM {
   // A "{...}" glued to an element that did not parse as a valid quantity. Without
   // this, the element silently fell back to its bare form (name truncated to its
   // first word) and the braces leaked into prose -- merging distinct ingredients.
-  // Each "-- malformed" branch below turns that into a readable error instead.
+  // Closed on its line, the braces of an ingredient, a composite parent, a
+  // reference or a tool are kept as written and the compiler warns
+  // (INVALID_QUANTITY, since 1.8.0: one odd quantity no longer fails the whole
+  // file, #385); the element reads its preparation and parent as usual.
+  // Unclosed, or on a timer or a target state, they stay a readable error.
   malformedBraces = "{" (~("}" | nl) any)* ("}" | &nl | end)
   // The parenthesis glued to an element: an ingredient's or a tool's
   // preparation, a composite parent's, a temperature's or a target state's
@@ -245,7 +249,7 @@ GRAM {
   // because the MAX rule already collapses repeat draws into one purchase.
   composite =
     | "<@" modifier* refName ingredientAmount preparation? -- full
-    | "<@" modifier* refName malformedBraces                 -- malformed
+    | "<@" modifier* refName malformedBraces preparation?    -- malformed
     | "<@" modifier* singleWordName preparation?             -- bare
 
   // Cookware
@@ -259,7 +263,7 @@ GRAM {
   // quantity) into its own name.
   simpleCookware =
     | "#" modifier* refName alias? cookwareQuantity preparation? -- full
-    | "#" modifier* refName alias? malformedBraces -- malformed
+    | "#" modifier* refName alias? malformedBraces preparation? -- malformed
     | "#" modifier* singleWordName alias? preparation? -- bare
 
   // Cookware quantity is numbers only, no units (e.g. {}, {2}) -- unlike ingredientQuantity.

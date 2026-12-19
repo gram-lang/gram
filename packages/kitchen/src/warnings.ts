@@ -382,6 +382,13 @@ const QUANTITY_HINTS: Record<InvalidQuantityReason, string> = {
 		"a ratio cannot be per nothing of its target: write the amount it is per (e.g. / 100 g).",
 	relativeNotSupported:
 		"a share of another ingredient is not supported on a composite parent yet: write the parent's amount.",
+	notAQuantity:
+		"Gram reads a number and/or a unit in braces (e.g. {200 g} or {1/2 c.à.s}).",
+	gluedRatio:
+		"a ratio takes a space around its slash, or it reads as a fraction.",
+	cookwareCount: "a tool takes a count only, with no unit (e.g. {2}).",
+	cookwareTemperature:
+		"a tool takes a count only, and a temperature has an element of its own.",
 	minusAcrossFamilies:
 		"an amount is only taken away from one of its kind: a volume from a volume, a weight from a weight. Here nothing of its kind is added to take it from. {1 cup - 2 tbsp + 30 g} works (the 2 tbsp come off the cup); {1 cup - 20 g} does not.",
 };
@@ -453,7 +460,11 @@ export const warningTemplates: {
 				? `Number "${p.value}" of "${p.item}" is not read: ${QUANTITY_HINTS.zeroDenominator} It is left out, as if no number had been written.`
 				: p.reason === "relativeNotSupported"
 					? `Quantity "${p.value}" of "${p.item}" is not read: ${QUANTITY_HINTS.relativeNotSupported} The parent is read with no quantity.`
-					: `Quantity "${p.value}" of "${p.item}" is not read: ${QUANTITY_HINTS[p.reason] ?? p.reason}${p.suggestion ? ` Did you mean {${p.suggestion}}?` : ""} It is not counted in the shopping list or the nutrition.`,
+					: p.reason === "cookwareCount" || p.reason === "cookwareTemperature"
+						? `Quantity "${p.value}" of "${p.item}" is not read: ${QUANTITY_HINTS[p.reason]}${p.suggestion ? ` Write ${p.suggestion} for the temperature.` : ""} The tool is read with no count.`
+						: p.reason === "notAQuantity" || p.reason === "gluedRatio"
+							? `Quantity "${p.value}" of "${p.item}" is not read: ${QUANTITY_HINTS[p.reason]}${p.suggestion ? ` Did you mean {${p.suggestion}}?` : ""} It is not scaled, nor counted in the nutrition.`
+							: `Quantity "${p.value}" of "${p.item}" is not read: ${QUANTITY_HINTS[p.reason] ?? p.reason}${p.suggestion ? ` Did you mean {${p.suggestion}}?` : ""} It is not counted in the shopping list or the nutrition.`,
 	[WarningCode.OZ_AFTER_VOLUME]: (p) =>
 		`"${p.value}" of "${p.item}" is a weight: oz weighs, ${p.suggestion} measures a volume. Write ${p.suggestion} if a volume is meant.`,
 	[WarningCode.SPACED_COMPOSITE]: (p) =>

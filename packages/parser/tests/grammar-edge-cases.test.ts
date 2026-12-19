@@ -559,20 +559,76 @@ describe("unit abbreviations with dots (issue #24)", () => {
 	});
 });
 
-describe("malformed quantity braces are errors, not silent drops (issue #24)", () => {
-	const cases: [string, string, number][] = [
-		["@sel{1 g/l}", "ingredient 'sel'", 4],
+// Unreadable braces once failed the whole file (issue #24 made them an error
+// rather than a silent drop). Since 1.8.0, closed braces are kept as written
+// and the compiler warns (INVALID_QUANTITY, #385); unclosed ones still fail.
+describe("unreadable quantity braces are kept, not dropped (#24, #385)", () => {
+	const element = (src: string): any => {
+		const ast = getAST(`## T\n\n${src}\n`);
+		const section = ast.children[0] as { children: { children: any[] }[] };
+		return section.children[0].children.find((c: any) => c.type !== "Text");
+	};
+
+	it.each([
+		["@sel{1 g/l}", "1 g/l"],
+		["@sucre{1. kg}", "1. kg"],
+		["&dough{1 /}", "1 /"],
+	])("keeps %s as a text quantity", (src, text) => {
+		const node = element(src);
+		expect(node.quantity).toMatchObject({
+			type: ASTNodeType.TextQuantity,
+			value: text,
+		});
+		const start = src.indexOf("{");
+		expect(node.quantity.loc.end - node.quantity.loc.start).toBe(
+			src.length - start,
+		);
+	});
+
+	it.each([
+		["#casserole{grande}", "grande"],
+		["#casserole{2 l}", "2 l"],
+	])("reads %s with no count, its text kept aside", (src, text) => {
+		const node = element(src);
+		expect(node.quantity).toMatchObject({ type: ASTNodeType.Quantity });
+		expect(node.quantity.value).toBeUndefined();
+		expect(node.unreadQuantity).toMatchObject({ value: text });
+	});
+
+	it("reads a composite parent with no quantity, its text kept aside", () => {
+		const node = element("@farine{200g}<@pâte{x/y}");
+		expect(node.composite).toMatchObject({
+			parent: "pâte",
+			quantity: null,
+			unreadQuantity: { type: ASTNodeType.TextQuantity, value: "x/y" },
+		});
+	});
+
+	it("reads the preparation and the parent after unreadable braces", () => {
+		const node = element("@levure{1 sachet de 7,5 g}(fraîche)<@kit{2}");
+		expect(node).toMatchObject({
+			name: "levure",
+			quantity: { value: "1 sachet de 7,5 g" },
+			preparation: "fraîche",
+			composite: { parent: "kit" },
+		});
+		expect(element("#pot{large}(lourd)")).toMatchObject({
+			name: "pot",
+			preparation: "lourd",
+		});
+	});
+
+	it("drops = on a text quantity, which is never scaled anyway", () => {
+		expect(element("@=sel{1 g/l}").modifiers).toEqual([]);
+	});
+
+	const unclosed: [string, string, number][] = [
 		["@sucre{2 càs", "missing '}'", 6],
-		["@sucre{1. kg}", "ingredient 'sucre'", 6],
-		["#casserole{grande}", "cookware 'casserole'", 10],
-		["#casserole{2 l}", "cookware 'casserole'", 10],
-		["@farine{200g}<@pâte{x/y}", "composite parent 'pâte'", 19],
-		["&dough{1 /}", "reference 'dough'", 6],
+		["#pot{2", "missing '}'", 4],
 		["~repos{10 min", "missing '}'", 6],
 	];
-
-	for (const [src, fragment, col] of cases) {
-		it(`rejects ${src}`, () => {
+	for (const [src, fragment, col] of unclosed) {
+		it(`still rejects unclosed ${src}`, () => {
 			const text = `## T\n\n${src}\n`;
 			try {
 				getAST(text);
@@ -713,9 +769,12 @@ describe("decimal comma", () => {
 		expect(names).toEqual(["farine", "sucre", "sel", "oeufs"]);
 	});
 
-	it("still rejects a comma that is not between two digits", () => {
-		expect(() => getAST("## T\n\n@farine{1, 5 kg}.\n")).toThrow(GramParseError);
-		expect(() => getAST("## T\n\n@farine{1,kg}.\n")).toThrow(GramParseError);
+	it("keeps as text a comma that is not between two digits", () => {
+		for (const src of ["@farine{1, 5 kg}.", "@farine{1,kg}."]) {
+			const ast = getAST(`## T\n\n${src}\n`) as any;
+			const ing = ast.children[0].children[0].children[0];
+			expect(ing.quantity.type).toBe(ASTNodeType.TextQuantity);
+		}
 	});
 });
 
@@ -850,12 +909,16 @@ describe("sums of quantities (since 1.5.0)", () => {
 	});
 
 	it.each([
-		["@sel{100 g + 10% &farine}", "ingredient 'sel'"],
-		["@sel{100 g +}", "ingredient 'sel'"],
-		["@sel{+ 100 g}", "ingredient 'sel'"],
-		["@sel{1 cup ++ 1 tbsp}", "ingredient 'sel'"],
-	])("still rejects %s", (src, fragment) => {
-		expect(() => getAST(`## T\n\n${src}\n`)).toThrow(fragment);
+		["@sel{100 g + 10% &farine}"],
+		["@sel{100 g +}"],
+		["@sel{+ 100 g}"],
+		["@sel{1 cup ++ 1 tbsp}"],
+	])("keeps %s as a text quantity", (src) => {
+		const [ing] = elements(src);
+		expect(ing.quantity).toMatchObject({
+			type: ASTNodeType.TextQuantity,
+			value: src.slice(src.indexOf("{") + 1, -1),
+		});
 	});
 });
 

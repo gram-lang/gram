@@ -88,7 +88,7 @@ Un `Timer` (minuteur) ou une `Temperature` a été écrit sans unité explicite 
 
 ### `INVALID_QUANTITY`
 
-Émis lorsqu'une [somme de quantités](/fr/docs/reference/syntax/ingredients/#sommes-de-quantités) ou une expression numérique ne peut pas être évaluée. La recette compile et s'affiche telle qu'écrite, mais la valeur est exclue de la liste de courses et de la nutrition. `data.reason` en précise la cause :
+Émis lorsque des accolades ne contiennent aucune quantité lisible, ou lorsqu'une [somme de quantités](/fr/docs/reference/syntax/ingredients/#sommes-de-quantités) ou une expression numérique ne peut pas être évaluée. La recette compile et s'affiche telle qu'écrite, mais la valeur est exclue de la liste de courses et de la nutrition. `data.reason` en précise la cause :
 
 | `reason` | Exemple | Correction |
 | :--- | :--- | :--- |
@@ -102,6 +102,10 @@ Un `Timer` (minuteur) ou une `Temperature` a été écrit sans unité explicite 
 | `zeroDenominator` | `{1/0 tasse}`, `{1/0% &pâte}`, `#poêle{1/0}`, `^{1/0 °C}` | Une division par zéro est ignorée ; écrivez une fraction valide (`1/2`). Le nombre reste tel qu'écrit dans le JSON compilé (`invalidNumber`, `invalidParts` sur une somme, et la part ou la proportion entière dans `invalidQuantity`). |
 | `zeroRatioDenominator` | `{2 g / 0 g @&farine}`, `~{15 min / 0 g @&rôti}` | Une proportion rapportée à rien est ignorée ; indiquez la quantité de référence (`/ 100 g`). |
 | `relativeNotSupported` | `@œufs{3}<@boîte{50% @&farine}`, `@œufs{1}<@boîte{1 / 100 g @&farine}` | Pourcentages et proportions ne sont pas encore pris en charge sur un parent composite ; indiquez sa quantité (`@œufs{3}<@boîte{1}`). |
+| `notAQuantity` | `@levure{1 sachet de 7,5 g}`, `&pâte{1/2 à 2/3}`, `<@œufs{6 (gros)}` | Écrivez un nombre et/ou une unité (`{7,5 g}`). Un ingrédient ou une référence garde le texte tel qu'écrit (jamais ajusté) ; un parent composite est lu sans quantité. |
+| `gluedRatio` | `@œufs{1/100g @&farine}` | Une proportion prend un espace autour de sa barre (`{1 / 100g @&farine}`, fourni dans `data.suggestion`). Gardée comme pour `notAQuantity`. |
+| `cookwareCount` | `#cocotte{grande}`, `#poêle{20 cm}` | Un ustensile ne prend qu'un nombre (`#cocotte{2}`) ; une taille va entre parenthèses (`#poêle(20 cm)`). L'ustensile est lu sans nombre. |
+| `cookwareTemperature` | `#four{180°C}` | Une température a son propre élément (`^four{180°C}`, fourni dans `data.suggestion`). L'ustensile est lu sans nombre. |
 
 La soustraction est vérifiée par famille d'unités : `{1 tasse - 2 càs + 30 g}` est valide (2 càs retirées de 1 tasse), tandis que `{1 tasse - 20 g}` n'a aucune masse dont soustraire les 20 g.
 

@@ -49,7 +49,31 @@ export type InvalidQuantityReason =
 	 * composite parent. Refused until composites are reworked (1.6): the
 	 * parent reads with no quantity. Since 1.5.0.
 	 */
-	| "relativeNotSupported";
+	| "relativeNotSupported"
+	/**
+	 * `@yeast{1 sachet de 7,5 g}`: braces Gram cannot read as a quantity, on
+	 * an ingredient, a reference or a composite parent. The text is kept on
+	 * an ingredient or a reference, never scaled; a parent reads with no
+	 * quantity. A parse error before 1.8.0 (#385). Since 1.8.0.
+	 */
+	| "notAQuantity"
+	/**
+	 * `@eggs{1/100g @&flour}`: a ratio with its slash glued to both numbers,
+	 * which reads as a fraction. `suggestion` is the ratio spaced out. Kept
+	 * as `notAQuantity` is. Since 1.8.0.
+	 */
+	| "gluedRatio"
+	/**
+	 * `#pot{large}`: a tool's braces hold a count only, with no unit. The
+	 * tool reads with no count. Since 1.8.0.
+	 */
+	| "cookwareCount"
+	/**
+	 * `#oven{180°C}`: a temperature in a tool's braces. `suggestion` is the
+	 * temperature element (`^oven{180°C}`). The tool reads with no count.
+	 * Since 1.8.0.
+	 */
+	| "cookwareTemperature";
 
 export interface SumProblem {
 	reason: InvalidQuantityReason;

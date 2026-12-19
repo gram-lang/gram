@@ -58,12 +58,12 @@ describe("checkParse on formatGram inputs", () => {
 	});
 
 	it("only notes an input that stays unparsable after formatting", () => {
-		const outcome = checkParse(snippet("Add @flour{ 200 g}.\n", "formatGram"));
+		const outcome = checkParse(snippet("Add @flour{200 g.\n", "formatGram"));
 		expect(outcome.findings.map((f) => f.severity)).toEqual(["info"]);
 	});
 
 	it("still flags the same input fed to getAST", () => {
-		const outcome = checkParse(snippet("Add @flour{ 200 g}.\n", "getAST"));
+		const outcome = checkParse(snippet("Add @flour{200 g.\n", "getAST"));
 		expect(outcome.findings.map((f) => f.severity)).toEqual(["flag"]);
 	});
 });

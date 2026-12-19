@@ -73,7 +73,7 @@ A multi-word `@ingredient`/`#cookware` name always needs `{}` (or `{count}` for 
 ❌  #bowl{large}    →   ✅  #bowl(large)
 ❌  #oven{180°C}    →   ✅  ^oven{180°C}
 ```
-`#cookware` braces accept integer counts only. Dimensions, materials, and descriptions always go in parentheses (see [Cookware](/docs/reference/syntax/cookware)). A temperature uses its own [temperature syntax](/docs/reference/syntax/temperatures), `^` followed by the appliance's name (the parse error on `#oven{180°C}` points this out).
+`#cookware` braces accept integer counts only. Dimensions, materials, and descriptions always go in parentheses (see [Cookware](/docs/reference/syntax/cookware)). A temperature uses its own [temperature syntax](/docs/reference/syntax/temperatures), `^` followed by the appliance's name (the warning on `#oven{180°C}` points this out).
 
 ### Free text where a number is required
 

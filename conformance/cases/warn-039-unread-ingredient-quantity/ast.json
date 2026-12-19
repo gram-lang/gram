@@ -1,0 +1,65 @@
+{
+  "type": "Recipe",
+  "meta": {},
+  "imports": [],
+  "children": [
+    {
+      "type": "Section",
+      "title": "Prep",
+      "retroPlanning": null,
+      "intermediateDecl": null,
+      "children": [
+        {
+          "type": "Step",
+          "action": null,
+          "children": [
+            {
+              "type": "Text",
+              "value": "Add ",
+              "loc": {
+                "start": 9,
+                "end": 13
+              }
+            },
+            {
+              "type": "Ingredient",
+              "name": "sel",
+              "modifiers": [],
+              "quantity": {
+                "type": "TextQuantity",
+                "value": "1 g/l",
+                "loc": {
+                  "start": 17,
+                  "end": 24
+                }
+              },
+              "alias": null,
+              "preparation": null,
+              "composite": null,
+              "loc": {
+                "start": 13,
+                "end": 24
+              }
+            },
+            {
+              "type": "Text",
+              "value": "to the water.",
+              "loc": {
+                "start": 25,
+                "end": 38
+              }
+            }
+          ],
+          "loc": {
+            "start": 9,
+            "end": 39
+          }
+        }
+      ],
+      "loc": {
+        "start": 0,
+        "end": 39
+      }
+    }
+  ]
+}

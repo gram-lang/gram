@@ -1,0 +1,464 @@
+{
+  "title": "Brioche",
+  "slug": "brioche",
+  "meta": {
+    "title": "Brioche"
+  },
+  "registry": {
+    "ingredients": {
+      "pate": {
+        "id": "pate",
+        "name": "pâte",
+        "is_intermediate": true
+      },
+      "levure": {
+        "id": "levure",
+        "name": "levure"
+      },
+      "lait": {
+        "id": "lait",
+        "name": "lait",
+        "default_unit": "cl"
+      },
+      "jaunes": {
+        "id": "jaunes",
+        "name": "jaunes",
+        "is_composite": true,
+        "parent": "oeufs"
+      },
+      "oeufs": {
+        "id": "oeufs",
+        "name": "œufs",
+        "is_composite": true
+      }
+    },
+    "cookware": {}
+  },
+  "shopping_list": [
+    {
+      "id": "levure",
+      "name": "levure",
+      "_usageIds": [
+        "1"
+      ],
+      "usageIds": [
+        "1"
+      ],
+      "fixed": true,
+      "variable_entries": [
+        "1 sachet de 7,5 g"
+      ]
+    },
+    {
+      "id": "lait",
+      "name": "lait",
+      "_usageIds": [
+        "2"
+      ],
+      "usageIds": [
+        "2"
+      ],
+      "qty": 10,
+      "unit": "cl"
+    },
+    {
+      "type": "composite",
+      "id": "oeufs",
+      "name": "œufs",
+      "qty": 1,
+      "usage": [
+        {
+          "id": "jaunes",
+          "qty": 2
+        }
+      ]
+    }
+  ],
+  "cookware": [],
+  "sections": [
+    {
+      "title": "Pâte",
+      "ingredients": [
+        {
+          "id": "levure",
+          "_usageId": "1",
+          "usageId": "1",
+          "qty": "1 sachet de 7,5 g",
+          "fixed": true,
+          "preparation": "fraîche"
+        },
+        {
+          "id": "lait",
+          "_usageId": "2",
+          "usageId": "2",
+          "qty": 10,
+          "unit": "cl"
+        },
+        {
+          "id": "jaunes",
+          "_usageId": "3",
+          "usageId": "3",
+          "qty": 2,
+          "composite": {
+            "parent": "œufs",
+            "preparation": "battus"
+          }
+        }
+      ],
+      "cookware": [],
+      "steps": [
+        {
+          "type": "step",
+          "content": [
+            "Délayer la ",
+            {
+              "id": "levure",
+              "_usageId": "1",
+              "usageId": "1",
+              "qty": "1 sachet de 7,5 g",
+              "fixed": true,
+              "preparation": "fraîche"
+            },
+            "dans le ",
+            {
+              "id": "lait",
+              "_usageId": "2",
+              "usageId": "2",
+              "qty": 10,
+              "unit": "cl"
+            },
+            "."
+          ],
+          "timings": {
+            "start": 0,
+            "end": 2,
+            "activeDuration": 2
+          }
+        },
+        {
+          "type": "step",
+          "content": [
+            "Ajouter les ",
+            {
+              "id": "jaunes",
+              "_usageId": "3",
+              "usageId": "3",
+              "qty": 2,
+              "composite": {
+                "parent": "œufs",
+                "preparation": "battus"
+              }
+            },
+            "."
+          ],
+          "timings": {
+            "start": 2,
+            "end": 4,
+            "activeDuration": 2
+          }
+        }
+      ],
+      "intermediate_preparation": "pâte"
+    },
+    {
+      "title": "Cuisson",
+      "ingredients": [
+        {
+          "type": "reference",
+          "id": "pate",
+          "name": "pâte",
+          "_usageId": "4",
+          "usageId": "4",
+          "qty": "1/2 à 2/3"
+        }
+      ],
+      "cookware": [],
+      "steps": [
+        {
+          "type": "step",
+          "content": [
+            "Façonner ",
+            {
+              "type": "reference",
+              "id": "pate",
+              "name": "pâte",
+              "_usageId": "4",
+              "usageId": "4",
+              "qty": "1/2 à 2/3"
+            },
+            "et cuire."
+          ],
+          "timings": {
+            "start": 4,
+            "end": 6,
+            "activeDuration": 2
+          }
+        }
+      ]
+    }
+  ],
+  "warnings": [
+    {
+      "code": "INVALID_QUANTITY",
+      "message": "Quantity \"1 sachet de 7,5 g\" of \"levure\" is not read: Gram reads a number and/or a unit in braces (e.g. {200 g} or {1/2 c.à.s}). It is not scaled, nor counted in the nutrition.",
+      "item": "levure",
+      "loc": {
+        "start": 59,
+        "end": 78
+      },
+      "data": {
+        "reason": "notAQuantity"
+      }
+    },
+    {
+      "code": "INVALID_QUANTITY",
+      "message": "Quantity \"6 (gros)\" of \"œufs\" is not read: Gram reads a number and/or a unit in braces (e.g. {200 g} or {1/2 c.à.s}). It is not scaled, nor counted in the nutrition.",
+      "item": "œufs",
+      "loc": {
+        "start": 139,
+        "end": 149
+      },
+      "data": {
+        "reason": "notAQuantity"
+      }
+    },
+    {
+      "code": "INVALID_QUANTITY",
+      "message": "Quantity \"1/2 à 2/3\" of \"pâte\" is not read: Gram reads a number and/or a unit in braces (e.g. {200 g} or {1/2 c.à.s}). It is not scaled, nor counted in the nutrition.",
+      "item": "pâte",
+      "loc": {
+        "start": 186,
+        "end": 197
+      },
+      "data": {
+        "reason": "notAQuantity"
+      }
+    }
+  ],
+  "metrics": {
+    "totalTime": 13,
+    "totalBreakdown": [
+      {
+        "label": "section_active:Pâte",
+        "duration": 4
+      },
+      {
+        "label": "section_active:Cuisson",
+        "duration": 2
+      }
+    ],
+    "idleTime": 0,
+    "activeTime": 6,
+    "activeBreakdown": [
+      {
+        "label": "section_active:Pâte",
+        "duration": 4
+      },
+      {
+        "label": "section_active:Cuisson",
+        "duration": 2
+      }
+    ],
+    "preparationTime": 7,
+    "prepBreakdown": [
+      {
+        "label": "ingredients_overhead",
+        "duration": 5
+      },
+      {
+        "label": "prep_levure",
+        "duration": 2
+      }
+    ]
+  },
+  "miseEnPlace": [
+    {
+      "section": 0,
+      "duration": 6,
+      "items": [
+        {
+          "kind": "gather",
+          "target": "ingredient",
+          "count": 4,
+          "duration": 4
+        },
+        {
+          "kind": "prepare",
+          "ref": {
+            "type": "ingredient",
+            "id": "levure"
+          },
+          "duration": 2
+        }
+      ]
+    },
+    {
+      "section": 1,
+      "duration": 1,
+      "items": [
+        {
+          "kind": "gather",
+          "target": "ingredient",
+          "count": 1,
+          "duration": 1,
+          "intermediates": 1
+        }
+      ]
+    }
+  ],
+  "tasks": {
+    "tasks": [
+      {
+        "id": "s0.prep",
+        "kind": "prep",
+        "section": 0,
+        "duration": {
+          "nominal": 6
+        },
+        "items": [
+          {
+            "kind": "gather",
+            "target": "ingredient",
+            "count": 4,
+            "duration": 4
+          },
+          {
+            "kind": "prepare",
+            "ref": {
+              "type": "ingredient",
+              "id": "levure"
+            },
+            "duration": 2
+          }
+        ],
+        "after": []
+      },
+      {
+        "id": "s0.0",
+        "kind": "step",
+        "section": 0,
+        "step": 0,
+        "duration": {
+          "nominal": 2
+        },
+        "after": []
+      },
+      {
+        "id": "s0.1",
+        "kind": "step",
+        "section": 0,
+        "step": 1,
+        "duration": {
+          "nominal": 2
+        },
+        "after": [
+          "s0.0"
+        ]
+      },
+      {
+        "id": "s1.prep.pate",
+        "kind": "prep",
+        "section": 1,
+        "intermediate": "pate",
+        "duration": {
+          "nominal": 1
+        },
+        "items": [
+          {
+            "kind": "gather",
+            "target": "ingredient",
+            "count": 1,
+            "duration": 1,
+            "intermediates": 1
+          }
+        ],
+        "after": [
+          "s0.1"
+        ]
+      },
+      {
+        "id": "s1.0",
+        "kind": "step",
+        "section": 1,
+        "step": 0,
+        "duration": {
+          "nominal": 2
+        },
+        "consumes": [
+          "pate"
+        ],
+        "after": [
+          "s0.1"
+        ]
+      }
+    ],
+    "sections": [
+      {
+        "day": 0,
+        "intermediate": "pate"
+      },
+      {
+        "day": 0
+      }
+    ]
+  },
+  "schedule": {
+    "miseEnPlace": "perSection",
+    "rests": "shortest",
+    "totalTime": 13,
+    "activeTime": 6,
+    "preparationTime": 7,
+    "idleTime": 0,
+    "blocks": [
+      {
+        "kind": "prep",
+        "task": "s0.prep",
+        "section": 0,
+        "start": 0,
+        "end": 6
+      },
+      {
+        "kind": "step",
+        "task": "s0.0",
+        "section": 0,
+        "step": 0,
+        "start": 6,
+        "end": 8
+      },
+      {
+        "kind": "step",
+        "task": "s0.1",
+        "section": 0,
+        "step": 1,
+        "start": 8,
+        "end": 10
+      },
+      {
+        "kind": "prep",
+        "task": "s1.prep.pate",
+        "section": 1,
+        "start": 10,
+        "end": 11
+      },
+      {
+        "kind": "step",
+        "task": "s1.0",
+        "section": 1,
+        "step": 0,
+        "start": 11,
+        "end": 13
+      }
+    ],
+    "days": [
+      {
+        "day": 0,
+        "start": 0,
+        "end": 13,
+        "sections": [
+          0,
+          1
+        ]
+      }
+    ]
+  }
+}

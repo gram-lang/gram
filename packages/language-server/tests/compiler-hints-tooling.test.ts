@@ -113,3 +113,39 @@ describe("INVALID_UNIT Quick Fix (Cooklang's '%')", () => {
 		);
 	});
 });
+
+// Since 1.8.0 (#385) unreadable braces compile with INVALID_QUANTITY on
+// the braces themselves; two reasons carry a fix.
+describe("INVALID_QUANTITY Quick Fix on unreadable braces", () => {
+	it("spaces out a glued ratio, inside its own braces only", () => {
+		const { title, text } = fix(
+			recipe("Mix @flour{500 g}, @eggs{1/100g @&flour} and @salt{2 g}."),
+			"INVALID_QUANTITY",
+		);
+		expect(title).toBe("Replace with {1 / 100g @&flour}");
+		expect(text).toBe(
+			recipe("Mix @flour{500 g}, @eggs{1 / 100g @&flour} and @salt{2 g}."),
+		);
+		expect(diagsOf(text, "INVALID_QUANTITY")).toEqual([]);
+	});
+
+	it("turns a tool holding a temperature into the temperature", () => {
+		const { title, text } = fix(
+			recipe("Preheat the #dutch oven{220 °C} for @bread{1}."),
+			"INVALID_QUANTITY",
+		);
+		expect(title).toBe("Write ^dutch oven{220 °C}");
+		expect(text).toBe(recipe("Preheat the ^dutch oven{220 °C} for @bread{1}."));
+		expect(diagsOf(text, "INVALID_QUANTITY")).toEqual([]);
+	});
+
+	it("offers no fix for braces with nothing to suggest", () => {
+		const state = parseDocument(recipe("Add @yeast{1 packet (7 g)}."));
+		const diags = provideDiagnostics(state, URI).filter(
+			(d) => d.code === "INVALID_QUANTITY",
+		);
+		expect(diags).toHaveLength(1);
+		const actions = provideCodeActions(state, diags[0]!.range, diags, URI, {});
+		expect(actions.some((a: CodeAction) => a.isPreferred)).toBe(false);
+	});
+});
