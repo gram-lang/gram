@@ -49,6 +49,7 @@ export function compile(
 	const registry = new RecipeRegistry();
 	warnDeprecatedFrontmatterKeys(ast.meta, registry);
 	warnInvalidFrontmatterValues(ast.meta, registry);
+	warnUnreadFrontmatter(ast.unreadFrontmatter, registry);
 
 	const resultPayload = processSections(
 		ast.children,
@@ -144,6 +145,20 @@ function warnInvalidFrontmatterValues(
 ): void {
 	for (const payload of invalidFrontmatterValuesIn(meta)) {
 		pushWarning(registry, WarningCode.INVALID_FRONTMATTER_VALUE, payload);
+	}
+}
+
+/**
+ * A part of the frontmatter the parser left out of `meta` (#383, #400,
+ * #453), on the lines that hold it. The frontmatter of an imported module
+ * is checked by `@gram-lang/modules`, on the `@use` line.
+ */
+function warnUnreadFrontmatter(
+	unread: RecipeAST["unreadFrontmatter"],
+	registry: RecipeRegistry,
+): void {
+	for (const { kind, loc } of unread ?? []) {
+		pushWarning(registry, WarningCode.UNREAD_FRONTMATTER_LINE, { kind, loc });
 	}
 }
 

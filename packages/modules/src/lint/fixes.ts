@@ -239,6 +239,25 @@ function deprecatedKeyFix(ctx: FixContext, w: Warning): LintFix | null {
 }
 
 /**
+ * Removes the `# …` lines of this file's own frontmatter that
+ * UNREAD_FRONTMATTER_LINE reports, line breaks included. Not preferred, and
+ * only for `#` lines: an indented line or a dotted key holds data that
+ * removing would lose.
+ */
+function unreadCommentFix(ctx: FixContext, w: Warning): LintFix | null {
+	const data = w.data as { kind?: string; specifier?: string } | undefined;
+	if (!w.loc || data?.kind !== "comment" || data.specifier !== undefined)
+		return null;
+	const start = lineStart(ctx.text, w.loc.start);
+	const end = nextLineStart(ctx.text, w.loc.end);
+	const several = ctx.text.slice(w.loc.start, w.loc.end).includes("\n");
+	return {
+		title: several ? "Remove these lines" : "Remove this line",
+		edits: [patch(ctx.uri, start, end, "")],
+	};
+}
+
+/**
  * The name a `MODULE_EXPORT_NOT_FOUND` asks for. Its `loc` is the whole
  * `@use` line, which names several bindings in a destructured import
  * (`as { &a, &b }`): `composeRecipe` raises one warning per missing binding,
@@ -367,6 +386,7 @@ export function warningFixes(
 		if (fix) fixes.push(fix);
 	};
 	if (w.code === "DEPRECATED_FRONTMATTER_KEY") add(deprecatedKeyFix(ctx, w));
+	if (w.code === "UNREAD_FRONTMATTER_LINE") add(unreadCommentFix(ctx, w));
 	if (w.code === "MODULE_EXPORT_NOT_FOUND")
 		add(reExportFix(ctx, w, rank, count));
 	if (w.loc) {

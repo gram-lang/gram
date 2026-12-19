@@ -1,0 +1,124 @@
+{
+  "type": "Recipe",
+  "meta": {
+    "title": "Unread frontmatter in module",
+    "portions": "4"
+  },
+  "imports": [
+    {
+      "type": "ImportDecl",
+      "specifier": "./bases/pate.gram",
+      "bindings": [
+        {
+          "exported": "default",
+          "local": "pate",
+          "loc": {
+            "start": 85,
+            "end": 90
+          }
+        }
+      ],
+      "retroPlanning": null,
+      "loc": {
+        "start": 57,
+        "end": 91
+      }
+    }
+  ],
+  "children": [
+    {
+      "type": "Section",
+      "title": "Tart",
+      "retroPlanning": null,
+      "intermediateDecl": null,
+      "children": [
+        {
+          "type": "Step",
+          "action": null,
+          "children": [
+            {
+              "type": "Text",
+              "value": "Fill ",
+              "loc": {
+                "start": 101,
+                "end": 106
+              }
+            },
+            {
+              "type": "Reference",
+              "name": "pate",
+              "quantity": {
+                "type": "Quantity",
+                "value": {
+                  "type": "single",
+                  "value": 300,
+                  "text": "300"
+                },
+                "unit": "g",
+                "fixed": false,
+                "loc": {
+                  "start": 112,
+                  "end": 117
+                }
+              },
+              "loc": {
+                "start": 106,
+                "end": 118
+              }
+            },
+            {
+              "type": "Text",
+              "value": "with ",
+              "loc": {
+                "start": 119,
+                "end": 124
+              }
+            },
+            {
+              "type": "Ingredient",
+              "name": "apple",
+              "modifiers": [],
+              "quantity": {
+                "type": "Quantity",
+                "value": {
+                  "type": "single",
+                  "value": 4,
+                  "text": "4"
+                },
+                "unit": null,
+                "fixed": false,
+                "loc": {
+                  "start": 131,
+                  "end": 132
+                }
+              },
+              "alias": null,
+              "preparation": null,
+              "composite": null,
+              "loc": {
+                "start": 124,
+                "end": 133
+              }
+            },
+            {
+              "type": "Text",
+              "value": ".",
+              "loc": {
+                "start": 133,
+                "end": 134
+              }
+            }
+          ],
+          "loc": {
+            "start": 101,
+            "end": 135
+          }
+        }
+      ],
+      "loc": {
+        "start": 92,
+        "end": 135
+      }
+    }
+  ]
+}

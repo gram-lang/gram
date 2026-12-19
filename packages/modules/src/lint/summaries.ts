@@ -63,6 +63,8 @@ export const compilerSummaries: Record<WarningCode, string> = {
 		'Frontmatter key "{key}" of module "{specifier}" is deprecated and will be removed in 2.0.0: write "{suggestion}" in that module instead.',
 	[WarningCode.INVALID_FRONTMATTER_VALUE]:
 		'Frontmatter key "{key}" of module "{specifier}" is not read: "{value}" is not {expected}.',
+	[WarningCode.UNREAD_FRONTMATTER_LINE]:
+		'A part of the frontmatter of module "{specifier}" is not read: the frontmatter only holds flat "key: value" lines.',
 	[WarningCode.REFERENCE_TO_INGREDIENT]:
 		'"&{name}" refers to an intermediate, but "{name}" is a raw ingredient: write {suggestion} to mention it again.',
 	[WarningCode.ALIAS_AFTER_BLANK]:

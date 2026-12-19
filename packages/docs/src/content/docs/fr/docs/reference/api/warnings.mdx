@@ -142,6 +142,10 @@ Le frontmatter utilise une clé dépréciée, retirée en 2.0.0 : `servings` (é
 
 Une clé que Gram connaît porte une valeur qu'il ne sait pas lire : `portions: quatre` ou `portions: 6 à 7` (un nombre comme `4`, ou une plage écrite avec `-` comme `6-7`), une entrée de `densities` qui n'a pas la forme `nom:densité`, ou une clé de texte écrite en liste (`title: [A, B]`). Gram ne devine pas : la valeur reste telle qu'écrite dans `meta`. L'avertissement n'a pas de `loc` mais porte `data: { key }`, et le serveur de langage l'affiche sur la clé. Levé par un module importé, `data.specifier` le nomme et le diagnostic reste sur sa ligne `@use`. **Correction** : écrivez la valeur que demande le message.
 
+### `UNREAD_FRONTMATTER_LINE`
+
+Une partie du frontmatter n'entre pas dans `meta`, et les autres clés du bloc restent lues. Le frontmatter est fait de lignes `clé: valeur` à plat : Gram laisse de côté une clé à point (`publication.canonical: /x/`), une ligne indentée (une sous-clé, un élément de liste écrit en bloc), une ligne `# …` et toute autre ligne sans `clé:`. Une valeur qui contient un dictionnaire ou une liste imbriquée (`index: [{ saveur: sucré }]`) est gardée telle qu'écrite, comme un seul texte, au lieu d'être coupée à chaque virgule. L'avertissement porte sur les lignes laissées de côté (`loc`), avec `data: { kind }` : `dotted-key`, `indented`, `comment`, `not-key-value` ou `nested-value`. Des lignes consécutives de même nature ne donnent qu'un avertissement. Sur une ligne `# …`, le serveur de langage propose de la retirer (sans la mettre en avant) ; jamais pour les autres natures, qui portent des données. Levé par un module importé, `data.specifier` le nomme et le diagnostic reste sur sa ligne `@use`, une fois par nature. Il remplace le code de lint `UNREAD_FRONTMATTER`, qui signalait le bloc entier une fois devenu le texte d'une étape. **Correction** : écrivez une `clé: valeur` par ligne, les listes en ligne (`tags: [dessert, noël]`), et un commentaire avec `//` avant le frontmatter.
+
 ### `SCOPE_CONFLICT`
 Deux sections déclarent un même nom de variable (`->&nom`). Les noms de variables doivent être uniques à l'échelle de toute la recette, pas juste de la section. **Correction** : renommez l'une des deux variables.
 
@@ -297,10 +301,6 @@ Une ligne censée ouvrir un nouveau bloc est lue comme la suite de l'étape du d
 ### `SUSPECT_INGREDIENT_NAME`
 
 Le nom d'un ingrédient écrit avec accolades ressemble à une phrase : il contient `, `, `; `, `. ` (après un mot d'au moins quatre lettres, pour épargner `St. John's wort`), `、` ou `。`, ou dépasse 6 mots ou 40 caractères. Ce n'est qu'une indication : `@chocolat noir 70 %, en pistoles{200 g}` est un nom valide, mais `en pistoles` a sans doute sa place dans la préparation. Quand une ponctuation coupe le nom, le serveur de langage propose, sans jamais le mettre en avant, d'en passer la fin entre parenthèses : `@chocolat noir 70 %{200 g}(en pistoles)`. **Correction** : gardez un nom court, et le reste dans la préparation.
-
-### `UNREAD_FRONTMATTER`
-
-Le fichier ouvre un bloc `---` avec des clés, mais la recette n'a aucune métadonnée : une ligne que le frontmatter n'accepte pas, un commentaire `# …` ou une ligne indentée (`  - flour: 0.55`), a fait de tout le bloc le texte d'une étape, titre compris. Le diagnostic s'affiche sur cette ligne ; `MISSING_TITLE` n'est alors pas signalé si le bloc écrit un `title:`. Sur une ligne `# …`, le serveur de langage propose de la retirer (sans la mettre en avant) ; jamais sur une ligne indentée, qui porte des données. **Correction** : retirez le commentaire, et écrivez les listes en ligne (`densities: [flour:0.55, milk:1.03]`).
 
 ## Configurer le lint
 

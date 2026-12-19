@@ -72,6 +72,9 @@ describe("allDiagnosticInfo", () => {
 			// "{expected}" is a kind of value, told in words by the template.
 			INVALID_FRONTMATTER_VALUE:
 				'Frontmatter key "{key}" of module "{specifier}" is not read: "{value}" is not ',
+			// "{kind}" is a kind of line, told in words by the template.
+			UNREAD_FRONTMATTER_LINE:
+				'A part of the frontmatter of module "{specifier}" is not read: ',
 		};
 		for (const { code, template } of allWarningInfo) {
 			const summary = diagnosticInfoOf(code).summary;

@@ -40,6 +40,7 @@ export const warningAnchors2: Record<WarningCode, readonly WarningAnchor2[]> = {
 	// sometimes (a timer, a temperature, a section anchor, an intermediate
 	// of an imported module, a name in both registries).
 	[WarningCode.INVALID_QUANTITY]: LOC,
+	[WarningCode.UNREAD_FRONTMATTER_LINE]: LOC,
 	[WarningCode.INVALID_UNIT]: LOC,
 	[WarningCode.INVALID_MODIFIER_COMBINATION]: LOC,
 	[WarningCode.CIRCULAR_REFERENCE]: LOC,

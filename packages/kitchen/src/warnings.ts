@@ -1,4 +1,4 @@
-import type { Location } from "@gram-lang/parser";
+import type { Location, UnreadFrontmatterKind } from "@gram-lang/parser";
 import { type InvalidQuantityReason, twoQuantitiesSum } from "./compound";
 import type { InvalidDurationReason } from "./durations";
 import type { FrontmatterValueKind } from "./frontmatter";
@@ -39,6 +39,8 @@ export enum WarningCode {
 	DEPRECATED_FRONTMATTER_KEY = "DEPRECATED_FRONTMATTER_KEY",
 	/** `portions: quatre`: a known frontmatter key with a value Gram cannot read (see `isReadableFrontmatterValue`). Since 1.8.0. */
 	INVALID_FRONTMATTER_VALUE = "INVALID_FRONTMATTER_VALUE",
+	/** `publication.canonical: x`, an indented line, `# …`, `[{ a: 1 }]`: a part of the frontmatter left out of `meta` (see `UnreadFrontmatterKind`). Since 1.8.0. */
+	UNREAD_FRONTMATTER_LINE = "UNREAD_FRONTMATTER_LINE",
 	/** `&flour` on a raw ingredient: `@&flour` mentions it again. Since 1.6.0. */
 	REFERENCE_TO_INGREDIENT = "REFERENCE_TO_INGREDIENT",
 	/** `@salt: fine{2 g}`: a blank after `:` closes the name, the alias and quantity become text. Since 1.6.0. */
@@ -181,6 +183,14 @@ export interface WarningPayloads {
 		expected: FrontmatterValueKind;
 		/** As in DEPRECATED_FRONTMATTER_KEY: set for an imported module, `loc` being its `@use` line. */
 		specifier?: string;
+		loc?: Location;
+	};
+	[WarningCode.UNREAD_FRONTMATTER_LINE]: {
+		/** Why it is not read (`RecipeAST.unreadFrontmatter`). */
+		kind: UnreadFrontmatterKind;
+		/** As in DEPRECATED_FRONTMATTER_KEY: set for an imported module, `loc` being its `@use` line. */
+		specifier?: string;
+		/** The lines left out, line breaks excluded; for a module, its `@use` line. */
 		loc?: Location;
 	};
 	[WarningCode.REFERENCE_TO_INGREDIENT]: {
@@ -386,6 +396,19 @@ const EXPECTED_VALUE: Record<FrontmatterValueKind, string> = {
 	densities: "a list of name:density entries, such as [flour:0.55, milk:1.03]",
 };
 
+/** Why UNREAD_FRONTMATTER_LINE leaves a part of the frontmatter out. */
+const UNREAD_FRONTMATTER_HINTS: Record<UnreadFrontmatterKind, string> = {
+	"dotted-key":
+		'a dotted key is not read, the frontmatter is flat (write e.g. "canonical: /x/").',
+	indented:
+		'an indented line is not read, the frontmatter is flat. Write a list inline (e.g. "tags: [a, b]").',
+	comment:
+		'a "#" line is not a "key: value" line. Write a comment with "//" before the frontmatter.',
+	"not-key-value": 'the frontmatter only holds "key: value" lines.',
+	"nested-value":
+		"a mapping or a nested list is kept as written, as one text value: the frontmatter is flat.",
+};
+
 export const warningTemplates: {
 	[K in WarningCode]: (payload: WarningPayloads[K]) => string;
 } = {
@@ -441,6 +464,8 @@ export const warningTemplates: {
 			: `Frontmatter key "${p.key}" of module "${p.specifier}" is deprecated and will be removed in 2.0.0: write "${p.suggestion}" in that module instead.`,
 	[WarningCode.INVALID_FRONTMATTER_VALUE]: (p) =>
 		`Frontmatter key "${p.key}"${p.specifier === undefined ? "" : ` of module "${p.specifier}"`} is not read: "${p.value}" is not ${EXPECTED_VALUE[p.expected]}.`,
+	[WarningCode.UNREAD_FRONTMATTER_LINE]: (p) =>
+		`${p.specifier === undefined ? "This part of the frontmatter" : `A part of the frontmatter of module "${p.specifier}"`} is not read: ${UNREAD_FRONTMATTER_HINTS[p.kind]}`,
 	[WarningCode.REFERENCE_TO_INGREDIENT]: (p) =>
 		`"&${p.name}" refers to an intermediate, but "${p.name}" is a raw ingredient: write ${p.suggestion} to mention it again.`,
 	[WarningCode.ALIAS_AFTER_BLANK]: (p) =>
@@ -546,6 +571,10 @@ const warningData: {
 		p.specifier === undefined
 			? { key: p.key }
 			: { key: p.key, specifier: p.specifier },
+	[WarningCode.UNREAD_FRONTMATTER_LINE]: (p) =>
+		p.specifier === undefined
+			? { kind: p.kind }
+			: { kind: p.kind, specifier: p.specifier },
 	[WarningCode.INVALID_UNIT]: (p) => {
 		if (p.type !== "Ingredient" || !p.reason) return undefined;
 		if (p.reason === "cooklangSeparator")
@@ -603,6 +632,7 @@ export const warningInfo: Record<WarningCode, WarningCodeInfo> = {
 		deprecated: true,
 	},
 	[WarningCode.INVALID_FRONTMATTER_VALUE]: { severity: "warning" },
+	[WarningCode.UNREAD_FRONTMATTER_LINE]: { severity: "warning" },
 	[WarningCode.SCOPE_CONFLICT]: { severity: "error" },
 	[WarningCode.MISSING_INGREDIENT]: { severity: "warning" },
 	[WarningCode.MISSING_MACROS]: { severity: "info" },
