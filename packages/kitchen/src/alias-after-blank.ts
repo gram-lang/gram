@@ -33,9 +33,9 @@ function isBare(node: IngredientAST | CookwareAST): boolean {
 
 /**
  * Whether `suggestion` reads as one ingredient (or cookware) named `name`
- * with the alias `alias`: braces that hold no valid quantity
- * (`{👩‍🍳2 g}`) are a parse error once glued, so the slip is only flagged
- * when its fix is safe to apply.
+ * with the alias `alias`, so the slip is only flagged when its fix is safe
+ * to apply. Braces holding no valid quantity (`{👩‍🍳2 g}`) were a parse
+ * error once glued; since 1.8.0 they are kept as written (#385).
  */
 function gluesCleanly(
 	suggestion: string,

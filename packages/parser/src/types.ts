@@ -316,6 +316,11 @@ export interface IngredientAST extends NodeAST {
 	type: ASTNodeType.Ingredient;
 	name: string;
 	modifiers: Modifier[];
+	/**
+	 * A `TextQuantity` holds braces Gram could not read as a quantity
+	 * (`{1 sachet de 7,5 g}`), as written: kept, never scaled, and the
+	 * compiler warns (INVALID_QUANTITY). Since 1.8.0, a parse error before.
+	 */
 	quantity:
 		| QuantityAST
 		| CompoundQuantityAST
@@ -347,6 +352,12 @@ export interface CompositeAST extends NodeAST {
 		| RatioQuantityAST
 		| null;
 	preparation?: string | null;
+	/**
+	 * Braces Gram could not read as a quantity (`<@box{a few}`), as written:
+	 * the element reads with no quantity and the compiler warns
+	 * (INVALID_QUANTITY). Omitted otherwise. Since 1.8.0.
+	 */
+	unreadQuantity?: TextQuantityAST;
 }
 
 // --- Cookware ---
@@ -359,6 +370,12 @@ export interface CookwareAST extends NodeAST {
 	quantity: QuantityAST;
 	preparation?: string | null;
 	order?: number;
+	/**
+	 * Braces Gram could not read as a quantity (`#pot{large}`), as written:
+	 * the element reads with no count and the compiler warns
+	 * (INVALID_QUANTITY). Omitted otherwise. Since 1.8.0.
+	 */
+	unreadQuantity?: TextQuantityAST;
 }
 
 // --- Others ---

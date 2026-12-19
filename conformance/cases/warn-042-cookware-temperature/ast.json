@@ -1,0 +1,72 @@
+{
+  "type": "Recipe",
+  "meta": {},
+  "imports": [],
+  "children": [
+    {
+      "type": "Section",
+      "title": "Bake",
+      "retroPlanning": null,
+      "intermediateDecl": null,
+      "children": [
+        {
+          "type": "Step",
+          "action": null,
+          "children": [
+            {
+              "type": "Text",
+              "value": "Preheat the ",
+              "loc": {
+                "start": 9,
+                "end": 21
+              }
+            },
+            {
+              "type": "Cookware",
+              "name": "oven",
+              "modifiers": [],
+              "alias": null,
+              "quantity": {
+                "type": "Quantity",
+                "fixed": false,
+                "loc": {
+                  "start": 21,
+                  "end": 33
+                }
+              },
+              "preparation": null,
+              "unreadQuantity": {
+                "type": "TextQuantity",
+                "value": "180°C",
+                "loc": {
+                  "start": 26,
+                  "end": 33
+                }
+              },
+              "loc": {
+                "start": 21,
+                "end": 33
+              }
+            },
+            {
+              "type": "Text",
+              "value": ".",
+              "loc": {
+                "start": 33,
+                "end": 34
+              }
+            }
+          ],
+          "loc": {
+            "start": 9,
+            "end": 35
+          }
+        }
+      ],
+      "loc": {
+        "start": 0,
+        "end": 35
+      }
+    }
+  ]
+}

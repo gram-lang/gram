@@ -81,6 +81,12 @@ describe("a temperature below zero", () => {
 	});
 
 	it("leaves every other quantity unsigned", () => {
-		expect(() => getAST("## T\n\nAdd @salt{-5 g}.\n")).toThrow();
+		// Kept as written (INVALID_QUANTITY in the compiler), never a negative amount.
+		const ast = getAST("## T\n\nAdd @salt{-5 g}.\n") as any;
+		const salt = ast.children[0].children[0].children[1];
+		expect(salt.quantity).toMatchObject({
+			type: "TextQuantity",
+			value: "-5 g",
+		});
 	});
 });

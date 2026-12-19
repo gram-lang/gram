@@ -51,7 +51,7 @@ describe("provideInlayHints follows the chosen schedule", () => {
 
 	it("still shows nothing for a recipe that failed to compile", () => {
 		expect(
-			provideInlayHints(parseDocument("## Broken\n\nAdd @salt{1 g/l}.\n")),
+			provideInlayHints(parseDocument("## Broken\n\nAdd @salt{1 g.\n")),
 		).toEqual([]);
 	});
 });

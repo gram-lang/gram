@@ -648,7 +648,7 @@ To specify a unit of measurement (weight, volume, etc.), add it directly after t
 A unit can be several words (`{2 tablespoons}`) and can contain dots or apostrophes (`{1 c.à.s}`, `{1 c. à s.}`). Common spellings of the same unit are recognized as equivalent: in French, `c.à.s`, `c.a.s`, `càs`, `c. à soupe` and `c. à s` all mean tablespoon, while `c. à café` and `c. à c` mean teaspoon.
 
 :::caution
-A quantity in braces that can't be read (`@salt{1 g/l}`, or a brace that is never closed) stops parsing with an error pointing at the offending brace.
+A quantity in braces that can't be read (`@yeast{1 packet (7 g)}`, `@salt{1 g/l}`) is kept as written, with an [`INVALID_QUANTITY`](/docs/reference/api/warnings/#invalid_quantity) warning on its braces: it is never scaled nor counted in the nutrition, and the rest of the recipe compiles. A brace that is never closed stops parsing with an error pointing at it.
 :::
 
 ## Scaling & fixed quantities
@@ -862,7 +862,7 @@ In `{1 cup + 2 oz}`, `oz` is parsed as weight (ounces), not fluid volume (`OZ_AF
 
 ## Error handling
 
-Some syntax errors stop parsing before compilation: an unreadable quantity in braces (such as `@salt{1/2/3}`) or an unclosed brace. The error points to the exact spot to fix.
+An unclosed brace stops parsing before compilation, with an error pointing to the exact spot to fix.
 
 The compiler checks for semantic errors in your `@ingredient` declarations and emits structured warnings:
 
@@ -871,7 +871,7 @@ The compiler checks for semantic errors in your `@ingredient` declarations and e
 - **Database missing**: An `@ingredient` missing from the supplied database triggers `MISSING_INGREDIENT`.
 - **Missing macros**: An entry without nutritional information triggers `MISSING_MACROS`.
 - **Unknown mass**: A volume or count that cannot be converted into grams triggers `UNKNOWN_MASS`.
-- **Invalid quantity / ambiguous number**: Malformed sums trigger `INVALID_QUANTITY`, and a comma followed by three digits (`{1,000 g}`) triggers `AMBIGUOUS_NUMBER`.
+- **Invalid quantity / ambiguous number**: Braces that can't be read as a quantity (`{1/2/3}`) and malformed sums trigger `INVALID_QUANTITY`, and a comma followed by three digits (`{1,000 g}`) triggers `AMBIGUOUS_NUMBER`.
 
 ## Related resources
 
@@ -2126,7 +2126,7 @@ A multi-word `@ingredient`/`#cookware` name always needs `{}` (or `{count}` for 
 ❌  #bowl{large}    →   ✅  #bowl(large)
 ❌  #oven{180°C}    →   ✅  ^oven{180°C}
 ```
-`#cookware` braces accept integer counts only. Dimensions, materials, and descriptions always go in parentheses (see [Cookware](/docs/reference/syntax/cookware)). A temperature uses its own [temperature syntax](/docs/reference/syntax/temperatures), `^` followed by the appliance's name (the parse error on `#oven{180°C}` points this out).
+`#cookware` braces accept integer counts only. Dimensions, materials, and descriptions always go in parentheses (see [Cookware](/docs/reference/syntax/cookware)). A temperature uses its own [temperature syntax](/docs/reference/syntax/temperatures), `^` followed by the appliance's name (the warning on `#oven{180°C}` points this out).
 
 ### Free text where a number is required
 
@@ -2973,7 +2973,7 @@ Emitted in five situations:
 
 ### `INVALID_QUANTITY`
 
-Emitted when a [sum of quantities](/docs/reference/syntax/ingredients/#sums-of-quantities) or number expression cannot be evaluated. The recipe still compiles and renders the text as written, but the value is excluded from shopping list and nutrition totals. `data.reason` identifies the cause:
+Emitted when braces hold no quantity Gram can read, or when a [sum of quantities](/docs/reference/syntax/ingredients/#sums-of-quantities) or number expression cannot be evaluated. The recipe still compiles and renders the text as written, but the value is excluded from shopping list and nutrition totals. `data.reason` identifies the cause:
 
 | `reason` | Example | Fix |
 | :--- | :--- | :--- |
@@ -2987,6 +2987,10 @@ Emitted when a [sum of quantities](/docs/reference/syntax/ingredients/#sums-of-q
 | `zeroDenominator` | `{1/0 cup}`, `{1/0% &dough}`, `#pan{1/0}`, `^{1/0 °C}` | Division by zero is ignored; write a valid fraction (`1/2`). The number stays in the compiled JSON as written (`invalidNumber`, `invalidParts` on a sum, and the whole share or ratio in `invalidQuantity`). |
 | `zeroRatioDenominator` | `{2 g / 0 g @&flour}`, `~{15 min / 0 g @&roast}` | A ratio per nothing is ignored; write the amount it is per (`/ 100 g`). |
 | `relativeNotSupported` | `@eggs{3}<@box{50% @&flour}`, `@eggs{1}<@box{1 / 100 g @&flour}` | Percentages and ratios are not supported on composite parents yet; specify the parent's quantity (`@eggs{3}<@box{1}`). |
+| `notAQuantity` | `@yeast{1 packet (7 g)}`, `&dough{1/2 to 2/3}`, `<@eggs{6 (large)}` | Write a number and/or a unit (`{7.5 g}`). An ingredient or a reference keeps the text as written (never scaled); a composite parent reads with no quantity. |
+| `gluedRatio` | `@eggs{1/100g @&flour}` | A ratio takes a space around its slash (`{1 / 100g @&flour}`, provided in `data.suggestion`). Kept as `notAQuantity` is. |
+| `cookwareCount` | `#pot{large}`, `#pan{20 cm}` | A tool takes a count only (`#pot{2}`); a size goes in parentheses (`#pan(20 cm)`). The tool reads with no count. |
+| `cookwareTemperature` | `#oven{180°C}` | A temperature has an element of its own (`^oven{180°C}`, provided in `data.suggestion`). The tool reads with no count. |
 
 Subtraction is checked per unit family: `{1 cup - 2 tbsp + 30 g}` is valid (2 tbsp are subtracted from 1 cup), while `{1 cup - 20 g}` has no weight to subtract from.
 

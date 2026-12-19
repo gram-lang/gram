@@ -128,8 +128,21 @@ function throwMalformedQuantity(
 	);
 }
 
-/** A degree sign before C or F, as in `{180°C}` or `{350 ° F}`. */
-const TEMPERATURE_UNIT = /\d\s*[°º]\s*[CF]\b/i;
+/**
+ * Braces closed on their line that are not a quantity (`{1 sachet de 7,5 g}`),
+ * kept as written: the compiler warns (INVALID_QUANTITY) and the rest of the
+ * recipe compiles (#385). Unclosed braces stay a parse error: they hold no
+ * text to keep, only a missing `}`.
+ */
+function unreadQuantity(braces: ohm.Node): TextQuantityAST | null {
+	const raw = braces.sourceString;
+	if (!raw.endsWith("}")) return null;
+	return {
+		type: ASTNodeType.TextQuantity,
+		value: clean(raw.slice(1, -1)),
+		loc: { start: braces.source.startIdx, end: braces.source.endIdx },
+	};
+}
 
 /** A ratio written with its slash glued to both numbers: `{1/100g @&flour}`. */
 const GLUED_RATIO = /^\{\s*\d+\/\d+\s*\p{L}*\s*(@&|&)/u;
@@ -794,13 +807,37 @@ semantics.addOperation<unknown>("toAST", {
 		};
 	},
 
-	simpleIngredient_malformed(_at, _mods, name, _alias, braces) {
-		throwMalformedQuantity(
-			"ingredient",
-			cleanName(name.sourceString),
-			braces,
-			"{200 g} or {1/2 c.à.s}",
-		);
+	simpleIngredient_malformed(
+		_at,
+		_mods,
+		name,
+		_alias,
+		braces,
+		_prep,
+		_comp,
+	): IngredientAST {
+		const quantity = unreadQuantity(braces);
+		if (!quantity)
+			throwMalformedQuantity(
+				"ingredient",
+				cleanName(name.sourceString),
+				braces,
+				"{200 g} or {1/2 c.à.s}",
+			);
+		// `=` only fixes a quantity Gram reads; a text one is never scaled.
+		const modifiers = _mods.children
+			.map((m) => m.sourceString)
+			.filter((m) => m !== "=") as Modifier[];
+		return {
+			type: ASTNodeType.Ingredient,
+			name: cleanName(name.sourceString),
+			modifiers,
+			quantity,
+			alias: getOpt(_alias),
+			preparation: getOpt(_prep),
+			composite: getOpt(_comp),
+			loc: { start: this.source.startIdx, end: this.source.endIdx },
+		};
 	},
 
 	simpleIngredient_bare(
@@ -841,13 +878,23 @@ semantics.addOperation<unknown>("toAST", {
 		};
 	},
 
-	composite_malformed(_ltat, _mods, name, braces) {
-		throwMalformedQuantity(
-			"composite parent",
-			cleanName(name.sourceString),
-			braces,
-			"{200 g}",
-		);
+	composite_malformed(_ltat, _mods, name, braces, _prep): CompositeAST {
+		const unread = unreadQuantity(braces);
+		if (!unread)
+			throwMalformedQuantity(
+				"composite parent",
+				cleanName(name.sourceString),
+				braces,
+				"{200 g}",
+			);
+		return {
+			type: ASTNodeType.Composite,
+			parent: cleanName(name.sourceString),
+			quantity: null,
+			preparation: getOpt(_prep),
+			unreadQuantity: unread,
+			loc: { start: this.source.startIdx, end: this.source.endIdx },
+		};
 	},
 
 	composite_bare(_ltat, _mods, name, _prep): CompositeAST {
@@ -1108,25 +1155,42 @@ semantics.addOperation<unknown>("toAST", {
 		};
 	},
 
-	simpleCookware_malformed(_hash, _mods, name, _alias, braces) {
+	simpleCookware_malformed(
+		_hash,
+		mods,
+		name,
+		alias,
+		braces,
+		prep,
+	): CookwareAST {
 		const cookware = cleanName(name.sourceString);
-		const raw = braces.sourceString;
-		// `#oven{180°C}`: a temperature, which has its own element.
-		if (raw.endsWith("}") && TEMPERATURE_UNIT.test(raw)) {
-			throwBracesError(
-				`Invalid quantity '${raw}' for cookware '${cookware}'`,
-				`a count only, with no unit; a temperature is written ^${cookware}${raw}`,
-				"a valid quantity in braces, e.g. {2}",
-				braces.source.startIdx,
+		const unread = unreadQuantity(braces);
+		if (!unread)
+			throwMalformedQuantity(
+				"cookware",
+				cookware,
+				braces,
+				"{2}",
+				"a number only, with no unit (cookware quantities take no unit)",
 			);
-		}
-		throwMalformedQuantity(
-			"cookware",
-			cookware,
-			braces,
-			"{2}",
-			"a number only, with no unit (cookware quantities take no unit)",
-		);
+		const modifiers = mods.children
+			.map((c) => c.sourceString)
+			.filter((m) => m !== "=");
+		return {
+			type: ASTNodeType.Cookware,
+			name: cookware,
+			modifiers,
+			alias: getOpt(alias),
+			// Read with no count, as `#pot` alone (simpleCookware_bare).
+			quantity: {
+				type: ASTNodeType.Quantity,
+				fixed: false,
+				loc: { start: this.source.startIdx, end: this.source.endIdx },
+			},
+			preparation: getOpt(prep),
+			unreadQuantity: unread,
+			loc: { start: this.source.startIdx, end: this.source.endIdx },
+		};
 	},
 
 	simpleCookware_bare(_hash, mods, name, alias, prep): CookwareAST {
@@ -1159,13 +1223,21 @@ semantics.addOperation<unknown>("toAST", {
 		};
 	},
 
-	reference_malformed(_amp, name, braces) {
-		throwMalformedQuantity(
-			"reference",
-			cleanName(name.sourceString),
-			braces,
-			"{200 g}",
-		);
+	reference_malformed(_amp, name, braces): ReferenceAST {
+		const quantity = unreadQuantity(braces);
+		if (!quantity)
+			throwMalformedQuantity(
+				"reference",
+				cleanName(name.sourceString),
+				braces,
+				"{200 g}",
+			);
+		return {
+			type: ASTNodeType.Reference,
+			name: cleanName(name.sourceString),
+			quantity,
+			loc: { start: this.source.startIdx, end: this.source.endIdx },
+		};
 	},
 
 	reference_bare(_amp, _name): ReferenceAST {

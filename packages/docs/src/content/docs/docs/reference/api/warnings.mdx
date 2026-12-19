@@ -87,7 +87,7 @@ Emitted in five situations:
 
 ### `INVALID_QUANTITY`
 
-Emitted when a [sum of quantities](/docs/reference/syntax/ingredients/#sums-of-quantities) or number expression cannot be evaluated. The recipe still compiles and renders the text as written, but the value is excluded from shopping list and nutrition totals. `data.reason` identifies the cause:
+Emitted when braces hold no quantity Gram can read, or when a [sum of quantities](/docs/reference/syntax/ingredients/#sums-of-quantities) or number expression cannot be evaluated. The recipe still compiles and renders the text as written, but the value is excluded from shopping list and nutrition totals. `data.reason` identifies the cause:
 
 | `reason` | Example | Fix |
 | :--- | :--- | :--- |
@@ -101,6 +101,10 @@ Emitted when a [sum of quantities](/docs/reference/syntax/ingredients/#sums-of-q
 | `zeroDenominator` | `{1/0 cup}`, `{1/0% &dough}`, `#pan{1/0}`, `^{1/0 °C}` | Division by zero is ignored; write a valid fraction (`1/2`). The number stays in the compiled JSON as written (`invalidNumber`, `invalidParts` on a sum, and the whole share or ratio in `invalidQuantity`). |
 | `zeroRatioDenominator` | `{2 g / 0 g @&flour}`, `~{15 min / 0 g @&roast}` | A ratio per nothing is ignored; write the amount it is per (`/ 100 g`). |
 | `relativeNotSupported` | `@eggs{3}<@box{50% @&flour}`, `@eggs{1}<@box{1 / 100 g @&flour}` | Percentages and ratios are not supported on composite parents yet; specify the parent's quantity (`@eggs{3}<@box{1}`). |
+| `notAQuantity` | `@yeast{1 packet (7 g)}`, `&dough{1/2 to 2/3}`, `<@eggs{6 (large)}` | Write a number and/or a unit (`{7.5 g}`). An ingredient or a reference keeps the text as written (never scaled); a composite parent reads with no quantity. |
+| `gluedRatio` | `@eggs{1/100g @&flour}` | A ratio takes a space around its slash (`{1 / 100g @&flour}`, provided in `data.suggestion`). Kept as `notAQuantity` is. |
+| `cookwareCount` | `#pot{large}`, `#pan{20 cm}` | A tool takes a count only (`#pot{2}`); a size goes in parentheses (`#pan(20 cm)`). The tool reads with no count. |
+| `cookwareTemperature` | `#oven{180°C}` | A temperature has an element of its own (`^oven{180°C}`, provided in `data.suggestion`). The tool reads with no count. |
 
 Subtraction is checked per unit family: `{1 cup - 2 tbsp + 30 g}` is valid (2 tbsp are subtracted from 1 cup), while `{1 cup - 20 g}` has no weight to subtract from.
 

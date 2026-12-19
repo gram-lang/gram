@@ -1,7 +1,7 @@
 import { describe, expect, it } from "bun:test";
 import {
+	ASTNodeType,
 	type ASTNode,
-	GramParseError,
 	getAST,
 	isIngredient,
 	isQuantity,
@@ -214,32 +214,23 @@ describe("what a ratio leaves alone", () => {
 	});
 });
 
-describe("ratio errors", () => {
-	const message = (step: string) => {
-		try {
-			element(step);
-		} catch (e) {
-			if (e instanceof GramParseError) return e.message;
-			throw e;
-		}
-		throw new Error("expected a parse error");
-	};
-
-	it("suggests a space around the slash of a glued ratio", () => {
+describe("unreadable ratios", () => {
+	// Kept as written since 1.8.0 (#385): the compiler suggests the spaced
+	// ratio (INVALID_QUANTITY, reason gluedRatio).
+	it("keeps a glued ratio as a text quantity", () => {
 		for (const step of [
 			"Add @x{1/100g @&flour}.",
 			"Add @x{1/2 @&flour}.",
 			"Add @x{1/2 cup @&milk}.",
 		]) {
-			expect(message(step)).toContain(
-				"a ratio with a space around its slash, e.g. {1 / 100 g @&flour}",
-			);
+			expect(quantityOf(step).type).toBe(ASTNodeType.TextQuantity);
 		}
 	});
 
-	it("refuses a multiplier after an ingredient's ratio", () => {
-		expect(message("Add @x{1 / 100 g @&flour * 2}.")).toContain(
-			"Invalid quantity",
-		);
+	it("keeps a multiplier after an ingredient's ratio as text", () => {
+		expect(quantityOf("Add @x{1 / 100 g @&flour * 2}.")).toMatchObject({
+			type: ASTNodeType.TextQuantity,
+			value: "1 / 100 g @&flour * 2",
+		});
 	});
 });

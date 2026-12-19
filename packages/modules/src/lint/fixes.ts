@@ -52,6 +52,9 @@ function lineStart(text: string, offset: number): number {
  *   between them;
  * - a sum refused with a result to write (`INVALID_QUANTITY`,
  *   `{100 g + 10%}`): the braces hold that result (`{110 g}`);
+ * - a ratio glued to its slash (`INVALID_QUANTITY`, `{1/100g @&flour}`):
+ *   the ratio spaced out; a temperature in a tool's braces (`#oven{180°C}`):
+ *   the temperature element (`^oven{180°C}`);
  * - `oz` after a volume (`OZ_AFTER_VOLUME`, `{1 cup + 2 oz}`): `fl oz`;
  * - a composite split by spaces (`SPACED_COMPOSITE`,
  *   `@lemon zest{1} < @lemon{2}`): `<` glued to the parent (`<@lemon`);
@@ -143,6 +146,24 @@ function quantityFix(
 			at + gap[2]!.length,
 			" + ",
 		);
+	}
+
+	if (w.code === "INVALID_QUANTITY" && data.reason === "cookwareTemperature") {
+		// The range is the tool's braces (`#oven{180°C}`): the whole tool,
+		// from its `#`, becomes the temperature (`^oven{180°C}`).
+		const hash = ctx.text.lastIndexOf("#", start);
+		if (hash === -1 || /[\n{}]/.test(ctx.text.slice(hash, start))) return null;
+		return fix(`Write ${suggestion}`, hash, end, suggestion);
+	}
+
+	if (
+		w.code === "INVALID_QUANTITY" &&
+		ctx.text[start] === "{" &&
+		ctx.text[end - 1] === "}"
+	) {
+		// The range is the braces themselves (`{1/100g @&flour}`, since
+		// 1.8.0): what they hold becomes the suggestion.
+		return fix(`Replace with {${suggestion}}`, start + 1, end - 1, suggestion);
 	}
 
 	if (w.code === "INVALID_QUANTITY") {
