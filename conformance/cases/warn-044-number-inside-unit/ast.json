@@ -1,0 +1,191 @@
+{
+  "type": "Recipe",
+  "meta": {},
+  "imports": [],
+  "children": [
+    {
+      "type": "Section",
+      "title": "Sauce",
+      "retroPlanning": null,
+      "intermediateDecl": null,
+      "children": [
+        {
+          "type": "Step",
+          "action": null,
+          "children": [
+            {
+              "type": "Text",
+              "value": "Add ",
+              "loc": {
+                "start": 10,
+                "end": 14
+              }
+            },
+            {
+              "type": "Ingredient",
+              "name": "sugar",
+              "modifiers": [],
+              "quantity": {
+                "type": "Quantity",
+                "value": {
+                  "type": "single",
+                  "value": 2,
+                  "text": "2"
+                },
+                "unit": "to 3 tbsp",
+                "fixed": false,
+                "loc": {
+                  "start": 21,
+                  "end": 32
+                }
+              },
+              "alias": null,
+              "preparation": null,
+              "composite": null,
+              "loc": {
+                "start": 14,
+                "end": 33
+              }
+            },
+            {
+              "type": "Text",
+              "value": "and ",
+              "loc": {
+                "start": 34,
+                "end": 38
+              }
+            },
+            {
+              "type": "Ingredient",
+              "name": "flour",
+              "modifiers": [],
+              "quantity": {
+                "type": "Quantity",
+                "value": {
+                  "type": "single",
+                  "value": 2,
+                  "text": "2"
+                },
+                "unit": "à 3",
+                "fixed": false,
+                "loc": {
+                  "start": 45,
+                  "end": 50
+                }
+              },
+              "alias": null,
+              "preparation": null,
+              "composite": null,
+              "loc": {
+                "start": 38,
+                "end": 51
+              }
+            },
+            {
+              "type": "Text",
+              "value": ".",
+              "loc": {
+                "start": 51,
+                "end": 52
+              }
+            }
+          ],
+          "loc": {
+            "start": 10,
+            "end": 54
+          }
+        },
+        {
+          "type": "Step",
+          "action": null,
+          "children": [
+            {
+              "type": "Text",
+              "value": "Ajouter le ",
+              "loc": {
+                "start": 54,
+                "end": 65
+              }
+            },
+            {
+              "type": "Ingredient",
+              "name": "sucre",
+              "modifiers": [],
+              "quantity": {
+                "type": "Quantity",
+                "value": {
+                  "type": "single",
+                  "value": 2,
+                  "text": "2"
+                },
+                "unit": "à 3 c. à soupe",
+                "fixed": false,
+                "loc": {
+                  "start": 72,
+                  "end": 88
+                }
+              },
+              "alias": null,
+              "preparation": null,
+              "composite": null,
+              "loc": {
+                "start": 65,
+                "end": 89
+              }
+            },
+            {
+              "type": "Text",
+              "value": "et la ",
+              "loc": {
+                "start": 90,
+                "end": 96
+              }
+            },
+            {
+              "type": "Ingredient",
+              "name": "levure",
+              "modifiers": [],
+              "quantity": {
+                "type": "Quantity",
+                "value": {
+                  "type": "single",
+                  "value": 1,
+                  "text": "1"
+                },
+                "unit": "sachet de 7.5 g",
+                "fixed": false,
+                "loc": {
+                  "start": 104,
+                  "end": 121
+                }
+              },
+              "alias": null,
+              "preparation": null,
+              "composite": null,
+              "loc": {
+                "start": 96,
+                "end": 122
+              }
+            },
+            {
+              "type": "Text",
+              "value": ".",
+              "loc": {
+                "start": 122,
+                "end": 123
+              }
+            }
+          ],
+          "loc": {
+            "start": 54,
+            "end": 124
+          }
+        }
+      ],
+      "loc": {
+        "start": 0,
+        "end": 124
+      }
+    }
+  ]
+}

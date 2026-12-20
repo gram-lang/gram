@@ -23,8 +23,12 @@ describe("a unit that reads as two quantities", () => {
 	});
 
 	it("is not flagged for a unit that a number only describes (a tin of 400 g)", () => {
-		expect(unitWarnings("1 boîte de 400 g")).toHaveLength(0);
-		expect(unitWarnings("2 boîtes 400 g")).toHaveLength(0);
+		// Its number is still not read: `numberInUnit` says so (#472).
+		for (const quantity of ["1 boîte de 400 g", "2 boîtes 400 g"]) {
+			expect(unitWarnings(quantity).map((w) => w.data)).toEqual([
+				{ reason: "numberInUnit" },
+			]);
+		}
 	});
 
 	it("offers no sum when the number is glued to a mark no unit starts with (5' tbsp)", () => {
@@ -70,6 +74,8 @@ describe("a unit that hides a quantity", () => {
 
 	it("leaves a counted unit described by a weight alone (2 8oz tins)", () => {
 		expect(unitWarnings("2 8oz tins")).toHaveLength(0);
-		expect(unitWarnings("1 boîte de 400 g")).toHaveLength(0);
+		expect(unitWarnings("1 boîte de 400 g")[0]?.data).toEqual({
+			reason: "numberInUnit",
+		});
 	});
 });

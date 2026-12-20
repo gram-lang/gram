@@ -178,6 +178,18 @@
       }
     },
     {
+      "code": "INVALID_UNIT",
+      "message": "Unit \"sachet de 7.5 g\" of \"yeast\" holds a number Gram does not read: it is not scaled or counted. A range is written with \"-\" (e.g. {2-3 tbsp}), and a packet size is not read yet: write the amount itself (e.g. {400 g}).",
+      "item": "yeast",
+      "loc": {
+        "start": 55,
+        "end": 80
+      },
+      "data": {
+        "reason": "numberInUnit"
+      }
+    },
+    {
       "code": "INVALID_DURATION",
       "message": "Timer duration \"25 à 30 min\" is not read: a range is written with \"-\", whatever the words between its two ends: write e.g. 25-30 min. Did you mean ~{25-30 min}? It is not counted in the total time.",
       "item": "Timer",

@@ -101,14 +101,18 @@ export interface WarningPayloads {
 		 * An ingredient only: why its unit is invalid. `twoQuantities` for
 		 * `{1 cup 5 tbsp}`, `hiddenQuantity` for `{about 200g}`,
 		 * `cooklangSeparator` for `{200%g}` (since 1.6.0), `numberInUnit` for
-		 * `{2 à 3}`, a number left at the end of the unit (since 1.6.3).
+		 * `{2 à 3}`, a number left at the end of the unit (since 1.6.3), or
+		 * inside it, as in `{2 to 3 tbsp}` or `{1 tin of 400 g}` (since 1.8.0).
 		 */
 		reason?:
 			| "twoQuantities"
 			| "hiddenQuantity"
 			| "cooklangSeparator"
 			| "numberInUnit";
-		/** `numberInUnit` only: the range it may stand for (`2-3`). */
+		/**
+		 * `numberInUnit` only: the range it may stand for (`2-3`), only when
+		 * the number ends the unit.
+		 */
 		suggestion?: string;
 		loc?: Location;
 	};
@@ -364,6 +368,10 @@ function ratioHint(
 }
 
 /** What each `INVALID_QUANTITY` reason tells the author to write instead. */
+/** `numberInUnit`: the number ends the unit (`à 3`), not inside it (`to 3 tbsp`). */
+const endsWithNumber = (unit: string): boolean =>
+	/\s\d+(?:[.,]\d+|\/\d+)?$/u.test(unit.trim());
+
 const QUANTITY_HINTS: Record<InvalidQuantityReason, string> = {
 	percentTerm:
 		"a percentage is not an amount Gram can add. Write the result, or a relative quantity such as {10% &flour} for a share of another ingredient.",
@@ -441,7 +449,9 @@ export const warningTemplates: {
 			: p.type === "Ingredient" && p.reason === "cooklangSeparator"
 				? `Unit "${p.value}"${p.item ? ` of "${p.item}"` : ""} starts with "%", Cooklang's separator: Gram writes a space between the number and the unit (e.g. {200 g} rather than {200%g}).`
 				: p.type === "Ingredient" && p.reason === "numberInUnit"
-					? `Unit "${p.value}"${p.item ? ` of "${p.item}"` : ""} ends with a number Gram does not read: it is not scaled or counted. A range is written with "-"${p.suggestion ? `, e.g. {${p.suggestion}}` : ""}.`
+					? endsWithNumber(p.value)
+						? `Unit "${p.value}"${p.item ? ` of "${p.item}"` : ""} ends with a number Gram does not read: it is not scaled or counted. A range is written with "-"${p.suggestion ? `, e.g. {${p.suggestion}}` : ""}.`
+						: `Unit "${p.value}"${p.item ? ` of "${p.item}"` : ""} holds a number Gram does not read: it is not scaled or counted. A range is written with "-" (e.g. {2-3 tbsp}), and a packet size is not read yet: write the amount itself (e.g. {400 g}).`
 					: p.type === "Ingredient" && p.reason === "hiddenQuantity"
 						? `Unit "${p.value}"${p.item ? ` of "${p.item}"` : ""} hides a quantity: a quantity starts with its number, so write it alone (e.g. {200g} rather than {about 200g}).`
 						: p.type === "Ingredient"

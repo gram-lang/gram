@@ -122,7 +122,20 @@
       ]
     }
   ],
-  "warnings": [],
+  "warnings": [
+    {
+      "code": "INVALID_UNIT",
+      "message": "Unit \"boîte de 400 g\" of \"tomates\" holds a number Gram does not read: it is not scaled or counted. A range is written with \"-\" (e.g. {2-3 tbsp}), and a packet size is not read yet: write the amount itself (e.g. {400 g}).",
+      "item": "tomates",
+      "loc": {
+        "start": 17,
+        "end": 43
+      },
+      "data": {
+        "reason": "numberInUnit"
+      }
+    }
+  ],
   "metrics": {
     "totalTime": 4,
     "totalBreakdown": [

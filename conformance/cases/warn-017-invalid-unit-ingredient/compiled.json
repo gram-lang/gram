@@ -106,6 +106,18 @@
         "reason": "twoQuantities",
         "suggestion": "cup + 5 tbsp"
       }
+    },
+    {
+      "code": "INVALID_UNIT",
+      "message": "Unit \"boîte de 400 g\" of \"tomates\" holds a number Gram does not read: it is not scaled or counted. A range is written with \"-\" (e.g. {2-3 tbsp}), and a packet size is not read yet: write the amount itself (e.g. {400 g}).",
+      "item": "tomates",
+      "loc": {
+        "start": 43,
+        "end": 69
+      },
+      "data": {
+        "reason": "numberInUnit"
+      }
     }
   ],
   "metrics": {

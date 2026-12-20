@@ -766,7 +766,7 @@ function processIngredient(
 				? "cooklangSeparator"
 				: looksLikeTwoQuantities(defaultUnit)
 					? "twoQuantities"
-					: numberAtEnd(defaultUnit) !== null
+					: numberInUnit(defaultUnit) !== null
 						? "numberInUnit"
 						: undefined;
 		if (reason) {
@@ -1295,12 +1295,26 @@ function wordRangeDuration(raw: string): string | undefined {
  * `{2 à 3}`: a number left at the end of an ingredient's unit (`à 3`), after
  * at least one word. Everything after the first number became the unit, so
  * that number is never read, scaled or counted (#384). The words between the
- * numbers are never looked at, so no language needs a list of its own. A
- * unit that goes on after the number (`sachet de 7.5 g`, `à 3 g`) is left
- * alone: a packet size reads the same way. Returns the number as written.
+ * numbers are never looked at, so no language needs a list of its own.
+ * Returns the number as written.
  */
 function numberAtEnd(unit: string): string | null {
 	return /^\S.*?\s(\d+(?:[.,]\d+|\/\d+)?)$/u.exec(unit.trim())?.[1] ?? null;
+}
+
+/**
+ * A number anywhere in an ingredient's unit after at least one word, alone or
+ * glued to the unit that follows it: `à 3`, `to 3 tbsp`, `sachet de 7.5 g`,
+ * `boîte de 400g` (#472). A range with a unit and a packet size have the same
+ * shape, and no list of words tells them apart (#384), so both count. A
+ * number glued to the word before it (`T45`) does not. Returns the number as
+ * written.
+ */
+function numberInUnit(unit: string): string | null {
+	return (
+		/^\S.*?\s(\d+(?:[.,]\d+|\/\d+)?)(?:$|\s|\p{L})/u.exec(unit.trim())?.[1] ??
+		null
+	);
 }
 
 const numberValue = (text: string): number => {
@@ -1311,7 +1325,8 @@ const numberValue = (text: string): number => {
 /**
  * The range a `numberInUnit` unit stands for (`{2 à 3}` → `2-3`), when it can
  * be one: one number before, a bigger one at the end, and no multiplication
- * (`{2 x 3}`) between them. Undefined otherwise.
+ * (`{2 x 3}`) between them. Undefined otherwise, and always when the unit goes
+ * on after the number: `{1 tin of 400 g}` is no `1-400 g` (#472).
  */
 function rangeOfNumberInUnit(
 	value: QuantityValueAST | undefined,

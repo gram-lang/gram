@@ -190,6 +190,8 @@ Recipes aren't always exact. You can specify a range using a hyphen `-`.
 [Pour] @water{1.5-2l}.
 ```
 
+`-` is the only range sign, whatever the language of the recipe: `{2 to 3 tbsp}` or `{2 à 3}` is read as `2` followed by a unit holding the `3`, with an [`INVALID_UNIT`](/docs/reference/api/warnings/#invalid_unit) warning. Write `{2-3 tbsp}`.
+
 ### Fractions
 Quantities accept fractions in three forms (a plain fraction, a mixed number, or a Unicode fraction glyph), all normalized to the same decimal value.
 

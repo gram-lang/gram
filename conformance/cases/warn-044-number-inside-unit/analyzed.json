@@ -1,0 +1,413 @@
+{
+  "meta": {},
+  "registry": {
+    "ingredients": {
+      "sugar": {
+        "id": "sugar",
+        "name": "sugar",
+        "default_unit": "to 3 tbsp"
+      },
+      "flour": {
+        "id": "flour",
+        "name": "flour",
+        "default_unit": "à 3"
+      },
+      "sucre": {
+        "id": "sucre",
+        "name": "sucre",
+        "default_unit": "à 3 c. à soupe"
+      },
+      "levure": {
+        "id": "levure",
+        "name": "levure",
+        "default_unit": "sachet de 7.5 g"
+      }
+    },
+    "cookware": {}
+  },
+  "shopping_list": [
+    {
+      "id": "sugar",
+      "name": "sugar",
+      "_usageIds": [
+        "1"
+      ],
+      "usageIds": [
+        "1"
+      ],
+      "qty": 2,
+      "unit": "to 3 tbsp"
+    },
+    {
+      "id": "flour",
+      "name": "flour",
+      "_usageIds": [
+        "2"
+      ],
+      "usageIds": [
+        "2"
+      ],
+      "qty": 2,
+      "unit": "à 3"
+    },
+    {
+      "id": "sucre",
+      "name": "sucre",
+      "_usageIds": [
+        "3"
+      ],
+      "usageIds": [
+        "3"
+      ],
+      "qty": 2,
+      "unit": "à 3 c. à soupe"
+    },
+    {
+      "id": "levure",
+      "name": "levure",
+      "_usageIds": [
+        "4"
+      ],
+      "usageIds": [
+        "4"
+      ],
+      "qty": 1,
+      "unit": "sachet de 7.5 g"
+    }
+  ],
+  "cookware": [],
+  "sections": [
+    {
+      "title": "Sauce",
+      "ingredients": [
+        {
+          "id": "sugar",
+          "_usageId": "1",
+          "usageId": "1",
+          "qty": 2,
+          "unit": "to 3 tbsp"
+        },
+        {
+          "id": "flour",
+          "_usageId": "2",
+          "usageId": "2",
+          "qty": 2,
+          "unit": "à 3"
+        },
+        {
+          "id": "sucre",
+          "_usageId": "3",
+          "usageId": "3",
+          "qty": 2,
+          "unit": "à 3 c. à soupe"
+        },
+        {
+          "id": "levure",
+          "_usageId": "4",
+          "usageId": "4",
+          "qty": 1,
+          "unit": "sachet de 7.5 g"
+        }
+      ],
+      "cookware": [],
+      "steps": [
+        {
+          "type": "step",
+          "content": [
+            "Add ",
+            {
+              "id": "sugar",
+              "_usageId": "1",
+              "usageId": "1",
+              "qty": 2,
+              "unit": "to 3 tbsp"
+            },
+            "and ",
+            {
+              "id": "flour",
+              "_usageId": "2",
+              "usageId": "2",
+              "qty": 2,
+              "unit": "à 3"
+            },
+            "."
+          ],
+          "timings": {
+            "start": 0,
+            "end": 2,
+            "activeDuration": 2
+          }
+        },
+        {
+          "type": "step",
+          "content": [
+            "Ajouter le ",
+            {
+              "id": "sucre",
+              "_usageId": "3",
+              "usageId": "3",
+              "qty": 2,
+              "unit": "à 3 c. à soupe"
+            },
+            "et la ",
+            {
+              "id": "levure",
+              "_usageId": "4",
+              "usageId": "4",
+              "qty": 1,
+              "unit": "sachet de 7.5 g"
+            },
+            "."
+          ],
+          "timings": {
+            "start": 2,
+            "end": 4,
+            "activeDuration": 2
+          }
+        }
+      ],
+      "metrics": {
+        "totalMass": 0,
+        "massStatus": "incomplete",
+        "missingMassIngredients": [
+          "sugar",
+          "flour",
+          "sucre",
+          "levure"
+        ]
+      }
+    }
+  ],
+  "warnings": [
+    {
+      "code": "INVALID_UNIT",
+      "message": "Unit \"to 3 tbsp\" of \"sugar\" holds a number Gram does not read: it is not scaled or counted. A range is written with \"-\" (e.g. {2-3 tbsp}), and a packet size is not read yet: write the amount itself (e.g. {400 g}).",
+      "item": "sugar",
+      "loc": {
+        "start": 14,
+        "end": 33
+      },
+      "data": {
+        "reason": "numberInUnit"
+      }
+    },
+    {
+      "code": "INVALID_UNIT",
+      "message": "Unit \"à 3\" of \"flour\" ends with a number Gram does not read: it is not scaled or counted. A range is written with \"-\", e.g. {2-3}.",
+      "item": "flour",
+      "loc": {
+        "start": 38,
+        "end": 51
+      },
+      "data": {
+        "reason": "numberInUnit",
+        "suggestion": "2-3"
+      }
+    },
+    {
+      "code": "INVALID_UNIT",
+      "message": "Unit \"à 3 c. à soupe\" of \"sucre\" holds a number Gram does not read: it is not scaled or counted. A range is written with \"-\" (e.g. {2-3 tbsp}), and a packet size is not read yet: write the amount itself (e.g. {400 g}).",
+      "item": "sucre",
+      "loc": {
+        "start": 65,
+        "end": 89
+      },
+      "data": {
+        "reason": "numberInUnit"
+      }
+    },
+    {
+      "code": "INVALID_UNIT",
+      "message": "Unit \"sachet de 7.5 g\" of \"levure\" holds a number Gram does not read: it is not scaled or counted. A range is written with \"-\" (e.g. {2-3 tbsp}), and a packet size is not read yet: write the amount itself (e.g. {400 g}).",
+      "item": "levure",
+      "loc": {
+        "start": 96,
+        "end": 122
+      },
+      "data": {
+        "reason": "numberInUnit"
+      }
+    },
+    {
+      "code": "UNKNOWN_MASS",
+      "message": "Cannot calculate mass for \"sugar\" — omitted from nutritional totals."
+    },
+    {
+      "code": "UNKNOWN_MASS",
+      "message": "Cannot calculate mass for \"flour\" — omitted from nutritional totals."
+    },
+    {
+      "code": "UNKNOWN_MASS",
+      "message": "Cannot calculate mass for \"sucre\" — omitted from nutritional totals."
+    },
+    {
+      "code": "UNKNOWN_MASS",
+      "message": "Cannot calculate mass for \"levure\" — omitted from nutritional totals."
+    }
+  ],
+  "metrics": {
+    "totalTime": 8,
+    "totalBreakdown": [
+      {
+        "label": "section_active:Sauce",
+        "duration": 4
+      }
+    ],
+    "idleTime": 0,
+    "activeTime": 4,
+    "activeBreakdown": [
+      {
+        "label": "section_active:Sauce",
+        "duration": 4
+      }
+    ],
+    "preparationTime": 4,
+    "prepBreakdown": [
+      {
+        "label": "ingredients_overhead",
+        "duration": 4
+      }
+    ],
+    "totalMass": 0,
+    "massStatus": "incomplete",
+    "missingMassIngredients": [
+      "sugar",
+      "flour",
+      "sucre",
+      "levure"
+    ],
+    "nutrition": {
+      "total": {
+        "calories": 0,
+        "fat": 0,
+        "carbs": 0,
+        "protein": 0
+      },
+      "isEstimate": false,
+      "coverage": 0,
+      "warnings": [
+        {
+          "code": "UNKNOWN_MASS",
+          "message": "Cannot calculate mass for \"sugar\" — omitted from nutritional totals."
+        },
+        {
+          "code": "UNKNOWN_MASS",
+          "message": "Cannot calculate mass for \"flour\" — omitted from nutritional totals."
+        },
+        {
+          "code": "UNKNOWN_MASS",
+          "message": "Cannot calculate mass for \"sucre\" — omitted from nutritional totals."
+        },
+        {
+          "code": "UNKNOWN_MASS",
+          "message": "Cannot calculate mass for \"levure\" — omitted from nutritional totals."
+        }
+      ]
+    }
+  },
+  "miseEnPlace": [
+    {
+      "section": 0,
+      "duration": 4,
+      "items": [
+        {
+          "kind": "gather",
+          "target": "ingredient",
+          "count": 4,
+          "duration": 4
+        }
+      ]
+    }
+  ],
+  "tasks": {
+    "tasks": [
+      {
+        "id": "s0.prep",
+        "kind": "prep",
+        "section": 0,
+        "duration": {
+          "nominal": 4
+        },
+        "items": [
+          {
+            "kind": "gather",
+            "target": "ingredient",
+            "count": 4,
+            "duration": 4
+          }
+        ],
+        "after": []
+      },
+      {
+        "id": "s0.0",
+        "kind": "step",
+        "section": 0,
+        "step": 0,
+        "duration": {
+          "nominal": 2
+        },
+        "after": []
+      },
+      {
+        "id": "s0.1",
+        "kind": "step",
+        "section": 0,
+        "step": 1,
+        "duration": {
+          "nominal": 2
+        },
+        "after": [
+          "s0.0"
+        ]
+      }
+    ],
+    "sections": [
+      {
+        "day": 0
+      }
+    ]
+  },
+  "schedule": {
+    "miseEnPlace": "perSection",
+    "rests": "shortest",
+    "totalTime": 8,
+    "activeTime": 4,
+    "preparationTime": 4,
+    "idleTime": 0,
+    "blocks": [
+      {
+        "kind": "prep",
+        "task": "s0.prep",
+        "section": 0,
+        "start": 0,
+        "end": 4
+      },
+      {
+        "kind": "step",
+        "task": "s0.0",
+        "section": 0,
+        "step": 0,
+        "start": 4,
+        "end": 6
+      },
+      {
+        "kind": "step",
+        "task": "s0.1",
+        "section": 0,
+        "step": 1,
+        "start": 6,
+        "end": 8
+      }
+    ],
+    "days": [
+      {
+        "day": 0,
+        "start": 0,
+        "end": 8,
+        "sections": [
+          0
+        ]
+      }
+    ]
+  }
+}

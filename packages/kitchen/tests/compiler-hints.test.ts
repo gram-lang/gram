@@ -224,11 +224,36 @@ describe("INVALID_UNIT for a number left at the end of a unit", () => {
 		expect(usage).toMatchObject({ qty: 2, unit: "à 3" });
 	});
 
-	it("stays silent when the unit goes on after the number", () => {
-		// A packet size, or a range with a unit: left to 1.7 (#385).
-		expect(units("Add @yeast{1 sachet de 7.5 g}.")).toEqual([]);
-		expect(units("Add @tomatoes{1 tin of 400 g}.")).toEqual([]);
-		expect(units("Add @a{2 à 3 g}.")).toEqual([]);
+	// A range with a unit and a packet size have the same shape, and no list
+	// of words tells them apart (#384): both warn, neither gets a fix (#472).
+	it("warns without a suggestion when the unit goes on after the number", () => {
+		for (const step of [
+			"Add @sugar{2 to 3 tbsp}.",
+			"Ajouter le @sucre{2 à 3 c. à soupe}.",
+			"Add @a{2 à 3 g}.",
+			"Add @yeast{1 sachet de 7.5 g}.",
+			"Add @tomatoes{1 tin of 400 g}.",
+			"Add @tomatoes{1 boîte de 400g}.",
+		]) {
+			const found = units(step);
+			expect(found.map((w) => w.data)).toEqual([{ reason: "numberInUnit" }]);
+		}
+		const [w] = units("Add @sugar{2 to 3 tbsp}.");
+		expect(w?.message).toContain('"to 3 tbsp"');
+		expect(w?.message).toContain("holds a number");
+	});
+
+	it("keeps a quantity with a number inside its unit as written", () => {
+		const { result } = compileSteps("Add @sugar{2 to 3 tbsp}.");
+		const usage = result.sections[0]?.steps[0]?.content.find(
+			(c) => typeof c === "object" && "id" in c,
+		);
+		expect(usage).toMatchObject({ qty: 2, unit: "to 3 tbsp" });
+	});
+
+	it("stays silent on a number glued to a word of the unit", () => {
+		expect(units("Add @flour{500 g T45}.")).toEqual([]);
+		expect(units("Add @flour{1 sack T65 flour}.")).toEqual([]);
 	});
 
 	it("stays silent on units holding no number, and on real ranges", () => {
