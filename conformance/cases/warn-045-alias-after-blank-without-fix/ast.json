@@ -1,0 +1,145 @@
+{
+  "type": "Recipe",
+  "meta": {},
+  "imports": [],
+  "children": [
+    {
+      "type": "Section",
+      "title": "Prep",
+      "retroPlanning": null,
+      "intermediateDecl": null,
+      "children": [
+        {
+          "type": "Step",
+          "action": null,
+          "children": [
+            {
+              "type": "Text",
+              "value": "Mix ",
+              "loc": {
+                "start": 9,
+                "end": 13
+              }
+            },
+            {
+              "type": "Ingredient",
+              "name": "salt",
+              "modifiers": [],
+              "quantity": null,
+              "alias": null,
+              "preparation": null,
+              "composite": null,
+              "loc": {
+                "start": 13,
+                "end": 18
+              }
+            },
+            {
+              "type": "Text",
+              "value": ": fine: grey{2 g} and ",
+              "loc": {
+                "start": 18,
+                "end": 40
+              }
+            },
+            {
+              "type": "Ingredient",
+              "name": "dry",
+              "modifiers": [],
+              "quantity": null,
+              "alias": null,
+              "preparation": null,
+              "composite": null,
+              "loc": {
+                "start": 40,
+                "end": 44
+              }
+            },
+            {
+              "type": "Text",
+              "value": "biscuits : 1 pack:dry biscuits : 1 pack{} now.",
+              "loc": {
+                "start": 45,
+                "end": 91
+              }
+            }
+          ],
+          "loc": {
+            "start": 9,
+            "end": 93
+          }
+        },
+        {
+          "type": "Step",
+          "action": null,
+          "children": [
+            {
+              "type": "Text",
+              "value": "Heat ",
+              "loc": {
+                "start": 93,
+                "end": 98
+              }
+            },
+            {
+              "type": "Cookware",
+              "name": "pan",
+              "modifiers": [],
+              "alias": null,
+              "quantity": {
+                "type": "Quantity",
+                "fixed": false,
+                "loc": {
+                  "start": 98,
+                  "end": 102
+                }
+              },
+              "preparation": null,
+              "loc": {
+                "start": 98,
+                "end": 102
+              }
+            },
+            {
+              "type": "Text",
+              "value": ": big: hot{}, then add ",
+              "loc": {
+                "start": 102,
+                "end": 125
+              }
+            },
+            {
+              "type": "Ingredient",
+              "name": "pepper",
+              "modifiers": [],
+              "quantity": null,
+              "alias": null,
+              "preparation": null,
+              "composite": null,
+              "loc": {
+                "start": 125,
+                "end": 132
+              }
+            },
+            {
+              "type": "Text",
+              "value": ": fine:{1 g}.",
+              "loc": {
+                "start": 132,
+                "end": 145
+              }
+            }
+          ],
+          "loc": {
+            "start": 93,
+            "end": 146
+          }
+        }
+      ],
+      "loc": {
+        "start": 0,
+        "end": 146
+      }
+    }
+  ]
+}

@@ -218,8 +218,11 @@ export interface WarningPayloads {
 		kind: "ingredient" | "cookware";
 		/** The slip as written, one blank after the colon: `@salt: fine{2 g}`. */
 		written: string;
-		/** The alias glued to the colon: `@salt:fine{2 g}`. */
-		suggestion: string;
+		/**
+		 * The alias glued to the colon: `@salt:fine{2 g}`. Left out when no
+		 * glued form reads back (an alias holding a colon, #466).
+		 */
+		suggestion?: string;
 		loc?: Location;
 	};
 	[WarningCode.AMBIGUOUS_NUMBER]: {
@@ -489,8 +492,12 @@ export const warningTemplates: {
 		`${p.specifier === undefined ? "This part of the frontmatter" : `A part of the frontmatter of module "${p.specifier}"`} is not read: ${UNREAD_FRONTMATTER_HINTS[p.kind]}`,
 	[WarningCode.REFERENCE_TO_INGREDIENT]: (p) =>
 		`"&${p.name}" refers to an intermediate, but "${p.name}" is a raw ingredient: write ${p.suggestion} to mention it again.`,
-	[WarningCode.ALIAS_AFTER_BLANK]: (p) =>
-		`"${p.written}" is read as "${p.item}" then text: an alias is glued to the colon. Write ${p.suggestion} if "${p.alias}" is the name to show; as written, ${p.quantity} is ${p.kind === "ingredient" ? "not counted" : "not read"}.`,
+	[WarningCode.ALIAS_AFTER_BLANK]: (p) => {
+		const lost = `${p.quantity} is ${p.kind === "ingredient" ? "not counted" : "not read"}`;
+		return p.suggestion === undefined
+			? `"${p.written}" is read as "${p.item}" then text: an alias is glued to the colon and stops at the next one. As written, ${lost}.`
+			: `"${p.written}" is read as "${p.item}" then text: an alias is glued to the colon. Write ${p.suggestion} if "${p.alias}" is the name to show; as written, ${lost}.`;
+	},
 	[WarningCode.AMBIGUOUS_NUMBER]: (p) =>
 		`"${p.value}" on "${p.item}" was read as ${p.read}: Gram reads a comma between two digits as a decimal and has no thousands separator. Write ${p.suggestion} if that is the number you meant.`,
 	[WarningCode.SCOPE_CONFLICT]: (p) =>
@@ -578,12 +585,15 @@ const warningData: {
 	}),
 	[WarningCode.AMBIGUOUS_NUMBER]: (p) =>
 		p.kind !== undefined ? { kind: p.kind } : undefined,
-	[WarningCode.ALIAS_AFTER_BLANK]: (p) => ({
-		kind: p.kind,
-		name: p.name,
-		alias: p.alias,
-		suggestion: p.suggestion,
-	}),
+	[WarningCode.ALIAS_AFTER_BLANK]: (p) =>
+		p.suggestion === undefined
+			? { kind: p.kind, name: p.name, alias: p.alias }
+			: {
+					kind: p.kind,
+					name: p.name,
+					alias: p.alias,
+					suggestion: p.suggestion,
+				},
 	[WarningCode.DEPRECATED_FRONTMATTER_KEY]: (p) =>
 		p.specifier === undefined
 			? { key: p.key, suggestion: p.suggestion }

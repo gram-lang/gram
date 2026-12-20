@@ -2853,7 +2853,7 @@ interface Warning {
 
 `compile()` returns them on `CompilationResult.warnings`; `analyze()` carries those through and may push additional ones onto the same array on `AnalyzedCompilationResult.warnings`. Never a bare string: `.message` is always present.
 
-Certain codes also attach structured `data` so tools and language-server quick fixes can act without parsing `.message`. Only `INVALID_QUANTITY` (`{ reason, suggestion? }`), `OZ_AFTER_VOLUME` (`{ suggestion }`), `SPACED_COMPOSITE` (`{ suggestion }`), `DEPRECATED_FRONTMATTER_KEY` (`{ key, suggestion, specifier? }`), `INVALID_FRONTMATTER_VALUE` (`{ key, specifier? }`), `REFERENCE_TO_INGREDIENT` (`{ suggestion }`), `ALIAS_AFTER_BLANK` (`{ name, alias, suggestion }`), a timer's `INVALID_DURATION` (`{ suggestion }` when Gram can tell) and ingredient `INVALID_UNIT` (`{ reason, suggestion? }`) populate `data`.
+Certain codes also attach structured `data` so tools and language-server quick fixes can act without parsing `.message`. Only `INVALID_QUANTITY` (`{ reason, suggestion? }`), `OZ_AFTER_VOLUME` (`{ suggestion }`), `SPACED_COMPOSITE` (`{ suggestion }`), `DEPRECATED_FRONTMATTER_KEY` (`{ key, suggestion, specifier? }`), `INVALID_FRONTMATTER_VALUE` (`{ key, specifier? }`), `REFERENCE_TO_INGREDIENT` (`{ suggestion }`), `ALIAS_AFTER_BLANK` (`{ name, alias, suggestion? }`), a timer's `INVALID_DURATION` (`{ suggestion }` when Gram can tell) and ingredient `INVALID_UNIT` (`{ reason, suggestion? }`) populate `data`.
 
 ## Severity & `--strict`
 
@@ -3006,7 +3006,7 @@ Spaces around the composite operator (`@lemon zest{1} < @lemon{2}`, or a space o
 
 ### `ALIAS_AFTER_BLANK`
 
-A blank after the colon of an alias (`@salt: fine{2 g}`, `@dry white wine: wine{10 ml}`, `#big pan: hot{}`). Because the display name must be glued to the colon, a blank closes the name: the line reads as the bare ingredient `salt` (or `dry`) followed by text, and the quantity in braces is lost to the shopping list and the nutrition. The recipe still compiles as written. **Fix**: glue the display name to the colon (`@salt:fine{2 g}`); `data` holds the whole name (`name`), the display name (`alias`) and the corrected spelling (`suggestion`). The language server's quick fix removes the blanks around the colon, and `gram check --fix` applies it. A colon followed by prose with no braces (`Heat the #pan: then add oil.`) raises nothing.
+A blank after the colon of an alias (`@salt: fine{2 g}`, `@dry white wine: wine{10 ml}`, `#big pan: hot{}`). Because the display name must be glued to the colon, a blank closes the name: the line reads as the bare ingredient `salt` (or `dry`) followed by text, and the quantity in braces is lost to the shopping list and the nutrition. The recipe still compiles as written. **Fix**: glue the display name to the colon (`@salt:fine{2 g}`); `data` holds the whole name (`name`), the display name (`alias`) and the corrected spelling (`suggestion`). The language server's quick fix removes the blanks around the colon, and `gram check --fix` applies it. When the display name holds a colon of its own (`@salt: fine: grey{2 g}`), no glued form keeps the quantity, because a display name stops at the next colon: the warning is still raised, with no `suggestion` and no quick fix, and the line is for the author to rewrite (`@salt{2 g}`, or a display name without a colon). A colon followed by prose with no braces (`Heat the #pan: then add oil.`) raises nothing.
 
 ### `DURATION_OUT_OF_RANGE`
 

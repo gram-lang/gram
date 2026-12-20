@@ -422,6 +422,36 @@ describe("ALIAS_AFTER_BLANK", () => {
 		]);
 	});
 
+	it("warns with no suggestion when the alias holds a colon", () => {
+		// An alias stops at the next colon, so no glued form keeps the
+		// quantity: the slip is flagged all the same (#466), with no fix.
+		const { source, warnings } = aliases(
+			"Mix @salt: fine: grey{2 g} now.",
+			"Mix @salt: a:b{2 g} now.",
+			"Mix @salt: fine:{2 g} now.",
+			"Mix @dry biscuits : 1 pack:dry biscuits : 1 pack{} now.",
+			"Heat #pan: big: hot{} now.",
+		);
+		expect(warnings.map((w) => w.data)).toEqual([
+			{ kind: "ingredient", name: "salt", alias: "fine: grey" },
+			{ kind: "ingredient", name: "salt", alias: "a:b" },
+			{ kind: "ingredient", name: "salt", alias: "fine:" },
+			{
+				kind: "ingredient",
+				name: "dry biscuits",
+				alias: "1 pack:dry biscuits : 1 pack",
+			},
+			{ kind: "cookware", name: "pan", alias: "big: hot" },
+		]);
+		expect(warnings[0]?.message).toBe(
+			'"@salt: fine: grey{2 g}" is read as "salt" then text: an alias is glued to the colon and stops at the next one. As written, {2 g} is not counted.',
+		);
+		expect(warnings[4]?.message).toContain("{} is not read");
+		expect(source.slice(warnings[3]!.loc!.start, warnings[3]!.loc!.end)).toBe(
+			"@dry biscuits : 1 pack:dry biscuits : 1 pack{}",
+		);
+	});
+
 	it("stays silent on a colon at the end of the line", () => {
 		expect(aliases("Season with @salt: ").warnings).toEqual([]);
 		expect(aliases("Season with @salt:\nthen @pepper{1 g}.").warnings).toEqual(

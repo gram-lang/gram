@@ -73,6 +73,17 @@ describe("ALIAS_AFTER_BLANK Quick Fix", () => {
 		expect(text).toBe(recipe("Add @fleur de sel:sel{1 g}."));
 		expect(diagsOf(text, "ALIAS_AFTER_BLANK")).toEqual([]);
 	});
+
+	it("warns with no quick fix when the alias holds a colon (#466)", () => {
+		const text = recipe("Mix @salt: fine: grey{2 g} now.");
+		const state = parseDocument(text);
+		const diags = provideDiagnostics(state, URI).filter(
+			(d) => d.code === "ALIAS_AFTER_BLANK",
+		);
+		expect(diags).toHaveLength(1);
+		const actions = provideCodeActions(state, diags[0]!.range, diags, URI, {});
+		expect(actions.filter((a) => a.title.startsWith("Glue"))).toEqual([]);
+	});
 });
 
 describe("INVALID_DURATION Quick Fix (Cooklang's '%')", () => {

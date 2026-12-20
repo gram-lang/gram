@@ -12,11 +12,13 @@ import { pushWarning, type Warning, WarningCode } from "./warnings";
  * What follows a bare name when an alias was written after a blank:
  * the rest of a multi-word name (`white wine`, possibly empty), the colon,
  * at least one blank, the alias, then the braces. Neither part may hold a
- * sigil, a brace, a colon or a line break, so `@salt: then add @pepper{1 g}`
- * and `#pan: then add oil.` (no braces) are left alone.
+ * sigil, a brace or a line break, so `@salt: then add @pepper{1 g}` and
+ * `#pan: then add oil.` (no braces) are left alone. The rest of the name
+ * holds no colon either, so the first colon followed by a blank ends it;
+ * the alias may hold more (`@salt: fine: grey{2 g}`, #466).
  */
 const TAIL =
-	/^([^@#~^&{}:\n]*?)[ \t]*:[ \t]+([^@#~^&{}:\n]+?)[ \t]*(\{[^}\n]*\})/;
+	/^([^@#~^&{}:\n]*?)[ \t]*:[ \t]+([^@#~^&{}\n]+?)[ \t]*(\{[^}\n]*\})/;
 
 /** A name the parser closed early: no quantity, alias, preparation or composite. */
 function isBare(node: IngredientAST | CookwareAST): boolean {
@@ -33,8 +35,9 @@ function isBare(node: IngredientAST | CookwareAST): boolean {
 
 /**
  * Whether `suggestion` reads as one ingredient (or cookware) named `name`
- * with the alias `alias`, so the slip is only flagged when its fix is safe
- * to apply. Braces holding no valid quantity (`{👩‍🍳2 g}`) were a parse
+ * with the alias `alias`, so a fix is only offered when it is safe to apply.
+ * An alias stops at the next colon, so one holding a colon never glues
+ * (#466): the slip is still flagged, with no suggestion. Braces holding no valid quantity (`{👩‍🍳2 g}`) were a parse
  * error once glued; since 1.8.0 they are kept as written (#385).
  */
 function gluesCleanly(
@@ -94,7 +97,7 @@ export function warnAliasesAfterBlank(
 		const name = rest ? `${named.name} ${rest.trim()}` : named.name;
 		const shown = alias.trim();
 		const suggestion = `${prefix}${name}:${shown}${braces}`;
-		if (!gluesCleanly(suggestion, named.type, name, shown)) continue;
+		const safe = gluesCleanly(suggestion, named.type, name, shown);
 		pushWarning(target, WarningCode.ALIAS_AFTER_BLANK, {
 			item: named.name,
 			name,
@@ -102,7 +105,7 @@ export function warnAliasesAfterBlank(
 			quantity: braces,
 			kind: named.type === ASTNodeType.Ingredient ? "ingredient" : "cookware",
 			written: `${prefix}${name}: ${shown}${braces}`,
-			suggestion,
+			...(safe ? { suggestion } : {}),
 			loc: { ...named.loc, end: text.loc.start + whole.length },
 		});
 	}

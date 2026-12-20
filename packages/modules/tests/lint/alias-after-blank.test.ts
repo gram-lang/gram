@@ -44,4 +44,14 @@ describe("ALIAS_AFTER_BLANK fix", () => {
 		const second = applyPreferredFixes(first.text, URI, lintText(first.text));
 		expect(second.text).toBe(first.text);
 	});
+
+	it("offers no fix when the alias holds a colon (#466)", () => {
+		// No glued form keeps the quantity: the slip is flagged, nothing
+		// is rewritten, and `gram check --fix` leaves the line as written.
+		const text = `${TITLE}Mix @salt: fine: grey{2 g} now.\n`;
+		const [d] = lintCode("ALIAS_AFTER_BLANK", text);
+		expect(d).toBeDefined();
+		expect(d?.fixes ?? []).toEqual([]);
+		expect(applyPreferredFixes(text, URI, lintText(text)).text).toBe(text);
+	});
 });
