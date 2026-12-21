@@ -95,9 +95,9 @@ export const en = {
 		alt: "alt",
 		unknownIngredient: "[Unknown Ingredient]",
 		unknownReference: "[Unknown Reference]",
-		/** The portions of the recipe (`portions:`), and once it is scaled. */
-		servings: "{count} portions",
-		servingsScaled: "{count} portions (×{factor})",
+		/** The portions of the recipe (`portions:`), and once it is scaled; `{unit}` is `portionsUnit` in the plural form the count takes. */
+		servings: "{count} {unit}",
+		servingsScaled: "{count} {unit} (×{factor})",
 		/** The word after the portions stepper, by plural category (`Intl.PluralRules`). */
 		portionsUnit: { one: "portion", other: "portions" },
 		/** The badge of a scaled recipe in the hero bar ("×1.5"). */

@@ -15,16 +15,21 @@ export function portionsLabel(
 		return undefined;
 	}
 	const t = getDictionary(lang).renderer;
+	// The word agrees with the count ("1 portion", "4 portions"), as the
+	// hero bar's stepper does: a template with the plural written in it gave
+	// "1 portions".
+	const unit = portionsUnit(portions, lang);
 	const scale = data.scaleFactor;
 	if (typeof scale === "number" && Math.abs(scale - 1) > 1e-6) {
 		return fillTemplate(t.servingsScaled, {
 			count: String(portions),
+			unit,
 			factor: new Intl.NumberFormat(localeOf(lang), {
 				maximumFractionDigits: 2,
 			}).format(scale),
 		});
 	}
-	return fillTemplate(t.servings, { count: String(portions) });
+	return fillTemplate(t.servings, { count: String(portions), unit });
 }
 
 /**
