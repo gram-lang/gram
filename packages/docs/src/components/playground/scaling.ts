@@ -8,8 +8,47 @@ import {
 import {
 	applyScale,
 	type CompilationResult,
+	guaranteedPortions,
+	readFrontmatterCount,
 	resolveScaleFactor,
 } from "@gram-lang/kitchen";
+
+/** The portions of the "Portions & Scale" settings, counted in portions guaranteed. */
+export interface PortionsField {
+	/** The portions guaranteed now, once scaled: the low bound of a range. */
+	now: number;
+	/** The portions guaranteed as written: a count set gives the factor `count / base`. */
+	base: number;
+	/** Whether the recipe gives a range (`6-7`): the field then reads "at least". */
+	range: boolean;
+}
+
+/**
+ * The portions field of a compiled recipe, which carries the scaled
+ * `portions` and the factor that scaled them. Read strictly, as the compiler
+ * does: a range gives its low bound, the portions a target guarantees (RFC
+ * format 2, 4.2.1), and a value Gram cannot read as a count (`4 parts`) gives
+ * no field. `null` when the recipe declares no readable portions.
+ */
+export function portionsField(
+	meta: Readonly<Record<string, unknown>> | undefined,
+	factor: unknown,
+): PortionsField | null {
+	const raw = meta?.portions;
+	const count =
+		typeof raw === "string" || typeof raw === "number"
+			? readFrontmatterCount(String(raw))
+			: undefined;
+	if (!count) return null;
+	const now = guaranteedPortions(count);
+	const scale = typeof factor === "number" && factor > 0 ? factor : 1;
+	// The scaled bound is rounded to 2 decimals: so is the one found again.
+	return {
+		now,
+		base: Math.round((now / scale) * 100) / 100,
+		range: count.kind === "range",
+	};
+}
 
 /** What the cook asked for: a percentage of the recipe, or an ingredient at a quantity. */
 export interface ScaleRequest {

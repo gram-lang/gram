@@ -36,6 +36,7 @@ import {
 	sortDiagnostics,
 } from "./diagnostics";
 import { runPlaygroundPipeline } from "./pipeline";
+import { portionsField } from "./scaling";
 import {
 	type Format,
 	type ServeSuggestions,
@@ -1299,20 +1300,13 @@ watch(
 
 /**
  * The portions of the recipe as written and as shown now, for the
- * "Portions & Scale" settings: the compiled recipe carries the scaled
- * portions and the factor that scaled them.
+ * "Portions & Scale" settings, counted in portions guaranteed (the low bound
+ * of a range): the compiled recipe carries the scaled portions and the
+ * factor that scaled them.
  */
-const portionsNow = computed<number | null>(() => {
-	const raw = jsonData.value?.meta?.portions;
-	const n = typeof raw === "number" ? raw : Number.parseFloat(String(raw));
-	return Number.isFinite(n) && n > 0 ? n : null;
-});
-const basePortions = computed<number | null>(() => {
-	const now = portionsNow.value;
-	if (now === null) return null;
-	const factor = jsonData.value?.scaleFactor;
-	return typeof factor === "number" && factor > 0 ? now / factor : now;
-});
+const portions = computed(() =>
+	portionsField(jsonData.value?.meta, jsonData.value?.scaleFactor),
+);
 
 function handleScaleApply() {
 	invalidateShareState();
@@ -1825,8 +1819,9 @@ onUnmounted(() => {
             :shopping-list="jsonData?.shopping_list || []"
             :available-imports="availableImports"
             :stocked-uris="stockedUris"
-            :portions="portionsNow"
-            :base-portions="basePortions"
+            :portions="portions?.now ?? null"
+            :base-portions="portions?.base ?? null"
+            :portions-range="portions?.range ?? false"
             v-model:scale-factor-string="scaleFactorString"
             v-model:scale-target-id="scaleTargetId"
             v-model:scale-target-qty="scaleTargetQty"

@@ -21,6 +21,8 @@ const props = defineProps<{
 	/** The portions of the recipe now, and as written: `null` when it declares none. */
 	portions?: number | null;
 	basePortions?: number | null;
+	/** Whether the portions are the low bound of a range: the field reads "at least". */
+	portionsRange?: boolean;
 	scaleFactorString?: string;
 	scaleTargetId: string | null;
 	scaleTargetQty: number | null;
@@ -104,6 +106,7 @@ function toggleSection(sec: string) {
       :shopping-list="props.shoppingList"
       :portions="props.portions ?? null"
       :base-portions="props.basePortions ?? null"
+      :portions-range="props.portionsRange ?? false"
       :scale-factor-string="props.scaleFactorString"
       :scale-target-id="props.scaleTargetId"
       :scale-target-qty="props.scaleTargetQty"

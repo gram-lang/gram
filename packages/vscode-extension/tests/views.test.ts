@@ -283,6 +283,7 @@ describe("the session of a recipe: scale, stock, baker's reference", () => {
 		title: "Échelle et stock",
 		scale: "Échelle",
 		portions: "Portions",
+		portionsAtLeast: "Portions (au moins)",
 		byIngredient: "ou par ingrédient",
 		ingredient: "Choisir",
 		qty: "Quantité",

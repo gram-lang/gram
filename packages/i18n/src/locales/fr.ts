@@ -36,6 +36,7 @@ export const fr: GramLocale = {
 			title: "Échelle et stock",
 			scale: "Échelle",
 			portions: "Portions",
+			portionsAtLeast: "Portions (au moins)",
 			byIngredient: "ou par ingrédient",
 			ingredient: "Choisir un ingrédient",
 			qty: "Quantité",
@@ -367,6 +368,7 @@ export const fr: GramLocale = {
 		options: {
 			scaleTitle: "Modifier les quantités",
 			scalePortions: "Portions",
+			scalePortionsAtLeast: "Portions (au moins)",
 			scaleGlobal: "Au global",
 			scaleByIngredient: "Par ingrédient",
 			selectIngredient: "Sélectionner un ingrédient...",
@@ -419,7 +421,7 @@ export const fr: GramLocale = {
 			availability:
 				"Vos horaires de disponibilité en cuisine. Le plan de marche s'organise pour que vous n'ayez rien à faire en dehors de cette plage (la nuit par exemple).",
 			scalePortions:
-				"Indique le nombre de portions voulu : toutes les quantités suivent. C'est l'échelle globale, comptée en portions.",
+				"Indique le nombre de portions voulu : toutes les quantités suivent. C'est l'échelle globale, comptée en portions. Sur une plage (6-7 portions), le nombre indiqué est la borne basse : au moins autant de portions.",
 			scaleGlobal:
 				"Ajuste les quantités de tous les ingrédients et le nombre de portions selon le pourcentage indiqué (ex. 200 % pour doubler, 50 % pour diviser par deux).",
 			scaleByIngredient:
@@ -562,7 +564,7 @@ export const fr: GramLocale = {
 				"Ce que donne la recette, en toutes lettres : « 24 cookies », « 1 gâteau à étages », « moule de 20 × 20 cm ».",
 			notes: "Des notes générales sur la recette.",
 			portions:
-				"Le nombre de portions : la base de la mise à l'échelle et de la nutrition par portion. Un mot après le nombre (`4 parts`) est toléré.",
+				"Le nombre de portions (`4`) ou une plage (`6-7`) : la base de l'ajustement des proportions et de la nutrition par portion. Sur une plage, un nombre de portions demandé en garantit au moins autant.",
 			densities:
 				"Des densités (g/mL) propres aux ingrédients de cette recette, en paires nom:valeur.",
 			language:

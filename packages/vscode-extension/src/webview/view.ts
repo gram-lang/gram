@@ -243,6 +243,9 @@ function showChoices(data: SessionChoices | null): void {
 		...ingredients.map((i) => option(i.id, i.name)),
 	);
 	el(sessionBlock, "#portions-row").hidden = data?.portions === undefined;
+	// On a range (`portions: 6-7`) the count is the low bound: "at least".
+	el(sessionBlock, 'label[for="scale-portions"]').textContent =
+		data?.portionsRange ? s.portionsAtLeast : s.portions;
 	el(sessionBlock, "#bakers-row").hidden = !data?.bakersMath;
 	const stock = el(sessionBlock, "#stock");
 	const legend = el(stock, "legend");

@@ -25,6 +25,8 @@ const props = defineProps<{
 	/** The portions of the recipe now, and as written: `null` when it declares none. */
 	portions: number | null;
 	basePortions: number | null;
+	/** Whether the portions are the low bound of a range: the field reads "at least". */
+	portionsRange?: boolean;
 	scaleFactorString?: string;
 	scaleTargetId: string | null;
 	scaleTargetQty: number | null;
@@ -207,7 +209,7 @@ function resetSection() {
   >
     <div class="studio-field" v-if="props.basePortions">
       <div class="studio-label-row">
-        <label class="studio-label" :for="portionsInputId">{{ t.playground.options.scalePortions }}</label>
+        <label class="studio-label" :for="portionsInputId">{{ props.portionsRange ? t.playground.options.scalePortionsAtLeast : t.playground.options.scalePortions }}</label>
         <PlaygroundTooltip :text="t.playground.help.scalePortions" />
       </div>
       <div class="scale-factor-wrapper">
