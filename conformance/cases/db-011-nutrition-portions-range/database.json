@@ -1,0 +1,10 @@
+{
+  "cream": {
+    "name": "Cream",
+    "nutrition": { "calories": 340, "protein": 2.1, "carbs": 2.8, "fat": 36 }
+  },
+  "dark chocolate": {
+    "name": "Dark chocolate",
+    "nutrition": { "calories": 546, "protein": 4.9, "carbs": 61, "fat": 31 }
+  }
+}

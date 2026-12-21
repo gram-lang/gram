@@ -6,7 +6,7 @@ import { toHTML, toPrintHTML } from "../src/index";
 // The hero bar's portions: the number, its word, and, once the recipe is
 // scaled, the factor and (interactive) a way back. The scale factor is
 // stamped by hand, as the scaler would leave it on the compiled recipe.
-function recipe(portions: number, scaleFactor?: number) {
+function recipe(portions: number | string, scaleFactor?: number) {
 	const result = compile(
 		getAST(
 			`---\nportions: ${portions}\n---\n\n## Pâte\n\nMix @flour{200%g}.\n`,
@@ -87,6 +87,19 @@ describe("hero portions", () => {
 		expect(one).toMatch(/class="scale-btn minus"[^>]*disabled/);
 		const four = hero(toHTML(recipe(4), { interactiveScaling: true }));
 		expect(four).not.toMatch(/class="scale-btn minus"[^>]*disabled/);
+	});
+
+	it("steps a range in portions guaranteed, its low bound", () => {
+		// `6-7` aimed at 8: the JSON keeps `8-9.33`, the input holds 8.
+		const html = hero(
+			toHTML(recipe("8-9.33", 4 / 3), { interactiveScaling: true }),
+		);
+		expect(html).toContain('data-base-portions="6"');
+		expect(html).toMatch(/class="scale-input-inline portions-input" value="8"/);
+		expect(html).toContain('aria-label="Original recipe (6-7 portions)"');
+		const one = hero(toHTML(recipe("1-2"), { interactiveScaling: true }));
+		expect(one).toMatch(/class="scale-btn minus"[^>]*disabled/);
+		expect(one).toContain('class="portions-unit">portions<');
 	});
 
 	it("groups what the recipe makes apart from the portions", () => {

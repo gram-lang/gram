@@ -116,8 +116,15 @@ export interface SessionChoices {
 	ingredients: { id: string; name: string; qty?: number; unit?: string }[];
 	/** Every `@use` import of the recipe, nested ones included, that can be marked in stock. */
 	imports: { uri: string; specifier: string }[];
-	/** The number of portions the recipe is written for (`portions` in its metadata), when it is a number. */
+	/**
+	 * The portions the recipe guarantees as written (`portions` in its
+	 * metadata), when Gram can read it as a count: the low bound of a range
+	 * (`6-7` gives 6). A count of portions set from it gives the factor
+	 * `count / portions`.
+	 */
 	portions?: number;
+	/** Set when `portions` is the low bound of a range: the count set is "at least" that many. */
+	portionsRange?: true;
 	/** Whether baker's percentages are on (`gram.bakersMath`): the reference only matters then. */
 	bakersMath: boolean;
 	/** Why the session's scale could not be applied, when it could not. */

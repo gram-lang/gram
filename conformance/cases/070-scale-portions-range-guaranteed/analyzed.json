@@ -1,0 +1,495 @@
+{
+  "title": "Chocolate Yule Log",
+  "slug": "chocolate-yule-log",
+  "meta": {
+    "title": "Chocolate Yule Log",
+    "portions": "8-9.33"
+  },
+  "registry": {
+    "ingredients": {
+      "eggs": {
+        "id": "eggs",
+        "name": "eggs"
+      },
+      "sugar": {
+        "id": "sugar",
+        "name": "sugar",
+        "default_unit": "g"
+      },
+      "flour": {
+        "id": "flour",
+        "name": "flour",
+        "default_unit": "g"
+      },
+      "cream": {
+        "id": "cream",
+        "name": "cream",
+        "default_unit": "g"
+      },
+      "dark-chocolate": {
+        "id": "dark-chocolate",
+        "name": "dark chocolate",
+        "default_unit": "g"
+      }
+    },
+    "cookware": {}
+  },
+  "shopping_list": [
+    {
+      "id": "eggs",
+      "name": "eggs",
+      "_usageIds": [
+        "1"
+      ],
+      "usageIds": [
+        "1"
+      ],
+      "qty": 5.33
+    },
+    {
+      "id": "sugar",
+      "name": "sugar",
+      "_usageIds": [
+        "2"
+      ],
+      "usageIds": [
+        "2"
+      ],
+      "qty": 160,
+      "unit": "g",
+      "normalizedMass": 160,
+      "isEstimate": false,
+      "conversionMethod": "physical"
+    },
+    {
+      "id": "flour",
+      "name": "flour",
+      "_usageIds": [
+        "3"
+      ],
+      "usageIds": [
+        "3"
+      ],
+      "qty": 106.67,
+      "unit": "g",
+      "normalizedMass": 106.67,
+      "isEstimate": false,
+      "conversionMethod": "physical"
+    },
+    {
+      "id": "cream",
+      "name": "cream",
+      "_usageIds": [
+        "4"
+      ],
+      "usageIds": [
+        "4"
+      ],
+      "qty": 266.67,
+      "unit": "g",
+      "normalizedMass": 266.67,
+      "isEstimate": false,
+      "conversionMethod": "physical"
+    },
+    {
+      "id": "dark-chocolate",
+      "name": "dark chocolate",
+      "_usageIds": [
+        "5"
+      ],
+      "usageIds": [
+        "5"
+      ],
+      "qty": 200,
+      "unit": "g",
+      "normalizedMass": 200,
+      "isEstimate": false,
+      "conversionMethod": "physical"
+    }
+  ],
+  "cookware": [],
+  "sections": [
+    {
+      "title": "Sponge",
+      "ingredients": [
+        {
+          "id": "eggs",
+          "_usageId": "1",
+          "usageId": "1",
+          "qty": 5.33
+        },
+        {
+          "id": "sugar",
+          "_usageId": "2",
+          "usageId": "2",
+          "qty": 160,
+          "unit": "g",
+          "conversionMethod": "physical",
+          "isEstimate": false,
+          "normalizedMass": 160
+        },
+        {
+          "id": "flour",
+          "_usageId": "3",
+          "usageId": "3",
+          "qty": 106.67,
+          "unit": "g",
+          "conversionMethod": "physical",
+          "isEstimate": false,
+          "normalizedMass": 106.67
+        }
+      ],
+      "cookware": [],
+      "steps": [
+        {
+          "type": "step",
+          "content": [
+            "Whisk ",
+            {
+              "id": "eggs",
+              "_usageId": "1",
+              "usageId": "1",
+              "qty": 5.33
+            },
+            "with ",
+            {
+              "id": "sugar",
+              "_usageId": "2",
+              "usageId": "2",
+              "qty": 160,
+              "unit": "g",
+              "conversionMethod": "physical",
+              "isEstimate": false,
+              "normalizedMass": 160
+            },
+            ", then fold in ",
+            {
+              "id": "flour",
+              "_usageId": "3",
+              "usageId": "3",
+              "qty": 106.67,
+              "unit": "g",
+              "conversionMethod": "physical",
+              "isEstimate": false,
+              "normalizedMass": 106.67
+            },
+            "."
+          ],
+          "timings": {
+            "start": 0,
+            "end": 2,
+            "activeDuration": 2
+          }
+        }
+      ],
+      "metrics": {
+        "totalMass": 266.67,
+        "massStatus": "incomplete",
+        "missingMassIngredients": [
+          "eggs"
+        ]
+      }
+    },
+    {
+      "title": "Ganache",
+      "ingredients": [
+        {
+          "id": "cream",
+          "_usageId": "4",
+          "usageId": "4",
+          "qty": 266.67,
+          "unit": "g",
+          "conversionMethod": "physical",
+          "isEstimate": false,
+          "normalizedMass": 266.67
+        },
+        {
+          "id": "dark-chocolate",
+          "_usageId": "5",
+          "usageId": "5",
+          "qty": 200,
+          "unit": "g",
+          "conversionMethod": "physical",
+          "isEstimate": false,
+          "normalizedMass": 200
+        }
+      ],
+      "cookware": [],
+      "steps": [
+        {
+          "type": "step",
+          "content": [
+            "Pour ",
+            {
+              "id": "cream",
+              "_usageId": "4",
+              "usageId": "4",
+              "qty": 266.67,
+              "unit": "g",
+              "conversionMethod": "physical",
+              "isEstimate": false,
+              "normalizedMass": 266.67
+            },
+            "over ",
+            {
+              "id": "dark-chocolate",
+              "_usageId": "5",
+              "usageId": "5",
+              "qty": 200,
+              "unit": "g",
+              "conversionMethod": "physical",
+              "isEstimate": false,
+              "normalizedMass": 200
+            },
+            "."
+          ],
+          "timings": {
+            "start": 2,
+            "end": 4,
+            "activeDuration": 2
+          }
+        }
+      ],
+      "metrics": {
+        "totalMass": 466.67,
+        "massStatus": "precise",
+        "missingMassIngredients": []
+      }
+    }
+  ],
+  "warnings": [
+    {
+      "code": "UNKNOWN_MASS",
+      "message": "Cannot calculate mass for \"eggs\" — omitted from nutritional totals."
+    },
+    {
+      "code": "MISSING_INGREDIENT",
+      "message": "Ingredient \"sugar\" not found in database — nutritional metrics and density conversions unavailable."
+    },
+    {
+      "code": "MISSING_INGREDIENT",
+      "message": "Ingredient \"flour\" not found in database — nutritional metrics and density conversions unavailable."
+    },
+    {
+      "code": "MISSING_INGREDIENT",
+      "message": "Ingredient \"cream\" not found in database — nutritional metrics and density conversions unavailable."
+    },
+    {
+      "code": "MISSING_INGREDIENT",
+      "message": "Ingredient \"dark-chocolate\" not found in database — nutritional metrics and density conversions unavailable."
+    }
+  ],
+  "metrics": {
+    "totalTime": 9,
+    "totalBreakdown": [
+      {
+        "label": "section_active:Sponge",
+        "duration": 2
+      },
+      {
+        "label": "section_active:Ganache",
+        "duration": 2
+      }
+    ],
+    "idleTime": 0,
+    "activeTime": 4,
+    "activeBreakdown": [
+      {
+        "label": "section_active:Sponge",
+        "duration": 2
+      },
+      {
+        "label": "section_active:Ganache",
+        "duration": 2
+      }
+    ],
+    "preparationTime": 5,
+    "prepBreakdown": [
+      {
+        "label": "ingredients_overhead",
+        "duration": 5
+      }
+    ],
+    "totalMass": 733.34,
+    "massStatus": "incomplete",
+    "missingMassIngredients": [
+      "eggs"
+    ],
+    "nutrition": {
+      "total": {
+        "calories": 0,
+        "fat": 0,
+        "carbs": 0,
+        "protein": 0
+      },
+      "isEstimate": false,
+      "coverage": 0,
+      "warnings": [
+        {
+          "code": "UNKNOWN_MASS",
+          "message": "Cannot calculate mass for \"eggs\" — omitted from nutritional totals."
+        },
+        {
+          "code": "MISSING_INGREDIENT",
+          "message": "Ingredient \"sugar\" not found in database — nutritional metrics and density conversions unavailable."
+        },
+        {
+          "code": "MISSING_INGREDIENT",
+          "message": "Ingredient \"flour\" not found in database — nutritional metrics and density conversions unavailable."
+        },
+        {
+          "code": "MISSING_INGREDIENT",
+          "message": "Ingredient \"cream\" not found in database — nutritional metrics and density conversions unavailable."
+        },
+        {
+          "code": "MISSING_INGREDIENT",
+          "message": "Ingredient \"dark-chocolate\" not found in database — nutritional metrics and density conversions unavailable."
+        }
+      ]
+    }
+  },
+  "miseEnPlace": [
+    {
+      "section": 0,
+      "duration": 3,
+      "items": [
+        {
+          "kind": "gather",
+          "target": "ingredient",
+          "count": 3,
+          "duration": 3
+        }
+      ]
+    },
+    {
+      "section": 1,
+      "duration": 2,
+      "items": [
+        {
+          "kind": "gather",
+          "target": "ingredient",
+          "count": 2,
+          "duration": 2
+        }
+      ]
+    }
+  ],
+  "tasks": {
+    "tasks": [
+      {
+        "id": "s0.prep",
+        "kind": "prep",
+        "section": 0,
+        "duration": {
+          "nominal": 3
+        },
+        "items": [
+          {
+            "kind": "gather",
+            "target": "ingredient",
+            "count": 3,
+            "duration": 3
+          }
+        ],
+        "after": []
+      },
+      {
+        "id": "s0.0",
+        "kind": "step",
+        "section": 0,
+        "step": 0,
+        "duration": {
+          "nominal": 2
+        },
+        "after": []
+      },
+      {
+        "id": "s1.prep",
+        "kind": "prep",
+        "section": 1,
+        "duration": {
+          "nominal": 2
+        },
+        "items": [
+          {
+            "kind": "gather",
+            "target": "ingredient",
+            "count": 2,
+            "duration": 2
+          }
+        ],
+        "after": []
+      },
+      {
+        "id": "s1.0",
+        "kind": "step",
+        "section": 1,
+        "step": 0,
+        "duration": {
+          "nominal": 2
+        },
+        "after": []
+      }
+    ],
+    "sections": [
+      {
+        "day": 0
+      },
+      {
+        "day": 0
+      }
+    ]
+  },
+  "schedule": {
+    "miseEnPlace": "perSection",
+    "rests": "shortest",
+    "totalTime": 9,
+    "activeTime": 4,
+    "preparationTime": 5,
+    "idleTime": 0,
+    "blocks": [
+      {
+        "kind": "prep",
+        "task": "s0.prep",
+        "section": 0,
+        "start": 0,
+        "end": 3
+      },
+      {
+        "kind": "step",
+        "task": "s0.0",
+        "section": 0,
+        "step": 0,
+        "start": 3,
+        "end": 5
+      },
+      {
+        "kind": "prep",
+        "task": "s1.prep",
+        "section": 1,
+        "start": 5,
+        "end": 7
+      },
+      {
+        "kind": "step",
+        "task": "s1.0",
+        "section": 1,
+        "step": 0,
+        "start": 7,
+        "end": 9
+      }
+    ],
+    "days": [
+      {
+        "day": 0,
+        "start": 0,
+        "end": 9,
+        "sections": [
+          0,
+          1
+        ]
+      }
+    ]
+  },
+  "scaleFactor": 1.3333333333333333
+}

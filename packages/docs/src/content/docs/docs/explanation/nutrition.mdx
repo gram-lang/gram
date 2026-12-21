@@ -17,7 +17,7 @@ Because nutritional data informs dietary choices, Gram takes a **strict, conserv
 2. **Database lookup**: Gram reads the `nutrition` block for each ingredient from `ingredients.yaml`. Database values always represent nutrients **per 100 g** of the raw ingredient.
 3. **Proportional scaling**: Per-100 g values are scaled to match the actual mass used in the recipe.
 4. **Aggregation**: All scaled ingredient values are summed into the recipe's total nutrition.
-5. **Serving bases**: Total nutrition is expressed per portion (when `portions` is set in frontmatter) and per 100 g of the raw mixture, so even an unportioned recipe gets a standardized figure.
+5. **Serving bases**: Total nutrition is expressed per portion (when `portions` is set in frontmatter) and per 100 g of the raw mixture, so even an unportioned recipe gets a standardized figure. On a range (`portions: 6-7`), Gram leaves the per-portion figure out rather than divide by a count the author did not choose.
 </Steps>
 
 ## Transparent partial data reporting

@@ -41,6 +41,8 @@ export const en = {
 			title: "Scale and stock",
 			scale: "Scale",
 			portions: "Portions",
+			/** The portions field on a range (`portions: 6-7`): the count set is the low bound, the portions guaranteed. */
+			portionsAtLeast: "Portions (at least)",
 			byIngredient: "or by ingredient",
 			ingredient: "Choose an ingredient",
 			qty: "Quantity",
@@ -406,6 +408,7 @@ export const en = {
 		options: {
 			scaleTitle: "Modify Quantities",
 			scalePortions: "Portions",
+			scalePortionsAtLeast: "Portions (at least)",
 			scaleGlobal: "Overall Scale",
 			scaleByIngredient: "By Ingredient",
 			selectIngredient: "Select ingredient...",
@@ -458,7 +461,7 @@ export const en = {
 			availability:
 				"Your daily kitchen hours. The schedule organizes tasks so you never have to cook outside this window (such as overnight).",
 			scalePortions:
-				"Sets how many portions the recipe makes: every quantity follows. The same as the overall scale, counted in portions.",
+				"Sets how many portions the recipe makes: every quantity follows. The same as the overall scale, counted in portions. On a range (6-7 portions), the count set is the low bound: at least that many portions.",
 			scaleGlobal:
 				"Adjusts all ingredient quantities and portions according to the specified percentage (e.g. 200% to double, 50% to halve).",
 			scaleByIngredient:
@@ -610,7 +613,7 @@ export const en = {
 				'What the recipe makes, in words: "24 cookies", "1 layer cake", "20x20 cm mold".',
 			notes: "General notes about the recipe.",
 			portions:
-				"The number of portions: the base of scaling and of the nutrition per portion. A label after the number (`4 servings`) is tolerated.",
+				"The number of portions (`4`) or a range (`6-7`): the base of scaling and of the nutrition per portion. On a range, a count of portions set means at least that many.",
 			densities:
 				"Density overrides (g/mL) for this recipe's ingredients, as name:value pairs.",
 			language:

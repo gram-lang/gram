@@ -11,6 +11,7 @@ import {
 	suggestServeTimes,
 } from "@gram-lang/renderer";
 import { getDictionary } from "@gram-lang/i18n";
+import { guaranteedPortions, readFrontmatterCount } from "@gram-lang/kitchen";
 import type { ModuleGraph } from "@gram-lang/modules";
 import type { DocumentState } from "./document-state";
 import type { SessionChoices, ViewUpdate, ViewsCapability } from "./protocol";
@@ -250,9 +251,13 @@ export function sessionChoicesOf(
 		}
 	}
 	const scaleError = options.viewState?.scaleError;
-	const portions = Number.parseFloat(String(compilation.meta?.portions ?? ""));
+	// Read strictly, as the compiler does: a range (`6-7`) gives its low
+	// bound, the portions a target guarantees (RFC format 2, 4.2.1).
+	const raw = compilation.meta?.portions;
+	const count = typeof raw === "string" ? readFrontmatterCount(raw) : undefined;
 	return {
-		...(Number.isFinite(portions) && portions > 0 && { portions }),
+		...(count && { portions: guaranteedPortions(count) }),
+		...(count?.kind === "range" && { portionsRange: true as const }),
 		ingredients,
 		imports,
 		bakersMath: options.bakersMath,

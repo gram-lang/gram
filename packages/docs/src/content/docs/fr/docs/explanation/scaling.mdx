@@ -23,6 +23,12 @@ Diviser la quantité souhaitée par la quantité d'origine paraît simple, mais 
 - **Ingrédients imbriqués ou alternatifs** : un sous-ingrédient qui n'existe qu'à l'intérieur d'un composite (comme le zeste dans `@citron{2}`) ne peut pas être ciblé seul (ajustez le composite parent). Une option au sein d'une alternative (`@beurre|@huile`) est également rejetée car ambiguë.
 - **Unités incompatibles** : si un même ingrédient apparaît dans deux unités incompatibles au fil de la recette (par exemple en grammes et en cuillères sans densité), son total ne se résume pas à un seul nombre et ne peut pas servir de cible.
 
+## Adapter à un nombre de portions
+
+Indiquer un nombre de portions (le champ Portions du Playground ou du panneau VS Code) revient à un ajustement global compté en portions : sur `portions: 4`, demander 6 portions donne un facteur de 1,5.
+
+Une bûche de Noël se sert « pour 6 à 7 » : écrivez `portions: 6-7`. Sur une plage, le nombre de portions demandé fixe la borne basse, les portions garanties. 8 portions sur `6-7` donnent un facteur de 8 / 6 : chaque part garde au moins la taille de la plus grosse part prévue par l'auteur. La recette affiche alors `8-9 portions` : la borne haute ne compte que des parts entières (7 × 8 / 6 = 9,33, et un reste de 0,33 n'est pas une part), tandis que le JSON garde les bornes exactes (`8-9.33`). Un facteur ou un ingrédient repère multiplie les deux bornes : `6-7` × 2 donne `12-14`.
+
 ## Précision sans dérive
 
 Réajuster une recette repart toujours des quantités d'origine intactes plutôt que de multiplier un résultat déjà adapté : déplacer un curseur de portions d'avant en arrière n'accumule jamais d'erreurs d'arrondi.

@@ -5,7 +5,7 @@ import { analyze, type IngredientData } from "@gram-lang/analyzer";
 import { compile } from "@gram-lang/kitchen";
 import { getAST } from "@gram-lang/parser";
 import { EXAMPLE_DATABASE } from "./db";
-import { compiledTargetId, scaleRecipe } from "./scaling";
+import { compiledTargetId, portionsField, scaleRecipe } from "./scaling";
 
 // The playground's own database and recipes: what the cook has in front of them.
 const database: Record<string, IngredientData> = EXAMPLE_DATABASE;
@@ -161,5 +161,34 @@ describe("scaling the whole recipe by a percentage", () => {
 			expect(scaled.result).toBe(recipe);
 			expect(scaled.error).toBeUndefined();
 		}
+	});
+});
+
+describe("portionsField", () => {
+	it("counts a single count as before", () => {
+		expect(portionsField({ portions: "6" }, 1.5)).toEqual({
+			now: 6,
+			base: 4,
+			range: false,
+		});
+	});
+
+	it("counts a range by its low bound, the portions guaranteed", () => {
+		expect(portionsField({ portions: "6-7" }, 1)).toEqual({
+			now: 6,
+			base: 6,
+			range: true,
+		});
+		// `6-7` aimed at 8 at the field's precision (133.33 %): `8-9.33`.
+		expect(portionsField({ portions: "8-9.33" }, 1.3333)).toEqual({
+			now: 8,
+			base: 6,
+			range: true,
+		});
+	});
+
+	it("gives no field for portions Gram cannot read as a count", () => {
+		expect(portionsField({ portions: "4 parts" }, 1)).toBeNull();
+		expect(portionsField({}, 1)).toBeNull();
 	});
 });
