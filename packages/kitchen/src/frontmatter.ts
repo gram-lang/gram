@@ -1,3 +1,5 @@
+import { round2 } from "./utils";
+
 /**
  * The frontmatter keys Gram gives a meaning to: the one list the compiler
  * (deprecation warnings), the renderer (which keys are not the author's own
@@ -197,6 +199,64 @@ export function readFrontmatterCount(
 		return min > 0 ? { kind: "single", value: min } : undefined;
 	const max = Number(m[2].replace(",", "."));
 	return min > 0 && max > min ? { kind: "range", min, max } : undefined;
+}
+
+/**
+ * The portions a count guarantees: the low bound of a range (every portion
+ * then keeps at least the size of the largest one the author planned), the
+ * value of a single count.
+ */
+export function guaranteedPortions(count: FrontmatterCount): number {
+	return count.kind === "range" ? count.min : count.value;
+}
+
+/**
+ * The factor that gives at least `target` portions from `count`: a target
+ * fixes the low bound of a range (`6-7` aimed at 8: 8 / 6), never a midpoint
+ * nor two factors (RFC format 2, 4.2.1). On a single count, `target / value`.
+ */
+export function guaranteedPortionsFactor(
+	count: FrontmatterCount,
+	target: number,
+): number {
+	return target / guaranteedPortions(count);
+}
+
+/**
+ * The next (`1`) or previous (`-1`) whole number of guaranteed portions, for
+ * the − / + buttons of a surface: `6.5` goes to `7` or `6`, never under 1.
+ */
+export function stepGuaranteedPortions(current: number, step: 1 | -1): number {
+	const next = step > 0 ? Math.floor(current) + 1 : Math.ceil(current) - 1;
+	return Math.max(1, next);
+}
+
+/** A count scaled by a factor, each bound rounded as a quantity. */
+export function scaleFrontmatterCount(
+	count: FrontmatterCount,
+	factor: number,
+): FrontmatterCount {
+	return count.kind === "range"
+		? {
+				kind: "range",
+				min: round2(count.min * factor),
+				max: round2(count.max * factor),
+			}
+		: { kind: "single", value: round2(count.value * factor) };
+}
+
+/**
+ * The portions a view shows for a scaled count: the upper bound of a range
+ * counts whole portions only (`8-9.33` shows `8-9`: a remainder of 0.33 is
+ * not a portion), and the range becomes one number when that count is the
+ * low bound (`7-7.58` shows `7`). The JSON keeps the exact bounds.
+ */
+export function wholePortions(count: FrontmatterCount): FrontmatterCount {
+	if (count.kind === "single") return count;
+	const max = Math.floor(count.max);
+	return max > count.min
+		? { kind: "range", min: count.min, max }
+		: { kind: "single", value: count.min };
 }
 
 /**
