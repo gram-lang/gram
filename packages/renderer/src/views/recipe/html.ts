@@ -49,13 +49,16 @@ import {
 	formatScaleFactor,
 	portionsLabel,
 	portionsUnit,
+	shownPortions,
 } from "../../shared/portions";
 import { moduleLabel } from "./module-label";
 import {
 	aggregateSectionIngredients,
+	guaranteedPortions,
 	intermediateLabel,
+	readFrontmatterCount,
+	scaleFrontmatterCount,
 	type QuantityHolder,
-	round2,
 	type TimeBreakdownItem,
 } from "@gram-lang/kitchen";
 import {
@@ -947,14 +950,18 @@ export const htmlBackend: RenderBackend = {
 		// @remove-in: 2.0.0 [frontmatter-servings-yield]
 		const portionsVal = meta.portions ?? meta.servings;
 		if (portionsVal !== undefined) {
-			const numericV =
-				typeof portionsVal === "number"
-					? portionsVal
-					: Number.parseFloat(String(portionsVal));
+			// Read strictly, as the compiler does: a range counts in portions
+			// guaranteed, its low bound (RFC format 2, 4.2.1).
+			const count = readFrontmatterCount(String(portionsVal));
 			const factor = data.scaleFactor;
 			const isScaled =
 				typeof factor === "number" && factor > 0 && Math.abs(factor - 1) > 1e-6;
-			const unitHtml = escapeHtml(portionsUnit(portionsVal, options.lang));
+			// What the view shows: whole portions of a range's upper bound once
+			// scaled (`8-9.33` shows `8-9`); the deprecated key as written.
+			const shownVal =
+				(meta.portions !== undefined && shownPortions(data)) ||
+				String(portionsVal);
+			const unitHtml = escapeHtml(portionsUnit(shownVal, options.lang));
 			const usersIcon = options.icons?.users ?? DEFAULT_ICONS.html.users;
 			const factorBadge = isScaled
 				? `    <span class="scale-factor-badge" data-tooltip="${escapeHtml(t.renderer.scaledRecipe)}">${escapeHtml(formatScaleFactor(factor, options.lang))}</span>\n`
@@ -964,31 +971,40 @@ export const htmlBackend: RenderBackend = {
 			heroItemsHtml += `    ${usersIcon}\n`;
 			// @remove-in: 2.0.0 [renderer-interactive-scaling]
 			if (options.interactiveScaling) {
-				const basePortions =
-					isScaled && !Number.isNaN(numericV)
-						? round2(numericV / factor)
-						: portionsVal;
+				// The count as written, found again from the scaled one.
+				const baseCount =
+					count && isScaled ? scaleFrontmatterCount(count, 1 / factor) : count;
+				const basePortions = baseCount
+					? guaranteedPortions(baseCount)
+					: portionsVal;
+				const baseWritten = !baseCount
+					? String(portionsVal)
+					: baseCount.kind === "range"
+						? `${baseCount.min}-${baseCount.max}`
+						: String(baseCount.value);
+				// The input holds a number: the portions guaranteed now.
+				const inputVal = count ? guaranteedPortions(count) : portionsVal;
 				// Under one portion, "−" would only reach a fraction of one.
 				const minusDisabled =
-					!Number.isNaN(numericV) && numericV <= 1 ? " disabled" : "";
+					count && guaranteedPortions(count) <= 1 ? " disabled" : "";
 				const decLabel = escapeHtml(t.renderer.decreasePortions);
 				const incLabel = escapeHtml(t.renderer.increasePortions);
 				const editLabel = escapeHtml(t.renderer.editPortions);
 				heroItemsHtml += `    <span class="scale-control interactive-portions" data-base-portions="${escapeHtml(String(basePortions))}">\n`;
 				heroItemsHtml += `      <button type="button" class="scale-btn minus" data-scale-action="dec-portions" aria-label="${decLabel}" title="${decLabel}"${minusDisabled}>${options.icons?.minus ?? DEFAULT_ICONS.html.minus}</button>\n`;
-				heroItemsHtml += `      <input type="number" class="scale-input-inline portions-input" value="${escapeHtml(String(portionsVal))}" min="0.1" step="any" inputmode="decimal" aria-label="${editLabel}" title="${editLabel}" />\n`;
+				heroItemsHtml += `      <input type="number" class="scale-input-inline portions-input" value="${escapeHtml(String(inputVal))}" min="0.1" step="any" inputmode="decimal" aria-label="${editLabel}" title="${editLabel}" />\n`;
 				heroItemsHtml += `      <button type="button" class="scale-btn plus" data-scale-action="inc-portions" aria-label="${incLabel}" title="${incLabel}">${options.icons?.plus ?? DEFAULT_ICONS.html.plus}</button>\n`;
 				heroItemsHtml += `    </span>\n`;
 				heroItemsHtml += `    <span class="portions-unit">${unitHtml}</span>\n`;
 				heroItemsHtml += factorBadge;
 				if (isScaled) {
 					const resetLabel = escapeHtml(
-						`${t.renderer.originalRecipe} (${basePortions} ${portionsUnit(basePortions, options.lang)})`,
+						`${t.renderer.originalRecipe} (${baseWritten} ${portionsUnit(baseWritten, options.lang)})`,
 					);
 					heroItemsHtml += `    <button type="button" class="scale-btn reset" data-scale-action="set-factor" data-value="1" aria-label="${resetLabel}" title="${resetLabel}">${RESET_SCALE_ICON}</button>\n`;
 				}
 			} else {
-				heroItemsHtml += `    <span class="scale-val"><strong>${escapeHtml(String(portionsVal))}</strong> ${unitHtml}</span>\n`;
+				heroItemsHtml += `    <span class="scale-val"><strong>${escapeHtml(shownVal)}</strong> ${unitHtml}</span>\n`;
 				heroItemsHtml += factorBadge;
 				// A way to change the portions, for a surface that can (the
 				// playground's settings): hidden by `screen.css` unless the
