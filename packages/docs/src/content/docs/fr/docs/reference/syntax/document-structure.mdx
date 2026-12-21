@@ -25,7 +25,7 @@ Le *parser* Gram accepte **n'importe quelle** paire clé-valeur dans ce bloc : u
 
 ### Clés fonctionnelles
 
-*   `portions` : le nombre de portions de base. Divise l'[estimation nutritionnelle](/fr/docs/explanation/nutrition) en valeurs par portion et s'ajuste avec les quantités lorsqu'on adapte les proportions : les valeurs par portion restent donc identiques quel que soit le facteur appliqué. Un libellé accolé (`portions: 4 personnes`) est toléré ; un nombre nul ou négatif est ignoré.
+*   `portions` : le nombre de portions de base. Divise l'[estimation nutritionnelle](/fr/docs/explanation/nutrition) en valeurs par portion et s'ajuste avec les quantités lorsqu'on adapte les proportions : les valeurs par portion restent donc identiques quel que soit le facteur appliqué. Écrivez un nombre (`4`, `4,5`) ou une plage avec `-` (`portions: 6-7`, voir [adapter à un nombre de portions](/fr/docs/explanation/scaling/#adapter-à-un-nombre-de-portions)). Gram signale toute autre valeur (`4 personnes`, `0`) et la laisse hors des calculs.
 *   `densities` : surcharges personnalisées de la densité (g/ml) pour des `@ingrédients` spécifiques, utilisées par l'algorithme de [standardisation des masses](/fr/docs/explanation/engine/kitchen). Elles s'écrivent en paires `nom:valeur` dans une liste sur une ligne : `densities: [farine:0.55, lait:1.03]`.
 *   `language` : la langue dans laquelle la recette est écrite, en balise [BCP 47](https://www.rfc-editor.org/info/bcp47) (voir plus bas).
 

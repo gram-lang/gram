@@ -17,7 +17,7 @@ Parce que les données nutritionnelles éclairent des choix diététiques, Gram 
 2. **Recherche en base** : Gram lit le bloc `nutrition` de chaque ingrédient dans `ingredients.yaml`. Les valeurs en base représentent toujours les nutriments **pour 100 g** d'ingrédient cru.
 3. **Adaptation proportionnelle** : les valeurs aux 100 g sont ajustées à la masse réellement utilisée dans la recette.
 4. **Agrégation** : les contributions de tous les ingrédients sont additionnées pour obtenir la nutrition totale de la recette.
-5. **Bases de service** : la nutrition totale est exprimée par portion (si `portions` est défini dans le frontmatter) et pour 100 g du mélange cru, si bien qu'une recette sans nombre de portions dispose tout de même d'un repère standardisé.
+5. **Bases de service** : la nutrition totale est exprimée par portion (si `portions` est défini dans le frontmatter) et pour 100 g du mélange cru, si bien qu'une recette sans nombre de portions dispose tout de même d'un repère standardisé. Sur une plage (`portions: 6-7`), Gram omet la valeur par portion plutôt que de diviser par un nombre que l'auteur n'a pas choisi.
 </Steps>
 
 ## Rapport transparent des données partielles

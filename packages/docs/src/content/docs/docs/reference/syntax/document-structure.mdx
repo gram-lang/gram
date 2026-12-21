@@ -25,7 +25,7 @@ The Gram parser accepts **any** key-value pair in this block: a key Gram does no
 
 ### Functional keys
 
-*   `portions`: The baseline number of portions. Divides the [nutritional estimation](/docs/explanation/nutrition) into per-portion figures, and rescales alongside quantities so per-portion values stay constant regardless of the scaling factor. A trailing label (`portions: 4 servings`) is tolerated; a zero or negative count is ignored.
+*   `portions`: The baseline number of portions. Divides the [nutritional estimation](/docs/explanation/nutrition) into per-portion figures, and rescales alongside quantities so per-portion values stay constant regardless of the scaling factor. Write a number (`4`, `4.5`) or a range with `-` (`portions: 6-7`, see [scaling to a number of portions](/docs/explanation/scaling/#scaling-to-a-number-of-portions)). Gram warns about any other value (`4 servings`, `0`) and leaves it out of the computations.
 *   `densities`: Custom density overrides (g/mL) for specific `@ingredient` items, used by the [mass standardization](/docs/explanation/engine/kitchen) algorithm. Write them as `name:value` pairs in an inline list: `densities: [flour:0.55, milk:1.03]`.
 *   `language`: The language the recipe is written in, as a [BCP 47](https://www.rfc-editor.org/info/bcp47) tag (see below).
 

@@ -1,0 +1,108 @@
+{
+  "type": "Recipe",
+  "meta": {
+    "title": "Db Nutrition Portions Range",
+    "portions": "6-7"
+  },
+  "imports": [],
+  "children": [
+    {
+      "type": "Section",
+      "title": "Section",
+      "retroPlanning": null,
+      "intermediateDecl": null,
+      "children": [
+        {
+          "type": "Step",
+          "action": null,
+          "children": [
+            {
+              "type": "Text",
+              "value": "Pour ",
+              "loc": {
+                "start": 70,
+                "end": 75
+              }
+            },
+            {
+              "type": "Ingredient",
+              "name": "cream",
+              "modifiers": [],
+              "quantity": {
+                "type": "Quantity",
+                "value": {
+                  "type": "single",
+                  "value": 200,
+                  "text": "200"
+                },
+                "unit": "g",
+                "fixed": false,
+                "loc": {
+                  "start": 82,
+                  "end": 86
+                }
+              },
+              "alias": null,
+              "preparation": null,
+              "composite": null,
+              "loc": {
+                "start": 75,
+                "end": 87
+              }
+            },
+            {
+              "type": "Text",
+              "value": "over ",
+              "loc": {
+                "start": 88,
+                "end": 93
+              }
+            },
+            {
+              "type": "Ingredient",
+              "name": "dark chocolate",
+              "modifiers": [],
+              "quantity": {
+                "type": "Quantity",
+                "value": {
+                  "type": "single",
+                  "value": 150,
+                  "text": "150"
+                },
+                "unit": "g",
+                "fixed": false,
+                "loc": {
+                  "start": 109,
+                  "end": 113
+                }
+              },
+              "alias": null,
+              "preparation": null,
+              "composite": null,
+              "loc": {
+                "start": 93,
+                "end": 114
+              }
+            },
+            {
+              "type": "Text",
+              "value": ".",
+              "loc": {
+                "start": 114,
+                "end": 115
+              }
+            }
+          ],
+          "loc": {
+            "start": 70,
+            "end": 116
+          }
+        }
+      ],
+      "loc": {
+        "start": 58,
+        "end": 116
+      }
+    }
+  ]
+}

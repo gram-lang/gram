@@ -23,6 +23,12 @@ Dividing a target quantity by the recipe's original quantity looks simple, but s
 - **Nested and alternative ingredients**: an ingredient that only appears inside a composite (such as lemon zest inside `@lemon{2}`) cannot be targeted on its own (scale the parent composite instead). An option inside an alternative group (`@butter|@oil`) is also rejected as ambiguous.
 - **Incompatible units**: if the same ingredient appears in two incompatible units across the recipe (for example both grams and tablespoons without a density), its total cannot be reduced to one number and cannot serve as a scaling target.
 
+## Scaling to a number of portions
+
+Setting a number of portions (the Portions field of the Playground or of the VS Code panel) is global scaling counted in portions: on `portions: 4`, asking for 6 portions gives a factor of 1.5.
+
+A Yule log serves "6 to 7": write `portions: 6-7`. On a range, the count of portions set fixes the low bound, the portions guaranteed. 8 portions on `6-7` give a factor of 8 / 6, so every portion keeps at least the size of the largest one the author planned. The recipe then shows `8-9 portions`: the upper bound counts whole portions only (7 × 8 / 6 = 9.33, and a remainder of 0.33 is not a portion), while the JSON keeps the exact bounds (`8-9.33`). A factor or a target ingredient multiplies both bounds: `6-7` × 2 gives `12-14`.
+
 ## Precision without drift
 
 Re-scaling a recipe always starts from the untouched original quantities rather than multiplying an already-scaled result, so moving a portions slider back and forth never accumulates rounding drift.

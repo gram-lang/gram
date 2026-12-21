@@ -188,7 +188,7 @@ The Gram parser accepts **any** key-value pair in this block: a key Gram does no
 
 | Key | Role | Value | Meaning | Example |
 | --- | --- | --- | --- | --- |
-| `portions` | Functional | Number | The number of portions: the base of scaling and of the nutrition per portion. A label after the number (`4 servings`) is tolerated. | `portions: 4` |
+| `portions` | Functional | Number | The number of portions (`4`) or a range (`6-7`): the base of scaling and of the nutrition per portion. On a range, a count of portions set means at least that many. | `portions: 4` |
 | `densities` | Functional | Inline list of name:value | Density overrides (g/mL) for this recipe's ingredients, as name:value pairs. | `densities: [flour:0.55, milk:1.03]` |
 | `language` | Functional | BCP 47 tag | The language the recipe is written in, as a BCP 47 tag (en, fr, fr-CA…): the editor reads its units and writes its preview in it. | `language: fr` |
 | `title` | Informational | Text | The name of the recipe. | `title: 'Matcha brownies'` |
@@ -204,7 +204,7 @@ The Gram parser accepts **any** key-value pair in this block: a key Gram does no
 
 ### Functional keys
 
-*   `portions`: The baseline number of portions. Divides the [nutritional estimation](/docs/explanation/nutrition) into per-portion figures, and rescales alongside quantities so per-portion values stay constant regardless of the scaling factor. A trailing label (`portions: 4 servings`) is tolerated; a zero or negative count is ignored.
+*   `portions`: The baseline number of portions. Divides the [nutritional estimation](/docs/explanation/nutrition) into per-portion figures, and rescales alongside quantities so per-portion values stay constant regardless of the scaling factor. Write a number (`4`, `4.5`) or a range with `-` (`portions: 6-7`, see [scaling to a number of portions](/docs/explanation/scaling/#scaling-to-a-number-of-portions)). Gram warns about any other value (`4 servings`, `0`) and leaves it out of the computations.
 *   `densities`: Custom density overrides (g/mL) for specific `@ingredient` items, used by the [mass standardization](/docs/explanation/engine/kitchen) algorithm. Write them as `name:value` pairs in an inline list: `densities: [flour:0.55, milk:1.03]`.
 *   `language`: The language the recipe is written in, as a [BCP 47](https://www.rfc-editor.org/info/bcp47) tag (see below).
 
