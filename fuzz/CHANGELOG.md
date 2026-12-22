@@ -1,5 +1,20 @@
 # @gram-lang/fuzz
 
+## 0.0.10
+
+### Patch Changes
+
+- Updated dependencies [67ef721]
+- Updated dependencies [55d7654]
+- Updated dependencies [58900f6]
+  - @gram-lang/analyzer@1.7.2
+  - @gram-lang/kitchen@1.7.2
+  - @gram-lang/scheduler@1.7.2
+  - @gram-lang/audit@1.7.2
+  - @gram-lang/modules@1.7.2
+  - @gram-lang/format@1.7.2
+  - @gram-lang/parser@1.7.2
+
 ## 0.0.9
 
 ### Patch Changes

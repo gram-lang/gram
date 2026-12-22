@@ -1,5 +1,19 @@
 # @gram-lang/analyzer
 
+## 1.7.2
+
+### Patch Changes
+
+- 67ef721: **Analyzer**: a shopping list entry that merges several units of one ingredient into grams (`100 g` and `2 tbsp` of butter) now reports its `conversionMethod`, like every other weighed entry, instead of leaving it out.
+- 55d7654: A recipe served as a range (`portions: 4-6`) keeps its range:
+    - **Kitchen**: scaling multiplies both bounds (`4-6` scaled by 2 gives `8-12`) instead of keeping only the low bound (`8`).
+    - **Analyzer**: the nutrition estimate leaves out the per-portion figures on a range instead of dividing by its low bound in silence; an explicit `portions` option still picks a count.
+- Updated dependencies [55d7654]
+- Updated dependencies [d3d18d9]
+  - @gram-lang/kitchen@1.7.2
+  - @gram-lang/i18n@1.7.2
+  - @gram-lang/parser@1.7.2
+
 ## 1.7.1
 
 ### Patch Changes

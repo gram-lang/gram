@@ -1,5 +1,15 @@
 # @gram-lang/modules
 
+## 1.7.2
+
+### Patch Changes
+
+- Updated dependencies [67ef721]
+- Updated dependencies [55d7654]
+  - @gram-lang/analyzer@1.7.2
+  - @gram-lang/kitchen@1.7.2
+  - @gram-lang/parser@1.7.2
+
 ## 1.7.1
 
 ### Patch Changes
