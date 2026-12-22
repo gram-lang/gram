@@ -1,5 +1,11 @@
 # @gram-lang/i18n
 
+## 1.7.2
+
+### Patch Changes
+
+- d3d18d9: **Renderer**: the portions in the run sheet, the text view and the nutrition table agree with their count, so a recipe for one portion now reads "1 portion" instead of "1 portions".
+
 ## 1.7.1
 
 ### Patch Changes

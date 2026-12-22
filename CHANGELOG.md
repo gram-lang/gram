@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.7.2](https://git.gram-lang.org/gram-lang/gram/compare/v.1.7.1...v.1.7.2) - 2026-12-22
+
+### Bug fixes and improvements
+- **Kitchen & Analyzer**: A recipe served as a range (`portions: 4-6`) keeps its range:
+  - **Kitchen**: scaling multiplies both bounds (`4-6` scaled by 2 gives `8-12`) instead of keeping only the low bound (`8`).
+  - **Analyzer**: the nutrition estimate leaves out the per-portion figures on a range instead of dividing by its low bound in silence; an explicit `portions` option still picks a count.
+- **Analyzer**: a shopping list entry that merges several units of one ingredient into grams (`100 g` and `2 tbsp` of butter) now reports its `conversionMethod`, like every other weighed entry, instead of leaving it out.
+- **Renderer**: the portions in the run sheet, the text view and the nutrition table agree with their count, so a recipe for one portion now reads "1 portion" instead of "1 portions".
+- **Scheduler**: `project()` no longer fails with `Maximum call stack size exceeded` when a recipe has a rest that lasts for centuries.
+
+---
+
 ## [1.7.1](https://git.gram-lang.org/gram-lang/gram/compare/v.1.7.0...v.1.7.1) - 2026-12-13
 
 ### Bug fixes and improvements

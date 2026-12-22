@@ -1,5 +1,23 @@
 # @gram-lang/cli
 
+## 1.7.2
+
+### Patch Changes
+
+- Updated dependencies [67ef721]
+- Updated dependencies [55d7654]
+- Updated dependencies [d3d18d9]
+- Updated dependencies [58900f6]
+  - @gram-lang/analyzer@1.7.2
+  - @gram-lang/kitchen@1.7.2
+  - @gram-lang/renderer@1.7.2
+  - @gram-lang/i18n@1.7.2
+  - @gram-lang/scheduler@1.7.2
+  - @gram-lang/language-server@1.7.2
+  - @gram-lang/modules@1.7.2
+  - @gram-lang/format@1.7.2
+  - @gram-lang/parser@1.7.2
+
 ## 1.7.1
 
 ### Patch Changes

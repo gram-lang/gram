@@ -1,5 +1,11 @@
 # @gram-lang/scheduler
 
+## 1.7.2
+
+### Patch Changes
+
+- 58900f6: **Scheduler**: `project()` no longer fails with `Maximum call stack size exceeded` when a recipe has a rest that lasts for centuries.
+
 ## 1.7.1
 
 No changes in this release.
