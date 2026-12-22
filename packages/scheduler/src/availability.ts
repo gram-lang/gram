@@ -71,6 +71,16 @@ export function availableIntervals(
 	return mergeIntervals(intervals);
 }
 
+/**
+ * The length of the longest interval, 0 without any. A loop rather than a spread
+ * into `Math.max`: a rest of centuries gives more intervals than a call can take.
+ */
+export function longestInterval(intervals: Interval[]): number {
+	let longest = 0;
+	for (const i of intervals) longest = Math.max(longest, i.end - i.start);
+	return longest;
+}
+
 /** What lies between the intervals, within `[from, to]`. */
 export function gapsBetween(
 	intervals: Interval[],
