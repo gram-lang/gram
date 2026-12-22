@@ -1,4 +1,9 @@
-import { type Interval, availableIntervals, gapsBetween } from "./availability";
+import {
+	type Interval,
+	availableIntervals,
+	gapsBetween,
+	longestInterval,
+} from "./availability";
 import type { TimerTask } from "./graph";
 import { compareStrings } from "./compare";
 import { type LayoutResult, layout } from "./layout";
@@ -199,7 +204,7 @@ function fitRestsToAvailability(
 		);
 	};
 	let intervals = horizon(current);
-	const largest = () => Math.max(0, ...intervals.map((i) => i.end - i.start));
+	const largest = () => longestInterval(intervals);
 
 	const exceeds = (g: Group) => g.end - g.start > largest() + EPS;
 	const violating = (p: Plan) =>
